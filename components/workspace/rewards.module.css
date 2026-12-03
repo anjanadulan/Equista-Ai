@@ -1,0 +1,76 @@
+.heroDetail,
+.board p,
+.goal p {
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+.heroDetail {
+  max-width: 37ch;
+}
+.month {
+  color: var(--demo-muted);
+  font-size: 0.84rem;
+  font-weight: 650;
+}
+.goal,
+.board {
+  min-width: 0;
+  align-self: start;
+}
+.goal {
+  background: var(--demo-lime);
+}
+.goal h3,
+.board > h3 {
+  font-size: 1.32rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+.goal .total {
+  font-size: 1rem;
+}
+.total strong {
+  font-size: 2.25rem;
+  letter-spacing: -0.055em;
+}
+.hiddenBoard {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+.hiddenBoard svg {
+  flex: none;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+.table th,
+.table td {
+  padding: 0.55rem 0.25rem;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.table th:last-child,
+.table td:last-child {
+  text-align: end;
+}
+.table td {
+  font-variant-numeric: tabular-nums;
+}
+.table thead th {
+  color: var(--demo-muted);
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+.table tbody tr {
+  border-top: 1px solid var(--demo-line);
+}
+.table small {
+  display: block;
+  color: var(--demo-muted);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
