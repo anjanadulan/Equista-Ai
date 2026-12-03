@@ -14,7 +14,6 @@ $env:EQUISTA_CHROMIUM = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
 node --test --test-concurrency=2 "tests/*.test.mjs"
 node node_modules/typescript/bin/tsc --noEmit --incremental false
 npm run lint
-python -B -m unittest discover -s services/clip
 
 # Build only: the auth module requires these at import time. These values cannot sign
 # into a campus account. Do not save or reuse them in staging.
@@ -27,7 +26,7 @@ Remove-Item Env:NEON_AUTH_COOKIE_SECRET, Env:NEON_AUTH_BASE_URL
 
 The Next.js build may fetch its configured public fonts. Use PowerShell 7+ for the example. Stop if a command fails; record exit codes and distinguish skipped tests from passes. Without `DATABASE_URL_UNPOOLED`, the two Wave 2/3 hosted-database tests intentionally skip. The browser test creates its own disposable profile. The PostgreSQL race uses only a temporary loopback cluster.
 
-**Five-minute synthetic demo:** Show the report â†’ claim â†’ authorized handover and duplicate prevention in `tests/community-rewards-db.test.mjs` and `tests/wave-six-concurrency.test.mjs`. Show preset thank-yous, watchlist visibility and quiet hours in `tests/community.test.mjs`, then keyboard confirm/cancel and the mobile sheet in `tests/workspace-controls.browser.test.mjs`. These tests run with `node --test <file>`; they do not impersonate live users. For ranking, use the [held-out results and reproduction commands](wave-7-evaluation-results.md). The offline control encoders are **not Jina**.
+**Five-minute synthetic demo:** Show the report → claim → authorized handover and duplicate prevention in `tests/community-rewards-db.test.mjs` and `tests/wave-six-concurrency.test.mjs`. Show preset thank-yous, watchlist visibility and quiet hours in `tests/community.test.mjs`, then keyboard confirm/cancel and the mobile sheet in `tests/workspace-controls.browser.test.mjs`. These tests run with `node --test <file>`; they do not impersonate live users. For ranking, use the [held-out results and reproduction commands](wave-7-evaluation-results.md). The offline control encoders are **not Jina**.
 
 ## 2. Provision staging only after approval
 
@@ -58,5 +57,5 @@ Stop on unauthorized disclosure, duplicate credits, lost custody state, data/key
 
 Before any real pilot, name the campus sponsor, data custodian and contact for withdrawal/deletion; sign off on consent, private photo and evidence retention, access reviews, abuse handling, provider use and cleanup. Document how to remove consented test media and when backups expire. Test a restore using fictional records. Purge test accounts, objects and fixtures only within the approved staging scope.
 
-Keep pilot approval separate from the local pass. The [evaluation protocol](wave-2-foundations.md#evaluation-protocol) requires a disjoint 150â€“300-item corpus, real provider validation, measured staging cold/warm latency (warm p95 â‰¤ 1 s at 5,000 reports), and â‰¥90% unaided completion within 3 minutes for reporting/claiming and 5 minutes for review. Record denominators and failures. Host deployment, institutional approval, real verified mailboxes and these pilot results are **not** established by this checklist.
+Keep pilot approval separate from the local pass. The [evaluation protocol](wave-2-foundations.md#evaluation-protocol) requires a disjoint 150–300-item corpus, real provider validation, measured staging cold/warm latency (warm p95 ≤ 1 s at 5,000 reports), and ≥90% unaided completion within 3 minutes for reporting/claiming and 5 minutes for review. Record denominators and failures. Host deployment, institutional approval, real verified mailboxes and these pilot results are **not** established by this checklist.
 

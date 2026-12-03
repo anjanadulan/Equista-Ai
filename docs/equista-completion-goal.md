@@ -2,7 +2,7 @@
 
 **Goal:** Provide the campus lost-and-found workspace with real account and database flows: verified reports, matching, claims, and handover, with accessible shadcn forms and community rewards grounded in real returns.
 
-**Scope:** Use the current Wave 1â€“6 implementation and the [community and rewards plan](equista-community-rewards-plan.md). Preserve the working tree. Do not commit or deploy as part of this goal.
+**Scope:** Use the current Wave 1–6 implementation and the [community and rewards plan](equista-community-rewards-plan.md). Preserve the working tree. Do not commit or deploy as part of this goal.
 
 | Workstream | Completion gate | State |
 | --- | --- | --- |

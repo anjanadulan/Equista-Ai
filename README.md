@@ -49,7 +49,7 @@ On a running EquistaAI instance, start at `/workspace/register`. Register a real
 
 1. Signed out, open `/workspace/reports/new`, `/workspace/review`, `/workspace/admin/audit`, and `/account`. Each redirects to sign-in and preserves the destination.
 2. Sign in as Reporter. Confirm the saved destination opens when permitted. Direct visits to `/workspace/review` and `/workspace/admin/audit` show Access restricted.
-3. Sign in separately as Custodian and Administrator. Confirm only the pages for that accountâ€™s role open. Edit the display name, reload, then sign out and repeat a protected visit.
+3. Sign in separately as Custodian and Administrator. Confirm only the pages for that account’s role open. Edit the display name, reload, then sign out and repeat a protected visit.
 4. Repeat account registration and sign-in with keyboard navigation at mobile and desktop widths.
 
 ## Set up Wave 3
@@ -62,7 +62,7 @@ Run `npm run test:wave3` for the Wave 3 checks and `npm run eval:keyword` for th
 
 ## Set up Wave 4
 
-Run `npm run test:wave4` and `python -B -m unittest discover -s services/clip` for isolated database, Worker, and CLIP service checks. See [Wave 4 setup and recovery](docs/wave-4-background-matching.md) for the development Worker, inference service, and live verification.
+Run `npm run test:wave4` for isolated database and Worker checks. The historical CLIP service was removed in favour of Jina and lives in git history. See [Wave 4 setup and recovery](docs/wave-4-background-matching.md) for the development Worker, inference service, and live verification.
 
 ## Set up Wave 5
 
