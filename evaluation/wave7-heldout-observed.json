@@ -1,0 +1,526 @@
+{
+  "schema": 1,
+  "encoder": "deterministic lexical and pixel controls; NOT Jina",
+  "model": null,
+  "providerOutageKeywordChecks": 9,
+  "sampleSha256": "c28ac65d29882881774e3509ead587e4272fe16b1d429b1e729f4b1ea46117a9",
+  "inputsSha256": "6c65b1a4d1fd18bb8d0d1219438282991fa63f715403651a646b8978ceab1a7d",
+  "split": "test",
+  "cutoffs": {
+    "text": 0.971941,
+    "image": 0.959606,
+    "combined": 0.964437
+  },
+  "productionCombinedCutoff": 0.988999,
+  "results": {
+    "keyword": {
+      "paired": 6,
+      "noMatch": 3,
+      "hitsAt5": 5,
+      "hitAt5": 0.8333333333333334,
+      "mrr": 0.8333333333333334,
+      "falseQueries": 2,
+      "falseSuggestionRate": 0.6666666666666666,
+      "queries": [
+        {
+          "id": "bt07",
+          "paired": true,
+          "candidates": [
+            "bt07"
+          ]
+        },
+        {
+          "id": "bt08",
+          "paired": true,
+          "candidates": [
+            "bt08"
+          ]
+        },
+        {
+          "id": "bt09",
+          "paired": false,
+          "candidates": [
+            "bt07"
+          ]
+        },
+        {
+          "id": "bg07",
+          "paired": true,
+          "candidates": []
+        },
+        {
+          "id": "bg08",
+          "paired": true,
+          "candidates": [
+            "bg08"
+          ]
+        },
+        {
+          "id": "bg09",
+          "paired": false,
+          "candidates": []
+        },
+        {
+          "id": "um07",
+          "paired": true,
+          "candidates": [
+            "um07"
+          ]
+        },
+        {
+          "id": "um08",
+          "paired": true,
+          "candidates": [
+            "um08"
+          ]
+        },
+        {
+          "id": "um09",
+          "paired": false,
+          "candidates": [
+            "um08",
+            "um07"
+          ]
+        }
+      ]
+    },
+    "text": {
+      "paired": 6,
+      "noMatch": 3,
+      "hitsAt5": 2,
+      "hitAt5": 0.3333333333333333,
+      "mrr": 0.3333333333333333,
+      "falseQueries": 1,
+      "falseSuggestionRate": 0.3333333333333333,
+      "queries": [
+        {
+          "id": "bt07",
+          "paired": true,
+          "candidates": []
+        },
+        {
+          "id": "bt08",
+          "paired": true,
+          "candidates": []
+        },
+        {
+          "id": "bt09",
+          "paired": false,
+          "candidates": []
+        },
+        {
+          "id": "bg07",
+          "paired": true,
+          "candidates": []
+        },
+        {
+          "id": "bg08",
+          "paired": true,
+          "candidates": [
+            "bg08"
+          ]
+        },
+        {
+          "id": "bg09",
+          "paired": false,
+          "candidates": []
+        },
+        {
+          "id": "um07",
+          "paired": true,
+          "candidates": [
+            "um08"
+          ]
+        },
+        {
+          "id": "um08",
+          "paired": true,
+          "candidates": [
+            "um08"
+          ]
+        },
+        {
+          "id": "um09",
+          "paired": false,
+          "candidates": [
+            "um08"
+          ]
+        }
+      ]
+    },
+    "image": {
+      "paired": 6,
+      "noMatch": 3,
+      "hitsAt5": 4,
+      "hitAt5": 0.6666666666666666,
+      "mrr": 0.6666666666666666,
+      "falseQueries": 1,
+      "falseSuggestionRate": 0.3333333333333333,
+      "queries": [
+        {
+          "id": "bt07",
+          "paired": true,
+          "candidates": [
+            "bt07",
+            "bt08"
+          ]
+        },
+        {
+          "id": "bt08",
+          "paired": true,
+          "candidates": [
+            "bt08"
+          ]
+        },
+        {
+          "id": "bt09",
+          "paired": false,
+          "candidates": [
+            "bt08",
+            "bt07"
+          ]
+        },
+        {
+          "id": "bg07",
+          "paired": true,
+          "candidates": [
+            "bg07",
+            "bg08"
+          ]
+        },
+        {
+          "id": "bg08",
+          "paired": true,
+          "candidates": [
+            "bg08",
+            "bg07"
+          ]
+        },
+        {
+          "id": "bg09",
+          "paired": false,
+          "candidates": []
+        },
+        {
+          "id": "um07",
+          "paired": true,
+          "candidates": []
+        },
+        {
+          "id": "um08",
+          "paired": true,
+          "candidates": []
+        },
+        {
+          "id": "um09",
+          "paired": false,
+          "candidates": []
+        }
+      ]
+    },
+    "combined": {
+      "paired": 6,
+      "noMatch": 3,
+      "hitsAt5": 1,
+      "hitAt5": 0.16666666666666666,
+      "mrr": 0.16666666666666666,
+      "falseQueries": 0,
+      "falseSuggestionRate": 0,
+      "queries": [
+        {
+          "id": "bt07",
+          "paired": true,
+          "candidates": []
+        },
+        {
+          "id": "bt08",
+          "paired": true,
+          "candidates": []
+        },
+        {
+          "id": "bt09",
+          "paired": false,
+          "candidates": []
+        },
+        {
+          "id": "bg07",
+          "paired": true,
+          "candidates": [
+            "bg08"
+          ]
+        },
+        {
+          "id": "bg08",
+          "paired": true,
+          "candidates": [
+            "bg08"
+          ]
+        },
+        {
+          "id": "bg09",
+          "paired": false,
+          "candidates": []
+        },
+        {
+          "id": "um07",
+          "paired": true,
+          "candidates": []
+        },
+        {
+          "id": "um08",
+          "paired": true,
+          "candidates": []
+        },
+        {
+          "id": "um09",
+          "paired": false,
+          "candidates": []
+        }
+      ]
+    },
+    "withoutContext": {
+      "paired": 6,
+      "noMatch": 3,
+      "hitsAt5": 1,
+      "hitAt5": 0.16666666666666666,
+      "mrr": 0.16666666666666666,
+      "falseQueries": 0,
+      "falseSuggestionRate": 0,
+      "queries": [
+        {
+          "id": "bt07",
+          "paired": true,
+          "candidates": []
+        },
+        {
+          "id": "bt08",
+          "paired": true,
+          "candidates": []
+        },
+        {
+          "id": "bt09",
+          "paired": false,
+          "candidates": []
+        },
+        {
+          "id": "bg07",
+          "paired": true,
+          "candidates": [
+            "bg08"
+          ]
+        },
+        {
+          "id": "bg08",
+          "paired": true,
+          "candidates": [
+            "bg08"
+          ]
+        },
+        {
+          "id": "bg09",
+          "paired": false,
+          "candidates": []
+        },
+        {
+          "id": "um07",
+          "paired": true,
+          "candidates": []
+        },
+        {
+          "id": "um08",
+          "paired": true,
+          "candidates": []
+        },
+        {
+          "id": "um09",
+          "paired": false,
+          "candidates": []
+        }
+      ]
+    },
+    "noQueryPhoto": {
+      "paired": 6,
+      "noMatch": 3,
+      "hitsAt5": 2,
+      "hitAt5": 0.3333333333333333,
+      "mrr": 0.3333333333333333,
+      "falseQueries": 1,
+      "falseSuggestionRate": 0.3333333333333333,
+      "queries": [
+        {
+          "id": "bt07",
+          "paired": true,
+          "candidates": []
+        },
+        {
+          "id": "bt08",
+          "paired": true,
+          "candidates": []
+        },
+        {
+          "id": "bt09",
+          "paired": false,
+          "candidates": []
+        },
+        {
+          "id": "bg07",
+          "paired": true,
+          "candidates": []
+        },
+        {
+          "id": "bg08",
+          "paired": true,
+          "candidates": [
+            "bg08"
+          ]
+        },
+        {
+          "id": "bg09",
+          "paired": false,
+          "candidates": []
+        },
+        {
+          "id": "um07",
+          "paired": true,
+          "candidates": [
+            "um08"
+          ]
+        },
+        {
+          "id": "um08",
+          "paired": true,
+          "candidates": [
+            "um08"
+          ]
+        },
+        {
+          "id": "um09",
+          "paired": false,
+          "candidates": [
+            "um08"
+          ]
+        }
+      ]
+    },
+    "noQueryPhotoWithoutContext": {
+      "paired": 6,
+      "noMatch": 3,
+      "hitsAt5": 2,
+      "hitAt5": 0.3333333333333333,
+      "mrr": 0.3333333333333333,
+      "falseQueries": 1,
+      "falseSuggestionRate": 0.3333333333333333,
+      "queries": [
+        {
+          "id": "bt07",
+          "paired": true,
+          "candidates": []
+        },
+        {
+          "id": "bt08",
+          "paired": true,
+          "candidates": []
+        },
+        {
+          "id": "bt09",
+          "paired": false,
+          "candidates": []
+        },
+        {
+          "id": "bg07",
+          "paired": true,
+          "candidates": []
+        },
+        {
+          "id": "bg08",
+          "paired": true,
+          "candidates": [
+            "bg08"
+          ]
+        },
+        {
+          "id": "bg09",
+          "paired": false,
+          "candidates": []
+        },
+        {
+          "id": "um07",
+          "paired": true,
+          "candidates": [
+            "um08"
+          ]
+        },
+        {
+          "id": "um08",
+          "paired": true,
+          "candidates": [
+            "um08"
+          ]
+        },
+        {
+          "id": "um09",
+          "paired": false,
+          "candidates": [
+            "um08"
+          ]
+        }
+      ]
+    },
+    "noQueryPhotoImageOnly": {
+      "paired": 6,
+      "noMatch": 3,
+      "hitsAt5": 0,
+      "hitAt5": 0,
+      "mrr": 0,
+      "falseQueries": 0,
+      "falseSuggestionRate": 0,
+      "queries": [
+        {
+          "id": "bt07",
+          "paired": true,
+          "candidates": []
+        },
+        {
+          "id": "bt08",
+          "paired": true,
+          "candidates": []
+        },
+        {
+          "id": "bt09",
+          "paired": false,
+          "candidates": []
+        },
+        {
+          "id": "bg07",
+          "paired": true,
+          "candidates": []
+        },
+        {
+          "id": "bg08",
+          "paired": true,
+          "candidates": []
+        },
+        {
+          "id": "bg09",
+          "paired": false,
+          "candidates": []
+        },
+        {
+          "id": "um07",
+          "paired": true,
+          "candidates": []
+        },
+        {
+          "id": "um08",
+          "paired": true,
+          "candidates": []
+        },
+        {
+          "id": "um09",
+          "paired": false,
+          "candidates": []
+        }
+      ]
+    }
+  }
+}
