@@ -35,7 +35,9 @@ async function seedTo(db, last, count) {
         SELECT id,1,'reports/'||id||'/synthetic.webp','image/webp',512,true,equista.matching_clip_version() FROM batch;
       INSERT INTO equista.report_embeddings(report_id,revision,modality,model_version,embedding)
         SELECT b.id,1,v.modality,equista.matching_clip_version(),v.embedding FROM batch b JOIN bench_vectors v ON v.slot=b.n%31;
-      UPDATE equista.matching_jobs AS j SET state='complete', attributes='null'::jsonb FROM batch WHERE j.report_id=batch.id
+      UPDATE equista.matching_jobs AS j SET state='complete',
+        attributes='{"item":"bag","colors":["black"],"materials":["nylon"],"shape":null}'::jsonb
+        FROM batch WHERE j.report_id=batch.id
     `)
   })
   // Include normal planner stats; data generation/statistics are never timed.
@@ -67,6 +69,9 @@ export async function runLatency({
   try {
     await db.exec(`INSERT INTO equista.categories(slug,name) SELECT 'bench-category-'||g,'Benchmark category '||g FROM generate_series(0,2) g;
       INSERT INTO equista.zones(slug,name) SELECT 'bench-zone-'||g,'Benchmark zone '||g FROM generate_series(0,3) g;
+      INSERT INTO equista.zone_adjacency(zone_a, zone_b)
+        SELECT least(a.id, b.id), greatest(a.id, b.id) FROM equista.zones a JOIN equista.zones b
+          ON (a.slug, b.slug) IN (('bench-zone-0', 'bench-zone-1'), ('bench-zone-2', 'bench-zone-3'));
       CREATE TEMP TABLE bench_vectors AS SELECT s AS slot,m::equista.embedding_modality AS modality,
         array(SELECT ((d * (s+7) + d*d + 17*CASE WHEN m='text' THEN 1 ELSE 7 END)%101)::real/100 - 0.5
           FROM generate_series(1,512) d ORDER BY d)::vector(512) AS embedding
@@ -85,7 +90,7 @@ export async function runLatency({
       last = size
       const { rows } = await db.query(
         `SELECT b.id, (SELECT count(*)::int FROM bench_rows p
-        WHERE p.n<=$1 AND p.category=b.category AND p.n%2=0) AS peers
+        WHERE p.n<=$1 AND p.n%2=0) AS peers
         FROM bench_rows b WHERE b.n%2=1 AND b.n<=24 ORDER BY b.n`,
         [size]
       )
@@ -107,7 +112,7 @@ export async function runLatency({
       const round = (n) => Math.round(n * 100) / 100
       observations.push({
         reports: size,
-        oppositeSameCategory: [
+        oppositeKind: [
           Math.min(...rows.map((r) => r.peers)),
           Math.max(...rows.map((r) => r.peers)),
         ],
@@ -133,7 +138,7 @@ export async function runLatency({
       distinctQuerySources: 12,
       dimensions: 512,
       corpus:
-        "three balanced categories, half found/lost; both modalities, 31 synthetic prototypes; sequential queries, all passing rows returned",
+        "three balanced categories, half found/lost; both modalities, 31 synthetic prototypes, shared wording and attributes, two adjacency pairs; sequential queries, all passing rows returned",
       elapsed:
         "query submission with precomputed vectors to receipt of ordered eligible peers plus explanations",
       observations,

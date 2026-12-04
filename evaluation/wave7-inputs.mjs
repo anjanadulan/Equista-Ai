@@ -3,7 +3,7 @@ import assert from "node:assert/strict"
 import { createHash } from "node:crypto"
 import sharp from "sharp"
 import { approveTerms } from "../workers/matching/providers.ts"
-import { matchingText } from "../workers/matching/processing.ts"
+import { matchingEmbeddingInput } from "../lib/matching/text.ts"
 
 export const sha256 = (data) => createHash("sha256").update(data).digest("hex")
 const width = 80
@@ -70,11 +70,11 @@ export async function renderView(appearance, side) {
     .toBuffer()
 }
 
-// Bag-of-approved-words and coarse foreground RGB/occupancy on an 8x8 grid.
+// Bag-of-public-words and coarse foreground RGB/occupancy on an 8x8 grid.
 // Neither encoder receives an ID, split, ground truth, path, or paired input.
 export function textControl(text) {
   const v = Array(512).fill(0)
-  for (const token of text.toLowerCase().split(/\s+/).filter(Boolean)) {
+  for (const token of text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []) {
     v[Number.parseInt(sha256(token).slice(0, 8), 16) % v.length]++
   }
   return v
@@ -116,12 +116,32 @@ export async function reportsFor(items, split, encode, digest) {
         "-" +
         token.substring(20, 32)
       const body = await renderView(appearances[it.id], side)
-      const text = matchingText(
-        approveTerms(it[side].title, it[side].summary, it.category)
+      const text = matchingEmbeddingInput(it[side].title, it[side].summary)
+      const approved = approveTerms(
+        it[side].title,
+        it[side].summary,
+        it.category
       )
+      const attributes = {
+        item: approved.items[0] ?? null,
+        colors: approved.colors,
+        materials: approved.materials,
+        shape: approved.shapes[0] ?? null,
+      }
       const textKey = "text:" + sha256(text),
         photoKey = "image:" + sha256(body)
-      digest.update(it.id + ":" + side + ":" + textKey + ":" + photoKey + "\n")
+      digest.update(
+        it.id +
+          ":" +
+          side +
+          ":" +
+          textKey +
+          ":" +
+          photoKey +
+          ":" +
+          JSON.stringify(attributes) +
+          "\n"
+      )
       // Independent side-specific metadata; no matching answer is used to construct timestamps.
       const at = new Date(
         Date.UTC(2026, 10, 1, Number.parseInt(token.slice(32, 36), 16) % 96)
@@ -136,6 +156,7 @@ export async function reportsFor(items, split, encode, digest) {
         zone: it.zone,
         at,
         bytes: body.length,
+        attributes,
         text: await encode(textKey, text),
         image: await encode(photoKey, body),
       })

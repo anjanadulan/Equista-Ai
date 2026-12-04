@@ -1,5 +1,9 @@
 import Link from "next/link"
-import { reportMatchHref, strongestMatchFactors } from "@/lib/matching/model"
+import {
+  matchConfidence,
+  reportMatchHref,
+  strongestMatchFactors,
+} from "@/lib/matching/model"
 import type { MatchSuggestion } from "@/lib/matching/repository"
 import { Panel, Status } from "./ui"
 
@@ -36,7 +40,7 @@ export function ReportMatches({
                       .join(" · ")}
                   </small>
                 </div>
-                <Status>{Math.round(match.score * 100) + " / 100"}</Status>
+                <Status>{matchConfidence(match.score)}</Status>
               </Link>
             </li>
           ))}

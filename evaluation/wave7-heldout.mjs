@@ -2,7 +2,10 @@ import assert from "node:assert/strict"
 import { createHash } from "node:crypto"
 import { readFile } from "node:fs/promises"
 import { pathToFileURL } from "node:url"
-import { JINA_EMBEDDING_VERSION } from "../lib/matching/model.ts"
+import {
+  JINA_EMBEDDING_VERSION,
+  STRONG_MATCH_THRESHOLD,
+} from "../lib/matching/model.ts"
 import { chooseCutoff, seedReports } from "./ranking.mjs"
 import { openIsolatedDatabase } from "./wave7-db.mjs"
 import {
@@ -57,6 +60,12 @@ export function summarize(queries) {
 
 async function inspectSplit(tx, reports) {
   await seedReports(tx, reports)
+  for (const report of reports) {
+    await tx.query(
+      "UPDATE equista.matching_jobs SET attributes=$2 WHERE report_id=$1",
+      [report.id, JSON.stringify(report.attributes)]
+    )
+  }
   const byId = new Map(reports.map((r) => [r.id, r]))
   const queries = []
   const search = (q) => {
@@ -74,24 +83,23 @@ async function inspectSplit(tx, reports) {
     const modes = Object.fromEntries(modalities.map((m) => [m, []]))
     for (const r of rows) {
       const found = byId.get(r.peer_id)
-      assert.ok(
-        found?.side === "found" && found.category === q.category,
-        "Candidate crossed split/category/direction"
-      )
+      assert.ok(found?.side === "found", "Candidate crossed split/direction")
       for (const [mode, feature] of [
         ["text", "text"],
         ["image", "image"],
         ["combined", null],
         ["withoutContext", null],
       ]) {
+        if (feature && found.category !== q.category) continue
         const gate = feature
-          ? Number(r.factors[feature].value.toFixed(6))
+          ? roundScore(r.factors[feature].value)
           : r.evidence_score
         modes[mode].push({
           id: found.itemId,
           peerId: found.id,
           evidence: gate,
           score: mode === "combined" ? r.score : gate,
+          factors: r.factors,
         })
       }
     }
@@ -132,6 +140,7 @@ async function inspectSplit(tx, reports) {
         peerId: r.peer_id,
         evidence: r.evidence_score,
         score: r.score,
+        factors: r.factors,
       }
       q.modes.noQueryPhoto.push(entry)
       q.modes.noQueryPhotoWithoutContext.push({
@@ -158,6 +167,88 @@ async function inspectSplit(tx, reports) {
     assert.equal(ranked.length, 0, "No unready predictions may be shown")
   }
   return queries
+}
+
+const roundScore = (value) => Math.round(value * 1_000_000) / 1_000_000
+const calibrationRows = (queries) =>
+  queries.flatMap((q) =>
+    [...q.modes.combined, ...q.modes.noQueryPhoto].map((candidate) => ({
+      ...candidate,
+      correct: candidate.id === q.id,
+    }))
+  )
+
+function blend(factors, weights, includeContext) {
+  let total = 0
+  let available = 0
+  for (const [feature, weight] of Object.entries(weights)) {
+    if (
+      !(feature in factors) ||
+      (!includeContext && ["location", "time"].includes(feature))
+    )
+      continue
+    total += factors[feature].value * weight
+    available += weight
+  }
+  return roundScore((total / available) * factors.category.value)
+}
+
+function calibrateHybrid(queries) {
+  const rows = calibrationRows(queries)
+  const candidates = []
+  // Predefined grid over relative shares. Selection sees only validation pairs.
+  for (const [image, text, lexical, attributes] of [
+    [20, 24, 36, 10],
+    [32, 26, 24, 8],
+    [12, 20, 48, 10],
+    [8, 18, 56, 8],
+    [18, 34, 30, 8],
+    [16, 20, 38, 16],
+    [12, 32, 30, 16],
+  ]) {
+    for (const [location, time] of [
+      [5, 5],
+      [7, 3],
+      [3, 7],
+    ]) {
+      const weights = Object.fromEntries(
+        Object.entries({
+          image,
+          text,
+          lexical,
+          item: attributes / 4,
+          color: attributes / 4,
+          material: attributes / 4,
+          shape: attributes / 4,
+          location,
+          time,
+        }).map(([feature, share]) => [feature, share / 100])
+      )
+      const scored = rows.map(({ factors, correct }) => ({
+        score: blend(factors, weights, false),
+        correct,
+        rankScore: blend(factors, weights, true),
+      }))
+      const { cutoff, f05 } = chooseCutoff(scored)
+      const eligible = scored.filter((row) => row.score >= cutoff)
+      const strongRows = eligible.map(({ rankScore, correct }) => ({
+        score: rankScore,
+        correct,
+      }))
+      const positiveScores = strongRows
+        .filter(({ correct }) => correct)
+        .map(({ score }) => score)
+        .sort((a, b) => a - b)
+      const strong = strongRows.some((row) => !row.correct)
+        ? chooseCutoff(strongRows)
+        : {
+            cutoff: positiveScores[Math.floor(positiveScores.length / 2)],
+            f05: null,
+          }
+      candidates.push({ weights, cutoff, f05, strong })
+    }
+  }
+  return candidates.sort((a, b) => b.f05 - a.f05)[0]
 }
 
 function ranked(queries, cutoffs, m) {
@@ -195,7 +286,7 @@ function cacheEncoder(cache) {
   }
 }
 
-export async function runHeldout(cache) {
+export async function runHeldout(cache, { validationOnly = false } = {}) {
   const sample = await readFile(sampleUrl)
   const { items } = JSON.parse(sample)
   assertItemSplits(items)
@@ -214,25 +305,48 @@ export async function runHeldout(cache) {
     }
     // Freeze each control's validation-only F0.5 operating point BEFORE generating/reading test vectors.
     const validation = await load("validation")
+    const calibration = calibrateHybrid(validation)
+    if (validationOnly) return calibration
     const calibrated = Object.fromEntries(
-      ["text", "image", "combined"].map((mode) => [
+      ["text", "image"].map((mode) => [
         mode,
         chooseCutoff(
           validation.flatMap((q) =>
-            (mode === "combined"
-              ? [...q.modes.combined, ...q.modes.noQueryPhoto]
-              : q.modes[mode]
-            ).map((c) => ({ score: c.evidence, correct: c.id === q.id }))
+            q.modes[mode].map((c) => ({
+              score: c.evidence,
+              correct: c.id === q.id,
+            }))
           )
         ).cutoff,
       ])
     )
     const {
-      rows: [{ cutoff }],
+      rows: [{ cutoff, weights }],
     } = await db.query(
-      "SELECT equista.combined_match_cutoff()::float8 AS cutoff"
+      "SELECT equista.combined_match_cutoff()::float8 AS cutoff, equista.combined_match_weights() AS weights"
     )
-    const cutoffs = cache ? { ...calibrated, combined: cutoff } : calibrated
+    if (!cache) {
+      assert.deepEqual(
+        weights,
+        calibration.weights,
+        "Freeze validation-selected weights in SQL"
+      )
+      assert.equal(
+        cutoff,
+        calibration.cutoff,
+        "Freeze validation-selected cutoff in SQL"
+      )
+      assert.equal(
+        STRONG_MATCH_THRESHOLD,
+        calibration.strong.cutoff,
+        "Freeze validation-selected band threshold"
+      )
+    }
+    for (const entry of calibrationRows(validation)) {
+      assert.equal(entry.score, blend(entry.factors, weights, true))
+      assert.equal(entry.evidence, blend(entry.factors, weights, false))
+    }
+    const cutoffs = { ...calibrated, combined: cutoff }
     const testing = await load("test")
     const results = Object.fromEntries(
       ["keyword", ...modalities].map((m) => {
@@ -241,7 +355,8 @@ export async function runHeldout(cache) {
       })
     )
     return {
-      schema: 1,
+      schema: 2,
+      ranker: "combined-v2",
       encoder: cache
         ? "supplied-offline-cache; provenance not independently verified"
         : "deterministic lexical and pixel controls; NOT Jina",
@@ -252,6 +367,11 @@ export async function runHeldout(cache) {
       split: "test",
       cutoffs,
       productionCombinedCutoff: cutoff,
+      strongMatchThreshold: STRONG_MATCH_THRESHOLD,
+      weights,
+      validation: cache
+        ? null
+        : { f05: calibration.f05, strongF05: calibration.strong.f05 },
       results,
     }
   } finally {
@@ -264,12 +384,20 @@ if (
   pathToFileURL(process.argv[1]).href === import.meta.url
 ) {
   const extra = process.argv.slice(2)
-  if (extra.length && (extra.length !== 2 || extra[0] !== "--cache"))
+  const validationOnly = extra.length === 1 && extra[0] === "--calibrate"
+  if (
+    extra.length &&
+    !validationOnly &&
+    (extra.length !== 2 || extra[0] !== "--cache")
+  )
     throw new Error(
-      "Usage: node evaluation/wave7-heldout.mjs [--cache offline-vectors.json]"
+      "Usage: node evaluation/wave7-heldout.mjs [--calibrate | --cache offline-vectors.json]"
     )
   const result = await runHeldout(
-    extra.length ? JSON.parse(await readFile(extra[1], "utf8")) : undefined
+    extra[0] === "--cache"
+      ? JSON.parse(await readFile(extra[1], "utf8"))
+      : undefined,
+    { validationOnly }
   )
   console.log(JSON.stringify(result, null, 2))
 }

@@ -42,6 +42,8 @@ test("evaluation uses both modalities without including the backpack smoke pair 
       result.validation.textOnly.queries[0].candidates[0].score
   )
   assert.ok(result.backpack.photo.score > result.backpack.textOnly.score)
-  assert.equal(result.backpack.photo.evidenceScore, 1)
-  assert.equal(result.backpack.textOnly.evidenceScore, 1)
+  assert.ok(result.backpack.photo.evidenceScore < 1)
+  assert.ok(
+    result.backpack.photo.evidenceScore > result.backpack.textOnly.evidenceScore
+  )
 })

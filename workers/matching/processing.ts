@@ -4,6 +4,7 @@ import {
   type Attributes,
   type Terms,
 } from "./providers.ts"
+import { matchingEmbeddingInput } from "../../lib/matching/text.ts"
 
 export type MessageBody = { jobId: string; token: string }
 export type Photo = { key: string; size: number }
@@ -37,6 +38,7 @@ export type Providers = {
   attributes(model: string, terms: Terms): Promise<Attributes | null>
 }
 
+// Retained for the historical Wave 5 evaluation helper.
 export function matchingText(terms: Terms) {
   return [
     ...terms.items,
@@ -71,12 +73,11 @@ export async function consume(
   const job = await store.claim(message)
   if (!job) return
 
-  const terms = approveTerms(job.title, job.summary, job.category)
   try {
     if (!job.textCached) {
       const embedding = await providers.text(
         job.embeddingVersion,
-        matchingText(terms)
+        matchingEmbeddingInput(job.title, job.summary)
       )
       if (!(await store.checkpoint(message, "text", embedding))) return
     }
@@ -86,6 +87,7 @@ export async function consume(
         return
     }
     if (!job.attributesCached) {
+      const terms = approveTerms(job.title, job.summary, job.category)
       const attributes = await providers.attributes(job.gptModel, terms)
       if (!(await store.checkpoint(message, "attributes", attributes))) return
     }

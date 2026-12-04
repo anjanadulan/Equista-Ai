@@ -50,8 +50,9 @@ test("held-out production SQL search, source-photo removal and held-out group is
   const result = await runHeldout()
   assert.equal(result.model, null)
   assert.equal(result.providerOutageKeywordChecks, 9)
-  assert.equal(result.productionCombinedCutoff, 0.988999)
-  assert.ok(Object.values(result.cutoffs).every((n) => n >= 0.5 && n <= 1))
+  assert.equal(result.ranker, "combined-v2")
+  assert.equal(result.productionCombinedCutoff, 0.46815)
+  assert.ok(Object.values(result.cutoffs).every((n) => n > 0 && n <= 1))
   const keys = [
     "bt07",
     "bt08",
@@ -93,6 +94,6 @@ test("local benchmark times complete ordered SQL responses at increasing sizes",
   for (const s of report.observations) {
     assert.equal(s.samplesMs.length, 2)
     assert.ok(s.p50Ms > 0 && s.p95Ms >= s.p50Ms)
-    assert.ok(s.oppositeSameCategory[0] >= 4)
+    assert.equal(s.oppositeKind[0], s.reports / 2)
   }
 })

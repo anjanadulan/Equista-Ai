@@ -42,7 +42,7 @@ test("matching completion publishes eligible, explained, revision-scoped suggest
     for (const name of names.filter((name) => name >= "0006")) await apply(name)
     assert.deepEqual(
       await query("SELECT equista.combined_match_cutoff()::float8 AS cutoff"),
-      [{ cutoff: 0.988999 }]
+      [{ cutoff: 0.46815 }]
     )
     const jobs = await query(
       "SELECT clip_version, state, id, attempt_token FROM equista.matching_jobs WHERE report_id=$1 ORDER BY state",
@@ -72,13 +72,14 @@ test("matching completion publishes eligible, explained, revision-scoped suggest
         revision = null,
         photo = false,
         title = "Black nylon backpack",
+        summary = "Nylon backpack with a zipper",
         categoryId = category,
         zoneId = zone,
         time = "2026-11-01T02:30:00Z",
       } = options
       const [result] = await query(
         `SELECT * FROM equista.save_report_with_matching_consent(
-        $1,$2,$3,$4,$5,'Nylon backpack with a zipper','private identifying detail',
+        $1,$2,$3,$4,$5,$14,'private identifying detail',
         $6,$7,$8,$9,$10,$11,$12,$13)`,
         [
           actor,
@@ -94,6 +95,7 @@ test("matching completion publishes eligible, explained, revision-scoped suggest
           photo ? 8 : null,
           photo,
           JINA_EMBEDDING_VERSION,
+          summary,
         ]
       )
       assert.equal(result.result, "saved")
@@ -139,9 +141,16 @@ test("matching completion publishes eligible, explained, revision-scoped suggest
       zoneId: farZone,
       time: "2026-11-02T02:30:00Z",
     })
-    const weak = await save(finder, "Found")
+    const weak = await save(finder, "Found", {
+      title: "Leather wallet",
+      summary: "Brown leather",
+    })
     const different = await save(finder, "Found", { categoryId: wrongCategory })
-    const sameType = await save(finder, "Lost", { categoryId: wrongCategory })
+    const sameType = await save(finder, "Lost", {
+      categoryId: wrongCategory,
+      title: "Ceramic mug",
+      summary: "Glazed handle",
+    })
     await complete(found)
     await complete(weak, { embedding: opposite })
     const token = await complete(lost)
@@ -159,12 +168,12 @@ test("matching completion publishes eligible, explained, revision-scoped suggest
     const initial = await candidates(owner, lost)
     assert.deepEqual(
       initial.map((row) => row.listing_id),
-      [found, noPhoto, differentZone]
+      [found, noPhoto, differentZone, different]
     )
     assert.equal(initial[0].score, 1)
-    assert.equal(initial[0].factors.image.weight, 0.4)
+    assert.ok(Math.abs(initial[0].factors.image.weight - 0.16 / 0.84) < 1e-12)
     assert.equal(initial[1].factors.image, undefined)
-    assert.equal(initial[1].factors.text.weight, 0.5)
+    assert.ok(Math.abs(initial[1].factors.text.weight - 0.2 / 0.68) < 1e-12)
     assert.equal(initial[1].factors.location.value, 1)
     assert.ok(initial[1].factors.time.value < 1)
     assert.equal(initial[0].summary, "Nylon backpack with a zipper")
@@ -175,7 +184,7 @@ test("matching completion publishes eligible, explained, revision-scoped suggest
       [lost, differentZone]
     )
     assert.equal(distant.factors.location.value, 0)
-    assert.equal(distant.score, 0.642857)
+    assert.equal(distant.score, 0.915966)
     assert.equal(distant.evidence_score, 1)
     assert.deepEqual(
       await query(
@@ -192,15 +201,20 @@ test("matching completion publishes eligible, explained, revision-scoped suggest
       )
     const markRead = (actor, id) =>
       query("SELECT * FROM equista.read_match_alert($1,$2)", [actor, id])
-    const [alert] = await alerts(finder)
-    assert.equal((await alerts(owner)).length, 3)
+    const alert = (await alerts(finder)).find(
+      ({ candidate_id }) => candidate_id === initial[0].candidate_id
+    )
+    assert.equal((await alerts(owner)).length, 4)
     assert.equal((await alerts(other)).length, 2)
     assert.deepEqual(await markRead(other, alert.id), [])
     assert.equal((await markRead(finder, alert.id))[0].report_id, found)
-    const [read] = await alerts(finder)
+    const read = (await alerts(finder)).find(({ id }) => id === alert.id)
     assert.ok(read.read_at)
     await markRead(finder, alert.id)
-    assert.deepEqual(await alerts(finder), [read])
+    assert.deepEqual(
+      (await alerts(finder)).filter(({ id }) => id === alert.id),
+      [read]
+    )
     assert.deepEqual(
       await query(
         "SELECT equista.finish_matching_job($1,$2,NULL,false) AS finished",
@@ -215,9 +229,9 @@ test("matching completion publishes eligible, explained, revision-scoped suggest
     )
     assert.deepEqual(
       (await candidates(owner, lost)).map((row) => row.listing_id),
-      [noPhoto, differentZone]
+      [noPhoto, differentZone, different]
     )
-    assert.deepEqual(await alerts(finder), [])
+    assert.ok((await alerts(finder)).every(({ id }) => id !== alert.id))
     assert.deepEqual(await markRead(finder, alert.id), [])
     assert.deepEqual(
       await query(
@@ -228,7 +242,10 @@ test("matching completion publishes eligible, explained, revision-scoped suggest
     )
     await query("UPDATE equista.reports SET hidden=false WHERE id=$1", [found])
     await complete(found)
-    assert.deepEqual(await alerts(finder), [read])
+    assert.deepEqual(
+      (await alerts(finder)).filter(({ id }) => id === alert.id),
+      [read]
+    )
     assert.equal(
       (await candidates(owner, lost))[0].candidate_id,
       initial[0].candidate_id
@@ -242,13 +259,13 @@ test("matching completion publishes eligible, explained, revision-scoped suggest
     assert.deepEqual(await candidates(owner, lost), [])
     assert.deepEqual(await alerts(finder), [])
     await complete(lost)
-    assert.equal((await alerts(finder)).length, 1)
-    assert.notEqual((await alerts(finder))[0].id, alert.id)
+    assert.equal((await alerts(finder)).length, 2)
+    assert.ok((await alerts(finder)).every(({ id }) => id !== alert.id))
     await query("SELECT equista.transition_report($1,$2,1,'Closed')", [
       finder,
       found,
     ])
-    assert.deepEqual(await alerts(finder), [])
+    assert.equal((await alerts(finder)).length, 1)
     await query("SELECT equista.transition_report($1,$2,1,'Cancelled')", [
       other,
       noPhoto,
@@ -257,12 +274,21 @@ test("matching completion publishes eligible, explained, revision-scoped suggest
       other,
       differentZone,
     ])
+    await query("SELECT equista.transition_report($1,$2,1,'Cancelled')", [
+      finder,
+      different,
+    ])
     assert.deepEqual(await candidates(owner, lost), [])
     assert.deepEqual(await alerts(owner), [])
-    const sameOwnerLost = await save(finder, "Lost", {
+    const sameOwnerItem = {
       categoryId: wrongCategory,
-    })
-    await complete(sameOwnerLost)
+      title: "Red flask",
+      summary: "Steel flask",
+    }
+    const sameOwnerFound = await save(finder, "Found", sameOwnerItem)
+    await complete(sameOwnerFound, { embedding: opposite })
+    const sameOwnerLost = await save(finder, "Lost", sameOwnerItem)
+    await complete(sameOwnerLost, { embedding: opposite })
     assert.equal((await alerts(finder)).length, 1)
   } finally {
     await db.close()

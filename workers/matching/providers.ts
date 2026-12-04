@@ -6,6 +6,7 @@ import {
   JINA_EMBEDDING_VERSION,
 } from "../../lib/matching/model.ts"
 import { MAX_PHOTO_BYTES } from "../../lib/reports/model.ts"
+import { scrubbedMatchingText } from "../../lib/matching/text.ts"
 
 export type ProviderCode =
   | "jina_config"
@@ -40,9 +41,7 @@ const vocabulary = {
 } as const
 
 export function approveTerms(title: string, summary: string, category: string) {
-  const cleaned = (title + " " + summary)
-    .toLowerCase()
-    .replace(/\S+@\S+|(?:https?:\/\/|www\.)\S+/g, " ")
+  const cleaned = scrubbedMatchingText(title, summary).toLowerCase()
   const tokens = new Set(cleaned.match(/[a-z0-9_-]+/g))
   if (tokens.has("grey")) tokens.add("gray")
   if (tokens.has("aluminium")) tokens.add("aluminum")

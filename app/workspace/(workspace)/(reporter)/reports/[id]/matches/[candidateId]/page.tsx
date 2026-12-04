@@ -10,7 +10,11 @@ import {
 import { requireViewer } from "@/lib/auth/viewer"
 import { claimHref } from "@/lib/claims/model"
 import { canStartClaim } from "@/lib/claims/repository"
-import { reportMatchHref, strongestMatchFactors } from "@/lib/matching/model"
+import {
+  matchConfidence,
+  reportMatchHref,
+  strongestMatchFactors,
+} from "@/lib/matching/model"
 import { getReportSuggestion } from "@/lib/matching/repository"
 
 export default async function Page({
@@ -35,7 +39,7 @@ export default async function Page({
         My report
       </Link>
       <PageHeading
-        title="Possible match"
+        title="Match details"
         action={
           canClaim && (
             <ActionLink href={claimHref(source)}>Start claim</ActionLink>
@@ -46,18 +50,13 @@ export default async function Page({
       <Panel className="demo-detail-panel">
         <div className="demo-section-title">
           <h2>Ranking factors</h2>
-          <Status>{Math.round(match.score * 100) + " / 100"}</Status>
+          <Status>{matchConfidence(match.score)}</Status>
         </div>
-        <dl className="demo-facts">
-          {strongestMatchFactors(match.factors).map(
-            ({ factor, label, contribution }) => (
-              <div key={factor}>
-                <dt>{label}</dt>
-                <dd>{(contribution * 100).toFixed(1)} points</dd>
-              </div>
-            )
-          )}
-        </dl>
+        <ul className="demo-facts">
+          {strongestMatchFactors(match.factors).map(({ factor, label }) => (
+            <li key={factor}>{label}</li>
+          ))}
+        </ul>
       </Panel>
     </>
   )

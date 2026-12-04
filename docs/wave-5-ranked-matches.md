@@ -1,12 +1,14 @@
 # Wave 5 ranked matches and inbox
 
-Each successful matching job compares its current revision with completed opposite-type reports in the same category. A calibrated image and text evidence score determines eligibility. Eligible pairs are ranked using 40% image similarity, 30% text similarity, 20% campus zone, and 10% event time. Missing signals have their weight redistributed. The time contribution decreases linearly over seven days. Candidates show each stored ranking contribution as score points.
+The current ranker is **combined-v2**. It blends scrubbed public title and summary embeddings, approved item photos, keyword overlap, stored GPT attributes, location, and chronology. Reporters see confidence bands and explanations drawn from stored factors. [Wave 7 records its validation settings and held-out results](wave-7-evaluation-results.md).
 
-The matching Worker uses Jina’s `jina-embeddings-v5-omni-nano` model with the `text-matching` task and 512 normalized dimensions. Only approved vocabulary terms and separately opted-in item photos go to Jina. The Worker sends photo bytes from private Blob storage. It checks consent again after reading the photo. Existing self-hosted CLIP consent stays attached to the previous model. Reporters can opt in to Jina while editing a report.
+Migration `0011_hybrid_matching.sql` changes the cache identifier to `jina-embeddings-v5-omni-nano:text-matching:512:v2`, supersedes old jobs, and queues new jobs for open, visible current revisions. Jina still uses the same 512-dimensional symmetric task and photo bytes. The migration carries forward Jina photo consent and current cached image vectors. Text vectors are generated again from public listing fields after pattern-based removal of contact information and ID-like tokens. GPT still receives only approved vocabulary. Existing v1 pairs become visible again if v2 qualifies them, with the same IDs and alert read state. Older CLIP consent stays attached to CLIP.
 
-## Calibrate before rollout
+A cross-category suggestion can open the claim form. The optional linked lost report still follows the claim workflow's same-category rule.
 
-Set `JINA_API_KEY` in the ignored `.env.local` file and run `npm run --silent eval:ranking` to reproduce the calibration. The runner uses the production provider and SQL scorer in an in-memory database. It sends synthetic inputs only. It uses nine validation items from the keyword sample, with six paired queries, three no-match queries, and separately rendered lost and found views. It scores each validation query with and without images and selects the pair-level F0.5 operating point. It uses the lower boundary of that point's score interval while preserving all validation decisions at six-decimal precision. The backpack smoke pair checks both conditions after the cutoff is selected.
+## Historical combined-v1 calibration
+
+Set `JINA_API_KEY` in the ignored `.env.local` file and run `npm run --silent eval:ranking` from a combined-v1 checkout to reproduce the historical calibration. That runner uses the v1 provider inputs and SQL scorer in an in-memory database. It sends synthetic inputs only. It uses nine validation items from the keyword sample, with six paired queries, three no-match queries, and separately rendered lost and found views. It scores each validation query with and without images and selects the pair-level F0.5 operating point. It uses the lower boundary of that point's score interval while preserving all validation decisions at six-decimal precision. The backpack smoke pair checks both conditions after the cutoff is selected.
 
 The images in `evaluation/ranking-photos` were rendered in Blender 5.1 with `evaluation/render-ranking-photos.py`. Two images of the same item vary camera angle and background. Wave 7 evaluates retrieval on a held-out split and records pilot-quality limitations.
 
@@ -17,7 +19,7 @@ The live validation run froze the evidence cutoff at **0.988999** for `combined-
 | With images | 4/6 | 0.667 | 0/3 | 0.989405 |
 | Text only | 4/6 | 0.667 | 0/3 | 1.000000 |
 
-## Deploy to development
+## Historical Wave 5 deployment
 
 1. Pause the old matching Worker and drain in-flight completions before migrating. Apply the Jina and candidate migrations with `npm run db:migrate`. Job intent for open, visible revisions is backfilled for Jina. Old CLIP vectors and job provenance are retained.
 2. Deploy the updated Worker with the existing queue configuration and restricted database grants. Set `JINA_API_KEY`, `OPENAI_API_KEY`, `MATCHING_DATABASE_URL`, `MATCHING_BLOB_ORIGIN`, and `BLOB_READ_WRITE_TOKEN` as Worker secrets. The separate CLIP service is historical once this Worker takes over. Deploy the updated app with its existing Wave 2–3 settings.
