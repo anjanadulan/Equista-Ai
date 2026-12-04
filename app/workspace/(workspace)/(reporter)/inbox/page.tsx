@@ -1,5 +1,13 @@
 import Link from "next/link"
-import { BellIcon } from "@phosphor-icons/react/dist/ssr"
+import {
+  BellIcon,
+  ClipboardTextIcon,
+  HeartIcon,
+  MagnifyingGlassIcon,
+  PackageIcon,
+  ShieldCheckIcon,
+} from "@phosphor-icons/react/dist/ssr"
+import { CommunityPanels } from "@/components/workspace/private-community"
 import {
   Action,
   Feedback,
@@ -8,14 +16,11 @@ import {
   Status,
 } from "@/components/workspace/ui"
 import { requireViewer } from "@/lib/auth/viewer"
-import {
-  countUnreadMatchAlerts,
-  listMatchAlerts,
-} from "@/lib/matching/repository"
-import { positiveInteger } from "@/lib/reports/validation"
-import { CommunityPanels } from "@/components/workspace/private-community"
+import { thanksPresets } from "@/lib/community/model"
 import { getCommunityInbox } from "@/lib/community/repository"
-import { markMatchRead } from "./actions"
+import { countUnreadInbox, listInbox } from "@/lib/notifications/repository"
+import { positiveInteger } from "@/lib/reports/validation"
+import { markAllInboxRead, markInboxRead } from "./actions"
 
 const inbox = "/workspace/inbox"
 const alertDate = new Intl.DateTimeFormat("en-LK", {
@@ -23,6 +28,16 @@ const alertDate = new Intl.DateTimeFormat("en-LK", {
   timeStyle: "short",
   timeZone: "Asia/Colombo",
 })
+
+function inboxIcon(kind: string) {
+  if (kind === "match") return MagnifyingGlassIcon
+  if (kind === "return_thanks") return HeartIcon
+  if (kind.startsWith("claim_")) return ClipboardTextIcon
+  if (kind.startsWith("handover_")) return PackageIcon
+  if (kind === "report_hidden" || kind === "report_restored")
+    return ShieldCheckIcon
+  return BellIcon
+}
 
 export default async function Page({
   searchParams,
@@ -34,73 +49,107 @@ export default async function Page({
   }>
 }) {
   const { page: rawPage, unavailable, watch } = await searchParams
-  const page = typeof rawPage === "string" ? (positiveInteger(rawPage) ?? 1) : 1
+  const page = positiveInteger(rawPage) ?? 1
   const pageHref = (target: number) =>
     target === 1 ? inbox : inbox + "?page=" + target
-  const viewer = await requireViewer(pageHref(page), "Reporter")
-  const [{ alerts, hasMore }, unread, community] = await Promise.all([
-    listMatchAlerts(viewer.id, page),
-    countUnreadMatchAlerts(viewer.id),
-    page === 1 ? getCommunityInbox(viewer.id) : Promise.resolve(null),
+  const viewer = await requireViewer(pageHref(page))
+  const isReporter = viewer.role === "Reporter"
+  const [{ entries, hasMore }, unread, community] = await Promise.all([
+    listInbox(viewer.id, page),
+    countUnreadInbox(viewer.id, isReporter),
+    isReporter && page === 1
+      ? getCommunityInbox(viewer.id)
+      : Promise.resolve(null),
   ])
 
   return (
     <>
       <PageHeading
         title="Inbox"
-        action={<Status tone="pink">{unread + " unread match alerts"}</Status>}
+        action={
+          <div className="demo-form-actions">
+            <Status tone="pink">{unread + " unread alerts"}</Status>
+            {(entries.length > 0 || page > 1) && (
+              <form action={markAllInboxRead}>
+                <Action type="submit" variant="secondary">
+                  Mark all as read
+                </Action>
+              </form>
+            )}
+          </div>
+        }
       />
       {unavailable === "1" && (
         <p className="demo-form-error" role="status">
-          That suggestion is unavailable.
+          That inbox item is unavailable.
         </p>
       )}
-      {alerts.length ? (
+      {entries.length ? (
         <div className="demo-list">
-          {alerts.map((alert) => (
-            <Panel className="demo-row demo-inbox-row" key={alert.id}>
-              <span
-                className={
-                  "demo-row-icon tone-" + (alert.read ? "blue" : "pink")
-                }
+          {entries.map((entry) => {
+            const Icon = inboxIcon(entry.kind)
+            const at = new Date(entry.at)
+            return (
+              <Panel
+                className="demo-row demo-inbox-row"
+                key={entry.source + ":" + entry.id}
               >
-                <BellIcon size={21} weight="duotone" aria-hidden />
-              </span>
-              <div className="demo-row-text">
-                <strong>{alert.title}</strong>
-                <p>Possible match</p>
-                <small>
-                  <time dateTime={new Date(alert.at).toISOString()}>
-                    {alertDate.format(new Date(alert.at))}
-                  </time>
-                </small>
-              </div>
-              <Status>{alert.read ? "Read" : "Unread"}</Status>
-              <div className="demo-form-actions">
-                <form action={markMatchRead.bind(null, alert.id, true)}>
-                  <Action type="submit" variant="secondary">
-                    Open suggestion
-                  </Action>
-                </form>
-                {!alert.read && (
-                  <form action={markMatchRead.bind(null, alert.id, false)}>
-                    <Action type="submit" variant="plain">
-                      Mark as read
-                    </Action>
-                  </form>
-                )}
-              </div>
-            </Panel>
-          ))}
+                <span
+                  className={
+                    "demo-row-icon tone-" + (entry.read ? "blue" : "pink")
+                  }
+                >
+                  <Icon size={21} weight="duotone" aria-hidden />
+                </span>
+                <div className="demo-row-text">
+                  <strong>{entry.title}</strong>
+                  <p>
+                    {entry.preset ? thanksPresets[entry.preset] : entry.body}
+                  </p>
+                  <small>
+                    <time dateTime={at.toISOString()}>
+                      {alertDate.format(at)}
+                    </time>
+                  </small>
+                </div>
+                <Status>{entry.read ? "Read" : "Unread"}</Status>
+                <div className="demo-form-actions">
+                  {entry.href && (
+                    <form
+                      action={markInboxRead.bind(
+                        null,
+                        entry.source,
+                        entry.id,
+                        true
+                      )}
+                    >
+                      <Action type="submit" variant="secondary">
+                        {entry.source === "match" ? "Open suggestion" : "Open"}
+                      </Action>
+                    </form>
+                  )}
+                  {!entry.read && (
+                    <form
+                      action={markInboxRead.bind(
+                        null,
+                        entry.source,
+                        entry.id,
+                        false
+                      )}
+                    >
+                      <Action type="submit" variant="plain">
+                        Mark as read
+                      </Action>
+                    </form>
+                  )}
+                </div>
+              </Panel>
+            )
+          })}
         </div>
       ) : (
         <Feedback
-          title={page === 1 ? "No match alerts yet" : "No alerts on this page"}
-          detail={
-            page === 1
-              ? "New suggestions for your reports will appear here."
-              : undefined
-          }
+          title={page === 1 ? "Your inbox is empty" : "No items on this page"}
         />
       )}
       {(page > 1 || hasMore) && (
@@ -123,7 +172,9 @@ export default async function Page({
           )}
         </nav>
       )}
-      {community && <CommunityPanels data={community} notice={watch} />}
+      {community && (
+        <CommunityPanels data={{ ...community, thanks: [] }} notice={watch} />
+      )}
     </>
   )
 }

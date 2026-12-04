@@ -38,13 +38,15 @@ const explore = {
   icon: CompassIcon,
 }
 
+const inboxLink = { label: "Inbox", href: "/workspace/inbox", icon: BellIcon }
+
 const navigation = {
   Reporter: [
     dashboard,
     explore,
     { label: "My reports", href: "/workspace/reports", icon: StackIcon },
     { label: "My claims", href: "/workspace/claims", icon: IdentificationCardIcon },
-    { label: "Inbox", href: "/workspace/inbox", icon: BellIcon },
+    inboxLink,
     { label: "Rewards", href: "/workspace/rewards", icon: GiftIcon },
   ],
   Custodian: [
@@ -52,6 +54,7 @@ const navigation = {
     explore,
     { label: "Review queue", href: "/workspace/review", icon: ClipboardTextIcon },
     { label: "Moderation", href: "/workspace/moderation", icon: ShieldCheckIcon },
+    inboxLink,
   ],
   Administrator: [
     dashboard,
@@ -61,6 +64,7 @@ const navigation = {
     { label: "Campus zones", href: "/workspace/admin/zones", icon: MapPinIcon },
     { label: "Matching jobs", href: "/workspace/admin/matching", icon: StackIcon },
     { label: "Audit trail", href: "/workspace/admin/audit", icon: BookOpenIcon },
+    inboxLink,
   ],
 }
 
@@ -77,9 +81,15 @@ export function Brand() {
   )
 }
 
-function NavLinks({ role, close }: { role: Role; close?: () => void }) {
+function NavLinks({
+  links,
+  close,
+}: {
+  links: (typeof navigation)[Role]
+  close?: () => void
+}) {
   const pathname = usePathname()
-  return navigation[role].map(({ label, href, icon: Icon }) => {
+  return links.map(({ label, href, icon: Icon }) => {
     const active = pathname === href || pathname.startsWith(href + "/")
     return (
       <Link
@@ -100,14 +110,19 @@ export function WorkspaceShell({
   account,
   children,
   unread,
+  showInbox,
 }: {
   account: Pick<Account, "name" | "role">
   children: ReactNode
   unread: number
+  showInbox: boolean
 }) {
   const pathname = usePathname()
   const [mobileOpen, setMobileOpen] = useState(false)
-  const current = navigation[account.role].find(
+  const links = navigation[account.role].filter(
+    (link) => showInbox || link !== inboxLink
+  )
+  const current = links.find(
     ({ href }) => pathname === href || pathname.startsWith(href + "/")
   )
   const initials = account.name
@@ -124,7 +139,7 @@ export function WorkspaceShell({
       <aside className="demo-sidebar">
         <Brand />
         <nav aria-label="Workspace navigation">
-          <NavLinks role={account.role} />
+          <NavLinks links={links} />
         </nav>
         <div className="demo-sidebar-bottom">
           <div className="demo-sidebar-pip">
@@ -182,7 +197,7 @@ export function WorkspaceShell({
             >
               <MagnifyingGlassIcon size={20} aria-hidden />
             </Link>
-            {account.role === "Reporter" && (
+            {showInbox && (
               <Link
                 className="demo-icon-link"
                 href="/workspace/inbox"
@@ -190,7 +205,21 @@ export function WorkspaceShell({
                 aria-label={unread ? "Inbox, " + unread + " unread" : "Inbox"}
               >
                 <BellIcon size={20} aria-hidden />
-                {unread > 0 && <span aria-hidden className="demo-unread-dot" />}
+                {unread > 0 && (
+                  <span
+                    aria-hidden
+                    className="demo-status tone-pink"
+                    style={{
+                      position: "absolute",
+                      top: -5,
+                      right: -6,
+                      padding: "2px 4px",
+                      minHeight: 17,
+                    }}
+                  >
+                    {unread > 99 ? "99+" : unread}
+                  </span>
+                )}
               </Link>
             )}
             <span className="demo-avatar demo-topbar-avatar" aria-hidden>
@@ -204,7 +233,7 @@ export function WorkspaceShell({
             className="demo-mobile-nav"
             aria-label="Workspace navigation"
           >
-            <NavLinks role={account.role} close={() => setMobileOpen(false)} />
+            <NavLinks links={links} close={() => setMobileOpen(false)} />
             <SignOutButton />
           </nav>
         )}
