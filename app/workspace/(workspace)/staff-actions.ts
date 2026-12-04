@@ -5,10 +5,18 @@ import { readViewer } from "@/lib/auth/viewer"
 import { formText, invalidField, unavailable } from "@/lib/claims/model"
 import type { WorkflowResult } from "@/lib/claims/model"
 import { getDatabase } from "@/lib/db"
+import { consumeRateLimit } from "@/lib/rate-limit"
+import { rateLimitMessage } from "@/lib/rate-limit-policy"
 import { isReportId, positiveInteger } from "@/lib/reports/validation"
 
 function failed(): WorkflowResult {
   return { error: { message: "Couldn’t save the change. Try again." } }
+}
+
+async function staffLimit(actorId: string): Promise<WorkflowResult | null> {
+  const limit = await consumeRateLimit(actorId, "staff_decision")
+  if (limit.ok) return null
+  return { error: { message: rateLimitMessage(limit.retryAfterSeconds) } }
 }
 
 export async function moderateReport(
@@ -29,6 +37,8 @@ export async function moderateReport(
   const reason = formText(data, "reason")
   if (!reason || reason.length > 320 || reason.includes("\u0000"))
     return invalidField("reason", "Enter a reason up to 320 characters.")
+  const limited = await staffLimit(viewer.id)
+  if (limited) return limited
 
   try {
     const sql = getDatabase()
@@ -68,6 +78,8 @@ export async function assignStaffRole(
     return {
       error: { message: "Another administrator must change your role." },
     }
+  const limited = await staffLimit(viewer.id)
+  if (limited) return limited
 
   try {
     const sql = getDatabase()
@@ -109,6 +121,8 @@ export async function manageTaxonomy(
     (!name || name.length > 45 || name.includes("\u0000"))
   )
     return invalidField("name", "Enter a name up to 45 characters.")
+  const limited = await staffLimit(viewer.id)
+  if (limited) return limited
 
   try {
     const sql = getDatabase()

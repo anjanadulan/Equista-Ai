@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import { requireViewer } from "@/lib/auth/viewer"
 import { getDatabase } from "@/lib/db"
+import { consumeRateLimit } from "@/lib/rate-limit"
 import { isReportId } from "@/lib/reports/validation"
 import { isThanksPreset } from "./model"
 
@@ -14,6 +15,9 @@ export async function sendThanks(claim: string, form: FormData) {
   const preset = form.get("preset")
   if (!isReportId(claim) || !isThanksPreset(preset))
     redirect(route + "?thanks=unavailable")
+  // Rate-limited attempts reuse the existing "unavailable" notice: these actions redirect and have no message channel.
+  const limit = await consumeRateLimit(actor.id, "return_thanks")
+  if (!limit.ok) redirect(route + "?thanks=unavailable")
   const [row] =
     await getDatabase()`SELECT equista.send_return_thanks(${actor.id},${claim},${preset}) AS saved`
   if (!row.saved) redirect(route + "?thanks=unavailable")
@@ -49,6 +53,8 @@ export async function saveWatch(form: FormData) {
     (from !== null && from === to)
   )
     redirect(inbox + "?watch=invalid#campus-watch")
+  const limit = await consumeRateLimit(actor.id, "watch_save")
+  if (!limit.ok) redirect(inbox + "?watch=invalid#campus-watch")
   const [row] =
     await getDatabase()`SELECT equista.save_campus_watch(${actor.id},${category},${zone},${from},${to}) AS saved`
   if (!row.saved) redirect(inbox + "?watch=invalid#campus-watch")
@@ -59,6 +65,8 @@ export async function saveWatch(form: FormData) {
 }
 export async function stopWatch() {
   const actor = await requireViewer(inbox, "Reporter")
+  const limit = await consumeRateLimit(actor.id, "watch_save")
+  if (!limit.ok) redirect(inbox + "?watch=invalid#campus-watch")
   await getDatabase()`SELECT equista.save_campus_watch(${actor.id},NULL,NULL,NULL,NULL)`
   revalidatePath(inbox)
   redirect(inbox + "?watch=off#campus-watch")

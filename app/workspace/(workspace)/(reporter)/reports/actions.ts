@@ -5,6 +5,8 @@ import { revalidatePath } from "next/cache"
 import { readViewer } from "@/lib/auth/viewer"
 import { getDatabase } from "@/lib/db"
 import { JINA_EMBEDDING_VERSION } from "@/lib/matching/model"
+import { consumeRateLimit } from "@/lib/rate-limit"
+import { rateLimitMessage } from "@/lib/rate-limit-policy"
 import {
   cleanUnusedReportPhoto,
   photoSigningSecret,
@@ -92,9 +94,24 @@ export async function saveReport(data: FormData): Promise<ReportResult> {
     photoMatchingApproved,
     file,
   } = parsed.value
+  const limit = await consumeRateLimit(
+    viewer.id,
+    expectedRevision === null ? "report_create" : "report_update"
+  )
+  if (!limit.ok)
+    return {
+      ok: false,
+      error: { message: rateLimitMessage(limit.retryAfterSeconds) },
+    }
   let uploaded: Awaited<ReturnType<typeof uploadReportPhoto>> | undefined
 
   if (file) {
+    const photo = await consumeRateLimit(viewer.id, "photo_upload")
+    if (!photo.ok)
+      return {
+        ok: false,
+        error: { message: rateLimitMessage(photo.retryAfterSeconds) },
+      }
     if (expectedRevision !== null) {
       const current = await getOwnedReport(viewer.id, id)
       if (!current) return { ok: false, error: writeErrors.unavailable }
@@ -197,6 +214,12 @@ export async function changeReportStatus(
   ) {
     return { ok: false, error: writeErrors.unavailable }
   }
+  const limit = await consumeRateLimit(viewer.id, "report_update")
+  if (!limit.ok)
+    return {
+      ok: false,
+      error: { message: rateLimitMessage(limit.retryAfterSeconds) },
+    }
   try {
     const sql = getDatabase()
     const [row] = await sql`

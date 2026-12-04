@@ -13,6 +13,8 @@ import {
 } from "@/lib/claims/model"
 import type { WorkflowResult } from "@/lib/claims/model"
 import { getDatabase } from "@/lib/db"
+import { consumeRateLimit } from "@/lib/rate-limit"
+import { rateLimitMessage } from "@/lib/rate-limit-policy"
 import {
   isReportId,
   parseCampusTime,
@@ -76,6 +78,9 @@ export async function submitClaim(
       "Enter a private identifying detail up to 1,200 characters."
     )
 
+  const limit = await consumeRateLimit(viewer.id, "claim_submit")
+  if (!limit.ok) return conflict(rateLimitMessage(limit.retryAfterSeconds))
+
   let sealed
   try {
     sealed = sealEvidence(evidence, process.env.CLAIM_EVIDENCE_KEYS)
@@ -117,6 +122,8 @@ export async function withdrawClaim(
   const { viewer } = await readViewer()
   const id = data.get("id")
   if (viewer?.role !== "Reporter" || !isReportId(id)) return unavailable()
+  const limit = await consumeRateLimit(viewer.id, "claim_withdraw")
+  if (!limit.ok) return conflict(rateLimitMessage(limit.retryAfterSeconds))
   try {
     const sql = getDatabase()
     const [row] =
@@ -147,6 +154,8 @@ export async function decideClaim(
   const reason = formText(data, "reason")
   if (!reason || reason.length > CLAIM_TEXT_LIMIT || reason.includes("\u0000"))
     return invalidField("reason", "Enter a reason up to 1,200 characters.")
+  const limit = await consumeRateLimit(viewer.id, "staff_decision")
+  if (!limit.ok) return conflict(rateLimitMessage(limit.retryAfterSeconds))
 
   try {
     if (decision === "approve" && !(await readClaimEvidence(viewer.id, id)))
@@ -207,6 +216,9 @@ export async function recordHandover(
         ? "Enter a reason up to 1,200 characters."
         : "Use up to 1,200 characters."
     )
+
+  const limit = await consumeRateLimit(viewer.id, "staff_decision")
+  if (!limit.ok) return conflict(rateLimitMessage(limit.retryAfterSeconds))
 
   try {
     const sql = getDatabase()
