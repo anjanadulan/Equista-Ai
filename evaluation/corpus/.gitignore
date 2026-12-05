@@ -1,0 +1,4 @@
+# Real participant data, prepared photos and provider vectors must never be committed.
+private/
+prepared/
+*.vectors.json
