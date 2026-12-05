@@ -67,5 +67,6 @@ export function hasWorkspaceRole(
   actor: { role: Role } | null,
   required?: Role
 ) {
-  return actor !== null && (required === undefined || actor.role === required)
+  return actor !== null &&
+    (required === undefined || required === "Reporter" || actor.role === required)
 }

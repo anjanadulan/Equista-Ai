@@ -38,14 +38,12 @@ export function SearchScreen({
   filters,
   categories,
   zones,
-  canReport,
 }: {
   listings: SafeListing[]
   hasMore: boolean
   filters: ListingFilters
   categories: TaxonomyItem[]
   zones: TaxonomyItem[]
-  canReport: boolean
 }) {
   const isFiltered = Boolean(
     filters.q || filters.kind || filters.category || filters.zone
@@ -56,11 +54,9 @@ export function SearchScreen({
         title="Explore items"
         detail="Browse lost and found reports across campus."
         action={
-          canReport && (
-            <ActionLink href="/workspace/reports/new">
-              <PlusIcon size={17} aria-hidden /> Report an item
-            </ActionLink>
-          )
+          <ActionLink href="/workspace/reports/new">
+            <PlusIcon size={17} aria-hidden /> Report an item
+          </ActionLink>
         }
       />
       <Panel>

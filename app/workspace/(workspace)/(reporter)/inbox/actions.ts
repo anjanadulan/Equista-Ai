@@ -16,7 +16,7 @@ const inbox = "/workspace/inbox"
 export async function markInboxRead(source: string, id: string, open: boolean) {
   const viewer = await requireViewer(inbox)
   let href: string | null
-  if (source === "match" && viewer.role === "Reporter") {
+  if (source === "match") {
     const match = await readMatchAlert(viewer.id, id)
     if (!match) redirect(inbox + "?unavailable=1")
     href = reportMatchHref(match.reportId, match.candidateId)

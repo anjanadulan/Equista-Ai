@@ -37,24 +37,17 @@ export async function listInbox(actor: string, page: number) {
 }
 
 export const countUnreadInbox = cache(
-  async (actor: string, includeMatches: boolean) => {
+  async (actor: string) => {
     const [notifications, matches] = await Promise.all([
       getDatabase()`
       SELECT count(*)::integer AS unread FROM equista.notifications
       WHERE recipient_id = ${actor} AND read_at IS NULL
     `,
-      includeMatches ? countUnreadMatchAlerts(actor) : Promise.resolve(0),
+      countUnreadMatchAlerts(actor),
     ])
     return Number(notifications[0].unread) + matches
   }
 )
-
-export async function hasNotifications(actor: string) {
-  const [row] = await getDatabase()`
-    SELECT EXISTS (SELECT 1 FROM equista.notifications WHERE recipient_id = ${actor}) AS present
-  `
-  return row.present === true
-}
 
 export async function readInboxEntry(
   actor: string,

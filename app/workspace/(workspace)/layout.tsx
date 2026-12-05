@@ -1,10 +1,7 @@
 import type { ReactNode } from "react"
 import { WorkspaceShell } from "@/components/workspace/shell"
 import { readViewer } from "@/lib/auth/viewer"
-import {
-  countUnreadInbox,
-  hasNotifications,
-} from "@/lib/notifications/repository"
+import { countUnreadInbox } from "@/lib/notifications/repository"
 
 export default async function WorkspaceLayout({
   children,
@@ -15,15 +12,11 @@ export default async function WorkspaceLayout({
   if (!viewer) return children
 
   const { id, name, role } = viewer
-  const [unread, showInbox] = await Promise.all([
-    countUnreadInbox(id, role === "Reporter"),
-    role === "Administrator" ? hasNotifications(id) : true,
-  ])
+  const unread = await countUnreadInbox(id)
   return (
     <WorkspaceShell
       account={{ name, role }}
       unread={unread}
-      showInbox={showInbox}
     >
       {children}
     </WorkspaceShell>

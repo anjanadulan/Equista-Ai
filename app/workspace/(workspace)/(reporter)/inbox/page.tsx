@@ -53,11 +53,10 @@ export default async function Page({
   const pageHref = (target: number) =>
     target === 1 ? inbox : inbox + "?page=" + target
   const viewer = await requireViewer(pageHref(page))
-  const isReporter = viewer.role === "Reporter"
   const [{ entries, hasMore }, unread, community] = await Promise.all([
     listInbox(viewer.id, page),
-    countUnreadInbox(viewer.id, isReporter),
-    isReporter && page === 1
+    countUnreadInbox(viewer.id),
+    page === 1
       ? getCommunityInbox(viewer.id)
       : Promise.resolve(null),
   ])

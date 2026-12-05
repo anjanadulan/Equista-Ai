@@ -4,11 +4,15 @@
 
 The pilot covers one campus. Self-registration accepts verified mailboxes at `student.nibm.lk` and `nibm.lk`. Allowed domains match exactly. All self-registered accounts start as Reporters, regardless of their email domain. Staff privileges require an explicit app role assignment.
 
-| Role | Workspace access | Ownership evidence |
-| --- | --- | --- |
-| Reporter | Own reports and claims, safe search, matches, and inbox | Own claim evidence |
-| Custodian | Safe search, campus review, handover, and moderation | Evidence for the campus review queue |
-| Administrator | Safe search, staff roles, categories, zones, and audit | Audit metadata |
+Every eligible account can manage its own reports and claims, read its own claim evidence, and use search, matches, Inbox, and rewards. Staff roles add the capabilities listed below.
+
+| Assigned role | Additional workspace access |
+| --- | --- |
+| Reporter | Personal workspace |
+| Custodian | Campus review, claim evidence for review, handover, and moderation |
+| Administrator | Staff roles, categories, zones, matching jobs, and audit metadata |
+
+A custodian needs another custodian to decide or hand over a claim when they are the claimant or own either linked report. Custodians also need another custodian to hide or restore their own reports. Reward review requires independent staff, and finders cannot earn credit for handovers they record.
 
 Neon Auth owns credentials and sessions. The application uses the verified Neon UUID to find the active database profile. Server pages and actions check eligibility and role on access. Wave 3 connects reporter-owned reports and safe search to PostgreSQL. Claim, matching, and staff previews use in-memory samples until their live workflows are implemented.
 

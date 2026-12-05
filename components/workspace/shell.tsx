@@ -40,31 +40,28 @@ const explore = {
 
 const inboxLink = { label: "Inbox", href: "/workspace/inbox", icon: BellIcon }
 
+const personalLinks = [
+  explore,
+  { label: "My reports", href: "/workspace/reports", icon: StackIcon },
+  { label: "My claims", href: "/workspace/claims", icon: IdentificationCardIcon },
+  inboxLink,
+  { label: "Rewards", href: "/workspace/rewards", icon: GiftIcon },
+]
+
 const navigation = {
-  Reporter: [
-    dashboard,
-    explore,
-    { label: "My reports", href: "/workspace/reports", icon: StackIcon },
-    { label: "My claims", href: "/workspace/claims", icon: IdentificationCardIcon },
-    inboxLink,
-    { label: "Rewards", href: "/workspace/rewards", icon: GiftIcon },
-  ],
+  Reporter: [dashboard],
   Custodian: [
     dashboard,
-    explore,
     { label: "Review queue", href: "/workspace/review", icon: ClipboardTextIcon },
     { label: "Moderation", href: "/workspace/moderation", icon: ShieldCheckIcon },
-    inboxLink,
   ],
   Administrator: [
     dashboard,
-    explore,
     { label: "Staff roles", href: "/workspace/admin/staff", icon: UserListIcon },
     { label: "Categories", href: "/workspace/admin/categories", icon: TagIcon },
     { label: "Campus zones", href: "/workspace/admin/zones", icon: MapPinIcon },
     { label: "Matching jobs", href: "/workspace/admin/matching", icon: StackIcon },
     { label: "Audit trail", href: "/workspace/admin/audit", icon: BookOpenIcon },
-    inboxLink,
   ],
 }
 
@@ -85,7 +82,7 @@ function NavLinks({
   links,
   close,
 }: {
-  links: (typeof navigation)[Role]
+  links: typeof personalLinks
   close?: () => void
 }) {
   const pathname = usePathname()
@@ -110,19 +107,15 @@ export function WorkspaceShell({
   account,
   children,
   unread,
-  showInbox,
 }: {
   account: Pick<Account, "name" | "role">
   children: ReactNode
   unread: number
-  showInbox: boolean
 }) {
   const pathname = usePathname()
   const [mobileOpen, setMobileOpen] = useState(false)
-  const links = navigation[account.role].filter(
-    (link) => showInbox || link !== inboxLink
-  )
-  const current = links.find(
+  const links = navigation[account.role]
+  const current = [...links, ...personalLinks].find(
     ({ href }) => pathname === href || pathname.startsWith(href + "/")
   )
   const initials = account.name
@@ -140,6 +133,10 @@ export function WorkspaceShell({
         <Brand />
         <nav aria-label="Workspace navigation">
           <NavLinks links={links} />
+          {account.role !== "Reporter" && (
+            <span className="demo-nav-section">My items</span>
+          )}
+          <NavLinks links={personalLinks} />
         </nav>
         <div className="demo-sidebar-bottom">
           <div className="demo-sidebar-pip">
@@ -197,31 +194,29 @@ export function WorkspaceShell({
             >
               <MagnifyingGlassIcon size={20} aria-hidden />
             </Link>
-            {showInbox && (
-              <Link
-                className="demo-icon-link"
-                href="/workspace/inbox"
-                prefetch={false}
-                aria-label={unread ? "Inbox, " + unread + " unread" : "Inbox"}
-              >
-                <BellIcon size={20} aria-hidden />
-                {unread > 0 && (
-                  <span
-                    aria-hidden
-                    className="demo-status tone-pink"
-                    style={{
-                      position: "absolute",
-                      top: -5,
-                      right: -6,
-                      padding: "2px 4px",
-                      minHeight: 17,
-                    }}
-                  >
-                    {unread > 99 ? "99+" : unread}
-                  </span>
-                )}
-              </Link>
-            )}
+            <Link
+              className="demo-icon-link"
+              href="/workspace/inbox"
+              prefetch={false}
+              aria-label={unread ? "Inbox, " + unread + " unread" : "Inbox"}
+            >
+              <BellIcon size={20} aria-hidden />
+              {unread > 0 && (
+                <span
+                  aria-hidden
+                  className="demo-status tone-pink"
+                  style={{
+                    position: "absolute",
+                    top: -5,
+                    right: -6,
+                    padding: "2px 4px",
+                    minHeight: 17,
+                  }}
+                >
+                  {unread > 99 ? "99+" : unread}
+                </span>
+              )}
+            </Link>
             <span className="demo-avatar demo-topbar-avatar" aria-hidden>
               {initials}
             </span>
@@ -234,6 +229,10 @@ export function WorkspaceShell({
             aria-label="Workspace navigation"
           >
             <NavLinks links={links} close={() => setMobileOpen(false)} />
+            {account.role !== "Reporter" && (
+              <span className="demo-nav-section">My items</span>
+            )}
+            <NavLinks links={personalLinks} close={() => setMobileOpen(false)} />
             <SignOutButton />
           </nav>
         )}

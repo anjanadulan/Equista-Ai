@@ -51,7 +51,7 @@ export async function submitClaim(
   data: FormData
 ): Promise<WorkflowResult> {
   const { viewer } = await readViewer()
-  if (viewer?.role !== "Reporter") return unavailable()
+  if (!viewer) return unavailable()
   const id = data.get("id")
   const found = data.get("foundId")
   const lost = formText(data, "lostId") || null
@@ -121,7 +121,7 @@ export async function withdrawClaim(
 ): Promise<WorkflowResult> {
   const { viewer } = await readViewer()
   const id = data.get("id")
-  if (viewer?.role !== "Reporter" || !isReportId(id)) return unavailable()
+  if (!viewer || !isReportId(id)) return unavailable()
   const limit = await consumeRateLimit(viewer.id, "claim_withdraw")
   if (!limit.ok) return conflict(rateLimitMessage(limit.retryAfterSeconds))
   try {

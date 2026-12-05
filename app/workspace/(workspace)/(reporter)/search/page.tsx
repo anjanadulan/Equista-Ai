@@ -18,7 +18,7 @@ export default async function Page({
     }
     if (filters.page > 1) query.set("page", String(filters.page))
   }
-  const viewer = await requireViewer(
+  await requireViewer(
     "/workspace/search" + (query.size ? "?" + query : "")
   )
   const [taxonomy, results] = await Promise.all([
@@ -32,7 +32,6 @@ export default async function Page({
       {...taxonomy}
       {...results}
       filters={filters}
-      canReport={viewer.role === "Reporter"}
     />
   )
 }

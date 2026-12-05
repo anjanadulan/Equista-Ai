@@ -43,12 +43,18 @@ test("return links preserve valid internal paths and reject redirects and auth l
     assert.equal(workspaceReturnTo(next), "/workspace/dashboard")
 })
 
-test("workspace roles are exclusive", () => {
+test("reporter access is shared and staff permissions require the assigned role", () => {
   const claimant = { role: "Reporter" }
   const custodian = { role: "Custodian" }
   const admin = { role: "Administrator" }
+  for (const actor of [claimant, custodian, admin]) {
+    assert.equal(hasWorkspaceRole(actor, "Reporter"), true)
+  }
   assert.equal(hasWorkspaceRole(null, "Reporter"), false)
   assert.equal(hasWorkspaceRole(claimant, "Custodian"), false)
   assert.equal(hasWorkspaceRole(custodian, "Custodian"), true)
   assert.equal(hasWorkspaceRole(admin, "Custodian"), false)
+  assert.equal(hasWorkspaceRole(claimant, "Administrator"), false)
+  assert.equal(hasWorkspaceRole(custodian, "Administrator"), false)
+  assert.equal(hasWorkspaceRole(admin, "Administrator"), true)
 })

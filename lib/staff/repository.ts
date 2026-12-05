@@ -12,6 +12,7 @@ export type ModerationRecord = SafeListing & {
   status: ReportStatus
   hidden: boolean
   visibilityRevision: number
+  canModerate: boolean
   reason: string | null
 }
 
@@ -36,6 +37,7 @@ export async function listModeration(
   const rows = await sql`
     SELECT report.id, report.kind, report.status, report.hidden, report.moderation_reason AS reason,
       report.visibility_revision AS "visibilityRevision",
+      (report.owner_id <> ${actorId}) AS "canModerate",
       rev.title, rev.safe_summary AS summary, category.id AS "categoryId", category.name AS "categoryName",
       zone.id AS "zoneId", zone.name AS "zoneName",
       (rev.event_at AT TIME ZONE 'Asia/Colombo')::date::text AS "eventDate"

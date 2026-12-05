@@ -10,6 +10,7 @@ import type { ClaimDetail, ClaimSummary } from "@/lib/claims/model"
 import type { ClaimStatus } from "@/lib/workspace/model"
 import { ClaimDecisionForm, WithdrawClaimForm } from "./claim-forms"
 import {
+  Action,
   ActionLink,
   Feedback,
   ItemDetails,
@@ -46,7 +47,14 @@ export function ClaimRow({
           {dateText(claim.at, false, "Asia/Colombo")}
         </small>
       </span>
-      <Status>{claim.status}</Status>
+      <span className="demo-tags">
+        <Status>{claim.status}</Status>
+        {staff &&
+          claim.reviewConflict &&
+          (claim.status === "Pending" || claim.status === "Approved") && (
+            <Status>Needs another custodian</Status>
+          )}
+      </span>
     </Link>
   )
 }
@@ -213,6 +221,19 @@ export function ClaimScreen({
               <p className="demo-private-text">{claim.reason}</p>
             </div>
           )}
+          {staff && claim.reviewConflict && (pending || approved) && (
+            <>
+              <p className="demo-helper">Needs another custodian</p>
+              <div className="demo-form-actions">
+                <Action disabled>
+                  {pending ? "Approve claim" : "Record handover"}
+                </Action>
+                <Action variant="danger" disabled>
+                  {pending ? "Reject claim" : "Revoke and reject"}
+                </Action>
+              </div>
+            </>
+          )}
           {pending && (
             <p className="demo-helper">
               A custodian verifies the claim before releasing the item.
@@ -243,7 +264,7 @@ export function ClaimScreen({
             </ul>
           )}
           {staff &&
-            claim.canReview &&
+            !claim.reviewConflict &&
             approved &&
             (claim.foundStatus === "Open" && !claim.foundHidden ? (
               <ActionLink href={"/workspace/review/" + claim.id + "/handover"}>
@@ -257,7 +278,7 @@ export function ClaimScreen({
           {!staff && pending && <WithdrawClaimForm id={claim.id} />}
         </Panel>
       </div>
-      {staff && claim.canReview && (pending || approved) && (
+      {staff && !claim.reviewConflict && (pending || approved) && (
         <ClaimDecisionForm
           key={claim.status}
           id={claim.id}

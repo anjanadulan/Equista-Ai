@@ -16,13 +16,10 @@ export default async function Page({
   if (!listing) notFound()
 
   const source = { foundId: id, sourceId: null, candidateId: null }
-  const [owned, canClaim] =
-    viewer.role === "Reporter"
-      ? await Promise.all([
-          ownsReport(viewer.id, id),
-          listing.kind === "Found" && canStartClaim(viewer.id, source),
-        ])
-      : [false, false]
+  const [owned, canClaim] = await Promise.all([
+    ownsReport(viewer.id, id),
+    listing.kind === "Found" && canStartClaim(viewer.id, source),
+  ])
   return (
     <ListingScreen
       listing={listing}

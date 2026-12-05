@@ -75,7 +75,7 @@ function isConfirmedRollback(error: unknown) {
 
 export async function saveReport(data: FormData): Promise<ReportResult> {
   const { viewer } = await readViewer()
-  if (viewer?.role !== "Reporter")
+  if (!viewer)
     return { ok: false, error: writeErrors.unavailable }
 
   const parsed = parseReportInput(data)
@@ -207,7 +207,7 @@ export async function changeReportStatus(
   const { viewer } = await readViewer()
   const expected = positiveInteger(revision)
   if (
-    viewer?.role !== "Reporter" ||
+    !viewer ||
     !isReportId(id) ||
     !expected ||
     (status !== "Closed" && status !== "Cancelled")

@@ -63,7 +63,9 @@ test("private community messages and watches never bypass the claim or public li
     "watch opt-in starts now; overlaps coalesce and only current public listings appear",
     async () => {
       assert.deepEqual(await alerts(other), [])
-      assert.equal(await watch(staff, category, zone), false)
+      assert.equal(await watch(randomUUID(), category, zone), false)
+      assert.equal(await watch(staff, category, zone), true)
+      assert.deepEqual(await alerts(staff), [])
       assert.equal(await watch(other, randomUUID(), zone), false)
       assert.equal(await watch(other, category, zone), true)
       assert.deepEqual(await alerts(other), [])

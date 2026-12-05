@@ -19,7 +19,7 @@ import {
   TaxonomyItemForms,
   TaxonomyNameForm,
 } from "./staff-forms"
-import { Feedback, ItemArt, PageHeading, Panel, Status } from "./ui"
+import { Action, Feedback, ItemArt, PageHeading, Panel, Status } from "./ui"
 import { WorkflowFilters, WorkflowPagination } from "./workflow-list"
 
 export function ModerationScreen({
@@ -73,12 +73,21 @@ export function ModerationScreen({
               {report.reason && (
                 <p className="demo-moderation-reason">{report.reason}</p>
               )}
-              <ModerationForm
-                key={report.visibilityRevision}
-                id={report.id}
-                hidden={report.hidden}
-                revision={report.visibilityRevision}
-              />
+              {report.canModerate ? (
+                <ModerationForm
+                  key={report.visibilityRevision}
+                  id={report.id}
+                  hidden={report.hidden}
+                  revision={report.visibilityRevision}
+                />
+              ) : (
+                <div className="demo-form-actions">
+                  <Action variant={report.hidden ? "secondary" : "danger"} disabled>
+                    {report.hidden ? "Restore listing" : "Hide listing"}
+                  </Action>
+                  <p className="demo-helper">Needs another custodian</p>
+                </div>
+              )}
             </Panel>
           ))}
         </div>

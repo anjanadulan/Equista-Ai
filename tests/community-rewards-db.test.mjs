@@ -76,12 +76,21 @@ test("verified-return recognition: transaction, identity, review, privacy and lo
         "SELECT equista.decide_claim($1,$2,'approve','Verified',1,NULL,false)",
         [approver, claim]
       ),
-      "saved"
+      approver === finder ? "unavailable" : "saved"
     )
-    if (approver === finder)
+    if (approver === finder) {
+      // Exercise the reward trigger against a pre-0015 approval by the finder.
+      await db.transaction(async (tx) => {
+        await tx.query("SELECT set_config('equista.actor_id',$1,true)", [finder])
+        await tx.query(
+          "UPDATE equista.claims SET status='Approved', decision_reason='Verified' WHERE id=$1",
+          [claim]
+        )
+      })
       await query("UPDATE equista.profiles SET role='Reporter' WHERE id=$1", [
         finder,
       ])
+    }
     return claim
   }
   const complete = (
@@ -112,9 +121,9 @@ test("verified-return recognition: transaction, identity, review, privacy and lo
   assert.deepEqual(initial.history, [])
   assert.equal(initial.optedIn, false)
   assert.equal(initial.alias, null)
-  assert.deepEqual(await impact(admin), { enabled: false })
+  assert.equal((await impact(admin)).points, 0)
   assert.deepEqual(await impact(randomUUID()), { enabled: false })
-  assert.equal(await participate(staff, true), false)
+  assert.equal(await participate(staff, true), true)
 
   const claim = await makeClaim(finders[0]),
     key = randomUUID()
@@ -158,7 +167,7 @@ test("verified-return recognition: transaction, identity, review, privacy and lo
   ])
   assert.equal(
     await complete(selfClaim, randomUUID(), null, selfRecorder),
-    "saved"
+    "unavailable"
   )
   assert.equal(
     await latest(),

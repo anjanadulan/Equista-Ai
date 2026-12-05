@@ -91,6 +91,7 @@ export function StaffDashboard({ data }: { data: DashboardData }) {
     <>
       <PageHeading
         title={"Good to see you, " + data.name.split(" ")[0] + "."}
+        action={<ActionLink href="/workspace/reports">My reports</ActionLink>}
         detail={
           custodian
             ? "Review ownership claims and help belongings get back to their owners."
