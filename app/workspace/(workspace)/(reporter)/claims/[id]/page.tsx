@@ -33,7 +33,7 @@ export default async function Page({
     <>
       <ClaimScreen claim={claim} submitted={submitted === "1"} />
       {thanks === "unavailable" && (
-        <p className="demo-form-error" role="alert">
+        <p className="eq-form-error" role="alert">
           That thank-you is unavailable.
         </p>
       )}

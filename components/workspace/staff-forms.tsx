@@ -40,7 +40,7 @@ export function ModerationForm({
       </Action>
       {open && (
         <ConfirmForm
-          className="demo-form demo-inline-form"
+          className="eq-form eq-inline-form"
           action={action}
           confirmation={{
             title: label + " this listing?",
@@ -84,7 +84,7 @@ export function StaffRoleForm({ account }: { account: StaffAccount }) {
   const id = "staff-role-" + account.id
   return (
     <ConfirmForm
-      className="demo-management-form"
+      className="eq-management-form"
       action={action}
       confirmation={{
         title: "Change this campus role?",
@@ -100,7 +100,7 @@ export function StaffRoleForm({ account }: { account: StaffAccount }) {
     >
       <input type="hidden" name="target" value={account.id} />
       <input type="hidden" name="revision" value={account.roleRevision} />
-      <label htmlFor={id} className="demo-sr-only">
+      <label htmlFor={id} className="eq-sr-only">
         Role for {account.name}
       </label>
       <ChoiceField
@@ -149,7 +149,7 @@ export function TaxonomyNameForm({
   const fieldId = "taxonomy-" + id
   const error = result.error?.fields?.name
   return (
-    <form className="demo-form demo-inline-form" action={action}>
+    <form className="eq-form eq-inline-form" action={action}>
       <input type="hidden" name="kind" value={taxonomy} />
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="command" value={item ? "rename" : "create"} />
@@ -206,7 +206,7 @@ export function TaxonomyItemForms({
     )
   }
   return (
-    <div className="demo-tags">
+    <div className="eq-tags">
       <Action variant="secondary" onClick={() => setRenaming(true)}>
         Rename
       </Action>

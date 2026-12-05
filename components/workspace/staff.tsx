@@ -50,14 +50,14 @@ export function ModerationScreen({
         ]}
       />
       {reports.length ? (
-        <div className="demo-list">
+        <div className="eq-list">
           {reports.map((report) => (
-            <Panel key={report.id} className="demo-moderation-card">
-              <div className="demo-row">
-                <span className="demo-mini-art">
+            <Panel key={report.id} className="eq-moderation-card">
+              <div className="eq-row">
+                <span className="eq-mini-art">
                   <ItemArt listing={report} />
                 </span>
-                <div className="demo-row-text">
+                <div className="eq-row-text">
                   <h2>{report.title}</h2>
                   <p>{report.summary}</p>
                   <small>
@@ -65,13 +65,13 @@ export function ModerationScreen({
                     {report.eventDate}
                   </small>
                 </div>
-                <div className="demo-tags">
+                <div className="eq-tags">
                   <Status>{report.status}</Status>
                   <Status>{report.hidden ? "Hidden" : "Visible"}</Status>
                 </div>
               </div>
               {report.reason && (
-                <p className="demo-moderation-reason">{report.reason}</p>
+                <p className="eq-moderation-reason">{report.reason}</p>
               )}
               {report.canModerate ? (
                 <ModerationForm
@@ -81,11 +81,11 @@ export function ModerationScreen({
                   revision={report.visibilityRevision}
                 />
               ) : (
-                <div className="demo-form-actions">
+                <div className="eq-form-actions">
                   <Action variant={report.hidden ? "secondary" : "danger"} disabled>
                     {report.hidden ? "Restore listing" : "Hide listing"}
                   </Action>
-                  <p className="demo-helper">Needs another custodian</p>
+                  <p className="eq-helper">Needs another custodian</p>
                 </div>
               )}
             </Panel>
@@ -122,13 +122,13 @@ export function StaffScreen({
         detail="Assign verified campus accounts to review claims or manage the workspace."
       />
       {accounts.length ? (
-        <div className="demo-list">
+        <div className="eq-list">
           {accounts.map((account) => (
-            <Panel key={account.id} className="demo-management-card">
-              <div className="demo-row">
+            <Panel key={account.id} className="eq-management-card">
+              <div className="eq-row">
                 <span
                   className={
-                    "demo-row-icon tone-" +
+                    "eq-row-icon tone-" +
                     (account.role === "Administrator"
                       ? "blue"
                       : account.role === "Custodian"
@@ -138,13 +138,13 @@ export function StaffScreen({
                 >
                   <UserCircleIcon size={24} weight="duotone" aria-hidden />
                 </span>
-                <span className="demo-row-text">
+                <span className="eq-row-text">
                   <strong>{account.name}</strong>
                   <small>{account.email}</small>
                 </span>
                 <Status>{account.role}</Status>
                 {account.id === currentId ? (
-                  <span className="demo-helper">Current account</span>
+                  <span className="eq-helper">Current account</span>
                 ) : (
                   <StaffRoleForm key={account.roleRevision} account={account} />
                 )}
@@ -185,7 +185,7 @@ export function TaxonomyScreen({
         title={title}
         detail="Manage the options reporters can select. Retired options stay on existing reports."
       />
-      <Panel className="demo-form-panel tone-blue">
+      <Panel className="eq-form-panel tone-blue">
         <h2>
           <PlusIcon size={20} weight="bold" aria-hidden />{" "}
           {category ? "Add a category" : "Add a campus zone"}
@@ -193,23 +193,23 @@ export function TaxonomyScreen({
         <TaxonomyNameForm taxonomy={taxonomy} id={newId} />
       </Panel>
       <section>
-        <div className="demo-section-title">
+        <div className="eq-section-title">
           <h2>{title} directory</h2>
           <Status tone="blue">{items.length + " total"}</Status>
         </div>
         {items.length ? (
-          <div className="demo-list">
+          <div className="eq-list">
             {items.map((item) => (
-              <Panel key={item.id} className="demo-management-card">
-                <div className="demo-row">
+              <Panel key={item.id} className="eq-management-card">
+                <div className="eq-row">
                   <span
                     className={
-                      "demo-row-icon tone-" + (category ? "pink" : "green")
+                      "eq-row-icon tone-" + (category ? "pink" : "green")
                     }
                   >
                     <Icon size={22} weight="duotone" aria-hidden />
                   </span>
-                  <span className="demo-row-text">
+                  <span className="eq-row-text">
                     <strong>{item.name}</strong>
                   </span>
                   <Status>{item.active ? "Active" : "Retired"}</Status>
@@ -283,14 +283,14 @@ export function AuditScreen({
         detail="Review changes to campus settings, reports, claims, and handovers."
       />
       {events.length ? (
-        <div className="demo-list">
+        <div className="eq-list">
           {events.map((event) => (
-            <Panel key={event.id} className="demo-management-card">
-              <div className="demo-row">
-                <span className="demo-row-icon tone-blue">
+            <Panel key={event.id} className="eq-management-card">
+              <div className="eq-row">
+                <span className="eq-row-icon tone-blue">
                   <BookOpenIcon size={21} aria-hidden />
                 </span>
-                <span className="demo-row-text">
+                <span className="eq-row-text">
                   <strong>{auditAction(event.action)}</strong>
                   <small>
                     {event.actor ?? "System"} ·{" "}
@@ -300,7 +300,7 @@ export function AuditScreen({
                   </small>
                 </span>
               </div>
-              <dl className="demo-facts demo-audit-facts">
+              <dl className="eq-facts eq-audit-facts">
                 <div>
                   <dt>Record</dt>
                   <dd>

@@ -18,19 +18,19 @@ export function ReportMatches({
 }) {
   return (
     <section aria-labelledby="report-matches">
-      <div className="demo-section-title">
+      <div className="eq-section-title">
         <h2 id="report-matches">Possible matches</h2>
       </div>
       {matches.length ? (
-        <ol className="demo-list">
+        <ol className="eq-list">
           {matches.map((match) => (
             <li key={match.id}>
               <Link
-                className="demo-row demo-row-link"
+                className="eq-row eq-row-link"
                 href={reportMatchHref(reportId, match.id)}
                 prefetch={false}
               >
-                <div className="demo-row-text">
+                <div className="eq-row-text">
                   <strong>{match.listing.title}</strong>
                   <p>{match.listing.zoneName}</p>
                   <small>

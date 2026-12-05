@@ -1,4 +1,4 @@
-.textControl::placeholder { color: var(--demo-muted); opacity: .85; }
+.textControl::placeholder { color: var(--eq-muted); opacity: .85; }
 .trigger[aria-invalid="true"], .textControl[aria-invalid="true"] { border-color: var(--destructive); }
 .trigger,
 .inputGroup {
@@ -13,10 +13,10 @@
   justify-content: space-between;
   gap: 0.5rem;
   padding: 9px 10px;
-  border: 1px solid var(--demo-line);
+  border: 1px solid var(--eq-line);
   border-radius: 10px;
-  color: var(--demo-ink);
-  background: var(--demo-paper);
+  color: var(--eq-ink);
+  background: var(--eq-paper);
   font: inherit;
   text-align: start;
 }
@@ -48,11 +48,11 @@
   overflow: auto;
   overscroll-behavior: contain;
   padding: 0.25rem;
-  border: 1px solid var(--demo-line);
+  border: 1px solid var(--eq-line);
   border-radius: var(--radius);
-  background: var(--demo-paper);
-  color: var(--demo-ink);
-  box-shadow: 0 8px 24px color-mix(in srgb, var(--demo-dark) 12%, transparent);
+  background: var(--eq-paper);
+  color: var(--eq-ink);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--eq-dark) 12%, transparent);
 }
 .option {
   display: flex;
@@ -66,27 +66,27 @@
   overflow-wrap: anywhere;
 }
 .option[data-highlighted] {
-  background: var(--demo-lime);
-  outline: 1px solid var(--demo-focus);
+  background: var(--eq-lime);
+  outline: 1px solid var(--eq-focus);
   outline-offset: -1px;
 }
 .empty:not(:empty) {
   padding: 0.65rem;
-  color: var(--demo-muted);
+  color: var(--eq-muted);
 }
 .backdrop {
   position: fixed;
   inset: 0;
   z-index: 65;
-  background: color-mix(in srgb, var(--demo-dark) 54%, transparent);
+  background: color-mix(in srgb, var(--eq-dark) 54%, transparent);
 }
 .dialog,
 .sheet {
   position: fixed;
   z-index: 66;
-  background: var(--demo-paper);
-  color: var(--demo-ink);
-  border: 1px solid var(--demo-line);
+  background: var(--eq-paper);
+  color: var(--eq-ink);
+  border: 1px solid var(--eq-line);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -105,7 +105,7 @@
 }
 .dialog .description {
   margin-block: 0.6rem 1.2rem;
-  color: var(--demo-muted);
+  color: var(--eq-muted);
 }
 .actions {
   display: flex;
@@ -126,10 +126,10 @@
   gap: 0.5rem;
 }
 .file::file-selector-button {
-  border: 1px solid var(--demo-line);
+  border: 1px solid var(--eq-line);
   border-radius: 0.5rem;
-  background: var(--demo-canvas);
-  color: var(--demo-ink);
+  background: var(--eq-canvas);
+  color: var(--eq-ink);
   font: inherit;
   font-weight: 650;
   margin-inline-end: 0.75rem;

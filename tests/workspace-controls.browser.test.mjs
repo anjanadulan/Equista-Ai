@@ -104,7 +104,7 @@ async function fixture(dir) {
     join(dir, "index.html"),
     '<!doctype html><html lang="en"><meta name="viewport" content="width=device-width"><title>Private synthetic fixture</title><style>' +
       css +
-      '</style><main class="demo-theme"></main><script src="fixture.js"></script></html>'
+      '</style><main class="eq-theme"></main><script src="fixture.js"></script></html>'
   )
 }
 

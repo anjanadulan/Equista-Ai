@@ -24,10 +24,10 @@ export function ReporterDashboard({
         title={"Good to see you, " + name.split(" ")[0] + "."}
         detail="Search campus reports and manage your lost and found items."
       />
-      <section className="demo-dashboard-top" aria-label="Workspace overview">
-        <div className="demo-hero tone-yellow">
-          <div className="demo-hero-content">
-            <div className="demo-hero-label">
+      <section className="eq-dashboard-top" aria-label="Workspace overview">
+        <div className="eq-hero tone-yellow">
+          <div className="eq-hero-content">
+            <div className="eq-hero-label">
               <CompassIcon weight="fill" size={18} aria-hidden /> Campus lost
               &amp; found
             </div>
@@ -37,32 +37,32 @@ export function ReporterDashboard({
               <PlusIcon size={17} aria-hidden /> Report an item
             </ActionLink>
           </div>
-          <div className="demo-hero-orbit" aria-hidden />
+          <div className="eq-hero-orbit" aria-hidden />
           <Mascot eager />
         </div>
-        <div className="demo-hero-aside tone-pink">
-          <span className="demo-tile-icon">
+        <div className="eq-hero-aside tone-pink">
+          <span className="eq-tile-icon">
             <StackIcon size={25} weight="duotone" aria-hidden />
           </span>
           <h2>My reports</h2>
-          <div className="demo-big-count">
+          <div className="eq-big-count">
             {openCount}
             <small>open</small>
           </div>
-          <Link className="demo-text-link" href="/workspace/reports">
+          <Link className="eq-text-link" href="/workspace/reports">
             View reports <ArrowRightIcon size={16} aria-hidden />
           </Link>
         </div>
       </section>
       <section>
-        <div className="demo-section-title">
+        <div className="eq-section-title">
           <h2>Recently found</h2>
-          <Link className="demo-text-link" href="/workspace/search?kind=Found">
+          <Link className="eq-text-link" href="/workspace/search?kind=Found">
             Explore all <ArrowRightIcon size={15} aria-hidden />
           </Link>
         </div>
         {gallery.length > 0 ? (
-          <div className="demo-gallery demo-gallery-dashboard">
+          <div className="eq-gallery eq-gallery-dashboard">
             {gallery.map((listing) => (
               <ItemCard
                 key={listing.id}

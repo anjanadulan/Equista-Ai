@@ -78,7 +78,7 @@ test("revoked Jina consent stops a private photo from leaving the Worker", async
   let allowed = true
   const outcome = await approvedImageEmbedding(
     {
-      blobOrigin: "https://demo.private.blob.vercel-storage.com",
+      blobOrigin: "https://equista-store.private.blob.vercel-storage.com",
       blobToken: "blob-test",
       jinaKey: "jina-test",
     },
@@ -100,7 +100,7 @@ test("approved photos reach Jina as bytes without Blob URLs or credentials", asy
   const calls = []
   const result = await approvedImageEmbedding(
     {
-      blobOrigin: "https://demo.private.blob.vercel-storage.com",
+      blobOrigin: "https://equista-store.private.blob.vercel-storage.com",
       blobToken: "blob-test",
       jinaKey: "jina-test",
     },
@@ -110,7 +110,7 @@ test("approved photos reach Jina as bytes without Blob URLs or credentials", asy
     async (url, init) => {
       const target = new URL(url)
       calls.push(target.hostname)
-      if (target.hostname === "demo.private.blob.vercel-storage.com")
+      if (target.hostname === "equista-store.private.blob.vercel-storage.com")
         return new Response(Uint8Array.of(1, 2, 3))
       assert.equal(init.headers.Authorization, "Bearer jina-test")
       assert.deepEqual(JSON.parse(init.body).input, [{ image: "AQID" }])
@@ -119,7 +119,7 @@ test("approved photos reach Jina as bytes without Blob URLs or credentials", asy
   )
   assert.deepEqual(result, vector)
   assert.deepEqual(calls, [
-    "demo.private.blob.vercel-storage.com",
+    "equista-store.private.blob.vercel-storage.com",
     "api.jina.ai",
   ])
 })

@@ -36,7 +36,7 @@ export function ParticipationForm({
     <form
       action={action}
       aria-label="Leaderboard participation"
-      className="demo-private"
+      className="eq-private"
     >
       <h3>{heading}</h3>
       <p id="board-privacy">
@@ -61,8 +61,8 @@ export function ParticipationForm({
         variant={leaving ? "outline" : "default"}
         size="lg"
         className={
-          "demo-action w-fit " +
-          (leaving ? "demo-action-secondary" : "demo-action-primary")
+          "eq-action w-fit " +
+          (leaving ? "eq-action-secondary" : "eq-action-primary")
         }
         aria-describedby="board-privacy"
         disabled={pending}
@@ -72,7 +72,7 @@ export function ParticipationForm({
       <span
         role="status"
         aria-live="polite"
-        className={result && !result.ok ? "demo-form-error" : undefined}
+        className={result && !result.ok ? "eq-form-error" : undefined}
       >
         {pending ? "" : result?.message}
       </span>

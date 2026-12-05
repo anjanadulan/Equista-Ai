@@ -13,7 +13,7 @@ export default async function Page() {
           ? "Your account role cannot open this page."
           : "Sign in with a verified campus email to continue."}
       </p>
-      <div className="demo-auth-links">
+      <div className="eq-auth-links">
         {status === "eligible" && (
           <ActionLink href="/workspace/dashboard">Back to dashboard</ActionLink>
         )}

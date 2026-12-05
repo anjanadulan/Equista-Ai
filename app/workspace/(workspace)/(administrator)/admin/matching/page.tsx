@@ -89,21 +89,21 @@ export default async function Page({
         detail="Review background processing and replay failed jobs."
       />
       {params.replay === "queued" && (
-        <p className="demo-form-success" role="status">
+        <p className="eq-form-success" role="status">
           Job queued for replay.
         </p>
       )}
       {params.replay === "unavailable" && (
-        <p className="demo-form-error" role="alert">
+        <p className="eq-form-error" role="alert">
           This job is no longer eligible for replay.
         </p>
       )}
       {params.replay === "error" && (
-        <p className="demo-form-error" role="alert">
+        <p className="eq-form-error" role="alert">
           Replay could not be confirmed. Check the job before retrying.
         </p>
       )}
-      <nav className="demo-form-actions" aria-label="Filter matching jobs">
+      <nav className="eq-form-actions" aria-label="Filter matching jobs">
         {matchingStates.map((value) => (
           <ActionLink
             key={value}
@@ -121,10 +121,10 @@ export default async function Page({
         />
       ) : (
         <Panel>
-          <ul className="demo-list">
+          <ul className="eq-list">
             {jobs.slice(0, pageSize).map((job) => (
-              <li className="demo-row" key={job.id}>
-                <div className="demo-row-text">
+              <li className="eq-row" key={job.id}>
+                <div className="eq-row-text">
                   <strong>Report {job.report_id}</strong>
                   <small>
                     Revision {job.revision} · {job.clip_version}
@@ -155,7 +155,7 @@ export default async function Page({
         </Panel>
       )}
       {(page > 1 || jobs.length > pageSize) && (
-        <nav className="demo-form-actions" aria-label="Matching job pages">
+        <nav className="eq-form-actions" aria-label="Matching job pages">
           {page > 1 && (
             <ActionLink href={href(page - 1)} variant="secondary">
               Previous

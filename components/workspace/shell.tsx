@@ -23,7 +23,7 @@ import {
 } from "@phosphor-icons/react"
 import { useState, type ReactNode } from "react"
 import { SignOutButton } from "@/components/auth/sign-out-button"
-import type { Account, Role } from "@/lib/workspace/model"
+import type { Account } from "@/lib/workspace/model"
 import { Action, Feedback, Mascot } from "./ui"
 
 const dashboard = {
@@ -67,12 +67,12 @@ const navigation = {
 
 export function Brand() {
   return (
-    <Link href="/workspace" className="demo-brand" aria-label="EquistaAI workspace">
-      <span className="demo-brand-mark">
+    <Link href="/workspace" className="eq-brand" aria-label="EquistaAI workspace">
+      <span className="eq-brand-mark">
         <SparkleIcon size={21} weight="fill" aria-hidden />
       </span>
       <span>
-        equista<span className="demo-brand-ai">ai</span>
+        equista<span className="eq-brand-ai">ai</span>
       </span>
     </Link>
   )
@@ -93,7 +93,7 @@ function NavLinks({
         key={href}
         href={href}
         onClick={close}
-        className="demo-nav-link"
+        className="eq-nav-link"
         aria-current={active ? "page" : undefined}
       >
         <Icon size={20} weight={active ? "fill" : "regular"} aria-hidden />
@@ -125,26 +125,26 @@ export function WorkspaceShell({
     .join("")
 
   return (
-    <div className="demo-workspace">
-      <a href="#demo-main" className="demo-skip">
+    <div className="eq-workspace">
+      <a href="#eq-main" className="eq-skip">
         Skip to content
       </a>
-      <aside className="demo-sidebar">
+      <aside className="eq-sidebar">
         <Brand />
         <nav aria-label="Workspace navigation">
           <NavLinks links={links} />
           {account.role !== "Reporter" && (
-            <span className="demo-nav-section">My items</span>
+            <span className="eq-nav-section">My items</span>
           )}
           <NavLinks links={personalLinks} />
         </nav>
-        <div className="demo-sidebar-bottom">
-          <div className="demo-sidebar-pip">
+        <div className="eq-sidebar-bottom">
+          <div className="eq-sidebar-pip">
             <Mascot />
             <span>Pip’s campus desk</span>
           </div>
-          <div className="demo-sidebar-profile">
-            <span className="demo-avatar" aria-hidden>
+          <div className="eq-sidebar-profile">
+            <span className="eq-avatar" aria-hidden>
               {initials}
             </span>
             <span>
@@ -154,21 +154,21 @@ export function WorkspaceShell({
           </div>
         </div>
       </aside>
-      <div className="demo-workspace-content">
-        <header className="demo-topbar">
-          <div className="demo-topbar-left">
-            <div className="demo-crumb">
+      <div className="eq-workspace-content">
+        <header className="eq-topbar">
+          <div className="eq-topbar-left">
+            <div className="eq-crumb">
               <SquaresFourIcon weight="duotone" size={20} aria-hidden />{" "}
               <span>Campus desk</span>
               <span aria-hidden>/</span>
               <strong>{current?.label ?? account.role}</strong>
             </div>
-            <div className="demo-mobile-top">
+            <div className="eq-mobile-top">
               <Action
                 variant="plain"
                 aria-label={mobileOpen ? "Close navigation" : "Open navigation"}
                 aria-expanded={mobileOpen}
-                aria-controls="demo-mobile-nav"
+                aria-controls="eq-mobile-nav"
                 onClick={() => setMobileOpen(!mobileOpen)}
               >
                 <ListIcon size={23} aria-hidden />
@@ -176,26 +176,26 @@ export function WorkspaceShell({
               <Brand />
             </div>
           </div>
-          <div className="demo-topbar-actions">
+          <div className="eq-topbar-actions">
             <Link
               href="/account"
-              className="demo-icon-link demo-account-link"
+              className="eq-icon-link eq-account-link"
               aria-label="My account"
             >
               <UserCircleIcon size={22} aria-hidden />
             </Link>
-            <div className="demo-desktop-sign-out">
+            <div className="eq-desktop-sign-out">
               <SignOutButton />
             </div>
             <Link
-              className="demo-icon-link"
+              className="eq-icon-link"
               href="/workspace/search"
               aria-label="Search items"
             >
               <MagnifyingGlassIcon size={20} aria-hidden />
             </Link>
             <Link
-              className="demo-icon-link"
+              className="eq-icon-link"
               href="/workspace/inbox"
               prefetch={false}
               aria-label={unread ? "Inbox, " + unread + " unread" : "Inbox"}
@@ -204,7 +204,7 @@ export function WorkspaceShell({
               {unread > 0 && (
                 <span
                   aria-hidden
-                  className="demo-status tone-pink"
+                  className="eq-status tone-pink"
                   style={{
                     position: "absolute",
                     top: -5,
@@ -217,26 +217,26 @@ export function WorkspaceShell({
                 </span>
               )}
             </Link>
-            <span className="demo-avatar demo-topbar-avatar" aria-hidden>
+            <span className="eq-avatar eq-topbar-avatar" aria-hidden>
               {initials}
             </span>
           </div>
         </header>
         {mobileOpen && (
           <nav
-            id="demo-mobile-nav"
-            className="demo-mobile-nav"
+            id="eq-mobile-nav"
+            className="eq-mobile-nav"
             aria-label="Workspace navigation"
           >
             <NavLinks links={links} close={() => setMobileOpen(false)} />
             {account.role !== "Reporter" && (
-              <span className="demo-nav-section">My items</span>
+              <span className="eq-nav-section">My items</span>
             )}
             <NavLinks links={personalLinks} close={() => setMobileOpen(false)} />
             <SignOutButton />
           </nav>
         )}
-        <main className="demo-main" id="demo-main" tabIndex={-1}>
+        <main className="eq-main" id="eq-main" tabIndex={-1}>
           {children}
         </main>
       </div>

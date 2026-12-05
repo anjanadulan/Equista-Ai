@@ -66,7 +66,7 @@ export default async function Page({
       <PageHeading
         title="Inbox"
         action={
-          <div className="demo-form-actions">
+          <div className="eq-form-actions">
             <Status tone="pink">{unread + " unread alerts"}</Status>
             {(entries.length > 0 || page > 1) && (
               <form action={markAllInboxRead}>
@@ -79,28 +79,28 @@ export default async function Page({
         }
       />
       {unavailable === "1" && (
-        <p className="demo-form-error" role="status">
+        <p className="eq-form-error" role="status">
           That inbox item is unavailable.
         </p>
       )}
       {entries.length ? (
-        <div className="demo-list">
+        <div className="eq-list">
           {entries.map((entry) => {
             const Icon = inboxIcon(entry.kind)
             const at = new Date(entry.at)
             return (
               <Panel
-                className="demo-row demo-inbox-row"
+                className="eq-row eq-inbox-row"
                 key={entry.source + ":" + entry.id}
               >
                 <span
                   className={
-                    "demo-row-icon tone-" + (entry.read ? "blue" : "pink")
+                    "eq-row-icon tone-" + (entry.read ? "blue" : "pink")
                   }
                 >
                   <Icon size={21} weight="duotone" aria-hidden />
                 </span>
-                <div className="demo-row-text">
+                <div className="eq-row-text">
                   <strong>{entry.title}</strong>
                   <p>
                     {entry.preset ? thanksPresets[entry.preset] : entry.body}
@@ -112,7 +112,7 @@ export default async function Page({
                   </small>
                 </div>
                 <Status>{entry.read ? "Read" : "Unread"}</Status>
-                <div className="demo-form-actions">
+                <div className="eq-form-actions">
                   {entry.href && (
                     <form
                       action={markInboxRead.bind(
@@ -152,10 +152,10 @@ export default async function Page({
         />
       )}
       {(page > 1 || hasMore) && (
-        <nav className="demo-form-actions" aria-label="Inbox pages">
+        <nav className="eq-form-actions" aria-label="Inbox pages">
           {page > 1 && (
             <Link
-              className="demo-action demo-action-secondary"
+              className="eq-action eq-action-secondary"
               href={pageHref(page - 1)}
             >
               Previous
@@ -163,7 +163,7 @@ export default async function Page({
           )}
           {hasMore && (
             <Link
-              className="demo-action demo-action-secondary"
+              className="eq-action eq-action-secondary"
               href={pageHref(page + 1)}
             >
               Next

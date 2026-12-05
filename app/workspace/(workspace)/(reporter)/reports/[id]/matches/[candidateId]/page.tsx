@@ -35,7 +35,7 @@ export default async function Page({
     match.listing.kind === "Found" && (await canStartClaim(viewer.id, source))
   return (
     <>
-      <Link href={"/workspace/reports/" + id} className="demo-back">
+      <Link href={"/workspace/reports/" + id} className="eq-back">
         My report
       </Link>
       <PageHeading
@@ -47,12 +47,12 @@ export default async function Page({
         }
       />
       <ItemDetails listing={match.listing} />
-      <Panel className="demo-detail-panel">
-        <div className="demo-section-title">
+      <Panel className="eq-detail-panel">
+        <div className="eq-section-title">
           <h2>Ranking factors</h2>
           <Status>{matchConfidence(match.score)}</Status>
         </div>
-        <ul className="demo-facts">
+        <ul className="eq-facts">
           {strongestMatchFactors(match.factors).map(({ factor, label }) => (
             <li key={factor}>{label}</li>
           ))}

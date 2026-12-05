@@ -59,7 +59,7 @@ export function ReportsScreen({ reports }: { reports: OwnedReportSummary[] }) {
         }
       />
       {reports.length > 0 && (
-        <div className="demo-segmented" aria-label="Filter by report type">
+        <div className="eq-segmented" aria-label="Filter by report type">
           {["", "Lost", "Found"].map((value) => (
             <button
               type="button"
@@ -84,24 +84,24 @@ export function ReportsScreen({ reports }: { reports: OwnedReportSummary[] }) {
           linkLabel="Create a report"
         />
       ) : (
-        <div className="demo-list">
+        <div className="eq-list">
           {filtered.map((report) => (
             <RowLink key={report.id} href={"/workspace/reports/" + report.id}>
               <span
                 className={
-                  "demo-row-icon tone-" +
+                  "eq-row-icon tone-" +
                   (report.kind === "Lost" ? "pink" : "green")
                 }
               >
                 <StackIcon size={22} weight="duotone" aria-hidden />
               </span>
-              <span className="demo-row-text">
+              <span className="eq-row-text">
                 <strong>{report.title}</strong>
                 <small>
                   {report.categoryName} · {report.zoneName}
                 </small>
               </span>
-              <span className="demo-tags">
+              <span className="eq-tags">
                 <Status>{report.kind}</Status>
                 <Status>{report.status}</Status>
                 {report.hidden && <Status>Hidden</Status>}
@@ -138,7 +138,7 @@ function PrivatePhoto({
 
   if (failed) {
     return (
-      <div className="demo-photo-preview">
+      <div className="eq-photo-preview">
         <span role="status">Couldn’t load the private photo.</span>
         <Action
           variant="plain"
@@ -158,7 +158,7 @@ function PrivatePhoto({
       alt="Private report photo"
       width={small ? 96 : 320}
       height={small ? 74 : 240}
-      className={small ? undefined : "demo-private-image"}
+      className={small ? undefined : "eq-private-image"}
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
       unoptimized
@@ -259,7 +259,7 @@ export function ReportFormScreen({
 
   return (
     <>
-      <Link className="demo-back" href={back}>
+      <Link className="eq-back" href={back}>
         <ArrowLeftIcon size={16} aria-hidden />{" "}
         {report ? "Back to report" : "My reports"}
       </Link>
@@ -267,9 +267,9 @@ export function ReportFormScreen({
         title={report ? "Edit report" : "Report an item"}
         detail="Share enough to help someone recognize the item."
       />
-      <Panel className="demo-form-panel">
+      <Panel className="eq-form-panel">
         <form
-          className="demo-form demo-form-grid"
+          className="eq-form eq-form-grid"
           method="post"
           encType="multipart/form-data"
           noValidate
@@ -279,7 +279,7 @@ export function ReportFormScreen({
           {report && (
             <input type="hidden" name="revision" value={report.revision} />
           )}
-          <fieldset className="demo-field-wide demo-kind-choice">
+          <fieldset className="eq-field-wide eq-kind-choice">
             <legend>Report type</legend>
             {(["Lost", "Found"] as const).map((value) => (
               <label
@@ -298,7 +298,7 @@ export function ReportFormScreen({
               </label>
             ))}
             {errors.kind && (
-              <small className="demo-form-error">{errors.kind}</small>
+              <small className="eq-form-error">{errors.kind}</small>
             )}
           </fieldset>
           <Field id="report-title" label="Item name" error={errors.title} wide>
@@ -398,7 +398,7 @@ export function ReportFormScreen({
               onChange={(event) => chooseFile(event.currentTarget.files?.[0])}
             />
             {file && (
-              <div className="demo-photo-preview">
+              <div className="eq-photo-preview">
                 {preview && (
                   <Image
                     src={preview}
@@ -421,7 +421,7 @@ export function ReportFormScreen({
               </div>
             )}
             {!file && report?.hasPhoto && !removed && (
-              <div className="demo-photo-preview">
+              <div className="eq-photo-preview">
                 <PrivatePhoto report={report} small />
                 <Action
                   variant="plain"
@@ -442,7 +442,7 @@ export function ReportFormScreen({
               </Action>
             )}
             {(file || (report?.hasPhoto && !removed)) && (
-              <label className="demo-photo-approval">
+              <label className="eq-photo-approval">
                 <input type="hidden" name="photoApprovalPresent" value="1" />
                 <input
                   type="checkbox"
@@ -461,10 +461,10 @@ export function ReportFormScreen({
               </label>
             )}
           </Field>
-          <div className="demo-field-wide">
+          <div className="eq-field-wide">
             <FormFeedback error={error} />
           </div>
-          <div className="demo-form-actions demo-field-wide">
+          <div className="eq-form-actions eq-field-wide">
             <Action type="submit" disabled={busy}>
               {busy ? "Saving…" : report ? "Save changes" : "Publish report"}
               <ArrowRightIcon size={17} aria-hidden />
@@ -526,7 +526,7 @@ export function ReportScreen({
 
   return (
     <>
-      <Link className="demo-back" href="/workspace/reports">
+      <Link className="eq-back" href="/workspace/reports">
         <ArrowLeftIcon size={16} aria-hidden /> My reports
       </Link>
       <PageHeading
@@ -543,33 +543,33 @@ export function ReportScreen({
         }
       />
       {notice && !complete && (
-        <p className="demo-form-success" role="status">
+        <p className="eq-form-success" role="status">
           {notice === "existing"
             ? "This report was already saved. Review the saved details below."
             : "Report saved."}
         </p>
       )}
       <ItemDetails listing={report} />
-      <Panel className="demo-detail-panel">
-        <div className="demo-section-title">
+      <Panel className="eq-detail-panel">
+        <div className="eq-section-title">
           <h2>Report status</h2>
-          <div className="demo-tags">
+          <div className="eq-tags">
             <Status>{report.status}</Status>
             {report.hidden && <Status>Hidden</Status>}
           </div>
         </div>
         {matchingState && (
-          <p className="demo-helper">
+          <p className="eq-helper">
             AI processing <Status>{matchingLabels[matchingState]}</Status>
           </p>
         )}
         {report.locked && (
-          <p className="demo-helper">
+          <p className="eq-helper">
             An approved claim is under review. Report changes are paused.
           </p>
         )}
         {(report.details || report.hasPhoto) && (
-          <div className="demo-private">
+          <div className="eq-private">
             <h3>Private report details</h3>
             {report.details && <p>{report.details}</p>}
             {report.hasPhoto && (
@@ -583,9 +583,9 @@ export function ReportScreen({
           message="Report status updated."
         />
         {editable && !complete && (
-          <div className="demo-form-actions">
+          <div className="eq-form-actions">
             {(["Closed", "Cancelled"] as const).map((status) => (
-              <ConfirmAction key={status} className={"demo-action demo-action-" + (status === "Closed" ? "secondary" : "danger")} disabled={busy}
+              <ConfirmAction key={status} className={"eq-action eq-action-" + (status === "Closed" ? "secondary" : "danger")} disabled={busy}
                 confirmation={{ title: status === "Closed" ? "Close this report?" : "Cancel this report?", description: "It will leave campus search and stop receiving new match suggestions.", confirmLabel: status === "Closed" ? "Close report" : "Cancel report", destructive: status === "Cancelled" }}
                 onConfirm={() => void changeStatus(status)}>
                 {status === "Closed" ? "Close report" : "Cancel report"}

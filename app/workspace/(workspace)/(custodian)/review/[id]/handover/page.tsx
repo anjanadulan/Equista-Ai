@@ -33,7 +33,7 @@ export default async function Page({
     )
   return (
     <>
-      <Link className="demo-back" href={back}>
+      <Link className="eq-back" href={back}>
         Back to claim
       </Link>
       <PageHeading

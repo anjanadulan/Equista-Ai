@@ -4,7 +4,7 @@ EquistaAI is a Next.js campus lost-and-found app. Neon Auth manages identity and
 
 ## Use the campus workspace
 
-Open `/workspace` for the role-specific dashboard, `/workspace/search` to find an item, and `/workspace/reports/new` to file a report. Signed-out requests continue through campus verification. Legacy `/demo` bookmarks redirect to the same destination for GET and HEAD only; they do not forward writes. The application uses the signed-in account and database. It does not create sample reports or supply shared accounts when services are missing.
+Open `/workspace` for the role-specific dashboard, `/workspace/search` to find an item, and `/workspace/reports/new` to file a report. Signed-out requests continue through campus verification. The application uses the signed-in account and database. It does not create sample reports or supply shared accounts when services are missing.
 
 ## Configure identity and storage
 

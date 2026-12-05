@@ -26,12 +26,12 @@ export function SignOutButton() {
   }
 
   return (
-    <div className="demo-sign-out">
+    <div className="eq-sign-out">
       <Action variant="secondary" disabled={pending} onClick={handleSignOut}>
         {pending ? "Signing out…" : "Sign out"}
       </Action>
       {failed && (
-        <p className="demo-field-error" role="alert">
+        <p className="eq-field-error" role="alert">
           Sign-out failed. Try again.
         </p>
       )}

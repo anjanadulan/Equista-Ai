@@ -31,7 +31,7 @@ function Prompt({
       }}
     >
       <AlertDialog.Portal
-        container={trigger?.closest<HTMLElement>(".demo-theme")}
+        container={trigger?.closest<HTMLElement>(".eq-theme")}
       >
         <AlertDialog.Backdrop className={styles.backdrop} />
         <AlertDialog.Popup
@@ -48,14 +48,14 @@ function Prompt({
           <div className={styles.actions}>
             <AlertDialog.Close
               ref={cancel}
-              className="demo-action demo-action-secondary"
+              className="eq-action eq-action-secondary"
             >
               Go back
             </AlertDialog.Close>
             <button
               type="button"
               className={
-                "demo-action demo-action-" +
+                "eq-action eq-action-" +
                 (prompt?.destructive ? "danger" : "primary")
               }
               onClick={onConfirm}

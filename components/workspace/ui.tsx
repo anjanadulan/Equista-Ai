@@ -32,8 +32,8 @@ const itemArt: Record<string, { asset: string; tone: string }> = {
 export function Mascot({ eager = false }: { eager?: boolean }) {
   return (
     <Image
-      className="demo-mascot"
-      src="/demo-art/pip.webp"
+      className="eq-mascot"
+      src="/art/pip.webp"
       alt=""
       width={420}
       height={420}
@@ -54,7 +54,7 @@ export function Action({
   return (
     <button
       {...props}
-      className={"demo-action demo-action-" + variant + " " + className}
+      className={"eq-action eq-action-" + variant + " " + className}
       type={type}
     />
   )
@@ -73,7 +73,7 @@ export function ActionLink({
 }) {
   return (
     <Link
-      className={"demo-action demo-action-" + variant + " " + className}
+      className={"eq-action eq-action-" + variant + " " + className}
       href={href}
     >
       {children}
@@ -109,7 +109,7 @@ export function Status({
   }
   return (
     <span
-      className={"demo-status tone-" + (tone ?? colors[children] ?? "neutral")}
+      className={"eq-status tone-" + (tone ?? colors[children] ?? "neutral")}
     >
       {children}
     </span>
@@ -126,7 +126,7 @@ export function PageHeading({
   action?: ReactNode
 }) {
   return (
-    <header className="demo-page-heading">
+    <header className="eq-page-heading">
       <div>
         <h1>{title}</h1>
         {detail && <p>{detail}</p>}
@@ -143,7 +143,7 @@ export function Panel({
   children: ReactNode
   className?: string
 }) {
-  return <section className={"demo-panel " + className}>{children}</section>
+  return <section className={"eq-panel " + className}>{children}</section>
 }
 
 export function Feedback({
@@ -169,12 +169,12 @@ export function Feedback({
         : CompassIcon
   return (
     <section
-      className={"demo-feedback demo-feedback-" + tone}
+      className={"eq-feedback eq-feedback-" + tone}
       role={tone === "error" ? "alert" : "status"}
       aria-busy={tone === "loading"}
     >
       <Icon
-        className={tone === "loading" ? "demo-spinner" : undefined}
+        className={tone === "loading" ? "eq-spinner" : undefined}
         size={30}
         aria-hidden
       />
@@ -213,13 +213,13 @@ export function FormFeedback({
   }, [error])
   if (error)
     return (
-      <p ref={feedback} className="demo-form-error" role="alert">
+      <p ref={feedback} className="eq-form-error" role="alert">
         {error.message}
       </p>
     )
   if (complete)
     return (
-      <p className="demo-form-success" role="status">
+      <p className="eq-form-success" role="status">
         {message}
       </p>
     )
@@ -242,12 +242,12 @@ export function Field({
   wide?: boolean
 }) {
   return (
-    <div className={"demo-field" + (wide ? " demo-field-wide" : "")}>
+    <div className={"eq-field" + (wide ? " eq-field-wide" : "")}>
       <label htmlFor={id}>{label}</label>
       {hint && <small id={id + "-hint"}>{hint}</small>}
       {children}
       {error && (
-        <small className="demo-field-error" id={id + "-error"}>
+        <small className="eq-field-error" id={id + "-error"}>
           {error}
         </small>
       )}
@@ -317,16 +317,16 @@ export function ItemArt({
   return (
     <div
       className={
-        "demo-item-art tone-" +
+        "eq-item-art tone-" +
         (art?.tone ?? "blue") +
-        (large ? " demo-item-art-large" : "")
+        (large ? " eq-item-art-large" : "")
       }
     >
-      <div className="demo-art-orbit" aria-hidden />
-      <div className="demo-art-orbit demo-art-orbit-small" aria-hidden />
+      <div className="eq-art-orbit" aria-hidden />
+      <div className="eq-art-orbit eq-art-orbit-small" aria-hidden />
       {art ? (
         <Image
-          src={"/demo-art/" + art.asset + ".webp"}
+          src={"/art/" + art.asset + ".webp"}
           alt=""
           width={300}
           height={300}
@@ -353,12 +353,12 @@ export function ItemCard({
   const { category, zone } = listingLabels(listing, categories, zones)
   const date = listingDate(listing, false)
   return (
-    <Link href={href} className="demo-item-card">
-      <div className="demo-item-image">
+    <Link href={href} className="eq-item-card">
+      <div className="eq-item-image">
         <ItemArt listing={listing} />
         <Status>{listing.kind}</Status>
       </div>
-      <div className="demo-item-copy">
+      <div className="eq-item-copy">
         <small>{category}</small>
         <h3>{listing.title}</h3>
         <p>
@@ -368,7 +368,7 @@ export function ItemCard({
           <CalendarBlankIcon aria-hidden />{" "}
           <time dateTime={date.value}>{date.display}</time>
         </p>
-        <span className="demo-card-arrow" aria-hidden>
+        <span className="eq-card-arrow" aria-hidden>
           <ArrowDownRightIcon size={19} weight="bold" />
         </span>
       </div>
@@ -388,16 +388,16 @@ export function ItemDetails({
   const { category, zone } = listingLabels(listing, categories, zones)
   const date = listingDate(listing, true)
   return (
-    <Panel className="demo-item-details">
+    <Panel className="eq-item-details">
       <ItemArt listing={listing} large />
-      <div className="demo-detail-copy">
-        <div className="demo-tags">
+      <div className="eq-detail-copy">
+        <div className="eq-tags">
           <Status>{listing.kind}</Status>
           <Status>{category}</Status>
         </div>
         <h2>{listing.title}</h2>
         <p>{listing.summary}</p>
-        <dl className="demo-facts">
+        <dl className="eq-facts">
           <div>
             <dt>Campus zone</dt>
             <dd>{zone}</dd>
@@ -424,9 +424,9 @@ export function RowLink({
   label?: string
 }) {
   return (
-    <Link className="demo-row demo-row-link" aria-label={label} href={href}>
+    <Link className="eq-row eq-row-link" aria-label={label} href={href}>
       {children}
-      <ArrowRightIcon className="demo-row-arrow" size={18} aria-hidden />
+      <ArrowRightIcon className="eq-row-arrow" size={18} aria-hidden />
     </Link>
   )
 }

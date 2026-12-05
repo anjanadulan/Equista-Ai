@@ -39,7 +39,7 @@ export function ChoiceField({
   function onOpenChange(open: boolean) {
     if (open)
       setHost(
-        anchor.current?.closest<HTMLElement>('[role="dialog"], .demo-theme') ??
+        anchor.current?.closest<HTMLElement>('[role="dialog"], .eq-theme') ??
           null
       )
   }

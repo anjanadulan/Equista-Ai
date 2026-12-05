@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function Page() {
   return (
-    <div className="demo-theme">
+    <div className="eq-theme">
       <AuthLayout>
         <h1>Campus lost and found</h1>
         <p>
@@ -22,7 +22,7 @@ export default function Page() {
           <ActionLink href="/workspace/search">Search campus items</ActionLink>
           <ActionLink href="/workspace/reports/new" variant="secondary">Report an item</ActionLink>
         </nav>
-        <div className="demo-auth-links">
+        <div className="eq-auth-links">
           <Link href="/workspace">Open my workspace</Link>
           <Link href="/workspace/register">Create a campus account</Link>
           <Link href="/account">My account</Link>

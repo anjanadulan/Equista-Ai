@@ -32,6 +32,8 @@ export async function saveDisplayName(
 
 type DeleteResult = { error?: string; deleted?: boolean }
 
+// The unused argument is the previous useActionState result.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 export async function deleteAccount(_previous: DeleteResult): Promise<DeleteResult> {
   const viewer = await requireViewer("/account")
   try {

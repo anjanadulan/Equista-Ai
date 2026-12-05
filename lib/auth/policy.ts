@@ -47,9 +47,9 @@ export function workspaceReturnTo(value: unknown): string {
     if (
       target.origin === base &&
       (target.pathname === "/account" ||
-        ((root === "workspace" || root === "demo") && workspaceSections.has(section)))
+        (root === "workspace" && workspaceSections.has(section)))
     )
-      return (root === "demo" ? "/workspace" + target.pathname.slice(5) : target.pathname) + target.search
+      return target.pathname + target.search
   } catch {
     return fallback
   }

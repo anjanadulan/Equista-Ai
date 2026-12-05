@@ -17,11 +17,11 @@ export default async function AccountPage() {
 
   return (
     <AuthLayout>
-      <Link href="/workspace/dashboard" className="demo-back">
+      <Link href="/workspace/dashboard" className="eq-back">
         ← Workspace
       </Link>
       <h1>Your account</h1>
-      <dl className="demo-account-details">
+      <dl className="eq-account-details">
         <div>
           <dt>Campus email</dt>
           <dd>{viewer.email}</dd>
@@ -40,8 +40,8 @@ export default async function AccountPage() {
         </div>
       </dl>
       <ProfileForm name={viewer.name} />
-      <div className="demo-auth-links">
-        <a href="/api/account/export" className="demo-action demo-action-secondary" download>
+      <div className="eq-auth-links">
+        <a href="/api/account/export" className="eq-action eq-action-secondary" download>
           Download my data
         </a>
         <DeleteAccountForm />

@@ -33,8 +33,8 @@ export function NewClaimForm({
   const [evidence, setEvidence] = useState("")
   const errors = result.error?.fields
   return (
-    <Panel className="demo-form-panel">
-      <form className="demo-form" action={action}>
+    <Panel className="eq-form-panel">
+      <form className="eq-form" action={action}>
         <input type="hidden" name="id" value={id} />
         <input type="hidden" name="foundId" value={source.foundId} />
         <input type="hidden" name="sourceId" value={source.sourceId ?? ""} />
@@ -93,7 +93,7 @@ export function WithdrawClaimForm({ id }: { id: string }) {
   const [result, action, pending] = useActionState(withdrawClaim, {})
   return (
     <ConfirmForm
-      className="demo-form"
+      className="eq-form"
       action={action}
       confirmation={{
         title: "Withdraw this claim?",
@@ -129,10 +129,10 @@ export function ClaimDecisionForm({
   const [verified, setVerified] = useState(false)
   const error = result.error?.fields?.reason
   return (
-    <Panel className="demo-form-panel">
+    <Panel className="eq-form-panel">
       <h2>{approved ? "Revoke approval" : "Record a decision"}</h2>
       <ConfirmForm
-        className="demo-form"
+        className="eq-form"
         action={action}
         confirmation={(submitter) => {
           const decision = submitter?.getAttribute("value")
@@ -173,7 +173,7 @@ export function ClaimDecisionForm({
           />
         </Field>
         {!approved && canApprove && lostRevision !== null && (
-          <label className="demo-claim-verification">
+          <label className="eq-claim-verification">
             <input
               type="checkbox"
               name="verifyLost"
@@ -184,7 +184,7 @@ export function ClaimDecisionForm({
           </label>
         )}
         {!approved && !canApprove && (
-          <p className="demo-helper">
+          <p className="eq-helper">
             Approval is unavailable. Check the evidence, report visibility, and
             competing claims.
           </p>
@@ -194,7 +194,7 @@ export function ClaimDecisionForm({
           complete={result.saved}
           message="Decision recorded."
         />
-        <div className="demo-form-actions">
+        <div className="eq-form-actions">
           {!approved && (
             <Action
               type="submit"
@@ -235,10 +235,10 @@ export function HandoverForm({
   const [note, setNote] = useState("")
   const errors = result.error?.fields
   return (
-    <Panel className="demo-form-panel">
+    <Panel className="eq-form-panel">
       <h2>Handover outcome</h2>
       <ConfirmForm
-        className="demo-form demo-form-grid"
+        className="eq-form eq-form-grid"
         action={action}
         confirmation={() =>
           outcome === "Completed"
@@ -298,10 +298,10 @@ export function HandoverForm({
             required={outcome === "Incomplete"}
           />
         </Field>
-        <div className="demo-field-wide">
+        <div className="eq-field-wide">
           <FormFeedback error={result.error ?? null} />
         </div>
-        <div className="demo-form-actions demo-field-wide">
+        <div className="eq-form-actions eq-field-wide">
           <Action type="submit" disabled={pending}>
             {pending ? "Recording…" : "Save handover"}
           </Action>

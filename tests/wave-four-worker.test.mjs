@@ -171,7 +171,7 @@ test("photo approval revoked during the private read stops the embedding request
   let approved = true
   const result = await approvedImageEmbedding(
     {
-      blobOrigin: "https://demo.private.blob.vercel-storage.com",
+      blobOrigin: "https://equista-store.private.blob.vercel-storage.com",
       blobToken: "blob",
       jinaKey: "jina-test",
     },

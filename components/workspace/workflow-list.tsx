@@ -22,7 +22,7 @@ export function WorkflowFilters<T extends string>({
   items: { value: T | null; label: string }[]
 }) {
   return (
-    <nav className="demo-segmented" aria-label="Filter results">
+    <nav className="eq-segmented" aria-label="Filter results">
       {items.map(({ value, label }) => (
         <Link
           key={label}
@@ -49,10 +49,10 @@ export function WorkflowPagination({
 }) {
   if (page === 1 && !hasMore) return null
   return (
-    <nav className="demo-list-pagination" aria-label="Result pages">
+    <nav className="eq-list-pagination" aria-label="Result pages">
       {page > 1 && (
         <Link
-          className="demo-action demo-action-secondary"
+          className="eq-action eq-action-secondary"
           href={workflowHref(path, filter, page - 1)}
         >
           Previous
@@ -61,7 +61,7 @@ export function WorkflowPagination({
       <span>Page {page}</span>
       {hasMore && (
         <Link
-          className="demo-action demo-action-secondary"
+          className="eq-action eq-action-secondary"
           href={workflowHref(path, filter, page + 1)}
         >
           Next

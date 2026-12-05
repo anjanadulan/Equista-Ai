@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 }
 
 export default function WorkspaceThemeLayout({ children }: { children: ReactNode }) {
-  return <div className="demo-theme">{children}</div>
+  return <div className="eq-theme">{children}</div>
 }

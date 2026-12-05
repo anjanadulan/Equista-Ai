@@ -8,7 +8,7 @@
   max-width: 37ch;
 }
 .month {
-  color: var(--demo-muted);
+  color: var(--eq-muted);
   font-size: 0.84rem;
   font-weight: 650;
 }
@@ -18,7 +18,7 @@
   align-self: start;
 }
 .goal {
-  background: var(--demo-lime);
+  background: var(--eq-lime);
 }
 .goal h3,
 .board > h3 {
@@ -61,16 +61,16 @@
   font-variant-numeric: tabular-nums;
 }
 .table thead th {
-  color: var(--demo-muted);
+  color: var(--eq-muted);
   font-size: 0.74rem;
   font-weight: 600;
 }
 .table tbody tr {
-  border-top: 1px solid var(--demo-line);
+  border-top: 1px solid var(--eq-line);
 }
 .table small {
   display: block;
-  color: var(--demo-muted);
+  color: var(--eq-muted);
   font-size: 0.75rem;
   font-weight: 400;
 }

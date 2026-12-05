@@ -45,7 +45,7 @@ export default async function Page({
     )
   return (
     <>
-      <Link href="/workspace/claims" className="demo-back">
+      <Link href="/workspace/claims" className="eq-back">
         My claims
       </Link>
       <PageHeading

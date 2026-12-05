@@ -12,6 +12,6 @@
 | Evaluation | Fixed item-level holdout, keyword/text/image/combined comparisons, missing-photo and no-match cases, and properly labeled latency and quality evidence. | Passed for the offline harness only; live provider quality remains unverified. |
 | Release verification | Offline tests, type check, build, and reproducible acceptance checks with synthetic records. Document remaining live/staging requirements rather than marking them passed. | Passed locally: 45 Node checks, 3 Python checks, type check, and build. Two hosted database checks intentionally skipped. |
 
-**Canonical entry:** `/workspace` opens the authenticated product, not a fixture gateway. Legacy `/demo` bookmarks redirect to their canonical path. See [setup and operator bootstrap](../README.md) and [staging checks](equista-staging-runbook.md).
+**Canonical entry:** `/workspace` opens the authenticated product, not a fixture gateway. See [setup and operator bootstrap](../README.md) and [staging checks](equista-staging-runbook.md).
 
 **Pilot boundary:** Use simulated accounts and data for local verification. Real campus accounts, deployment, provider credentials, and a pilot with real participants require a separately verified staging setup and institutional approval. Voucher/cash rewards are not in this implementation.

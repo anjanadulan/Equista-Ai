@@ -29,8 +29,8 @@ test("return links preserve valid internal paths and reject redirects and auth l
   )
   assert.equal(workspaceReturnTo("/account"), "/account")
   for (const next of [
-    "https://evil.test/demo/dashboard",
-    "//evil.test/demo/dashboard",
+    "https://evil.test/workspace/dashboard",
+    "//evil.test/workspace/dashboard",
     "/\\evil.test",
     "/workspace/reports/../../auth/sign-in",
     "/workspace/sign-in",

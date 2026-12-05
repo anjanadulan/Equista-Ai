@@ -4,7 +4,7 @@ import { Feedback } from "@/components/workspace/ui"
 
 export default function WorkspaceError({ retry }: { retry: () => void }) {
   return (
-    <main className="demo-centered">
+    <main className="eq-centered">
       <Feedback
         tone="error"
         title="The workspace is temporarily unavailable"

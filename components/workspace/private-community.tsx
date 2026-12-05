@@ -23,7 +23,7 @@ export function PrivateThanks({
 }) {
   return (
     <div id="private-thanks">
-      <Panel className="demo-detail-panel">
+      <Panel className="eq-detail-panel">
         <h2>
           <HeartIcon size={21} aria-hidden /> Thank your finder
         </h2>
@@ -31,11 +31,11 @@ export function PrivateThanks({
           <p role="status">You sent: “{thanksPresets[preset]}”</p>
         ) : (
           <>
-            <p className="demo-helper">
+            <p className="eq-helper">
               Your return is verified. Send one private note without sharing
               your name, contact details, or claim.
             </p>
-            <form action={sendThanks.bind(null, claim)} className="demo-form">
+            <form action={sendThanks.bind(null, claim)} className="eq-form">
               <Field id="thanks-preset" label="Choose your note">
                 <ChoiceField
                   id="thanks-preset"
@@ -46,7 +46,7 @@ export function PrivateThanks({
                   )}
                 />
               </Field>
-              <div className="demo-form-actions">
+              <div className="eq-form-actions">
                 <Action type="submit" variant="secondary">
                   Send private thank-you
                 </Action>
@@ -85,11 +85,11 @@ export function CommunityPanels({
   return (
     <>
       {thanks.length > 0 && (
-        <Panel className="demo-detail-panel">
+        <Panel className="eq-detail-panel">
           <h2>
             <HeartIcon size={21} aria-hidden /> Private thank-yous
           </h2>
-          <p className="demo-helper">
+          <p className="eq-helper">
             From people who got their belongings back. Only you see these notes.
           </p>
           <ul>
@@ -109,45 +109,45 @@ export function CommunityPanels({
         </Panel>
       )}
       <div id="campus-watch">
-        <Panel className="demo-detail-panel">
+        <Panel className="eq-detail-panel">
           <h2>
             <BellIcon size={21} aria-hidden /> Campus watchlist
           </h2>
-          <p className="demo-helper">
+          <p className="eq-helper">
             {watch
               ? "On. New public campus listings that match either topic appear here once, not as push notifications."
               : "Off. Choose a category or zone to hear about new public listings in this inbox."}
           </p>
           {watch && from && to && (
-            <p className="demo-helper">
+            <p className="eq-helper">
               Quiet hours: {from.padStart(2, "0")}:00 to {to.padStart(2, "0")}
               :00 (campus time). Suggestions are hidden during this window.
             </p>
           )}
           {notice === "saved" && (
-            <p className="demo-form-success" role="status">
+            <p className="eq-form-success" role="status">
               Your watchlist was saved.
             </p>
           )}
           {notice === "off" && (
-            <p className="demo-form-success" role="status">
+            <p className="eq-form-success" role="status">
               Watchlist off. Your preferences and dismissal history were
               cleared.
             </p>
           )}
           {notice === "invalid" && (
-            <p className="demo-form-error" role="alert">
+            <p className="eq-form-error" role="alert">
               Use an available topic and set both quiet hours to different
               times, or leave both unset.
             </p>
           )}
           {watch &&
             (suggestions.length ? (
-              <ul className="demo-list">
+              <ul className="eq-list">
                 {suggestions.map((item) => (
-                  <li className="demo-row" key={item.id}>
+                  <li className="eq-row" key={item.id}>
                     <Link
-                      className="demo-row-text"
+                      className="eq-row-text"
                       href={"/workspace/search/" + item.id}
                     >
                       {item.title}
@@ -174,13 +174,13 @@ export function CommunityPanels({
             <form
               key={[category, zone, from, to].join(":")}
               action={saveWatch}
-              className="demo-form"
+              className="eq-form"
             >
-              <p className="demo-helper">
+              <p className="eq-helper">
                 Changing topics starts a fresh watch. Add quiet hours if you’d
                 like a break. All times use Asia/Colombo.
               </p>
-              <div className="demo-form-grid">
+              <div className="eq-form-grid">
                 <Field label="Watch category" id="watch-category">
                   <ChoiceField
                     id="watch-category"
@@ -217,7 +217,7 @@ export function CommunityPanels({
                   />
                 </Field>
               </div>
-              <div className="demo-form-actions">
+              <div className="eq-form-actions">
                 <Action type="submit" variant="secondary">
                   Save watchlist
                 </Action>

@@ -4,7 +4,7 @@
 
 ## What exists today
 
-Equista already has campus accounts, role checks, reports, search, a matching inbox, claims, and staff handover. `components.json` already selects shadcn's `base-vega` style and `app/globals.css` theme tokens; `components/ui` currently contains the shared Button. Report, claim, and staff forms still contain native selects or browser confirmation dialogs. The Rewards route at `app/demo/(workspace)/(reporter)/rewards/page.tsx` is explicitly a sample-data preview. Keep the current product theme and replace those fixtures with real data; do not start over.
+Equista already has campus accounts, role checks, reports, search, a matching inbox, claims, and staff handover. `components.json` already selects shadcn's `base-vega` style and `app/globals.css` theme tokens; `components/ui` currently contains the shared Button. Report, claim, and staff forms still contain native selects or browser confirmation dialogs. The Rewards route was originally a sample-data preview; it now lives at `app/workspace/(workspace)/(reporter)/rewards/page.tsx` and reads the real reward ledger (migration 0009). Keep the current product theme; do not start over.
 
 Keep the existing Wave 7 evaluation and Wave 8 staging checks running alongside this work. A real campus pilot still needs institutional approval.
 

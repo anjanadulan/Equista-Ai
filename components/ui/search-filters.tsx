@@ -32,12 +32,12 @@ export function SearchFilters({
     <Dialog.Root
       onOpenChange={(open) => {
         if (open)
-          setHost(anchor.current?.closest<HTMLElement>(".demo-theme") ?? null)
+          setHost(anchor.current?.closest<HTMLElement>(".eq-theme") ?? null)
       }}
     >
       <Dialog.Trigger
         ref={anchor}
-        className="demo-action demo-action-secondary"
+        className="eq-action eq-action-secondary"
       >
         <SlidersHorizontalIcon aria-hidden /> Search and filters
         {activeCount ? " (" + activeCount + ")" : ""}
@@ -49,11 +49,11 @@ export function SearchFilters({
             <Dialog.Title className={styles.title}>
               Search and filters
             </Dialog.Title>
-            <Dialog.Close className="demo-action demo-action-plain">
+            <Dialog.Close className="eq-action eq-action-plain">
               Close
             </Dialog.Close>
           </div>
-          <Dialog.Description className="demo-helper">
+          <Dialog.Description className="eq-helper">
             Choose filters, then search to apply them.
           </Dialog.Description>
           {children}

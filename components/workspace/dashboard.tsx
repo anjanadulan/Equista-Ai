@@ -98,10 +98,10 @@ export function StaffDashboard({ data }: { data: DashboardData }) {
             : "Manage access and keep your campus directory up to date."
         }
       />
-      <section className="demo-dashboard-top" aria-label="Workspace overview">
-        <div className="demo-hero tone-yellow">
-          <div className="demo-hero-content">
-            <div className="demo-hero-label">
+      <section className="eq-dashboard-top" aria-label="Workspace overview">
+        <div className="eq-hero tone-yellow">
+          <div className="eq-hero-content">
+            <div className="eq-hero-label">
               <CompassIcon weight="fill" size={18} aria-hidden />
               {custodian ? "Custodian workspace" : "Administration"}
             </div>
@@ -118,21 +118,21 @@ export function StaffDashboard({ data }: { data: DashboardData }) {
               {custodian ? "Open review queue" : "Manage staff roles"}
             </ActionLink>
           </div>
-          <div className="demo-hero-orbit" aria-hidden />
+          <div className="eq-hero-orbit" aria-hidden />
           <SparkleIcon
-            className="demo-hero-sparkle"
+            className="eq-hero-sparkle"
             size={52}
             weight="fill"
             aria-hidden
           />
           <Mascot eager />
         </div>
-        <div className="demo-hero-aside tone-pink">
-          <span className="demo-tile-icon">
+        <div className="eq-hero-aside tone-pink">
+          <span className="eq-tile-icon">
             <TrophyIcon size={25} weight="duotone" aria-hidden />
           </span>
           <h2>{custodian ? "Handover desk" : "Campus activity"}</h2>
-          <div className="demo-big-count">
+          <div className="eq-big-count">
             {custodian ? data.counts.approved : data.counts.audit}
             <small>{custodian ? "ready" : "events"}</small>
           </div>
@@ -142,7 +142,7 @@ export function StaffDashboard({ data }: { data: DashboardData }) {
               : "Review changes to reports, claims, and campus settings."}
           </p>
           <Link
-            className="demo-text-link"
+            className="eq-text-link"
             href={custodian ? "/workspace/review" : "/workspace/admin/audit"}
           >
             {custodian ? "View claims" : "View audit trail"}{" "}
@@ -150,30 +150,30 @@ export function StaffDashboard({ data }: { data: DashboardData }) {
           </Link>
         </div>
       </section>
-      <div className="demo-stat-grid">
+      <div className="eq-stat-grid">
         {features.map(({ label, count, icon: Icon, tone, href }) => (
-          <Link key={label} className={"demo-stat tone-" + tone} href={href}>
-            <span className="demo-tile-icon">
+          <Link key={label} className={"eq-stat tone-" + tone} href={href}>
+            <span className="eq-tile-icon">
               <Icon size={22} weight="duotone" aria-hidden />
             </span>
             <span>
               <strong>{count}</strong>
               <small>{label}</small>
             </span>
-            <ArrowRightIcon className="demo-stat-arrow" size={17} aria-hidden />
+            <ArrowRightIcon className="eq-stat-arrow" size={17} aria-hidden />
           </Link>
         ))}
       </div>
       {custodian ? (
         <section>
-          <div className="demo-section-title">
+          <div className="eq-section-title">
             <h2>Latest claims</h2>
-            <Link className="demo-text-link" href="/workspace/review">
+            <Link className="eq-text-link" href="/workspace/review">
               View queue <ArrowRightIcon size={15} aria-hidden />
             </Link>
           </div>
           {data.claims.length ? (
-            <div className="demo-list">
+            <div className="eq-list">
               {data.claims.map((claim) => (
                 <ClaimRow key={claim.id} claim={claim} staff />
               ))}
@@ -187,20 +187,20 @@ export function StaffDashboard({ data }: { data: DashboardData }) {
         </section>
       ) : (
         <section>
-          <div className="demo-section-title">
+          <div className="eq-section-title">
             <h2>Latest audit events</h2>
-            <Link className="demo-text-link" href="/workspace/admin/audit">
+            <Link className="eq-text-link" href="/workspace/admin/audit">
               View all <ArrowRightIcon size={15} aria-hidden />
             </Link>
           </div>
           {data.events.length ? (
-            <div className="demo-list">
+            <div className="eq-list">
               {data.events.map((event) => (
-                <Panel key={event.id} className="demo-row">
-                  <span className="demo-row-icon tone-blue">
+                <Panel key={event.id} className="eq-row">
+                  <span className="eq-row-icon tone-blue">
                     <ShieldCheckIcon size={20} aria-hidden />
                   </span>
-                  <span className="demo-row-text">
+                  <span className="eq-row-text">
                     <strong>{auditAction(event.action)}</strong>
                     <small>
                       {event.actor ?? "System"} ·{" "}

@@ -33,21 +33,21 @@ export function ClaimRow({
 }) {
   return (
     <Link
-      className="demo-row demo-row-link"
+      className="eq-row eq-row-link"
       prefetch={false}
       href={(staff ? "/workspace/review/" : "/workspace/claims/") + claim.id}
     >
-      <span className="demo-row-icon tone-blue">
+      <span className="eq-row-icon tone-blue">
         <IdentificationCardIcon size={21} aria-hidden />
       </span>
-      <span className="demo-row-text">
+      <span className="eq-row-text">
         <strong>{claim.title}</strong>
         <small>
           {staff && claim.claimantName + " · "}
           {dateText(claim.at, false, "Asia/Colombo")}
         </small>
       </span>
-      <span className="demo-tags">
+      <span className="eq-tags">
         <Status>{claim.status}</Status>
         {staff &&
           claim.reviewConflict &&
@@ -92,7 +92,7 @@ export function ClaimsScreen({
         ]}
       />
       {claims.length ? (
-        <div className="demo-list">
+        <div className="eq-list">
           {claims.map((claim) => (
             <ClaimRow key={claim.id} claim={claim} staff={staff} />
           ))}
@@ -133,7 +133,7 @@ export function ClaimScreen({
   return (
     <>
       <Link
-        className="demo-back"
+        className="eq-back"
         href={staff ? "/workspace/review" : "/workspace/claims"}
       >
         <ArrowLeftIcon size={16} aria-hidden />{" "}
@@ -144,22 +144,22 @@ export function ClaimScreen({
         action={<Status>{claim.status}</Status>}
       />
       {submitted && (
-        <p role="status" className="demo-form-success">
+        <p role="status" className="eq-form-success">
           Claim submitted for private review.
         </p>
       )}
       <ItemDetails listing={claim.found} />
-      <div className="demo-detail-columns">
-        <Panel className="demo-detail-panel">
+      <div className="eq-detail-columns">
+        <Panel className="eq-detail-panel">
           <h2>
             <LockSimpleIcon size={22} aria-hidden /> Private ownership evidence
           </h2>
           {claim.evidence === null ? (
-            <p className="demo-helper">Evidence is currently unavailable.</p>
+            <p className="eq-helper">Evidence is currently unavailable.</p>
           ) : (
-            <p className="demo-private-text">{claim.evidence}</p>
+            <p className="eq-private-text">{claim.evidence}</p>
           )}
-          <dl className="demo-facts">
+          <dl className="eq-facts">
             {staff && (
               <div>
                 <dt>Claimant</dt>
@@ -178,7 +178,7 @@ export function ClaimScreen({
                   claim.lost.status === "Open" &&
                   !claim.lost.hidden ? (
                     <Link
-                      className="demo-text-link"
+                      className="eq-text-link"
                       href={"/workspace/search/" + claim.lost.id}
                     >
                       {claim.lost.title}
@@ -204,27 +204,27 @@ export function ClaimScreen({
             )}
           </dl>
           {staff && claim.foundDetails && (
-            <div className="demo-private">
+            <div className="eq-private">
               <h3>Finder’s private report details</h3>
-              <p className="demo-private-text">{claim.foundDetails}</p>
+              <p className="eq-private-text">{claim.foundDetails}</p>
             </div>
           )}
         </Panel>
-        <Panel className="demo-detail-panel">
+        <Panel className="eq-detail-panel">
           <h2>
             <IdentificationCardIcon size={23} weight="duotone" aria-hidden />{" "}
             Review and handover
           </h2>
           {claim.reason && (
-            <div className="demo-private">
+            <div className="eq-private">
               <h3>Decision reason</h3>
-              <p className="demo-private-text">{claim.reason}</p>
+              <p className="eq-private-text">{claim.reason}</p>
             </div>
           )}
           {staff && claim.reviewConflict && (pending || approved) && (
             <>
-              <p className="demo-helper">Needs another custodian</p>
-              <div className="demo-form-actions">
+              <p className="eq-helper">Needs another custodian</p>
+              <div className="eq-form-actions">
                 <Action disabled>
                   {pending ? "Approve claim" : "Record handover"}
                 </Action>
@@ -235,23 +235,23 @@ export function ClaimScreen({
             </>
           )}
           {pending && (
-            <p className="demo-helper">
+            <p className="eq-helper">
               A custodian verifies the claim before releasing the item.
             </p>
           )}
           {approved && (
-            <p className="demo-helper">
+            <p className="eq-helper">
               Ownership approved. A custodian can record the return.
             </p>
           )}
           {claim.linkedLostVerified &&
             (approved || claim.status === "Handed over") && (
-              <p className="demo-helper">
+              <p className="eq-helper">
                 The custodian verified the linked lost report.
               </p>
             )}
           {claim.handovers.length > 0 && (
-            <ul className="demo-handover-list">
+            <ul className="eq-handover-list">
               {claim.handovers.map((attempt) => (
                 <li key={attempt.id}>
                   <Status>{attempt.outcome}</Status>{" "}
@@ -271,7 +271,7 @@ export function ClaimScreen({
                 Record handover
               </ActionLink>
             ) : (
-              <p className="demo-helper">
+              <p className="eq-helper">
                 Handover requires an open, visible found report.
               </p>
             ))}

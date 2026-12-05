@@ -68,9 +68,9 @@ export function SearchScreen({
           }
         >
           <form action="/workspace/search" method="get">
-            <div className="demo-filters">
+            <div className="eq-filters">
               <Field id="item-search" label="Keyword">
-                <div className="demo-search-field">
+                <div className="eq-search-field">
                   <MagnifyingGlassIcon size={20} aria-hidden />
                   <Input
                     id="item-search"
@@ -123,7 +123,7 @@ export function SearchScreen({
                 />
               </Field>
             </div>
-            <div className="demo-form-actions">
+            <div className="eq-form-actions">
               <Action type="submit">Search</Action>
               {(isFiltered || filters.invalid) && (
                 <ActionLink href="/workspace/search" variant="plain">
@@ -135,7 +135,7 @@ export function SearchScreen({
         </SearchFilters>
       </Panel>
       <section aria-labelledby="search-results-title">
-        <div className="demo-section-title">
+        <div className="eq-section-title">
           <h2 id="search-results-title">Search results</h2>
         </div>
         {filters.invalid ? (
@@ -145,7 +145,7 @@ export function SearchScreen({
             detail="Choose valid filters and use up to 120 characters for the keyword."
           />
         ) : listings.length ? (
-          <div className="demo-gallery">
+          <div className="eq-gallery">
             {listings.map((listing) => (
               <ItemCard
                 key={listing.id}
@@ -167,7 +167,7 @@ export function SearchScreen({
           />
         )}
         {!filters.invalid && (hasMore || filters.page > 1) && (
-          <nav className="demo-form-actions" aria-label="Search result pages">
+          <nav className="eq-form-actions" aria-label="Search result pages">
             {filters.page > 1 && (
               <ActionLink
                 variant="secondary"
@@ -202,7 +202,7 @@ export function ListingScreen({
 }) {
   return (
     <>
-      <Link className="demo-back" href="/workspace/search">
+      <Link className="eq-back" href="/workspace/search">
         <ArrowLeftIcon size={16} aria-hidden /> Explore items
       </Link>
       <PageHeading

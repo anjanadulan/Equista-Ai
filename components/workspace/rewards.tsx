@@ -22,20 +22,20 @@ function Badges({
 }: Pick<ActiveRewards, "badges" | "returns">) {
   return (
     <section aria-labelledby="rewards-badges">
-      <div className="demo-section-title">
+      <div className="eq-section-title">
         <h2 id="rewards-badges">Your badges</h2>
         <Status tone="blue">{`${badges.filter((b) => b.earned).length} of ${badges.length} earned`}</Status>
       </div>
-      <div className="demo-detail-columns">
+      <div className="eq-detail-columns">
         {badges.map(({ name, earned, target }) => {
           const first = name === "First Return"
           const Icon = first ? SparkleIcon : TrophyIcon
           return (
             <Panel
               key={name}
-              className={`demo-badge tone-${first ? "pink" : "blue"}`}
+              className={`eq-badge tone-${first ? "pink" : "blue"}`}
             >
-              <span className="demo-badge-medal">
+              <span className="eq-badge-medal">
                 <Icon size={36} weight="duotone" aria-hidden />
               </span>
               <div>
@@ -59,7 +59,7 @@ function Badges({
 function History({ entries }: { entries: ActiveRewards["history"] }) {
   return (
     <section aria-labelledby="rewards-history">
-      <div className="demo-section-title">
+      <div className="eq-section-title">
         <h2 id="rewards-history">Recent points activity</h2>
         <Status>Only you</Status>
       </div>
@@ -71,10 +71,10 @@ function History({ entries }: { entries: ActiveRewards["history"] }) {
           linkLabel="Report a found item"
         />
       ) : (
-        <ul className="demo-list" aria-label="Your recent points entries">
+        <ul className="eq-list" aria-label="Your recent points entries">
           {entries.map(({ kind, at, points, status }, index) => (
-            <li className="demo-panel demo-row" key={`${at}-${kind}-${index}`}>
-              <span className="demo-row-text">
+            <li className="eq-panel eq-row" key={`${at}-${kind}-${index}`}>
+              <span className="eq-row-text">
                 <strong>
                   {kind === "reversal"
                     ? "Credit reversed"
@@ -145,11 +145,11 @@ export function RewardsScreen({
         detail="A little recognition for helping campus belongings find their way home."
       />
       <section
-        className="demo-hero demo-reward-hero tone-yellow"
+        className="eq-hero eq-reward-hero tone-yellow"
         aria-label="My impact"
       >
-        <div className="demo-hero-content">
-          <div className="demo-hero-label">
+        <div className="eq-hero-content">
+          <div className="eq-hero-label">
             <HandHeartIcon size={20} weight="duotone" aria-hidden /> My impact
           </div>
           <h2>{rewards.points} points</h2>
@@ -164,20 +164,20 @@ export function RewardsScreen({
             returned. Reports and claims do not earn points.
           </p>
         </div>
-        <div className="demo-hero-orbit" aria-hidden />
+        <div className="eq-hero-orbit" aria-hidden />
         <Mascot />
       </section>
 
       <Badges badges={rewards.badges} returns={rewards.returns} />
 
       <section aria-labelledby="community-title">
-        <div className="demo-section-title">
+        <div className="eq-section-title">
           <h2 id="community-title">Around campus</h2>
           <span className={styles.month}>{month}</span>
         </div>
-        <div className="demo-detail-columns">
-          <Panel className={`demo-detail-panel ${styles.goal}`}>
-            <span className="demo-tile-icon">
+        <div className="eq-detail-columns">
+          <Panel className={`eq-detail-panel ${styles.goal}`}>
+            <span className="eq-tile-icon">
               <FlagPennantIcon size={24} weight="duotone" aria-hidden />
             </span>
             <h3>Monthly return goal</h3>
@@ -188,7 +188,7 @@ export function RewardsScreen({
             <p className={styles.total}>
               <strong>{campus.returns}</strong> / {campus.target} returns
             </p>
-            <div className="demo-reward-progress">
+            <div className="eq-reward-progress">
               <progress
                 value={Math.min(campus.returns, campus.target)}
                 max={campus.target}
@@ -204,8 +204,8 @@ export function RewardsScreen({
                   : `${campus.target - campus.returns} more to reach this month's goal.`}
             </p>
           </Panel>
-          <Panel className={`demo-detail-panel ${styles.board}`}>
-            <span className="demo-tile-icon tone-blue">
+          <Panel className={`eq-detail-panel ${styles.board}`}>
+            <span className="eq-tile-icon tone-blue">
               <TrophyIcon size={24} weight="duotone" aria-hidden />
             </span>
             <h3>Campus leaderboard</h3>
@@ -213,7 +213,7 @@ export function RewardsScreen({
               <>
                 <p>Ranked by monthly points. Equal scores share a rank.</p>
                 <table className={styles.table}>
-                  <caption className="demo-sr-only">
+                  <caption className="eq-sr-only">
                     Campus leaderboard for {month}
                   </caption>
                   <thead>
