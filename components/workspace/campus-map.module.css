@@ -1,0 +1,44 @@
+.map {
+  position: relative;
+  width: 100%;
+  max-width: 640px;
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.shape {
+  position: absolute;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.shape:hover,
+.shape[aria-pressed="true"] {
+  background: rgb(17 84 170 / 16%);
+  box-shadow: inset 0 0 0 3px #174b91;
+}
+
+.shape:focus-visible {
+  outline: 3px solid #174b91;
+  outline-offset: 2px;
+}
+
+.shape:disabled {
+  cursor: default;
+}
+
+.neighbours {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.neighbours button[aria-pressed="true"] {
+  border: 2px solid currentColor;
+}

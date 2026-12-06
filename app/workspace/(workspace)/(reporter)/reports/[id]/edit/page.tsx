@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation"
 
 import { ReportFormScreen } from "@/components/workspace/reports"
+import { getCampusZones } from "@/components/workspace/campus-map-data"
 import { Feedback } from "@/components/workspace/ui"
 import { requireViewer } from "@/lib/auth/viewer"
 import { getOwnedReport, getReportTaxonomy } from "@/lib/reports/repository"
@@ -27,13 +28,16 @@ export default async function Page({
       />
     )
   }
-  const taxonomy = await getReportTaxonomy()
+  const [{ categories }, zones] = await Promise.all([getReportTaxonomy(), getCampusZones()])
   return (
     <ReportFormScreen
       key={id + ":" + report.revision}
       id={id}
       report={report}
-      {...taxonomy}
+      categories={categories}
+      zones={zones}
+      mapZones={zones}
+      photoAutofill
       latestEventAt={toCampusInput(new Date())}
     />
   )

@@ -23,6 +23,8 @@ test("policy map matches the agreed limits", () => {
     return_thanks: ["10/3600s"],
     watch_save: ["20/3600s"],
     staff_decision: ["120/3600s"],
+    photo_search: ["10/3600s"],
+    report_autofill: ["15/3600s"],
     data_export: ["3/3600s"],
   })
 })

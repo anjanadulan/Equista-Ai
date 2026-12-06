@@ -20,6 +20,13 @@ import {
   changeReportStatus,
   saveReport,
 } from "@/app/workspace/(workspace)/(reporter)/reports/actions"
+import { recordAutofillOutcome, suggestReportDetails } from "@/lib/autofill/actions"
+import {
+  autofillSaveOutcome,
+  discardAutofill,
+  mergeAutofill,
+  type AppliedSuggestion,
+} from "@/lib/autofill/model"
 import type { ItemKind, TaxonomyItem } from "@/lib/workspace/model"
 import { JINA_EMBEDDING_VERSION, matchingLabels } from "@/lib/matching/model"
 import { PHOTO_TYPES } from "@/lib/reports/model"
@@ -29,6 +36,8 @@ import type {
   ReportError,
 } from "@/lib/reports/model"
 import { photoInputError, toCampusInput } from "@/lib/reports/validation"
+import type { CampusZone } from "./campus-map-data"
+import { CampusMap, type MapChoice } from "./campus-map"
 import {
   Action,
   ActionLink,
@@ -172,17 +181,36 @@ export function ReportFormScreen({
   categories,
   zones,
   latestEventAt,
+  mapZones,
+  photoAutofill = false,
 }: {
   id: string
   report?: OwnedReport
   categories: TaxonomyItem[]
   zones: TaxonomyItem[]
   latestEventAt: string
+  mapZones?: CampusZone[]
+  photoAutofill?: boolean
 }) {
   const router = useRouter()
   const submitting = useRef(false)
+  const suggesting = useRef(false)
+  const form = useRef<HTMLFormElement>(null)
   const photoInput = useRef<HTMLInputElement>(null)
+  const cameraInput = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
+  const [suggestionBusy, setSuggestionBusy] = useState(false)
+  const [suggestionMessage, setSuggestionMessage] = useState("")
+  const [suggestion, setSuggestion] = useState<{
+    applied: AppliedSuggestion
+    receipt: string | null
+  }>()
+  const [publicFields, setPublicFields] = useState({
+    title: report?.title ?? "",
+    categoryId: report?.categoryId ?? "",
+    summary: report?.summary ?? "",
+  })
+  const [zoneId, setZoneId] = useState(report?.zoneId ?? "")
   const [error, setError] = useState<ReportError | null>(null)
   const [kind, setKind] = useState<ItemKind>(report?.kind ?? "Lost")
   const [file, setFile] = useState<File>()
@@ -197,6 +225,15 @@ export function ReportFormScreen({
   const errors = error?.fields ?? {}
   const photoError = fileError || errors.photo
   const back = report ? "/workspace/reports/" + report.id : "/workspace/reports"
+  const mapChoices: MapChoice[] = (mapZones ?? [])
+    .filter((zone) => zone.active || zone.id === report?.zoneId)
+    .sort((a, b) => Number(b.id === zoneId) - Number(a.id === zoneId) ||
+      Number(b.active) - Number(a.active))
+    .flatMap((zone) => zone.mapShapeId ? [{
+      shapeId: zone.mapShapeId,
+      value: zone.id,
+      label: zone.name + (zone.active ? "" : " (retired)"),
+    }] : [])
 
   useEffect(() => {
     if (preview) return () => URL.revokeObjectURL(preview)
@@ -204,6 +241,7 @@ export function ReportFormScreen({
 
   function chooseFile(chosen?: File) {
     setError(null)
+    setSuggestionMessage("")
     setApproveNewPhoto(false)
     const validationError = chosen && photoInputError(chosen)
     setFileError(validationError ?? "")
@@ -217,17 +255,70 @@ export function ReportFormScreen({
     setRemoved(removeExisting)
     chooseFile()
     if (photoInput.current) photoInput.current.value = ""
+    if (cameraInput.current) cameraInput.current.value = ""
+  }
+
+  async function suggestDetails() {
+    if (!file || suggesting.current || submitting.current || suggestion) return
+    suggesting.current = true
+    setSuggestionBusy(true)
+    setSuggestionMessage("")
+    const request = new FormData()
+    request.set("photo", file, "item-photo")
+    request.set("itemOnlyConsent", "yes")
+    try {
+      const result = await suggestReportDetails(request)
+      if (!result.ok) {
+        setSuggestionMessage(result.message)
+        return
+      }
+      if (!form.current) return
+      const now = new FormData(form.current)
+      const canSelectCategory = categories.some(
+        (category) => category.active && category.id === result.suggestion.categoryId
+      )
+      const { fields, applied } = mergeAutofill({
+        title: String(now.get("title") ?? ""),
+        summary: String(now.get("summary") ?? ""),
+        categoryId: String(now.get("categoryId") ?? ""),
+      }, {
+        ...result.suggestion,
+        categoryId: canSelectCategory ? result.suggestion.categoryId : "",
+      })
+      if (!Object.keys(applied).length) {
+        if (result.receipt) await recordAutofillOutcome(result.receipt, "rejected").catch(() => {})
+        setSuggestionMessage("There are no empty fields to fill.")
+        return
+      }
+      setPublicFields(fields)
+      setSuggestion({ applied, receipt: result.receipt })
+    } catch {
+      setSuggestionMessage("Photo suggestions are unavailable right now. You can still fill in the report.")
+    } finally {
+      suggesting.current = false
+      setSuggestionBusy(false)
+    }
+  }
+
+  function rejectSuggestion() {
+    if (!suggestion) return
+    setPublicFields((current) => discardAutofill(current, suggestion.applied))
+    setSuggestion(undefined)
+    setSuggestionMessage("Suggestion dismissed.")
+    if (suggestion.receipt)
+      void recordAutofillOutcome(suggestion.receipt, "rejected").catch(() => {})
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (submitting.current) return
+    if (submitting.current || suggesting.current) return
     if (fileError) {
       photoInput.current?.focus()
       return
     }
     const data = new FormData(event.currentTarget)
     data.set("kind", kind)
+    if (file) data.set("photo", file)
     if (removed) data.set("removePhoto", "1")
     submitting.current = true
     setBusy(true)
@@ -237,6 +328,14 @@ export function ReportFormScreen({
       const result = await saveReport(data)
       if (result.ok) {
         saved = true
+        if (suggestion?.receipt && !result.alreadySaved) {
+          const outcome = autofillSaveOutcome({
+            title: String(data.get("title") ?? ""),
+            summary: String(data.get("summary") ?? ""),
+            categoryId: String(data.get("categoryId") ?? ""),
+          }, suggestion.applied)
+          await recordAutofillOutcome(suggestion.receipt, outcome).catch(() => {})
+        }
         router.replace(
           "/workspace/reports/" +
             result.id +
@@ -257,6 +356,142 @@ export function ReportFormScreen({
     }
   }
 
+  const photoField = (
+    <Field
+      id="report-photo"
+      label="Private photo (optional)"
+      hint="JPEG, PNG, or WebP up to 4 MiB and 20 megapixels."
+      error={photoError}
+      wide
+    >
+      <input
+        {...fieldA11y("report-photo", photoError, true)}
+        ref={photoInput}
+        className={controlStyles.file}
+        name="photo"
+        type="file"
+        accept={PHOTO_TYPES.join(",")}
+        disabled={busy || suggestionBusy}
+        onChange={(event) => chooseFile(event.currentTarget.files?.[0])}
+      />
+      {photoAutofill && (
+        <>
+          <input
+            ref={cameraInput}
+            type="file"
+            accept={PHOTO_TYPES.join(",")}
+            capture="environment"
+            hidden
+            disabled={busy || suggestionBusy}
+            onChange={(event) => {
+              const chosen = event.currentTarget.files?.[0]
+              event.currentTarget.value = ""
+              if (!chosen) return
+              if (photoInput.current) photoInput.current.value = ""
+              chooseFile(chosen)
+            }}
+          />
+          <Action
+            variant="secondary"
+            disabled={busy || suggestionBusy}
+            onClick={() => cameraInput.current?.click()}
+          >
+            <CameraIcon size={18} aria-hidden /> Take photo
+          </Action>
+        </>
+      )}
+      {file && (
+        <div className="eq-photo-preview">
+          {preview && (
+            <Image
+              src={preview}
+              alt="New private photo preview"
+              width={96}
+              height={74}
+              unoptimized
+            />
+          )}
+          <span>
+            <CameraIcon size={18} aria-hidden /> {file.name}
+          </span>
+          <Action
+            variant="plain"
+            disabled={busy || suggestionBusy}
+            onClick={() => clearPhoto(false)}
+          >
+            Discard new photo
+          </Action>
+        </div>
+      )}
+      {!file && report?.hasPhoto && !removed && (
+        <div className="eq-photo-preview">
+          <PrivatePhoto report={report} small />
+          <Action
+            variant="plain"
+            disabled={busy}
+            onClick={() => clearPhoto(true)}
+          >
+            Remove photo
+          </Action>
+        </div>
+      )}
+      {!file && report?.hasPhoto && removed && (
+        <Action
+          variant="plain"
+          disabled={busy}
+          onClick={() => clearPhoto(false)}
+        >
+          Keep existing photo
+        </Action>
+      )}
+      {(file || (report?.hasPhoto && !removed)) && (
+        <label className="eq-photo-approval">
+          <input type="hidden" name="photoApprovalPresent" value="1" />
+          <input
+            type="checkbox"
+            name="photoApproval"
+            value={JINA_EMBEDDING_VERSION}
+            checked={file ? approveNewPhoto : approveRetainedPhoto}
+            disabled={busy}
+            onChange={(event) => {
+              if (file) setApproveNewPhoto(event.currentTarget.checked)
+              else setApproveRetainedPhoto(event.currentTarget.checked)
+            }}
+          />
+          <span>
+            This photo shows only the item. I agree to send it to Jina AI for matching.
+          </span>
+        </label>
+      )}
+      {photoAutofill && file && !suggestion && (
+        <>
+          <small>
+            Only send item photos. By selecting Suggest details, you agree to send this photo to OpenAI.
+          </small>
+          <Action
+            variant="secondary"
+            disabled={busy || suggestionBusy || Object.values(publicFields).every((value) => value.trim())}
+            onClick={suggestDetails}
+          >
+            {suggestionBusy ? "Suggesting details…" : "Suggest details"}
+          </Action>
+        </>
+      )}
+      {photoAutofill && (
+        <div role="status" aria-live="polite">
+          {suggestion ? (
+            <p>Suggested by AI, please check.</p>
+          ) : suggestionMessage ? <p>{suggestionMessage}</p> : null}
+        </div>
+      )}
+      {suggestion && (
+        <Action variant="plain" disabled={busy} onClick={rejectSuggestion}>
+          Dismiss suggestion
+        </Action>
+      )}
+    </Field>
+  )
+
   return (
     <>
       <Link className="eq-back" href={back}>
@@ -269,6 +504,7 @@ export function ReportFormScreen({
       />
       <Panel className="eq-form-panel">
         <form
+          ref={form}
           className="eq-form eq-form-grid"
           method="post"
           encType="multipart/form-data"
@@ -301,11 +537,13 @@ export function ReportFormScreen({
               <small className="eq-form-error">{errors.kind}</small>
             )}
           </fieldset>
+          {photoAutofill && photoField}
           <Field id="report-title" label="Item name" error={errors.title} wide>
             <Input
               {...fieldA11y("report-title", errors.title)}
               name="title"
-              defaultValue={report?.title}
+              value={publicFields.title}
+              onChange={(event) => setPublicFields({ ...publicFields, title: event.currentTarget.value })}
               placeholder="Blue water bottle"
               required
               maxLength={90}
@@ -318,7 +556,9 @@ export function ReportFormScreen({
           >
             <ChoiceField
               {...fieldA11y("report-category", errors.categoryId)} name="categoryId"
-              defaultValue={report?.categoryId ?? ""} required
+              value={publicFields.categoryId}
+              onValueChange={(categoryId) => setPublicFields({ ...publicFields, categoryId })}
+              required
               options={taxonomyOptions(categories, report?.categoryId, "Choose a category")}
             />
           </Field>
@@ -329,10 +569,17 @@ export function ReportFormScreen({
           >
             <ChoiceField
               {...fieldA11y("report-zone", errors.zoneId)} name="zoneId"
-              defaultValue={report?.zoneId ?? ""} required
+              value={zoneId}
+              onValueChange={setZoneId}
+              required
               options={taxonomyOptions(zones, report?.zoneId, "Choose a zone")}
             />
           </Field>
+          {mapChoices.length > 0 && (
+            <div className="eq-field-wide">
+              <CampusMap choices={mapChoices} value={zoneId} onChange={setZoneId} disabled={busy} />
+            </div>
+          )}
           <Field
             id="report-date"
             label="When did it happen?"
@@ -359,7 +606,8 @@ export function ReportFormScreen({
             <Textarea
               {...fieldA11y("report-summary", errors.summary, true)}
               name="summary"
-              defaultValue={report?.summary}
+              value={publicFields.summary}
+              onChange={(event) => setPublicFields({ ...publicFields, summary: event.currentTarget.value })}
               maxLength={240}
               rows={3}
               required
@@ -380,92 +628,12 @@ export function ReportFormScreen({
               rows={3}
             />
           </Field>
-          <Field
-            id="report-photo"
-            label="Private photo (optional)"
-            hint="JPEG, PNG, or WebP up to 4 MiB and 20 megapixels."
-            error={photoError}
-            wide
-          >
-            <input
-              {...fieldA11y("report-photo", photoError, true)}
-              ref={photoInput}
-              className={controlStyles.file}
-              name="photo"
-              type="file"
-              accept={PHOTO_TYPES.join(",")}
-              disabled={busy}
-              onChange={(event) => chooseFile(event.currentTarget.files?.[0])}
-            />
-            {file && (
-              <div className="eq-photo-preview">
-                {preview && (
-                  <Image
-                    src={preview}
-                    alt="New private photo preview"
-                    width={96}
-                    height={74}
-                    unoptimized
-                  />
-                )}
-                <span>
-                  <CameraIcon size={18} aria-hidden /> {file.name}
-                </span>
-                <Action
-                  variant="plain"
-                  disabled={busy}
-                  onClick={() => clearPhoto(false)}
-                >
-                  Discard new photo
-                </Action>
-              </div>
-            )}
-            {!file && report?.hasPhoto && !removed && (
-              <div className="eq-photo-preview">
-                <PrivatePhoto report={report} small />
-                <Action
-                  variant="plain"
-                  disabled={busy}
-                  onClick={() => clearPhoto(true)}
-                >
-                  Remove photo
-                </Action>
-              </div>
-            )}
-            {!file && report?.hasPhoto && removed && (
-              <Action
-                variant="plain"
-                disabled={busy}
-                onClick={() => clearPhoto(false)}
-              >
-                Keep existing photo
-              </Action>
-            )}
-            {(file || (report?.hasPhoto && !removed)) && (
-              <label className="eq-photo-approval">
-                <input type="hidden" name="photoApprovalPresent" value="1" />
-                <input
-                  type="checkbox"
-                  name="photoApproval"
-                  value={JINA_EMBEDDING_VERSION}
-                  checked={file ? approveNewPhoto : approveRetainedPhoto}
-                  disabled={busy}
-                  onChange={(event) => {
-                    if (file) setApproveNewPhoto(event.currentTarget.checked)
-                    else setApproveRetainedPhoto(event.currentTarget.checked)
-                  }}
-                />
-                <span>
-                  This photo shows only the item. I agree to send it to Jina AI for matching.
-                </span>
-              </label>
-            )}
-          </Field>
+          {!photoAutofill && photoField}
           <div className="eq-field-wide">
             <FormFeedback error={error} />
           </div>
           <div className="eq-form-actions eq-field-wide">
-            <Action type="submit" disabled={busy}>
+            <Action type="submit" disabled={busy || suggestionBusy}>
               {busy ? "Saving…" : report ? "Save changes" : "Publish report"}
               <ArrowRightIcon size={17} aria-hidden />
             </Action>

@@ -17,6 +17,7 @@ export const RATE_LIMIT_POLICIES = {
   watch_save: [{ limit: 20, seconds: 3600 }],
   // Generous on purpose: staff decisions must not be blocked during a busy review.
   staff_decision: [{ limit: 120, seconds: 3600 }],
+  report_autofill: [{ limit: 15, seconds: 3600 }],
   data_export: [{ limit: 3, seconds: 3600 }],
 } satisfies Record<string, readonly RateLimitRule[]>
 
