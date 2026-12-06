@@ -101,6 +101,8 @@ export async function getClaimDetail(
       claimant.display_name AS "claimantName", claim.linked_lost_verified AS "linkedLostVerified",
       found.current_revision AS "foundRevision", found.hidden AS "foundHidden", found.status AS "foundStatus",
       found_rev.title, CASE WHEN ${staff} THEN found_rev.private_details END AS "foundDetails",
+      CASE WHEN ${staff} THEN equista.claimant_owns_item_tag(actor.id, claim.id)
+        ELSE false END AS "claimantOwnsTag",
       CASE WHEN ${staff} THEN equista.claim_review_conflict(actor.id, claim.id)
         ELSE false END AS "reviewConflict",
       CASE WHEN ${staff} THEN equista.claim_can_approve(claim.id) ELSE false END AS "canApprove",

@@ -215,6 +215,9 @@ export function ClaimScreen({
             <IdentificationCardIcon size={23} weight="duotone" aria-hidden />{" "}
             Review and handover
           </h2>
+          {staff && claim.claimantOwnsTag && (
+            <p className="eq-helper">Claimant owns the scanned tag for this item</p>
+          )}
           {claim.reason && (
             <div className="eq-private">
               <h3>Decision reason</h3>

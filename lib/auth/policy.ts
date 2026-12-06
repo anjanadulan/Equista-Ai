@@ -1,9 +1,11 @@
 import type { Role } from "../workspace/model"
+import { tagReturnTo } from "../tags/input.ts"
 
 const campusDomains = new Set(["student.nibm.lk", "nibm.lk"])
 const workspaceSections = new Set([
   "dashboard",
   "reports",
+  "tags",
   "search",
   "claims",
   "rewards",
@@ -39,6 +41,8 @@ export function workspaceReturnTo(value: unknown): string {
     /[\\\s\u0000-\u001f\u007f]/.test(value)
   )
     return fallback
+
+  if (value.startsWith("/t/")) return tagReturnTo(value) ?? fallback
 
   try {
     const base = "https://equista.invalid"

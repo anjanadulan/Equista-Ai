@@ -32,6 +32,7 @@ export type ClaimDetail = ClaimSummary & {
   } | null
   reason: string | null
   foundDetails: string | null
+  claimantOwnsTag: boolean
   foundHidden: boolean
   foundStatus: string
   canApprove: boolean

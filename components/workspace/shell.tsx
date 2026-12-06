@@ -43,6 +43,7 @@ const inboxLink = { label: "Inbox", href: "/workspace/inbox", icon: BellIcon }
 const personalLinks = [
   explore,
   { label: "My reports", href: "/workspace/reports", icon: StackIcon },
+  { label: "My tags", href: "/workspace/tags", icon: TagIcon },
   { label: "My claims", href: "/workspace/claims", icon: IdentificationCardIcon },
   inboxLink,
   { label: "Rewards", href: "/workspace/rewards", icon: GiftIcon },
