@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { MatchFeedback } from "@/components/workspace/report-matches"
 import { notFound } from "next/navigation"
 import {
   ActionLink,
@@ -47,6 +48,7 @@ export default async function Page({
         }
       />
       <ItemDetails listing={match.listing} />
+      <MatchFeedback reportId={id} match={match} />
       <Panel className="eq-detail-panel">
         <div className="eq-section-title">
           <h2>Ranking factors</h2>

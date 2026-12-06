@@ -61,7 +61,7 @@ export default async function Page({
     replay?: string | string[]
   }>
 }) {
-  await requireViewer(path, "Administrator")
+  const viewer = await requireViewer(path, "Administrator")
   const params = await searchParams
   const state = isMatchingState(params.state) ? params.state : "failed"
   const page =
@@ -69,6 +69,8 @@ export default async function Page({
       ? Number(params.page)
       : 1
   const sql = getDatabase()
+  const metrics = await sql`SELECT * FROM equista.read_match_feedback_metrics(${viewer.id})`
+  const percent = (value: unknown) => value == null ? "—" : `${(Number(value) * 100).toFixed(1)}%`
   const jobs = (await sql`
     SELECT job.id, job.report_id, job.revision, job.clip_version, job.state,
       job.attempt_count, job.last_error, job.updated_at::text,
@@ -84,6 +86,20 @@ export default async function Page({
 
   return (
     <>
+      <Panel>
+        <h2>Match feedback quality</h2>
+        {metrics.length ? (
+          <ul>
+            {metrics.map((row) => (
+              <li key={row.ranker_version + row.band}>
+                <strong>{row.ranker_version} · {row.band}</strong>
+                <p>Precision@1 {percent(row.precision_at_1)} · Precision@5 {percent(row.precision_at_5)} · Confirmed {percent(row.confirmed_rate)}</p>
+                <p>{row.suggestions} labelled suggestions · {row.claims} claims · {row.handovers} completed handovers</p>
+              </li>
+            ))}
+          </ul>
+        ) : <p>No match feedback yet.</p>}
+      </Panel>
       <PageHeading
         title="Matching jobs"
         detail="Review background processing and replay failed jobs."

@@ -1,4 +1,6 @@
+import Link from "next/link"
 import { SearchScreen } from "@/components/workspace/report-listings"
+import { PhotoSearchForm } from "@/lib/photo-search/form"
 import { requireViewer } from "@/lib/auth/viewer"
 import type { SearchParams } from "@/lib/reports/model"
 import { getReportTaxonomy, searchListings } from "@/lib/reports/repository"
@@ -12,6 +14,7 @@ export default async function Page({
   const raw = await searchParams
   const filters = parseSearchInput(raw)
   const query = new URLSearchParams()
+  if (raw.mode === "photo") query.set("mode", "photo")
   if (!filters.invalid) {
     for (const field of ["q", "kind", "category", "zone"] as const) {
       if (filters[field]) query.set(field, filters[field])
@@ -21,17 +24,21 @@ export default async function Page({
   await requireViewer(
     "/workspace/search" + (query.size ? "?" + query : "")
   )
+  if (raw.mode === "photo") return <PhotoSearchForm {...await getReportTaxonomy()} />
   const [taxonomy, results] = await Promise.all([
     getReportTaxonomy(),
     searchListings(filters),
   ])
 
   return (
-    <SearchScreen
-      key={JSON.stringify(filters)}
-      {...taxonomy}
-      {...results}
-      filters={filters}
-    />
+    <>
+      <Link href="/workspace/search?mode=photo">Search by photo</Link>
+      <SearchScreen
+        key={JSON.stringify(filters)}
+        {...taxonomy}
+        {...results}
+        filters={filters}
+      />
+    </>
   )
 }

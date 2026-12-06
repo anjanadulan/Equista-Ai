@@ -7,6 +7,7 @@ export const RATE_LIMIT_POLICIES = {
   report_create: [{ limit: 10, seconds: 3600 }],
   report_update: [{ limit: 30, seconds: 3600 }],
   photo_upload: [{ limit: 20, seconds: 3600 }],
+  photo_search: [{ limit: 10, seconds: 3600 }],
   claim_submit: [
     { limit: 5, seconds: 3600 },
     { limit: 15, seconds: 86400 },
