@@ -45,6 +45,9 @@ const writeErrors: Record<
     message: "Check the highlighted field and try again.",
     fields: { zoneId: "Choose an available campus zone." },
   },
+  desk_location: { message: "Choose an active desk storage location." },
+  desk_custody: { message: "This item is held by campus staff. Record its outcome from Desk or the handover page." },
+  handed_in_by: { message: "Enter a hander name or role up to 160 characters." },
 }
 
 function refreshReports(id: string) {
@@ -73,9 +76,9 @@ function isConfirmedRollback(error: unknown) {
   )
 }
 
-export async function saveReport(data: FormData): Promise<ReportResult> {
+export async function saveReport(data: FormData, asDesk = false): Promise<ReportResult> {
   const { viewer } = await readViewer()
-  if (!viewer)
+  if (!viewer || (asDesk && viewer.role !== "Custodian"))
     return { ok: false, error: writeErrors.unavailable }
 
   const parsed = parseReportInput(data)
@@ -94,6 +97,17 @@ export async function saveReport(data: FormData): Promise<ReportResult> {
     photoMatchingApproved,
     file,
   } = parsed.value
+  const location = data.get("locationId")
+  const handerInput = data.get("handedInBy")
+  const handedInBy = typeof handerInput === "string" ? handerInput.trim() : ""
+  if (asDesk) {
+    if (kind !== "Found" || expectedRevision !== null)
+      return { ok: false, error: writeErrors.unavailable }
+    if (!isReportId(location))
+      return { ok: false, error: writeErrors.desk_location }
+    if (handedInBy.length > 160 || handedInBy.includes("\u0000"))
+      return { ok: false, error: writeErrors.handed_in_by }
+  }
   const limit = await consumeRateLimit(
     viewer.id,
     expectedRevision === null ? "report_create" : "report_update"
@@ -167,7 +181,13 @@ export async function saveReport(data: FormData): Promise<ReportResult> {
   let row
   try {
     const sql = getDatabase()
-    ;[row] = await sql`
+    ;[row] = asDesk ? await sql`
+      SELECT result, photo_used FROM equista.save_desk_intake(
+        ${viewer.id}, ${id}, ${title}, ${summary}, ${details}, ${categoryId}, ${zoneId}, ${eventAt},
+        ${photoMode}, ${uploaded?.key ?? null}, ${uploaded?.size ?? null},
+        ${photoMatchingApproved}, ${JINA_EMBEDDING_VERSION}, ${location}, ${handedInBy}
+      )
+    ` : await sql`
       SELECT result, photo_used FROM equista.save_report_with_matching_consent(
         ${viewer.id}, ${id}, ${expectedRevision}, ${kind}, ${title}, ${summary}, ${details},
         ${categoryId}, ${zoneId}, ${eventAt}, ${photoMode}, ${uploaded?.key ?? null}, ${uploaded?.size ?? null},
@@ -181,7 +201,9 @@ export async function saveReport(data: FormData): Promise<ReportResult> {
       ok: false,
       error: {
         message:
-          "The save could not be confirmed. Check My Reports before retrying.",
+          asDesk
+            ? "The save could not be confirmed. Check Desk before retrying."
+            : "The save could not be confirmed. Check My Reports before retrying.",
       },
     }
   }

@@ -54,6 +54,8 @@ const navigation = {
   Custodian: [
     dashboard,
     { label: "Review queue", href: "/workspace/review", icon: ClipboardTextIcon },
+    { label: "Desk", href: "/workspace/desk", icon: StackIcon },
+    { label: "Desk storage", href: "/workspace/desk/locations", icon: StackIcon },
     { label: "Moderation", href: "/workspace/moderation", icon: ShieldCheckIcon },
   ],
   Administrator: [

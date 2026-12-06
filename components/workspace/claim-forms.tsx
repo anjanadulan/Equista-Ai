@@ -4,6 +4,7 @@ import { useActionState, useState } from "react"
 import {
   decideClaim,
   recordHandover,
+  regenerateHandoverCode,
   submitClaim,
   withdrawClaim,
 } from "@/app/workspace/(workspace)/claim-actions"
@@ -224,15 +225,18 @@ export function HandoverForm({
   id,
   attempt,
   initialAt,
+  initialPin = "",
 }: {
   id: string
   attempt: string
   initialAt: string
+  initialPin?: string
 }) {
   const [result, action, pending] = useActionState(recordHandover, {})
   const [at, setAt] = useState(initialAt)
   const [outcome, setOutcome] = useState<HandoverOutcome>("Completed")
   const [note, setNote] = useState("")
+  const [pin, setPin] = useState(initialPin)
   const errors = result.error?.fields
   return (
     <Panel className="eq-form-panel">
@@ -279,6 +283,22 @@ export function HandoverForm({
             }))}
           />
         </Field>
+        {outcome === "Completed" && (
+          <Field id="handover-pin" label="Claimant’s six-digit PIN" error={errors?.pin} wide>
+            <Input
+              {...fieldA11y("handover-pin", errors?.pin)}
+              name="pin"
+              type="text"
+              autoComplete="off"
+              inputMode="numeric"
+              pattern="[0-9]{6}"
+              maxLength={6}
+              required
+              value={pin}
+              onChange={(event) => setPin(event.target.value)}
+            />
+          </Field>
+        )}
         <Field
           id="handover-note"
           label={
@@ -306,6 +326,25 @@ export function HandoverForm({
             {pending ? "Recording…" : "Save handover"}
           </Action>
         </div>
+      </ConfirmForm>
+    </Panel>
+  )
+}
+
+export function RegenerateHandoverCodeForm({ id }: { id: string }) {
+  const [result, action, pending] = useActionState(regenerateHandoverCode, {})
+  return (
+    <Panel className="eq-form-panel">
+      <h2>Replace the handover code</h2>
+      <ConfirmForm className="eq-form" action={action} confirmation={{
+        title: "Generate a new handover code?",
+        description: "The current PIN and QR code expire immediately. The claimant can reload their claim to see the new code.",
+        confirmLabel: "Generate new code",
+      }}>
+        <input type="hidden" name="id" value={id} />
+        <FormFeedback error={result.error ?? null} complete={result.saved}
+          message="New code generated. Ask the claimant to reload their claim." />
+        <Action type="submit" variant="secondary" disabled={pending}>Generate new code</Action>
       </ConfirmForm>
     </Panel>
   )

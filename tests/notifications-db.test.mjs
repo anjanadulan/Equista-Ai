@@ -4,6 +4,7 @@ import { readdir, readFile } from "node:fs/promises"
 import test from "node:test"
 import { PGlite } from "@electric-sql/pglite"
 import { vector } from "@electric-sql/pglite-pgvector"
+import { deskTestKeySql, deskTestPinSql } from "./desk-fixtures.mjs"
 
 const migrations = new URL("../db/migrations/", import.meta.url)
 
@@ -69,7 +70,7 @@ test("notification workflows, private inbox and delivery leases", async (t) => {
     value(
       `
     SELECT equista.decide_claim($1,$2,$3,'Private Decision Evidence claimant@student.nibm.lk',
-      1,NULL,false) AS result
+      1,NULL,false,${deskTestKeySql}) AS result
   `,
       [reviewer, id, decision]
     )
@@ -83,7 +84,8 @@ test("notification workflows, private inbox and delivery leases", async (t) => {
   const handover = (id, attempt, outcome) =>
     value(
       `
-    SELECT equista.record_handover($1,$2,$3,$4,now(),'Private Handover Note') AS result
+    SELECT equista.record_handover($1,$2,$3,$4,now(),'Private Handover Note',
+      ${deskTestPinSql("$2")},${deskTestKeySql}) AS result
   `,
       [reviewer, id, attempt, outcome]
     )

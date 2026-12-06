@@ -7,6 +7,7 @@ import { tmpdir } from "node:os"
 import { basename, dirname, join, resolve } from "node:path"
 import test from "node:test"
 import { setTimeout as delay } from "node:timers/promises"
+import { deskTestKeySql, deskTestPinSql } from "./desk-fixtures.mjs"
 
 const bin = process.env.EQUISTA_WAVE6_PG_BIN
 const migrations = new URL("../db/migrations/", import.meta.url)
@@ -145,6 +146,10 @@ test(
       CREATE TABLE neon_auth."user" (id uuid PRIMARY KEY,email text,"emailVerified" boolean);
     `)
     await sql(await readFile(new URL("0009_community_rewards.sql", migrations), "utf8"))
+    // The race fixture omits matching and retention infrastructure. The code
+    // migration needs the retention profile marker even in this fixture.
+    await sql("ALTER TABLE equista.profiles ADD COLUMN deleted_at timestamptz;")
+    await sql(await readFile(new URL("0016_custodian_desk.sql", migrations), "utf8"))
     const [
       first,
       second,
@@ -218,8 +223,8 @@ test(
 
     assert.deepEqual(
       await race(
-        `SELECT equista.decide_claim('${custodian}','${firstClaim}','approve','Verified.',1,1,true);`,
-        `SELECT equista.decide_claim('${custodian}','${secondClaim}','approve','Verified.',1,NULL,false);`
+        `SELECT equista.decide_claim('${custodian}','${firstClaim}','approve','Verified.',1,1,true,${deskTestKeySql});`,
+        `SELECT equista.decide_claim('${custodian}','${secondClaim}','approve','Verified.',1,NULL,false,${deskTestKeySql});`
       ),
       ["saved", "conflict"]
     )
@@ -232,8 +237,8 @@ test(
 
     assert.deepEqual(
       await race(
-        `SELECT equista.record_handover('${custodian}','${firstClaim}','${firstAttempt}','Completed',now(),NULL);`,
-        `SELECT equista.record_handover('${custodian}','${firstClaim}','${secondAttempt}','Completed',now(),NULL);`
+        `SELECT equista.record_handover('${custodian}','${firstClaim}','${firstAttempt}','Completed',now(),NULL,${deskTestPinSql(`'${firstClaim}'`)},${deskTestKeySql});`,
+        `SELECT equista.record_handover('${custodian}','${firstClaim}','${secondAttempt}','Completed',now(),NULL,${deskTestPinSql(`'${firstClaim}'`)},${deskTestKeySql});`
       ),
       ["saved", "saved"]
     )

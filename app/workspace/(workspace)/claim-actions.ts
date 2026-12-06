@@ -13,6 +13,7 @@ import {
 } from "@/lib/claims/model"
 import type { WorkflowResult } from "@/lib/claims/model"
 import { getDatabase } from "@/lib/db"
+import { handoverKeyHex } from "@/lib/desk/codes"
 import { consumeRateLimit } from "@/lib/rate-limit"
 import { rateLimitMessage } from "@/lib/rate-limit-policy"
 import {
@@ -36,6 +37,8 @@ function refreshClaims() {
   revalidatePath("/workspace/reports/[id]/matches/[candidateId]", "page")
   revalidatePath("/workspace/inbox")
   revalidatePath("/workspace/admin/audit")
+  revalidatePath("/workspace/desk")
+  revalidatePath("/workspace/desk/items/[id]", "page")
 }
 
 function failed(): WorkflowResult {
@@ -154,6 +157,9 @@ export async function decideClaim(
   const reason = formText(data, "reason")
   if (!reason || reason.length > CLAIM_TEXT_LIMIT || reason.includes("\u0000"))
     return invalidField("reason", "Enter a reason up to 1,200 characters.")
+  const key = decision === "approve" ? handoverKeyHex() : null
+  if (decision === "approve" && !key)
+    return conflict("Handover codes are unavailable. Try again once code storage is configured.")
   const limit = await consumeRateLimit(viewer.id, "staff_decision")
   if (!limit.ok) return conflict(rateLimitMessage(limit.retryAfterSeconds))
 
@@ -166,7 +172,7 @@ export async function decideClaim(
     const [row] = await sql`
       SELECT equista.decide_claim(${viewer.id}, ${id}, ${decision}, ${reason},
         ${positiveInteger(data.get("foundRevision"))}, ${positiveInteger(data.get("lostRevision"))},
-        ${data.get("verifyLost") === "on"}) AS result
+        ${data.get("verifyLost") === "on"}, decode(${key}, 'hex')) AS result
     `
     if (row.result === "stale")
       return conflict("A report changed. Reload the review before approving.")
@@ -217,22 +223,60 @@ export async function recordHandover(
         : "Use up to 1,200 characters."
     )
 
+  const pin = outcome === "Completed" ? formText(data, "pin") : null
+  if (pin !== null && !/^[0-9]{6}$/.test(pin))
+    return invalidField("pin", "Enter the six-digit handover PIN.")
+  const key = outcome === "Completed" ? handoverKeyHex() : null
+  if (outcome === "Completed" && !key)
+    return conflict("Handover codes are unavailable. Try again once code storage is configured.")
+
   const limit = await consumeRateLimit(viewer.id, "staff_decision")
   if (!limit.ok) return conflict(rateLimitMessage(limit.retryAfterSeconds))
 
   try {
     const sql = getDatabase()
     const [row] = await sql`
-      SELECT equista.record_handover(${viewer.id}, ${id}, ${attempt}, ${outcome}, ${at}, ${note}) AS result
+      SELECT equista.record_handover(${viewer.id}, ${id}, ${attempt}, ${outcome}, ${at}, ${note},
+        ${pin}, decode(${key}, 'hex')) AS result
     `
     if (row.result === "conflict")
       return conflict(
         "Handover requires an approved claim and an open, visible found report."
       )
+    if (row.result === "pin_wrong")
+      return invalidField("pin", "That PIN is incorrect. Check the claimant’s current PIN.")
+    if (row.result === "pin_locked")
+      return invalidField("pin", "This PIN is locked after five incorrect attempts. Regenerate it.")
+    if (row.result === "pin_expired" || row.result === "pin_unavailable")
+      return invalidField("pin", "There is no active PIN. Regenerate it and ask the claimant to reload.")
     if (row.result !== "saved") return unavailable()
   } catch {
     return failed()
   }
   refreshClaims()
   redirect("/workspace/review/" + id)
+}
+
+export async function regenerateHandoverCode(
+  _state: WorkflowResult,
+  data: FormData
+): Promise<WorkflowResult> {
+  const { viewer } = await readViewer()
+  const id = data.get("id")
+  if (viewer?.role !== "Custodian" || !isReportId(id)) return unavailable()
+  const key = handoverKeyHex()
+  if (!key) return conflict("Handover codes are unavailable. Try again once code storage is configured.")
+  const limit = await consumeRateLimit(viewer.id, "handover_regenerate")
+  if (!limit.ok) return conflict(rateLimitMessage(limit.retryAfterSeconds))
+  try {
+    const sql = getDatabase()
+    const [row] = await sql`
+      SELECT equista.regenerate_handover_code(${viewer.id}, ${id}, decode(${key}, 'hex')) AS result
+    `
+    if (row.result !== "saved") return unavailable()
+  } catch {
+    return failed()
+  }
+  refreshClaims()
+  return { saved: true }
 }

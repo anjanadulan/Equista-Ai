@@ -4,6 +4,7 @@ import { readdir, readFile } from "node:fs/promises"
 import test from "node:test"
 import { PGlite } from "@electric-sql/pglite"
 import { vector } from "@electric-sql/pglite-pgvector"
+import { deskTestKeySql, deskTestPinSql } from "./desk-fixtures.mjs"
 
 test("retention and account privacy against the migrated schema", async (t) => {
   const db = await PGlite.create({ extensions: { vector } })
@@ -63,7 +64,7 @@ test("retention and account privacy against the migrated schema", async (t) => {
   const mark = () => value("SELECT equista.mark_photos_for_purge(25) AS value")
   const take = () => rows("SELECT * FROM equista.take_photo_purges(25)")
   const approve = (id, lost = null) =>
-    value("SELECT equista.decide_claim($1,$2,'approve','Proof confirmed',1,$3,$4) AS value", [staff, id, lost, lost !== null])
+    value(`SELECT equista.decide_claim($1,$2,'approve','Proof confirmed',1,$3,$4,${deskTestKeySql}) AS value`, [staff, id, lost, lost !== null])
   const withdraw = (actor, id) => value("SELECT equista.withdraw_claim($1,$2) AS value", [actor, id])
   const remove = (actor) => value("SELECT equista.delete_account($1) AS value", [actor])
 
@@ -137,8 +138,8 @@ test("retention and account privacy against the migrated schema", async (t) => {
     const otherNotice = await value("SELECT equista.create_notification($1,'test','Other title','Other notice','/workspace/inbox','other') AS value", [other])
     assert.equal(await approve(anotherClaim), "saved")
     const handover = randomUUID()
-    await rows("INSERT INTO equista.handovers(id,claim_id,found_report_id,custodian_id,outcome,occurred_at) VALUES ($1,$2,$3,$4,'Completed',now())",
-      [handover, anotherClaim, found, staff])
+    assert.equal(await value(`SELECT equista.record_handover($1,$2,$3,'Completed',now(),NULL,
+      ${deskTestPinSql("$2")},${deskTestKeySql}) AS value`, [staff, anotherClaim, handover]), "saved")
     await rows(
       "INSERT INTO equista.reward_ledger(handover_id,recipient_id,event,points,effective_at) VALUES ($1,$2,'return',10,now()),($1,$3,'reversal',-10,now())",
       [handover, owner, other]
