@@ -29,6 +29,7 @@ test("policy map matches the agreed limits", () => {
     tag_found_report: ["10/3600s"],
     desk_custody: ["120/3600s"],
     handover_regenerate: ["15/3600s"],
+    analytics_export: ["20/3600s"],
     data_export: ["3/3600s"],
   })
 })

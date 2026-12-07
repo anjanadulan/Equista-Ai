@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation"
 import {
   BellIcon,
   BookOpenIcon,
+  ChartBarIcon,
   ClipboardTextIcon,
   CompassIcon,
   GiftIcon,
@@ -55,7 +56,6 @@ const navigation = {
     dashboard,
     { label: "Review queue", href: "/workspace/review", icon: ClipboardTextIcon },
     { label: "Desk", href: "/workspace/desk", icon: StackIcon },
-    { label: "Desk storage", href: "/workspace/desk/locations", icon: StackIcon },
     { label: "Moderation", href: "/workspace/moderation", icon: ShieldCheckIcon },
   ],
   Administrator: [
@@ -63,8 +63,10 @@ const navigation = {
     { label: "Staff roles", href: "/workspace/admin/staff", icon: UserListIcon },
     { label: "Categories", href: "/workspace/admin/categories", icon: TagIcon },
     { label: "Campus zones", href: "/workspace/admin/zones", icon: MapPinIcon },
+    { label: "Desk storage", href: "/workspace/desk/locations", icon: StackIcon },
     { label: "Matching jobs", href: "/workspace/admin/matching", icon: StackIcon },
     { label: "Audit trail", href: "/workspace/admin/audit", icon: BookOpenIcon },
+    { label: "Analytics", href: "/workspace/admin/analytics", icon: ChartBarIcon },
   ],
 }
 

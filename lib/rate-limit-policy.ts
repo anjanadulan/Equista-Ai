@@ -22,6 +22,7 @@ export const RATE_LIMIT_POLICIES = {
   tag_found_report: [{ limit: 10, seconds: 3600 }],
   desk_custody: [{ limit: 120, seconds: 3600 }],
   handover_regenerate: [{ limit: 15, seconds: 3600 }],
+  analytics_export: [{ limit: 20, seconds: 3600 }],
   data_export: [{ limit: 3, seconds: 3600 }],
 } satisfies Record<string, readonly RateLimitRule[]>
 
