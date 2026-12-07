@@ -27,7 +27,11 @@ Push notifications use the same inbox notifications as the workspace bell. Each 
 | `VAPID_PRIVATE_KEY` | Signs the VAPID authorization. Server only. |
 | `VAPID_SUBJECT` | Contact URI for push services, starting with `mailto:` or `https://`. |
 
-Generate a key pair once with `npx web-push generate-vapid-keys`, then copy the two keys into the server environment. Both keys must come from the same run. If any of the three variables is missing or invalid, push is disabled: the subscribe route returns 503, the account toggle is hidden, and the cron worker does nothing.
+Generate a key pair once with `npx web-push generate-vapid-keys`, then copy the two keys into the server environment. Both keys must come from the same run. The private key is URL-safe base64 of the 32-byte scalar (43 characters), which is the format the library expects. If any of the three variables is missing or invalid, push is disabled: the subscribe route returns 503, the account toggle is hidden, and the cron worker does nothing.
+
+### Library
+
+Encryption (RFC 8291, `aes128gcm`) and VAPID signing (RFC 8292) use the `web-push` library, pinned to exactly `3.6.7` in `package.json`, with `@types/web-push` `3.6.4` for types. `lib/push/web-push.ts` builds each request with `webpush.generateRequestDetails` and sends it through an injected `fetch`, using `redirect: "error"` and a 10-second timeout. Upgrade the library only with the push tests passing.
 
 ### Routes
 
@@ -59,5 +63,5 @@ Migration `0020_push_subscriptions.sql` adds `equista.push_subscriptions` and `e
 ## Tests
 
 - `tests/push-db.test.mjs`: scoping, the endpoint limit, idempotency, leases, backoff, 410 removal, soft-delete cleanup and payload contents. Runs on PGlite.
-- `tests/push-web-push.test.mjs`: RFC 8291 encryption round trip, VAPID signature, provider status mapping and input validation.
+- `tests/push-web-push.test.mjs`: captures the request from `sendWebPush` and checks it independently. The body is decrypted with the subscriber's private key using node:crypto, the VAPID JWT is verified as ES256 against the public key (aud, exp, sub), and the TTL, Urgency and Content-Encoding headers are checked. Also covers provider status mapping and input validation.
 - `tests/push-sw.test.mjs`: static checks on `public/sw.js`, plus a run of the worker in a sandbox that confirms private paths never touch a cache and notification clicks stay on this origin.

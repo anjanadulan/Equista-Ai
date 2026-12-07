@@ -7,8 +7,8 @@ export type PushConfig = {
 }
 
 const PUBLIC_KEY_PATTERN = /^[A-Za-z0-9_-]{87}$/ // 65-byte uncompressed P-256 point
-// A 32-byte scalar with a leading zero byte encodes to 42 characters.
-const PRIVATE_KEY_PATTERN = /^[A-Za-z0-9_-]{42,43}$/
+// URL-safe base64 of the 32-byte P-256 scalar, the format `npx web-push generate-vapid-keys` prints.
+const PRIVATE_KEY_PATTERN = /^[A-Za-z0-9_-]{43}$/
 
 // Returns null when push is not configured, so delivery stays a no-op.
 export function pushConfigFromEnv(env: NodeJS.ProcessEnv): PushConfig | null {
@@ -18,7 +18,7 @@ export function pushConfigFromEnv(env: NodeJS.ProcessEnv): PushConfig | null {
   if (!publicKey || !privateKey || !subject) return null
   if (!PUBLIC_KEY_PATTERN.test(publicKey) || !PRIVATE_KEY_PATTERN.test(privateKey))
     return null
-  if (Buffer.from(privateKey, "base64url").length > 32) return null
+  if (Buffer.from(privateKey, "base64url").length !== 32) return null
   if (Buffer.from(publicKey, "base64url")[0] !== 0x04) return null
   if (!subject.startsWith("mailto:") && !subject.startsWith("https://")) return null
   return { publicKey, privateKey, subject }
