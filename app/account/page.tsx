@@ -3,6 +3,8 @@ import Link from "next/link"
 import { AuthLayout } from "@/components/auth/auth-layout"
 import { ProfileForm } from "@/components/auth/profile-form"
 import { SignOutButton } from "@/components/auth/sign-out-button"
+import { PushNotificationToggle } from "@/components/pwa/push-toggle"
+import { pushConfigFromEnv } from "@/lib/push/config"
 import { requireViewer } from "@/lib/auth/viewer"
 import { DeleteAccountForm } from "./delete-account-form"
 
@@ -40,6 +42,10 @@ export default async function AccountPage() {
         </div>
       </dl>
       <ProfileForm name={viewer.name} />
+      <section className="eq-push-section" aria-labelledby="app-notifications-heading">
+        <h2 id="app-notifications-heading">App notifications</h2>
+        <PushNotificationToggle available={pushConfigFromEnv(process.env) !== null} />
+      </section>
       <div className="eq-auth-links">
         <a href="/api/account/export" className="eq-action eq-action-secondary" download>
           Download my data
