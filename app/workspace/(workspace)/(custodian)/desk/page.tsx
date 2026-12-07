@@ -1,3 +1,4 @@
+import { getTranslator } from "@/lib/i18n/server"
 import Link from "next/link"
 import { Action, ActionLink, Feedback, PageHeading, Panel, RowLink, Status } from "@/components/workspace/ui"
 import { Input } from "@/components/ui/text-controls"
@@ -13,6 +14,7 @@ export default async function Page({
 }: {
   searchParams: Promise<{ q?: string; location?: string; view?: string }>
 }) {
+  const { t, locale } = await getTranslator()
   const viewer = await requireViewer(base, "Custodian")
   const { q, location, view: requestedView } = await searchParams
   const view = requestedView === "due" || requestedView === "history" ? requestedView : "held"
@@ -31,36 +33,36 @@ export default async function Page({
 
   return (
     <>
-      <PageHeading title="Desk" detail="Log and track found items held by campus staff."
-        action={<ActionLink href={base + "/new"}>Log found item</ActionLink>} />
-      <nav className="eq-form-actions" aria-label="Desk views">
-        <Link className="eq-back" href={base} aria-current={view === "held" ? "page" : undefined}>Held items</Link>
-        <Link className="eq-back" href={base + "?view=due"} aria-current={view === "due" ? "page" : undefined}>Due for disposal</Link>
-        <Link className="eq-back" href={base + "?view=history"} aria-current={view === "history" ? "page" : undefined}>Past custody</Link>
-        <Link className="eq-back" href={base + "/locations"}>Manage storage</Link>
+      <PageHeading title={t("desk.desk")} detail={t("desk.logAndTrackFoundItemsHeldBy")}
+        action={<ActionLink href={base + "/new"}>{t("desk.logFoundItem")}</ActionLink>} />
+      <nav className="eq-form-actions" aria-label={t("desk.deskViews")}>
+        <Link className="eq-back" href={base} aria-current={view === "held" ? "page" : undefined}>{t("desk.heldItems")}</Link>
+        <Link className="eq-back" href={base + "?view=due"} aria-current={view === "due" ? "page" : undefined}>{t("desk.dueForDisposal")}</Link>
+        <Link className="eq-back" href={base + "?view=history"} aria-current={view === "history" ? "page" : undefined}>{t("desk.pastCustody")}</Link>
+        <Link className="eq-back" href={base + "/locations"}>{t("desk.manageStorage")}</Link>
       </nav>
       <Panel className="eq-form-panel">
         <form className="eq-form eq-form-grid" action={base}>
           <input type="hidden" name="view" value={view} />
           <div className="eq-field">
-            <label htmlFor="desk-search">Search items</label>
+            <label htmlFor="desk-search">{t("desk.searchItems")}</label>
             <Input id="desk-search" type="search" name="q" defaultValue={query} maxLength={120} />
           </div>
           <div className="eq-field">
-            <label htmlFor="desk-storage-filter">Storage location</label>
+            <label htmlFor="desk-storage-filter">{t("desk.storageLocation")}</label>
             <select id="desk-storage-filter" name="location" defaultValue={selectedLocation ?? ""}>
-              <option value="">All locations</option>
+              <option value="">{t("desk.allLocations")}</option>
               {locations.map((location) => (
-                <option key={location.id} value={location.id}>{location.name}{location.active ? "" : " (retired)"}</option>
+                <option key={location.id} value={location.id}>{location.name}{location.active ? "" : t("desk.retired2")}</option>
               ))}
             </select>
           </div>
-          <div><Action type="submit" variant="secondary">Filter items</Action></div>
+          <div><Action type="submit" variant="secondary">{t("desk.filterItems")}</Action></div>
         </form>
       </Panel>
-      {view === "due" && <p className="eq-helper">Items held at least {disposalDays} days without an active claim.</p>}
+      {view === "due" && <p className="eq-helper">{t("desk.dueAfter", { count: disposalDays })}</p>}
       {items.length === 0 && (
-        <Feedback title={view === "due" ? "No items due for disposal" : "No items found"} />
+        <Feedback title={view === "due" ? t("desk.noItemsDueForDisposal") : t("desk.noItemsFound")} />
       )}
       {[...groups.entries()].map(([locationId, items]) => (
         <Panel key={locationId}>
@@ -70,9 +72,9 @@ export default async function Page({
               <RowLink key={item.id} href={base + "/items/" + item.id}>
                 <span className="eq-row-text">
                   <strong>{item.title}</strong>
-                  <small>Received {deskDateTime(item.receivedAt)}</small>
+                  <small>{t("desk.receivedAt", { date: deskDateTime(item.receivedAt, locale) })}</small>
                 </span>
-                {item.due && <Status>Due for disposal</Status>}
+                {item.due && <Status>{t("desk.dueForDisposal")}</Status>}
               </RowLink>
             ))}
           </div>

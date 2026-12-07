@@ -1,5 +1,8 @@
 "use server"
 
+import type { Translator } from "@/lib/i18n/messages"
+import { getTranslator } from "@/lib/i18n/server"
+import { rateLimitMessage } from "@/lib/rate-limit-policy"
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import { readViewer } from "@/lib/auth/viewer"
@@ -15,7 +18,6 @@ import type { WorkflowResult } from "@/lib/claims/model"
 import { getDatabase } from "@/lib/db"
 import { handoverKeyHex } from "@/lib/desk/codes"
 import { consumeRateLimit } from "@/lib/rate-limit"
-import { rateLimitMessage } from "@/lib/rate-limit-policy"
 import {
   isReportId,
   parseCampusTime,
@@ -41,8 +43,8 @@ function refreshClaims() {
   revalidatePath("/workspace/desk/items/[id]", "page")
 }
 
-function failed(): WorkflowResult {
-  return { error: { message: "Couldn’t save the change. Try again." } }
+function failed(t: Translator["t"]): WorkflowResult {
+  return { error: { message: t("errors.validation.couldnTSaveTheChangeTryAgain") } }
 }
 
 function conflict(message: string): WorkflowResult {
@@ -53,8 +55,9 @@ export async function submitClaim(
   _state: WorkflowResult,
   data: FormData
 ): Promise<WorkflowResult> {
+  const { t } = await getTranslator()
   const { viewer } = await readViewer()
-  if (!viewer) return unavailable()
+  if (!viewer) return unavailable(t)
   const id = data.get("id")
   const found = data.get("foundId")
   const lost = formText(data, "lostId") || null
@@ -68,27 +71,27 @@ export async function submitClaim(
     (candidate !== null && !isReportId(candidate)) ||
     Boolean(source) !== Boolean(candidate)
   )
-    return unavailable()
+    return unavailable(t)
   if (lost !== null && !isReportId(lost))
-    return invalidField("lostId", "Choose an eligible lost report.")
+    return invalidField(t, "lostId", t("errors.action.chooseAnEligibleLostReport"))
   if (
     !evidence ||
     evidence.length > CLAIM_TEXT_LIMIT ||
     evidence.includes("\u0000")
   )
-    return invalidField(
+    return invalidField(t, 
       "evidence",
-      "Enter a private identifying detail up to 1,200 characters."
+      t("errors.action.enterAPrivateIdentifyingDetailUpTo")
     )
 
   const limit = await consumeRateLimit(viewer.id, "claim_submit")
-  if (!limit.ok) return conflict(rateLimitMessage(limit.retryAfterSeconds))
+  if (!limit.ok) return conflict(rateLimitMessage(limit.retryAfterSeconds, t))
 
   let sealed
   try {
     sealed = sealEvidence(evidence, process.env.CLAIM_EVIDENCE_KEYS)
   } catch {
-    return conflict("Private evidence storage is unavailable. Try again later.")
+    return conflict(t("errors.action.privateEvidenceStorageIsUnavailableTryAgain"))
   }
   let result
   try {
@@ -100,20 +103,20 @@ export async function submitClaim(
     `
     result = row.result
   } catch {
-    return failed()
+    return failed(t)
   }
   if (result === "duplicate")
-    return conflict("You already have a pending claim for this item.")
+    return conflict(t("errors.action.youAlreadyHaveAPendingClaimFor"))
   if (result === "stale")
     return conflict(
-      "This suggestion is no longer available. Open a current result."
+      t("errors.action.thisSuggestionIsNoLongerAvailableOpen")
     )
   if (result === "lost_report")
-    return invalidField(
+    return invalidField(t, 
       "lostId",
-      "Choose an open, visible lost report in the same category."
+      t("errors.action.chooseAnOpenVisibleLostReportIn")
     )
-  if (result !== "saved") return unavailable()
+  if (result !== "saved") return unavailable(t)
   refreshClaims()
   redirect("/workspace/claims/" + id + "?submitted=1")
 }
@@ -122,20 +125,21 @@ export async function withdrawClaim(
   _state: WorkflowResult,
   data: FormData
 ): Promise<WorkflowResult> {
+  const { t } = await getTranslator()
   const { viewer } = await readViewer()
   const id = data.get("id")
-  if (!viewer || !isReportId(id)) return unavailable()
+  if (!viewer || !isReportId(id)) return unavailable(t)
   const limit = await consumeRateLimit(viewer.id, "claim_withdraw")
-  if (!limit.ok) return conflict(rateLimitMessage(limit.retryAfterSeconds))
+  if (!limit.ok) return conflict(rateLimitMessage(limit.retryAfterSeconds, t))
   try {
     const sql = getDatabase()
     const [row] =
       await sql`SELECT equista.withdraw_claim(${viewer.id}, ${id}) AS result`
     if (row.result === "conflict")
-      return conflict("Only pending claims can be withdrawn.")
-    if (row.result !== "saved") return unavailable()
+      return conflict(t("errors.action.onlyPendingClaimsCanBeWithdrawn"))
+    if (row.result !== "saved") return unavailable(t)
   } catch {
-    return failed()
+    return failed(t)
   }
   refreshClaims()
   return { saved: true }
@@ -145,6 +149,7 @@ export async function decideClaim(
   _state: WorkflowResult,
   data: FormData
 ): Promise<WorkflowResult> {
+  const { t } = await getTranslator()
   const { viewer } = await readViewer()
   const id = data.get("id")
   const decision = data.get("decision")
@@ -153,20 +158,20 @@ export async function decideClaim(
     !isReportId(id) ||
     (decision !== "approve" && decision !== "reject" && decision !== "revoke")
   )
-    return unavailable()
+    return unavailable(t)
   const reason = formText(data, "reason")
   if (!reason || reason.length > CLAIM_TEXT_LIMIT || reason.includes("\u0000"))
-    return invalidField("reason", "Enter a reason up to 1,200 characters.")
+    return invalidField(t, "reason", t("errors.action.enterAReasonUpTo1200"))
   const key = decision === "approve" ? handoverKeyHex() : null
   if (decision === "approve" && !key)
-    return conflict("Handover codes are unavailable. Try again once code storage is configured.")
+    return conflict(t("errors.action.handoverCodesAreUnavailableTryAgainOnce"))
   const limit = await consumeRateLimit(viewer.id, "staff_decision")
-  if (!limit.ok) return conflict(rateLimitMessage(limit.retryAfterSeconds))
+  if (!limit.ok) return conflict(rateLimitMessage(limit.retryAfterSeconds, t))
 
   try {
     if (decision === "approve" && !(await readClaimEvidence(viewer.id, id)))
       return conflict(
-        "Ownership evidence is unavailable. Review the claim before approving it."
+        t("errors.action.ownershipEvidenceIsUnavailableReviewTheClaim")
       )
     const sql = getDatabase()
     const [row] = await sql`
@@ -175,14 +180,14 @@ export async function decideClaim(
         ${data.get("verifyLost") === "on"}, decode(${key}, 'hex')) AS result
     `
     if (row.result === "stale")
-      return conflict("A report changed. Reload the review before approving.")
+      return conflict(t("errors.action.aReportChangedReloadTheReviewBefore"))
     if (row.result === "conflict")
       return conflict(
-        "The claim or a linked report has changed. Reload the review."
+        t("errors.action.theClaimOrALinkedReportHas")
       )
-    if (row.result !== "saved") return unavailable()
+    if (row.result !== "saved") return unavailable(t)
   } catch {
-    return failed()
+    return failed(t)
   }
   refreshClaims()
   return { saved: true }
@@ -192,6 +197,7 @@ export async function recordHandover(
   _state: WorkflowResult,
   data: FormData
 ): Promise<WorkflowResult> {
+  const { t } = await getTranslator()
   const { viewer } = await readViewer()
   const id = data.get("id")
   const attempt = data.get("attempt")
@@ -202,13 +208,13 @@ export async function recordHandover(
     !isReportId(attempt) ||
     (outcome !== "Completed" && outcome !== "Incomplete")
   )
-    return unavailable()
+    return unavailable(t)
 
   const at = parseCampusTime(formText(data, "at"))
   if (!at)
-    return invalidField(
+    return invalidField(t, 
       "at",
-      "Enter a valid Sri Lanka date and time in the past."
+      t("errors.action.enterAValidSriLankaDateAnd")
     )
   const note = formText(data, "note")
   if (
@@ -216,22 +222,22 @@ export async function recordHandover(
     note.includes("\u0000") ||
     (outcome === "Incomplete" && !note)
   )
-    return invalidField(
+    return invalidField(t, 
       "note",
       outcome === "Incomplete"
-        ? "Enter a reason up to 1,200 characters."
-        : "Use up to 1,200 characters."
+        ? t("errors.action.enterAReasonUpTo1200")
+        : t("errors.action.useUpTo1200Characters")
     )
 
   const pin = outcome === "Completed" ? formText(data, "pin") : null
   if (pin !== null && !/^[0-9]{6}$/.test(pin))
-    return invalidField("pin", "Enter the six-digit handover PIN.")
+    return invalidField(t, "pin", t("errors.action.enterTheSixDigitHandoverPin"))
   const key = outcome === "Completed" ? handoverKeyHex() : null
   if (outcome === "Completed" && !key)
-    return conflict("Handover codes are unavailable. Try again once code storage is configured.")
+    return conflict(t("errors.action.handoverCodesAreUnavailableTryAgainOnce"))
 
   const limit = await consumeRateLimit(viewer.id, "staff_decision")
-  if (!limit.ok) return conflict(rateLimitMessage(limit.retryAfterSeconds))
+  if (!limit.ok) return conflict(rateLimitMessage(limit.retryAfterSeconds, t))
 
   try {
     const sql = getDatabase()
@@ -241,17 +247,17 @@ export async function recordHandover(
     `
     if (row.result === "conflict")
       return conflict(
-        "Handover requires an approved claim and an open, visible found report."
+        t("errors.action.handoverRequiresAnApprovedClaimAndAn")
       )
     if (row.result === "pin_wrong")
-      return invalidField("pin", "That PIN is incorrect. Check the claimant’s current PIN.")
+      return invalidField(t, "pin", t("errors.action.thatPinIsIncorrectCheckTheClaimant"))
     if (row.result === "pin_locked")
-      return invalidField("pin", "This PIN is locked after five incorrect attempts. Regenerate it.")
+      return invalidField(t, "pin", t("errors.action.thisPinIsLockedAfterFiveIncorrect"))
     if (row.result === "pin_expired" || row.result === "pin_unavailable")
-      return invalidField("pin", "There is no active PIN. Regenerate it and ask the claimant to reload.")
-    if (row.result !== "saved") return unavailable()
+      return invalidField(t, "pin", t("errors.action.thereIsNoActivePinRegenerateIt"))
+    if (row.result !== "saved") return unavailable(t)
   } catch {
-    return failed()
+    return failed(t)
   }
   refreshClaims()
   redirect("/workspace/review/" + id)
@@ -261,21 +267,22 @@ export async function regenerateHandoverCode(
   _state: WorkflowResult,
   data: FormData
 ): Promise<WorkflowResult> {
+  const { t } = await getTranslator()
   const { viewer } = await readViewer()
   const id = data.get("id")
-  if (viewer?.role !== "Custodian" || !isReportId(id)) return unavailable()
+  if (viewer?.role !== "Custodian" || !isReportId(id)) return unavailable(t)
   const key = handoverKeyHex()
-  if (!key) return conflict("Handover codes are unavailable. Try again once code storage is configured.")
+  if (!key) return conflict(t("errors.action.handoverCodesAreUnavailableTryAgainOnce"))
   const limit = await consumeRateLimit(viewer.id, "handover_regenerate")
-  if (!limit.ok) return conflict(rateLimitMessage(limit.retryAfterSeconds))
+  if (!limit.ok) return conflict(rateLimitMessage(limit.retryAfterSeconds, t))
   try {
     const sql = getDatabase()
     const [row] = await sql`
       SELECT equista.regenerate_handover_code(${viewer.id}, ${id}, decode(${key}, 'hex')) AS result
     `
-    if (row.result !== "saved") return unavailable()
+    if (row.result !== "saved") return unavailable(t)
   } catch {
-    return failed()
+    return failed(t)
   }
   refreshClaims()
   return { saved: true }

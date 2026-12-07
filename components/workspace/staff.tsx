@@ -1,3 +1,6 @@
+import { displayValue } from "@/lib/i18n/labels"
+import type { MessageKey, Translator } from "@/lib/i18n/messages"
+import { getTranslator } from "@/lib/i18n/server"
 import {
   BookOpenIcon,
   MapPinIcon,
@@ -5,7 +8,6 @@ import {
   TagIcon,
   UserCircleIcon,
 } from "@phosphor-icons/react/dist/ssr"
-import { dateText } from "@/lib/workspace/dates"
 import type { Taxonomy, TaxonomyItem } from "@/lib/workspace/model"
 import type {
   ModerationFilter,
@@ -22,7 +24,7 @@ import {
 import { Action, Feedback, ItemArt, PageHeading, Panel, Status } from "./ui"
 import { WorkflowFilters, WorkflowPagination } from "./workflow-list"
 
-export function ModerationScreen({
+export async function ModerationScreen({
   reports,
   filter,
   page,
@@ -33,20 +35,21 @@ export function ModerationScreen({
   page: number
   hasMore: boolean
 }) {
+  const { t } = await getTranslator()
   const path = "/workspace/moderation"
   return (
     <>
       <PageHeading
-        title="Moderation"
-        detail="Review report listings and adjust their visibility."
+        title={t("admin.moderation")}
+        detail={t("admin.reviewReportListingsAndAdjustTheirVisibility")}
       />
       <WorkflowFilters
         path={path}
         active={filter}
         items={[
-          { value: null, label: "All listings" },
-          { value: "visible", label: "Visible" },
-          { value: "hidden", label: "Hidden" },
+          { value: null, label: t("admin.allListings") },
+          { value: "visible", label: t("admin.visible") },
+          { value: "hidden", label: t("admin.hidden") },
         ]}
       />
       {reports.length ? (
@@ -67,7 +70,7 @@ export function ModerationScreen({
                 </div>
                 <div className="eq-tags">
                   <Status>{report.status}</Status>
-                  <Status>{report.hidden ? "Hidden" : "Visible"}</Status>
+                  <Status>{report.hidden ? t("admin.hidden") : t("admin.visible")}</Status>
                 </div>
               </div>
               {report.reason && (
@@ -83,16 +86,16 @@ export function ModerationScreen({
               ) : (
                 <div className="eq-form-actions">
                   <Action variant={report.hidden ? "secondary" : "danger"} disabled>
-                    {report.hidden ? "Restore listing" : "Hide listing"}
+                    {report.hidden ? t("admin.restoreListing") : t("admin.hideListing")}
                   </Action>
-                  <p className="eq-helper">Needs another custodian</p>
+                  <p className="eq-helper">{t("admin.needsAnotherCustodian")}</p>
                 </div>
               )}
             </Panel>
           ))}
         </div>
       ) : (
-        <Feedback title="No listings in this view" />
+        <Feedback title={t("admin.noListingsInThisView")} />
       )}
       <WorkflowPagination
         path={path}
@@ -104,7 +107,7 @@ export function ModerationScreen({
   )
 }
 
-export function StaffScreen({
+export async function StaffScreen({
   accounts,
   currentId,
   page,
@@ -115,11 +118,12 @@ export function StaffScreen({
   page: number
   hasMore: boolean
 }) {
+  const { t } = await getTranslator()
   return (
     <>
       <PageHeading
-        title="Staff roles"
-        detail="Assign verified campus accounts to review claims or manage the workspace."
+        title={t("admin.staffRoles")}
+        detail={t("admin.assignVerifiedCampusAccountsToReviewClaims")}
       />
       {accounts.length ? (
         <div className="eq-list">
@@ -144,7 +148,7 @@ export function StaffScreen({
                 </span>
                 <Status>{account.role}</Status>
                 {account.id === currentId ? (
-                  <span className="eq-helper">Current account</span>
+                  <span className="eq-helper">{t("admin.currentAccount")}</span>
                 ) : (
                   <StaffRoleForm key={account.roleRevision} account={account} />
                 )}
@@ -154,8 +158,8 @@ export function StaffScreen({
         </div>
       ) : (
         <Feedback
-          title="No campus accounts on this page"
-          detail="Verified accounts appear after their first sign-in."
+          title={t("admin.noCampusAccountsOnThisPage")}
+          detail={t("admin.verifiedAccountsAppearAfterTheirFirstSign")}
         />
       )}
       <WorkflowPagination
@@ -167,7 +171,7 @@ export function StaffScreen({
   )
 }
 
-export function TaxonomyScreen({
+export async function TaxonomyScreen({
   taxonomy,
   items,
   newId,
@@ -176,26 +180,27 @@ export function TaxonomyScreen({
   items: TaxonomyItem[]
   newId: string
 }) {
+  const { t } = await getTranslator()
   const category = taxonomy === "categories"
-  const title = category ? "Categories" : "Campus zones"
+  const title = category ? t("admin.categories") : t("admin.campusZones")
   const Icon = category ? TagIcon : MapPinIcon
   return (
     <>
       <PageHeading
         title={title}
-        detail="Manage the options reporters can select. Retired options stay on existing reports."
+        detail={t("admin.manageTheOptionsReportersCanSelectRetired")}
       />
       <Panel className="eq-form-panel tone-blue">
         <h2>
           <PlusIcon size={20} weight="bold" aria-hidden />{" "}
-          {category ? "Add a category" : "Add a campus zone"}
+          {category ? t("admin.addACategory") : t("admin.addACampusZone")}
         </h2>
         <TaxonomyNameForm taxonomy={taxonomy} id={newId} />
       </Panel>
       <section>
         <div className="eq-section-title">
-          <h2>{title} directory</h2>
-          <Status tone="blue">{items.length + " total"}</Status>
+          <h2>{title} {" "}{t("admin.directory")}</h2>
+          <Status tone="blue">{t("admin.totalCount", { count: items.length })}</Status>
         </div>
         {items.length ? (
           <div className="eq-list">
@@ -212,7 +217,7 @@ export function TaxonomyScreen({
                   <span className="eq-row-text">
                     <strong>{item.name}</strong>
                   </span>
-                  <Status>{item.active ? "Active" : "Retired"}</Status>
+                  <Status>{item.active ? t("admin.active") : t("admin.retired2")}</Status>
                   <TaxonomyItemForms
                     key={item.name + ":" + item.active}
                     taxonomy={taxonomy}
@@ -224,8 +229,8 @@ export function TaxonomyScreen({
           </div>
         ) : (
           <Feedback
-            title="No options yet"
-            detail="Add the first option above."
+            title={t("admin.noOptionsYet")}
+            detail={t("admin.addTheFirstOptionAbove")}
           />
         )}
       </section>
@@ -233,41 +238,42 @@ export function TaxonomyScreen({
   )
 }
 
-const actionTitles: Record<string, string> = {
-  claim_status_changed: "Claim status changed",
-  claim_submitted: "Claim submitted",
-  handover_recorded: "Handover recorded",
-  "matching.replay": "Matching job replay requested",
-  report_created: "Report created",
-  report_revised: "Report revised",
-  report_status_changed: "Report status changed",
-  report_visibility_changed: "Report visibility changed",
-  role_changed: "Staff role changed",
-  taxonomy_create: "Option created",
-  taxonomy_rename: "Option renamed",
-  taxonomy_retire: "Option retired",
+const actionTitles: Partial<Record<string, MessageKey>> = {
+  claim_status_changed: "admin.actionTitles.claim_status_changed",
+  claim_submitted: "admin.actionTitles.claim_submitted",
+  handover_recorded: "admin.actionTitles.handover_recorded",
+  "matching.replay": "admin.actionTitles.matching_replay",
+  report_created: "admin.actionTitles.report_created",
+  report_revised: "admin.actionTitles.report_revised",
+  report_status_changed: "admin.actionTitles.report_status_changed",
+  report_visibility_changed: "admin.actionTitles.report_visibility_changed",
+  role_changed: "admin.actionTitles.role_changed",
+  taxonomy_create: "admin.actionTitles.taxonomy_create",
+  taxonomy_rename: "admin.actionTitles.taxonomy_rename",
+  taxonomy_retire: "admin.actionTitles.taxonomy_retire",
 }
 
-const outcomeLabels: Record<string, string> = {
-  active: "Active",
-  claim_id: "Claim",
-  from: "Previous value",
-  from_hidden: "Previously hidden",
-  job_id: "Matching job",
-  kind: "Report type",
-  linked_lost_verified: "Linked lost report verified",
-  outcome: "Outcome",
-  revision: "Revision",
-  status: "Status",
-  to: "New value",
-  to_hidden: "Hidden",
+const outcomeLabels: Partial<Record<string, MessageKey>> = {
+  active: "admin.outcomeLabels.active",
+  claim_id: "admin.outcomeLabels.claim_id",
+  from: "admin.outcomeLabels.from",
+  from_hidden: "admin.outcomeLabels.from_hidden",
+  job_id: "admin.outcomeLabels.job_id",
+  kind: "admin.outcomeLabels.kind",
+  linked_lost_verified: "admin.outcomeLabels.linked_lost_verified",
+  outcome: "admin.outcomeLabels.outcome",
+  revision: "admin.outcomeLabels.revision",
+  status: "admin.outcomeLabels.status",
+  to: "admin.outcomeLabels.to",
+  to_hidden: "admin.outcomeLabels.to_hidden",
 }
 
-export function auditAction(action: string) {
-  return actionTitles[action] ?? action
+export function auditAction({ t }: Translator, action: string) {
+  const key = actionTitles[action]
+  return key ? t(key) : action
 }
 
-export function AuditScreen({
+export async function AuditScreen({
   events,
   page,
   hasMore,
@@ -276,11 +282,13 @@ export function AuditScreen({
   page: number
   hasMore: boolean
 }) {
+  const translator = await getTranslator()
+  const { t, date, number } = translator
   return (
     <>
       <PageHeading
-        title="Audit history"
-        detail="Review changes to campus settings, reports, claims, and handovers."
+        title={t("admin.auditHistory")}
+        detail={t("admin.reviewChangesToCampusSettingsReportsClaims")}
       />
       {events.length ? (
         <div className="eq-list">
@@ -291,37 +299,40 @@ export function AuditScreen({
                   <BookOpenIcon size={21} aria-hidden />
                 </span>
                 <span className="eq-row-text">
-                  <strong>{auditAction(event.action)}</strong>
+                  <strong>{auditAction(translator, event.action)}</strong>
                   <small>
-                    {event.actor ?? "System"} ·{" "}
+                    {event.actor ?? t("admin.system")} ·{" "}
                     <time dateTime={new Date(event.at).toISOString()}>
-                      {dateText(event.at, true, "Asia/Colombo")}
+                      {date(event.at, { dateStyle: "medium", timeStyle: "short" })}
                     </time>
                   </small>
                 </span>
               </div>
               <dl className="eq-facts eq-audit-facts">
                 <div>
-                  <dt>Record</dt>
+                  <dt>{t("admin.record")}</dt>
                   <dd>
                     {event.subject} · {event.subjectId}
                   </dd>
                 </div>
                 {event.actorId && (
                   <div>
-                    <dt>Actor ID</dt>
+                    <dt>{t("admin.actorId")}</dt>
                     <dd>{event.actorId}</dd>
                   </div>
                 )}
                 {Object.entries(event.outcome).map(([key, value]) => (
                   <div key={key}>
-                    <dt>{outcomeLabels[key] ?? key}</dt>
+                    <dt>{outcomeLabels[key] ? t(outcomeLabels[key]) : key}</dt>
                     <dd>
                       {typeof value === "boolean"
                         ? value
-                          ? "Yes"
-                          : "No"
-                        : value}
+                          ? t("admin.yes")
+                          : t("admin.no")
+                        : typeof value === "number" ? number(value)
+                          : typeof value === "string" && ["kind", "status", "outcome"].includes(key)
+                            ? displayValue(translator, value)
+                            : value}
                     </dd>
                   </div>
                 ))}
@@ -330,7 +341,7 @@ export function AuditScreen({
           ))}
         </div>
       ) : (
-        <Feedback title="No audit events on this page" />
+        <Feedback title={t("admin.noAuditEventsOnThisPage")} />
       )}
       <WorkflowPagination
         path="/workspace/admin/audit"

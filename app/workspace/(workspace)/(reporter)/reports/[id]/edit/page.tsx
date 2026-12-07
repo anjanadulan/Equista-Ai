@@ -1,3 +1,4 @@
+import { getTranslator } from "@/lib/i18n/server"
 import { notFound } from "next/navigation"
 
 import { ReportFormScreen } from "@/components/workspace/reports"
@@ -12,6 +13,7 @@ export default async function Page({
 }: {
   params: Promise<{ id: string }>
 }) {
+  const { t } = await getTranslator()
   const { id } = await params
   const path = "/workspace/reports/" + encodeURIComponent(id)
   const viewer = await requireViewer(path + "/edit", "Reporter")
@@ -21,10 +23,10 @@ export default async function Page({
     return (
       <Feedback
         tone="error"
-        title="This report is locked"
-        detail="Only open reports without an approved claim can be edited."
+        title={t("reports.thisReportIsLocked")}
+        detail={t("reports.onlyOpenReportsWithoutAnApprovedClaim")}
         href={path}
-        linkLabel="View report"
+        linkLabel={t("reports.viewReport")}
       />
     )
   }

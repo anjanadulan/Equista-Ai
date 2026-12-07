@@ -1,17 +1,16 @@
 "use server"
 
+import { getTranslator } from "@/lib/i18n/server"
+import { rateLimitMessage } from "@/lib/rate-limit-policy"
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto"
 
 import { readViewer } from "@/lib/auth/viewer"
 import { getDatabase } from "@/lib/db"
 import { consumeRateLimit } from "@/lib/rate-limit"
-import { rateLimitMessage } from "@/lib/rate-limit-policy"
 import { isReportId } from "@/lib/reports/validation"
 import type { AutofillOutcome, AutofillSuggestion } from "./model"
 import { suggestPhotoDetails } from "./provider"
 
-const fallback =
-  "Photo suggestions are unavailable right now. You can still fill in the report."
 const tokenLifetime = 24 * 60 * 60 * 1000
 
 function sign(key: string, actor: string, id: string, expires: string) {
@@ -26,6 +25,8 @@ export async function suggestReportDetails(
   | { ok: true; suggestion: AutofillSuggestion; receipt: string | null }
   | { ok: false; message: string }
 > {
+  const { t } = await getTranslator()
+  const fallback = t("errors.validation.photoSuggestionsAreUnavailableRightNowYou")
   const started = performance.now()
   const fail = (outcome: string, message = fallback) => {
     console.info("report_autofill", {
@@ -47,7 +48,7 @@ export async function suggestReportDetails(
     if (!apiKey) return fail("unconfigured")
     const limit = await consumeRateLimit(viewer.id, "report_autofill")
     if (!limit.ok)
-      return fail("rate_limited", rateLimitMessage(limit.retryAfterSeconds))
+      return fail("rate_limited", rateLimitMessage(limit.retryAfterSeconds, t))
 
     const sql = getDatabase()
     const categories = (await sql`
@@ -61,13 +62,13 @@ export async function suggestReportDetails(
       return {
         ok: false,
         message:
-          "Retake the photo with only the item in view. Keep faces, identity cards, documents and screens with personal information out of the photo.",
+          t("errors.action.retakeThePhotoWithOnlyTheItem"),
       }
     if (result.code === "invalid_photo")
       return {
         ok: false,
         message:
-          "Choose a valid still JPEG, PNG or WebP photo up to 4 MiB and 20 megapixels, or enter details yourself.",
+          t("errors.action.chooseAValidStillJpegPngOr"),
       }
     if (result.code !== "suggested") return { ok: false, message: fallback }
 

@@ -1,5 +1,7 @@
 "use client"
 
+import { displayValue } from "@/lib/i18n/labels"
+import { useTranslator } from "@/lib/i18n/client"
 import { useActionState, useState } from "react"
 import {
   assignStaffRole,
@@ -23,10 +25,11 @@ export function ModerationForm({
   hidden: boolean
   revision: number
 }) {
+  const { t } = useTranslator()
   const [result, action, pending] = useActionState(moderateReport, {})
   const [open, setOpen] = useState(false)
   const [reason, setReason] = useState("")
-  const label = hidden ? "Restore" : "Hide"
+  const label = hidden ? t("labels.restoreListing") : t("labels.hideListing")
   const reasonId = "moderation-" + id
   const error = result.error?.fields?.reason
   return (
@@ -36,18 +39,18 @@ export function ModerationForm({
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
-        {open ? "Cancel" : label + " listing"}
+        {open ? t("admin.cancel") : label}
       </Action>
       {open && (
         <ConfirmForm
           className="eq-form eq-inline-form"
           action={action}
           confirmation={{
-            title: label + " this listing?",
+            title: hidden ? t("admin.restoreThisListing") : t("admin.hideThisListing"),
             description: hidden
-              ? "This listing will be visible in campus search again."
-              : "This listing will be removed from campus search. Its report will be kept.",
-            confirmLabel: label + " listing",
+              ? t("admin.thisListingWillBeVisibleInCampus")
+              : t("admin.thisListingWillBeRemovedFromCampus"),
+            confirmLabel: label,
             destructive: !hidden,
           }}
         >
@@ -58,7 +61,7 @@ export function ModerationForm({
             name="hidden"
             value={hidden ? "restore" : "hide"}
           />
-          <Field id={reasonId} label={label + " reason"} error={error}>
+          <Field id={reasonId} label={hidden ? t("admin.restoreReason") : t("admin.hideReason")} error={error}>
             <Input
               {...fieldA11y(reasonId, error)}
               name="reason"
@@ -69,7 +72,7 @@ export function ModerationForm({
             />
           </Field>
           <Action type="submit" disabled={pending}>
-            {pending ? "Saving…" : label + " listing"}
+            {pending ? t("admin.saving") : label}
           </Action>
           <FormFeedback error={result.error ?? null} complete={result.saved} />
         </ConfirmForm>
@@ -79,6 +82,8 @@ export function ModerationForm({
 }
 
 export function StaffRoleForm({ account }: { account: StaffAccount }) {
+  const translator = useTranslator()
+  const { locale, t } = translator
   const [result, action, pending] = useActionState(assignStaffRole, {})
   const [role, setRole] = useState(account.role)
   const id = "staff-role-" + account.id
@@ -87,21 +92,19 @@ export function StaffRoleForm({ account }: { account: StaffAccount }) {
       className="eq-management-form"
       action={action}
       confirmation={{
-        title: "Change this campus role?",
-        description:
-          account.name +
-          " will have " +
-          role.toLowerCase() +
-          " access instead of " +
-          account.role.toLowerCase() +
-          " access.",
-        confirmLabel: "Change role",
+        title: t("admin.changeThisCampusRole"),
+        description: t("admin.roleChange", {
+          name: account.name,
+          newRole: displayValue(translator, role).toLocaleLowerCase(locale),
+          oldRole: displayValue(translator, account.role).toLocaleLowerCase(locale),
+        }),
+        confirmLabel: t("admin.changeRole"),
       }}
     >
       <input type="hidden" name="target" value={account.id} />
       <input type="hidden" name="revision" value={account.roleRevision} />
       <label htmlFor={id} className="eq-sr-only">
-        Role for {account.name}
+        {t("admin.roleForAccount", { name: account.name })}
       </label>
       <ChoiceField
         id={id}
@@ -110,7 +113,7 @@ export function StaffRoleForm({ account }: { account: StaffAccount }) {
         onValueChange={(value) => setRole(value as Role)}
         options={["Reporter", "Custodian", "Administrator"].map((value) => ({
           value,
-          label: value,
+          label: displayValue(translator, value),
         }))}
       />
       <Action
@@ -118,7 +121,7 @@ export function StaffRoleForm({ account }: { account: StaffAccount }) {
         variant="secondary"
         disabled={pending || role === account.role}
       >
-        {pending ? "Saving…" : "Save role"}
+        {pending ? t("admin.saving") : t("admin.saveRole")}
       </Action>
       <FormFeedback error={result.error ?? null} complete={result.saved} />
     </ConfirmForm>
@@ -136,6 +139,7 @@ export function TaxonomyNameForm({
   item?: TaxonomyItem
   onCancel?: () => void
 }) {
+  const { t } = useTranslator()
   const [name, setName] = useState(item?.name ?? "")
   const [result, action, pending] = useActionState(
     async (state: WorkflowResult, data: FormData) => {
@@ -157,10 +161,10 @@ export function TaxonomyNameForm({
         id={fieldId}
         label={
           item
-            ? "New name"
+            ? t("admin.newName")
             : type === "category"
-              ? "Category name"
-              : "Zone name"
+              ? t("admin.categoryName")
+              : t("admin.zoneName")
         }
         error={error}
       >
@@ -174,11 +178,11 @@ export function TaxonomyNameForm({
         />
       </Field>
       <Action type="submit" disabled={pending}>
-        {pending ? "Saving…" : item ? "Save name" : "Add " + type}
+        {pending ? t("admin.saving") : item ? t("admin.saveName") : type === "category" ? t("admin.addCategory") : t("admin.addCampusZone")}
       </Action>
       {onCancel && (
         <Action variant="plain" onClick={onCancel}>
-          Cancel
+          {t("admin.cancel")}
         </Action>
       )}
       <FormFeedback error={result.error ?? null} complete={result.saved} />
@@ -193,6 +197,7 @@ export function TaxonomyItemForms({
   taxonomy: Taxonomy
   item: TaxonomyItem
 }) {
+  const { t } = useTranslator()
   const [renaming, setRenaming] = useState(false)
   const [result, action, pending] = useActionState(manageTaxonomy, {})
   if (renaming) {
@@ -208,16 +213,16 @@ export function TaxonomyItemForms({
   return (
     <div className="eq-tags">
       <Action variant="secondary" onClick={() => setRenaming(true)}>
-        Rename
+        {t("admin.rename")}
       </Action>
       {item.active && (
         <ConfirmForm
           action={action}
           confirmation={{
-            title: "Retire " + item.name + "?",
+            title: t("admin.retireNamedOption", { name: item.name }),
             description:
-              "New reports can no longer select this option. Existing reports will keep it.",
-            confirmLabel: "Retire option",
+              t("admin.newReportsCanNoLongerSelectThis"),
+            confirmLabel: t("admin.retireOption"),
             destructive: true,
           }}
         >
@@ -225,7 +230,7 @@ export function TaxonomyItemForms({
           <input type="hidden" name="id" value={item.id} />
           <input type="hidden" name="command" value="retire" />
           <Action type="submit" variant="danger" disabled={pending}>
-            {pending ? "Retiring…" : "Retire"}
+            {pending ? t("admin.retiring") : t("admin.retire2")}
           </Action>
           <FormFeedback error={result.error ?? null} />
         </ConfirmForm>

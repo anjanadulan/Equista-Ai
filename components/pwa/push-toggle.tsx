@@ -1,5 +1,6 @@
 "use client"
 
+import { useTranslator } from "@/lib/i18n/client"
 import { useEffect, useState } from "react"
 
 type Status = "checking" | "unsupported" | "off" | "on" | "blocked" | "busy" | "error"
@@ -21,6 +22,7 @@ function pushSupported() {
 
 // Reads the current state only. It never asks for permission on page load.
 export function PushNotificationToggle({ available }: { available: boolean }) {
+  const { t } = useTranslator()
   const [status, setStatus] = useState<Status>("checking")
 
   useEffect(() => {
@@ -105,7 +107,7 @@ export function PushNotificationToggle({ available }: { available: boolean }) {
   if (status === "unsupported") {
     return (
       <p className="eq-auth-feedback">
-        App notifications are not available in this browser or build.
+        {t("inbox.appNotificationsAreNotAvailableInThis")}
       </p>
     )
   }
@@ -114,8 +116,7 @@ export function PushNotificationToggle({ available }: { available: boolean }) {
   return (
     <div className="eq-push-toggle">
       <p id="push-toggle-help">
-        Get a short alert on this device when something needs your attention. Alerts show
-        only the title and open your inbox.
+        {t("inbox.getAShortAlertOnThisDevice")}
       </p>
       <button
         type="button"
@@ -127,16 +128,16 @@ export function PushNotificationToggle({ available }: { available: boolean }) {
         disabled={status === "checking" || status === "busy"}
         onClick={on ? disable : enable}
       >
-        {on ? "On" : "Off"}
+        {on ? t("inbox.on") : t("inbox.off")}
       </button>
       {status === "blocked" && (
         <p className="eq-auth-feedback" role="status">
-          Notifications are blocked for this site. Allow them in your browser settings.
+          {t("inbox.notificationsAreBlockedForThisSiteAllow")}
         </p>
       )}
       {status === "error" && (
         <p className="eq-auth-feedback" role="alert">
-          Unable to change app notifications. Try again.
+          {t("inbox.unableToChangeAppNotificationsTryAgain")}
         </p>
       )}
     </div>

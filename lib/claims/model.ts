@@ -1,3 +1,4 @@
+import type { Translator } from "@/lib/i18n/messages"
 import type { ClaimStatus, HandoverOutcome } from "@/lib/workspace/model"
 import type { SafeListing } from "@/lib/reports/model"
 
@@ -71,18 +72,18 @@ export function formText(data: FormData, key: string) {
   return typeof value === "string" ? value.trim() : ""
 }
 
-export function unavailable(): WorkflowResult {
+export function unavailable(t: Translator["t"]): WorkflowResult {
   return {
     error: {
-      message: "This action is unavailable for your account or this record.",
+      message: t("errors.validation.thisActionIsUnavailableForYourAccount"),
     },
   }
 }
 
-export function invalidField(key: string, message: string): WorkflowResult {
+export function invalidField(t: Translator["t"], key: string, message: string): WorkflowResult {
   return {
     error: {
-      message: "Check the highlighted field and try again.",
+      message: t("errors.validation.checkTheHighlightedFieldAndTryAgain"),
       fields: { [key]: message },
     },
   }

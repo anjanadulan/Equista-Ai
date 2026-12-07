@@ -1,28 +1,32 @@
 "use server"
 
+import type { Translator } from "@/lib/i18n/messages"
+import { getTranslator } from "@/lib/i18n/server"
+import { rateLimitMessage } from "@/lib/rate-limit-policy"
 import { revalidatePath } from "next/cache"
 import { readViewer } from "@/lib/auth/viewer"
 import { formText, invalidField, unavailable } from "@/lib/claims/model"
 import type { WorkflowResult } from "@/lib/claims/model"
 import { getDatabase } from "@/lib/db"
 import { consumeRateLimit } from "@/lib/rate-limit"
-import { rateLimitMessage } from "@/lib/rate-limit-policy"
 import { isReportId, positiveInteger } from "@/lib/reports/validation"
 
-function failed(): WorkflowResult {
-  return { error: { message: "Couldn’t save the change. Try again." } }
+function failed(t: Translator["t"]): WorkflowResult {
+  return { error: { message: t("errors.validation.couldnTSaveTheChangeTryAgain") } }
 }
 
 async function staffLimit(actorId: string): Promise<WorkflowResult | null> {
+  const { t } = await getTranslator()
   const limit = await consumeRateLimit(actorId, "staff_decision")
   if (limit.ok) return null
-  return { error: { message: rateLimitMessage(limit.retryAfterSeconds) } }
+  return { error: { message: rateLimitMessage(limit.retryAfterSeconds, t) } }
 }
 
 export async function moderateReport(
   _state: WorkflowResult,
   data: FormData
 ): Promise<WorkflowResult> {
+  const { t } = await getTranslator()
   const { viewer } = await readViewer()
   const id = data.get("id")
   const hidden = data.get("hidden")
@@ -33,10 +37,10 @@ export async function moderateReport(
     revision === null ||
     (hidden !== "hide" && hidden !== "restore")
   )
-    return unavailable()
+    return unavailable(t)
   const reason = formText(data, "reason")
   if (!reason || reason.length > 320 || reason.includes("\u0000"))
-    return invalidField("reason", "Enter a reason up to 320 characters.")
+    return invalidField(t, "reason", t("errors.action.enterAReasonUpTo320Characters"))
   const limited = await staffLimit(viewer.id)
   if (limited) return limited
 
@@ -48,12 +52,12 @@ export async function moderateReport(
     if (row.result === "conflict")
       return {
         error: {
-          message: "Listing visibility changed. Reload and review the listing.",
+          message: t("errors.action.listingVisibilityChangedReloadAndReviewThe"),
         },
       }
-    if (row.result !== "saved") return unavailable()
+    if (row.result !== "saved") return unavailable(t)
   } catch {
-    return failed()
+    return failed(t)
   }
   revalidatePath("/workspace", "layout")
   return { saved: true }
@@ -63,6 +67,7 @@ export async function assignStaffRole(
   _state: WorkflowResult,
   data: FormData
 ): Promise<WorkflowResult> {
+  const { t } = await getTranslator()
   const { viewer } = await readViewer()
   const target = data.get("target")
   const role = data.get("role")
@@ -73,10 +78,10 @@ export async function assignStaffRole(
     revision === null ||
     (role !== "Reporter" && role !== "Custodian" && role !== "Administrator")
   )
-    return unavailable()
+    return unavailable(t)
   if (target.toLowerCase() === viewer.id.toLowerCase())
     return {
-      error: { message: "Another administrator must change your role." },
+      error: { message: t("errors.action.anotherAdministratorMustChangeYourRole") },
     }
   const limited = await staffLimit(viewer.id)
   if (limited) return limited
@@ -89,12 +94,12 @@ export async function assignStaffRole(
       return {
         error: {
           message:
-            "This account’s role changed. Reload before assigning a role.",
+            t("errors.action.thisAccountSRoleChangedReloadBefore"),
         },
       }
-    if (row.result !== "saved") return unavailable()
+    if (row.result !== "saved") return unavailable(t)
   } catch {
-    return failed()
+    return failed(t)
   }
   revalidatePath("/workspace", "layout")
   return { saved: true }
@@ -104,6 +109,7 @@ export async function manageTaxonomy(
   _state: WorkflowResult,
   data: FormData
 ): Promise<WorkflowResult> {
+  const { t } = await getTranslator()
   const { viewer } = await readViewer()
   const kind = data.get("kind")
   const id = data.get("id")
@@ -114,13 +120,13 @@ export async function manageTaxonomy(
     (kind !== "categories" && kind !== "zones") ||
     (command !== "create" && command !== "rename" && command !== "retire")
   )
-    return unavailable()
+    return unavailable(t)
   const name = formText(data, "name")
   if (
     command !== "retire" &&
     (!name || name.length > 45 || name.includes("\u0000"))
   )
-    return invalidField("name", "Enter a name up to 45 characters.")
+    return invalidField(t, "name", t("errors.action.enterANameUpTo45Characters"))
   const limited = await staffLimit(viewer.id)
   if (limited) return limited
 
@@ -130,10 +136,10 @@ export async function manageTaxonomy(
       SELECT equista.manage_taxonomy(${viewer.id}, ${kind}, ${id}, ${command}, ${name}) AS result
     `
     if (row.result === "duplicate")
-      return invalidField("name", "That name already exists.")
-    if (row.result !== "saved") return unavailable()
+      return invalidField(t, "name", t("errors.action.thatNameAlreadyExists"))
+    if (row.result !== "saved") return unavailable(t)
   } catch {
-    return failed()
+    return failed(t)
   }
   revalidatePath("/workspace", "layout")
   return { saved: true }

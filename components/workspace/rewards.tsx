@@ -1,3 +1,5 @@
+import { displayValue } from "@/lib/i18n/labels"
+import { createTranslator, type Translator } from "@/lib/i18n/messages"
 import {
   FlagPennantIcon,
   HandHeartIcon,
@@ -5,7 +7,6 @@ import {
   SparkleIcon,
   TrophyIcon,
 } from "@phosphor-icons/react/ssr"
-import { dateText } from "@/lib/workspace/dates"
 import type { RewardsDashboard } from "@/lib/rewards/model"
 import { Feedback, Mascot, PageHeading, Panel, Status } from "./ui"
 import {
@@ -19,12 +20,14 @@ type ActiveRewards = Extract<RewardsDashboard, { enabled: true }>
 function Badges({
   badges,
   returns,
-}: Pick<ActiveRewards, "badges" | "returns">) {
+  translator,
+}: Pick<ActiveRewards, "badges" | "returns"> & { translator: Translator }) {
+  const { t } = translator
   return (
     <section aria-labelledby="rewards-badges">
       <div className="eq-section-title">
-        <h2 id="rewards-badges">Your badges</h2>
-        <Status tone="blue">{`${badges.filter((b) => b.earned).length} of ${badges.length} earned`}</Status>
+        <h2 id="rewards-badges">{t("rewards.yourBadges")}</h2>
+        <Status tone="blue">{t("rewards.badgesEarned", { earned: badges.filter((badge) => badge.earned).length, total: badges.length })}</Status>
       </div>
       <div className="eq-detail-columns">
         {badges.map(({ name, earned, target }) => {
@@ -40,12 +43,11 @@ function Badges({
               </span>
               <div>
                 <Status tone={earned ? "green" : "neutral"}>
-                  {earned ? "Earned" : "In progress"}
+                  {earned ? t("rewards.earned") : t("rewards.inProgress")}
                 </Status>
-                <h3>{name}</h3>
+                <h3>{displayValue(translator, name)}</h3>
                 <p>
-                  {Math.min(returns, target)} of {target} verified{" "}
-                  {target === 1 ? "return" : "returns"}
+                  {t("rewards.badgeProgress", { current: Math.min(returns, target), count: target })}
                 </p>
               </div>
             </Panel>
@@ -56,43 +58,44 @@ function Badges({
   )
 }
 
-function History({ entries }: { entries: ActiveRewards["history"] }) {
+function History({ entries, translator }: { entries: ActiveRewards["history"]; translator: Translator }) {
+  const { t, date, number } = translator
   return (
     <section aria-labelledby="rewards-history">
       <div className="eq-section-title">
-        <h2 id="rewards-history">Recent points activity</h2>
-        <Status>Only you</Status>
+        <h2 id="rewards-history">{t("rewards.recentPointsActivity")}</h2>
+        <Status>{t("rewards.onlyYou")}</Status>
       </div>
       {entries.length === 0 ? (
         <Feedback
-          title="Your first return starts here"
-          detail="Found something on campus? Report it and follow the handover instructions. Points appear after staff confirm the return."
+          title={t("rewards.yourFirstReturnStartsHere")}
+          detail={t("rewards.foundSomethingOnCampusReportItAnd")}
           href="/workspace/reports/new"
-          linkLabel="Report a found item"
+          linkLabel={t("rewards.reportAFoundItem")}
         />
       ) : (
-        <ul className="eq-list" aria-label="Your recent points entries">
+        <ul className="eq-list" aria-label={t("rewards.yourRecentPointsEntries")}>
           {entries.map(({ kind, at, points, status }, index) => (
             <li className="eq-panel eq-row" key={`${at}-${kind}-${index}`}>
               <span className="eq-row-text">
                 <strong>
                   {kind === "reversal"
-                    ? "Credit reversed"
+                    ? t("rewards.creditReversed")
                     : status === "disputed"
-                      ? "Return under review"
+                      ? t("rewards.returnUnderReview")
                       : status === "reversed"
-                        ? "Original return credit"
-                        : "Staff-confirmed return"}
+                        ? t("rewards.originalReturnCredit")
+                        : t("rewards.staffConfirmedReturn")}
                 </strong>
                 <small>
                   <time dateTime={at}>
-                    {dateText(at, false, "Asia/Colombo")}
+                    {date(at, { month: "short", day: "numeric", year: "numeric" })}
                   </time>
                   {kind === "return" && status === "disputed"
-                    ? " · Not counted while under review"
+                    ? t("rewards.notCountedWhileUnderReview")
                     : ""}
                   {kind === "return" && status === "reversed"
-                    ? " · Reversed"
+                    ? t("rewards.reversed")
                     : ""}
                 </small>
               </span>
@@ -101,7 +104,7 @@ function History({ entries }: { entries: ActiveRewards["history"] }) {
                   kind === "return" && status === "active" ? "green" : "neutral"
                 }
               >
-                {`${points > 0 ? "+" : ""}${points} points`}
+                {t("rewards.pointChange", { points: number(points, { signDisplay: "exceptZero" }) })}
               </Status>
             </li>
           ))}
@@ -114,65 +117,62 @@ function History({ entries }: { entries: ActiveRewards["history"] }) {
 export function RewardsScreen({
   rewards,
   changeParticipation,
+  translator = createTranslator("en"),
 }: {
   rewards: RewardsDashboard
+  translator?: Translator
   changeParticipation: ParticipationAction
 }) {
+  const { t, date, number } = translator
   if (!rewards.enabled) {
     return (
       <>
-        <PageHeading title="Return rewards" />
+        <PageHeading title={t("rewards.returnRewards")} />
         <Feedback
-          title="Campus rewards aren't enabled"
-          detail="You can still report a found item and arrange a return with campus staff."
+          title={t("rewards.campusRewardsArenTEnabled")}
+          detail={t("rewards.youCanStillReportAFoundItem")}
           href="/workspace/reports/new"
-          linkLabel="Report a found item"
+          linkLabel={t("rewards.reportAFoundItem")}
         />
         <ParticipationForm paused changeParticipation={changeParticipation} />
       </>
     )
   }
-  const month = new Intl.DateTimeFormat("en", {
-    month: "long",
-    year: "numeric",
-    timeZone: "Asia/Colombo",
-  }).format(new Date(rewards.month + "-01T00:00:00Z"))
+  const month = date(rewards.month + "-01T00:00:00Z", { month: "long", year: "numeric" })
   const { campus } = rewards
   return (
     <>
       <PageHeading
-        title="Return rewards"
-        detail="A little recognition for helping campus belongings find their way home."
+        title={t("rewards.returnRewards")}
+        detail={t("rewards.aLittleRecognitionForHelpingCampusBelongings")}
       />
       <section
         className="eq-hero eq-reward-hero tone-yellow"
-        aria-label="My impact"
+        aria-label={t("rewards.myImpact")}
       >
         <div className="eq-hero-content">
           <div className="eq-hero-label">
-            <HandHeartIcon size={20} weight="duotone" aria-hidden /> My impact
+            <HandHeartIcon size={20} weight="duotone" aria-hidden /> {" "}{t("rewards.myImpact")}
           </div>
-          <h2>{rewards.points} points</h2>
+          <h2>{t("rewards.pointsTotal", { count: rewards.points })}</h2>
           <p>
             <strong>
-              {rewards.returns} verified{" "}
-              {rewards.returns === 1 ? "return" : "returns"}
+              {t("rewards.verifiedReturns", { count: rewards.returns })}
             </strong>
           </p>
           <p className={styles.heroDetail}>
-            You earn 10 points when staff confirm an item you found has been
-            returned. Reports and claims do not earn points.
+            {t("rewards.youEarn10PointsWhenStaffConfirm")}
           </p>
         </div>
         <div className="eq-hero-orbit" aria-hidden />
         <Mascot />
       </section>
 
-      <Badges badges={rewards.badges} returns={rewards.returns} />
+      <Badges translator={translator} badges={rewards.badges} returns={rewards.returns} />
 
       <section aria-labelledby="community-title">
         <div className="eq-section-title">
-          <h2 id="community-title">Around campus</h2>
+          <h2 id="community-title">{t("rewards.aroundCampus")}</h2>
           <span className={styles.month}>{month}</span>
         </div>
         <div className="eq-detail-columns">
@@ -180,58 +180,57 @@ export function RewardsScreen({
             <span className="eq-tile-icon">
               <FlagPennantIcon size={24} weight="duotone" aria-hidden />
             </span>
-            <h3>Monthly return goal</h3>
+            <h3>{t("rewards.monthlyReturnGoal")}</h3>
             <p>
-              Every points-eligible return counts, even if the finder stays off
-              the leaderboard.
+              {t("rewards.everyPointsEligibleReturnCountsEvenIf")}
             </p>
             <p className={styles.total}>
-              <strong>{campus.returns}</strong> / {campus.target} returns
+              {t("rewards.returnGoalProgress", { current: campus.returns, target: campus.target })}
             </p>
             <div className="eq-reward-progress">
               <progress
                 value={Math.min(campus.returns, campus.target)}
                 max={campus.target}
-                aria-label="Monthly campus return goal"
-                aria-valuetext={`${campus.returns} returns toward a goal of ${campus.target}`}
+                aria-label={t("rewards.monthlyCampusReturnGoal")}
+                aria-valuetext={t("rewards.returnsReturnsTowardAGoalOfTarget", { returns: campus.returns, target: campus.target })}
               />
             </div>
             <p>
               {campus.returns >= campus.target
-                ? "Goal reached. Every return from here is a bonus."
+                ? t("rewards.goalReachedEveryReturnFromHereIs")
                 : campus.returns === 0
-                  ? "A new month. The first return gets the campus started."
-                  : `${campus.target - campus.returns} more to reach this month's goal.`}
+                  ? t("rewards.aNewMonthTheFirstReturnGets")
+                  : t("rewards.value1MoreToReachThisMonthS", { value1: campus.target - campus.returns })}
             </p>
           </Panel>
           <Panel className={`eq-detail-panel ${styles.board}`}>
             <span className="eq-tile-icon tone-blue">
               <TrophyIcon size={24} weight="duotone" aria-hidden />
             </span>
-            <h3>Campus leaderboard</h3>
+            <h3>{t("rewards.campusLeaderboard")}</h3>
             {rewards.boardVisible ? (
               <>
-                <p>Ranked by monthly points. Equal scores share a rank.</p>
+                <p>{t("rewards.rankedByMonthlyPointsEqualScoresShare")}</p>
                 <table className={styles.table}>
                   <caption className="eq-sr-only">
-                    Campus leaderboard for {month}
+                    {t("rewards.leaderboardMonth", { month })}
                   </caption>
                   <thead>
                     <tr>
-                      <th scope="col">Rank</th>
-                      <th scope="col">Campus alias</th>
-                      <th scope="col">Points</th>
+                      <th scope="col">{t("rewards.rank")}</th>
+                      <th scope="col">{t("rewards.campusAlias")}</th>
+                      <th scope="col">{t("rewards.points2")}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {rewards.board.map((row) => (
                       <tr key={row.alias}>
-                        <td>{row.rank}</td>
+                        <td>{number(row.rank)}</td>
                         <th scope="row">
                           {row.alias}
-                          <small>{row.badge}</small>
+                          <small>{displayValue(translator, row.badge)}</small>
                         </th>
-                        <td>{row.points}</td>
+                        <td>{number(row.points)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -241,8 +240,7 @@ export function RewardsScreen({
               <div className={styles.hiddenBoard}>
                 <ShieldCheckIcon size={21} weight="duotone" aria-hidden />
                 <p>
-                  Rankings stay hidden until at least five finders with points
-                  this month have opted in.
+                  {t("rewards.rankingsStayHiddenUntilAtLeastFive")}
                 </p>
               </div>
             )}
@@ -254,7 +252,7 @@ export function RewardsScreen({
           </Panel>
         </div>
       </section>
-      <History entries={rewards.history} />
+      <History translator={translator} entries={rewards.history} />
     </>
   )
 }

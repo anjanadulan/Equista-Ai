@@ -5,6 +5,7 @@ import { createRequire } from "node:module"
 import test from "node:test"
 import { compileFunction } from "node:vm"
 import ts from "typescript"
+import { createTranslator } from "../lib/i18n/messages.ts"
 
 const require = createRequire(import.meta.url)
 
@@ -56,6 +57,7 @@ test("account export route downloads decrypted evidence without storage metadata
   const route = load("../app/api/account/export/route.ts", {
     "@/lib/account/export": accountExport,
     "@/lib/auth/viewer": { readViewer: async () => current },
+    "@/lib/i18n/server": { getTranslator: async () => createTranslator("en") },
     "@/lib/rate-limit": {
       consumeRateLimit: async (actor, action) => {
         assert.equal(actor, viewer.id)
@@ -75,6 +77,7 @@ test("account export route downloads decrypted evidence without storage metadata
   const blocked = await route.GET()
   assert.equal(blocked.status, 429)
   assert.equal(blocked.headers.get("Retry-After"), "120")
+  assert.equal(await blocked.text(), "Too many exports. Try again later.")
   limited = false
   current = { status: "signed-out", viewer: null }
   assert.equal((await route.GET()).status, 401)

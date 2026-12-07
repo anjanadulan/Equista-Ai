@@ -1,5 +1,6 @@
 "use client"
 
+import { useTranslator } from "@/lib/i18n/client"
 import { AlertDialog } from "@base-ui/react/alert-dialog"
 import { useRef, useState, type ComponentProps, type ReactNode } from "react"
 import styles from "./workspace-controls.module.css"
@@ -22,6 +23,7 @@ function Prompt({
   onClose: () => void
   onConfirm: () => void
 }) {
+  const { t } = useTranslator()
   const cancel = useRef<HTMLButtonElement>(null)
   return (
     <AlertDialog.Root
@@ -50,7 +52,7 @@ function Prompt({
               ref={cancel}
               className="eq-action eq-action-secondary"
             >
-              Go back
+              {t("common.goBack")}
             </AlertDialog.Close>
             <button
               type="button"

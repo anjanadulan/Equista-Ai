@@ -1,12 +1,14 @@
+import { getTranslator } from "@/lib/i18n/server"
 import { Feedback } from "@/components/workspace/ui"
 
-export default function NotFound() {
+export default async function NotFound() {
+  const { t } = await getTranslator()
   return (
     <Feedback
-      title="Item unavailable"
-      detail="Check the link or return to your dashboard."
+      title={t("common.itemUnavailable")}
+      detail={t("common.checkTheLinkOrReturnToYour")}
       href="/workspace/dashboard"
-      linkLabel="Back to dashboard"
+      linkLabel={t("common.backToDashboard")}
     />
   )
 }

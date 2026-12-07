@@ -1,5 +1,6 @@
 "use client"
 
+import { useTranslator } from "@/lib/i18n/client"
 import { Dialog } from "@base-ui/react/dialog"
 import { SlidersHorizontalIcon } from "@phosphor-icons/react"
 import { useRef, useState, useSyncExternalStore, type ReactNode } from "react"
@@ -20,6 +21,7 @@ export function SearchFilters({
   children: ReactNode
   activeCount: number
 }) {
+  const { t, number } = useTranslator()
   const mobile = useSyncExternalStore(
     subscribe,
     () => window.matchMedia(query).matches,
@@ -39,22 +41,22 @@ export function SearchFilters({
         ref={anchor}
         className="eq-action eq-action-secondary"
       >
-        <SlidersHorizontalIcon aria-hidden /> Search and filters
-        {activeCount ? " (" + activeCount + ")" : ""}
+        <SlidersHorizontalIcon aria-hidden /> {" "}{t("search.searchAndFilters")}
+        {activeCount ? " (" + number(activeCount) + ")" : ""}
       </Dialog.Trigger>
       <Dialog.Portal container={host}>
         <Dialog.Backdrop className={styles.backdrop} />
         <Dialog.Popup className={styles.sheet}>
           <div className={styles.sheetHead}>
             <Dialog.Title className={styles.title}>
-              Search and filters
+              {t("search.searchAndFilters")}
             </Dialog.Title>
             <Dialog.Close className="eq-action eq-action-plain">
-              Close
+              {t("search.close")}
             </Dialog.Close>
           </div>
           <Dialog.Description className="eq-helper">
-            Choose filters, then search to apply them.
+            {t("search.chooseFiltersThenSearchToApplyThem")}
           </Dialog.Description>
           {children}
         </Dialog.Popup>

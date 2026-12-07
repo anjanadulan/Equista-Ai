@@ -1,5 +1,8 @@
 "use client"
 
+import { displayValue } from "@/lib/i18n/labels"
+
+import { useTranslator } from "@/lib/i18n/client"
 import { useState } from "react"
 
 import type {
@@ -20,6 +23,7 @@ export function ZoneMapEditor({
   zones: CampusZone[]
   links: ZoneLink[]
 }) {
+  const { t } = useTranslator()
   const [selected, setSelected] = useState(
     zones.find((zone) => zone.active)?.id ?? zones[0]?.id ?? ""
   )
@@ -28,12 +32,11 @@ export function ZoneMapEditor({
 
   return (
     <Panel className="eq-form-panel">
-      <h2>Campus map and neighbouring zones</h2>
+      <h2>{t("admin.campusMapAndNeighbouringZones")}</h2>
       <p className="eq-helper">
-        The map is a schematic. Verify the real campus layout before assigning
-        shapes or neighbours.
+        {t("admin.theMapIsASchematicVerifyThe")}
       </p>
-      <Field id="admin-campus-zone" label="Zone">
+      <Field id="admin-campus-zone" label={t("admin.zone")}>
         <ChoiceField
           id="admin-campus-zone"
           name="zone"
@@ -41,7 +44,7 @@ export function ZoneMapEditor({
           onValueChange={setSelected}
           options={zones.map(({ id, name, active }) => ({
             value: id,
-            label: name + (active ? "" : " (retired)"),
+            label: name + (active ? "" : t("admin.retired")),
           }))}
         />
       </Field>
@@ -59,6 +62,8 @@ function ZoneSettings({
   zones: CampusZone[]
   links: ZoneLink[]
 }) {
+  const translator = useTranslator()
+  const { t } = translator
   const [shape, setShape] = useState<string>(zone.mapShapeId ?? "")
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState("")
@@ -96,7 +101,7 @@ function ZoneSettings({
       const error = await change()
       setMessage(error ?? confirmed)
     } catch {
-      setMessage("The change could not be confirmed. Reload and try again.")
+      setMessage(t("admin.theChangeCouldNotBeConfirmedReload"))
     } finally {
       setBusy(false)
     }
@@ -106,17 +111,17 @@ function ZoneSettings({
     <div className="eq-form">
       {zone.active ? (
         <>
-          <Field id="admin-zone-shape" label="Map shape">
+          <Field id="admin-zone-shape" label={t("admin.mapShape")}>
             <ChoiceField
               id="admin-zone-shape"
               name="shape"
               value={shape}
               onValueChange={setShape}
               options={[
-                { value: "", label: "No map shape" },
+                { value: "", label: t("admin.noMapShape") },
                 ...availableShapes.map(({ id, label }) => ({
                   value: id,
-                  label,
+                  label: displayValue(translator, label),
                 })),
               ]}
             />
@@ -124,7 +129,7 @@ function ZoneSettings({
           <CampusMap
             choices={availableShapes.map(({ id, label }) => ({
               shapeId: id,
-              label,
+              label: displayValue(translator, label),
               value: id,
             }))}
             value={shape}
@@ -136,20 +141,20 @@ function ZoneSettings({
             onClick={() =>
               update(
                 () => saveZonePlacement(zone.id, shape),
-                "Map shape saved."
+                t("admin.mapShapeSaved")
               )
             }
           >
-            Save map shape
+            {t("admin.saveMapShape")}
           </Action>
         </>
       ) : (
         <p className="eq-helper">
-          Retired zone. Map shape {shapeName ?? "unassigned"}.
+          {t("admin.retiredZoneShape", { shape: shapeName ? displayValue(translator, shapeName) : t("admin.unassigned") })}
         </p>
       )}
       <fieldset className="eq-form">
-        <legend>Neighbouring zones</legend>
+        <legend>{t("admin.neighbouringZones")}</legend>
         {candidates.length ? (
           <div className={styles.neighbours}>
             {candidates.map((candidate) => {
@@ -166,7 +171,7 @@ function ZoneSettings({
                     update(
                       () =>
                         changeZoneNeighbour(zone.id, candidate.id, !adjacent),
-                      adjacent ? "Neighbour removed." : "Neighbour added."
+                      adjacent ? t("admin.neighbourRemoved") : t("admin.neighbourAdded")
                     )
                   }
                 >
@@ -178,7 +183,7 @@ function ZoneSettings({
             })}
           </div>
         ) : (
-          <p className="eq-helper">No neighbouring zones to show.</p>
+          <p className="eq-helper">{t("admin.noNeighbouringZonesToShow")}</p>
         )}
       </fieldset>
       <p role="status">{message}</p>

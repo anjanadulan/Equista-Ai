@@ -1,9 +1,9 @@
-const campusDate = new Intl.DateTimeFormat("en-LK", {
-  timeZone: "Asia/Colombo",
-  dateStyle: "medium",
-  timeStyle: "short",
-})
+import { createTranslator } from "../i18n/messages.ts"
+import type { Locale } from "../i18n/locale.ts"
 
-export function deskDateTime(value: Date | string) {
-  return campusDate.format(new Date(value))
+export function deskDateTime(value: Date | string, locale: Locale = "en") {
+  return createTranslator(locale).date(value, {
+    dateStyle: "medium",
+    timeStyle: "short",
+  })
 }

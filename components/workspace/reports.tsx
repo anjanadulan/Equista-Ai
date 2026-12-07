@@ -1,5 +1,8 @@
 "use client"
 
+import { displayValue } from "@/lib/i18n/labels"
+import { validationMessage } from "@/lib/i18n/feedback"
+import { useTranslator } from "@/lib/i18n/client"
 import { Input, Textarea } from "@/components/ui/text-controls"
 import { ChoiceField } from "@/components/ui/choice-field"
 import { ConfirmAction } from "@/components/ui/confirm-action"
@@ -53,22 +56,24 @@ import {
 } from "./ui"
 
 export function ReportsScreen({ reports }: { reports: OwnedReportSummary[] }) {
+  const translator = useTranslator()
+  const { t } = translator
   const [kind, setKind] = useState("")
   const filtered = reports.filter((report) => !kind || report.kind === kind)
 
   return (
     <>
       <PageHeading
-        title="My reports"
-        detail="Track the lost and found items you reported."
+        title={t("reports.myReports")}
+        detail={t("reports.trackTheLostAndFoundItemsYou")}
         action={
           <ActionLink href="/workspace/reports/new">
-            <PlusIcon size={17} aria-hidden /> Report an item
+            <PlusIcon size={17} aria-hidden /> {" "}{t("reports.reportAnItem")}
           </ActionLink>
         }
       />
       {reports.length > 0 && (
-        <div className="eq-segmented" aria-label="Filter by report type">
+        <div className="eq-segmented" aria-label={t("reports.filterByReportType")}>
           {["", "Lost", "Found"].map((value) => (
             <button
               type="button"
@@ -76,7 +81,7 @@ export function ReportsScreen({ reports }: { reports: OwnedReportSummary[] }) {
               aria-pressed={kind === value}
               onClick={() => setKind(value)}
             >
-              {value || "All reports"}
+              {value ? displayValue(translator, value) : t("reports.allReports")}
             </button>
           ))}
         </div>
@@ -85,12 +90,12 @@ export function ReportsScreen({ reports }: { reports: OwnedReportSummary[] }) {
         <Feedback
           title={
             kind
-              ? "No " + kind.toLowerCase() + " reports"
-              : "You haven’t reported any items"
+              ? kind === "Lost" ? t("reports.noLostReports") : t("reports.noFoundReports")
+              : t("reports.youHavenTReportedAnyItems")
           }
-          detail="Your lost and found reports will appear here."
+          detail={t("reports.yourLostAndFoundReportsWillAppear")}
           href="/workspace/reports/new"
-          linkLabel="Create a report"
+          linkLabel={t("reports.createAReport")}
         />
       ) : (
         <div className="eq-list">
@@ -113,7 +118,7 @@ export function ReportsScreen({ reports }: { reports: OwnedReportSummary[] }) {
               <span className="eq-tags">
                 <Status>{report.kind}</Status>
                 <Status>{report.status}</Status>
-                {report.hidden && <Status>Hidden</Status>}
+                {report.hidden && <Status>{t("reports.hidden")}</Status>}
               </span>
             </RowLink>
           ))}
@@ -123,9 +128,9 @@ export function ReportsScreen({ reports }: { reports: OwnedReportSummary[] }) {
   )
 }
 
-function taxonomyOptions(items: TaxonomyItem[], previous: string | undefined, label: string) {
+function taxonomyOptions(items: TaxonomyItem[], previous: string | undefined, label: string, retired: string) {
   return [{ value: "", label }, ...items.filter((item) => item.active || item.id === previous)
-    .map((item) => ({ value: item.id, label: item.name + (item.active ? "" : " (retired)") }))]
+    .map((item) => ({ value: item.id, label: item.name + (item.active ? "" : retired) }))]
 }
 
 function PrivatePhoto({
@@ -135,6 +140,8 @@ function PrivatePhoto({
   report: OwnedReport
   small?: boolean
 }) {
+  const translator = useTranslator()
+  const { t } = translator
   const [attempt, setAttempt] = useState(0)
   const [failed, setFailed] = useState(false)
   const src =
@@ -148,7 +155,7 @@ function PrivatePhoto({
   if (failed) {
     return (
       <div className="eq-photo-preview">
-        <span role="status">Couldn’t load the private photo.</span>
+        <span role="status">{t("reports.couldnTLoadThePrivatePhoto")}</span>
         <Action
           variant="plain"
           onClick={() => {
@@ -156,7 +163,7 @@ function PrivatePhoto({
             setAttempt(attempt + 1)
           }}
         >
-          Retry photo
+          {t("reports.retryPhoto")}
         </Action>
       </div>
     )
@@ -164,7 +171,7 @@ function PrivatePhoto({
   return (
     <Image
       src={src}
-      alt="Private report photo"
+      alt={t("reports.privateReportPhoto")}
       width={small ? 96 : 320}
       height={small ? 74 : 240}
       className={small ? undefined : "eq-private-image"}
@@ -192,6 +199,8 @@ export function ReportFormScreen({
   mapZones?: CampusZone[]
   photoAutofill?: boolean
 }) {
+  const translator = useTranslator()
+  const { t } = translator
   const router = useRouter()
   const submitting = useRef(false)
   const suggesting = useRef(false)
@@ -232,7 +241,7 @@ export function ReportFormScreen({
     .flatMap((zone) => zone.mapShapeId ? [{
       shapeId: zone.mapShapeId,
       value: zone.id,
-      label: zone.name + (zone.active ? "" : " (retired)"),
+      label: zone.name + (zone.active ? "" : t("reports.retired")),
     }] : [])
 
   useEffect(() => {
@@ -244,7 +253,7 @@ export function ReportFormScreen({
     setSuggestionMessage("")
     setApproveNewPhoto(false)
     const validationError = chosen && photoInputError(chosen)
-    setFileError(validationError ?? "")
+    setFileError(validationError ? validationMessage(translator, validationError) : "")
     if (validationError && photoInput.current) photoInput.current.value = ""
     setFile(validationError ? undefined : chosen)
     setPreview(chosen && !validationError ? URL.createObjectURL(chosen) : "")
@@ -287,13 +296,13 @@ export function ReportFormScreen({
       })
       if (!Object.keys(applied).length) {
         if (result.receipt) await recordAutofillOutcome(result.receipt, "rejected").catch(() => {})
-        setSuggestionMessage("There are no empty fields to fill.")
+        setSuggestionMessage(t("reports.thereAreNoEmptyFieldsToFill"))
         return
       }
       setPublicFields(fields)
       setSuggestion({ applied, receipt: result.receipt })
     } catch {
-      setSuggestionMessage("Photo suggestions are unavailable right now. You can still fill in the report.")
+      setSuggestionMessage(t("reports.photoSuggestionsAreUnavailableRightNowYou"))
     } finally {
       suggesting.current = false
       setSuggestionBusy(false)
@@ -304,7 +313,7 @@ export function ReportFormScreen({
     if (!suggestion) return
     setPublicFields((current) => discardAutofill(current, suggestion.applied))
     setSuggestion(undefined)
-    setSuggestionMessage("Suggestion dismissed.")
+    setSuggestionMessage(t("reports.suggestionDismissed"))
     if (suggestion.receipt)
       void recordAutofillOutcome(suggestion.receipt, "rejected").catch(() => {})
   }
@@ -346,7 +355,7 @@ export function ReportFormScreen({
       }
     } catch {
       setError({
-        message: "Unable to save. Check your connection and try again.",
+        message: t("reports.unableToSaveCheckYourConnectionAnd"),
       })
     } finally {
       if (!saved) {
@@ -359,8 +368,8 @@ export function ReportFormScreen({
   const photoField = (
     <Field
       id="report-photo"
-      label="Private photo (optional)"
-      hint="JPEG, PNG, or WebP up to 4 MiB and 20 megapixels."
+      label={t("reports.privatePhotoOptional")}
+      hint={t("reports.jpegPngOrWebpUpTo4")}
       error={photoError}
       wide
     >
@@ -396,7 +405,7 @@ export function ReportFormScreen({
             disabled={busy || suggestionBusy}
             onClick={() => cameraInput.current?.click()}
           >
-            <CameraIcon size={18} aria-hidden /> Take photo
+            <CameraIcon size={18} aria-hidden /> {" "}{t("reports.takePhoto")}
           </Action>
         </>
       )}
@@ -405,7 +414,7 @@ export function ReportFormScreen({
           {preview && (
             <Image
               src={preview}
-              alt="New private photo preview"
+              alt={t("reports.newPrivatePhotoPreview")}
               width={96}
               height={74}
               unoptimized
@@ -419,7 +428,7 @@ export function ReportFormScreen({
             disabled={busy || suggestionBusy}
             onClick={() => clearPhoto(false)}
           >
-            Discard new photo
+            {t("reports.discardNewPhoto")}
           </Action>
         </div>
       )}
@@ -431,7 +440,7 @@ export function ReportFormScreen({
             disabled={busy}
             onClick={() => clearPhoto(true)}
           >
-            Remove photo
+            {t("reports.removePhoto")}
           </Action>
         </div>
       )}
@@ -441,7 +450,7 @@ export function ReportFormScreen({
           disabled={busy}
           onClick={() => clearPhoto(false)}
         >
-          Keep existing photo
+          {t("reports.keepExistingPhoto")}
         </Action>
       )}
       {(file || (report?.hasPhoto && !removed)) && (
@@ -459,34 +468,34 @@ export function ReportFormScreen({
             }}
           />
           <span>
-            This photo shows only the item. I agree to send it to Jina AI for matching.
+            {t("reports.thisPhotoShowsOnlyTheItemI")}
           </span>
         </label>
       )}
       {photoAutofill && file && !suggestion && (
         <>
           <small>
-            Only send item photos. By selecting Suggest details, you agree to send this photo to OpenAI.
+            {t("reports.onlySendItemPhotosBySelectingSuggest")}
           </small>
           <Action
             variant="secondary"
             disabled={busy || suggestionBusy || Object.values(publicFields).every((value) => value.trim())}
             onClick={suggestDetails}
           >
-            {suggestionBusy ? "Suggesting details…" : "Suggest details"}
+            {suggestionBusy ? t("reports.suggestingDetails") : t("reports.suggestDetails")}
           </Action>
         </>
       )}
       {photoAutofill && (
         <div role="status" aria-live="polite">
           {suggestion ? (
-            <p>Suggested by AI, please check.</p>
+            <p>{t("reports.suggestedByAiPleaseCheck")}</p>
           ) : suggestionMessage ? <p>{suggestionMessage}</p> : null}
         </div>
       )}
       {suggestion && (
         <Action variant="plain" disabled={busy} onClick={rejectSuggestion}>
-          Dismiss suggestion
+          {t("reports.dismissSuggestion")}
         </Action>
       )}
     </Field>
@@ -496,11 +505,11 @@ export function ReportFormScreen({
     <>
       <Link className="eq-back" href={back}>
         <ArrowLeftIcon size={16} aria-hidden />{" "}
-        {report ? "Back to report" : "My reports"}
+        {report ? t("reports.backToReport") : t("reports.myReports")}
       </Link>
       <PageHeading
-        title={report ? "Edit report" : "Report an item"}
-        detail="Share enough to help someone recognize the item."
+        title={report ? t("reports.editReport") : t("reports.reportAnItem")}
+        detail={t("reports.shareEnoughToHelpSomeoneRecognizeThe")}
       />
       <Panel className="eq-form-panel">
         <form
@@ -516,7 +525,7 @@ export function ReportFormScreen({
             <input type="hidden" name="revision" value={report.revision} />
           )}
           <fieldset className="eq-field-wide eq-kind-choice">
-            <legend>Report type</legend>
+            <legend>{t("reports.reportType")}</legend>
             {(["Lost", "Found"] as const).map((value) => (
               <label
                 className={"tone-" + (value === "Lost" ? "pink" : "green")}
@@ -530,7 +539,7 @@ export function ReportFormScreen({
                   disabled={Boolean(report) || busy}
                   onChange={() => setKind(value)}
                 />
-                {value === "Lost" ? "I lost something" : "I found something"}
+                {value === "Lost" ? t("reports.iLostSomething") : t("reports.iFoundSomething")}
               </label>
             ))}
             {errors.kind && (
@@ -538,20 +547,20 @@ export function ReportFormScreen({
             )}
           </fieldset>
           {photoAutofill && photoField}
-          <Field id="report-title" label="Item name" error={errors.title} wide>
+          <Field id="report-title" label={t("reports.itemName")} error={errors.title} wide>
             <Input
               {...fieldA11y("report-title", errors.title)}
               name="title"
               value={publicFields.title}
               onChange={(event) => setPublicFields({ ...publicFields, title: event.currentTarget.value })}
-              placeholder="Blue water bottle"
+              placeholder={t("reports.blueWaterBottle")}
               required
               maxLength={90}
             />
           </Field>
           <Field
             id="report-category"
-            label="Category"
+            label={t("reports.category")}
             error={errors.categoryId}
           >
             <ChoiceField
@@ -559,12 +568,12 @@ export function ReportFormScreen({
               value={publicFields.categoryId}
               onValueChange={(categoryId) => setPublicFields({ ...publicFields, categoryId })}
               required
-              options={taxonomyOptions(categories, report?.categoryId, "Choose a category")}
+              options={taxonomyOptions(categories, report?.categoryId, t("reports.chooseACategory"), t("reports.retired"))}
             />
           </Field>
           <Field
             id="report-zone"
-            label="Approximate campus zone"
+            label={t("reports.approximateCampusZone")}
             error={errors.zoneId}
           >
             <ChoiceField
@@ -572,7 +581,7 @@ export function ReportFormScreen({
               value={zoneId}
               onValueChange={setZoneId}
               required
-              options={taxonomyOptions(zones, report?.zoneId, "Choose a zone")}
+              options={taxonomyOptions(zones, report?.zoneId, t("reports.chooseAZone"), t("reports.retired"))}
             />
           </Field>
           {mapChoices.length > 0 && (
@@ -582,8 +591,8 @@ export function ReportFormScreen({
           )}
           <Field
             id="report-date"
-            label="When did it happen?"
-            hint="Use Sri Lanka time."
+            label={t("reports.whenDidItHappen")}
+            hint={t("reports.useSriLankaTime")}
             error={errors.eventAt}
             wide
           >
@@ -598,8 +607,8 @@ export function ReportFormScreen({
           </Field>
           <Field
             id="report-summary"
-            label="Public summary"
-            hint="Describe the item in general terms. Keep names, contact details, and identifying marks out of the item name and summary."
+            label={t("reports.publicSummary")}
+            hint={t("reports.describeTheItemInGeneralTermsKeep")}
             error={errors.summary}
             wide
           >
@@ -615,8 +624,8 @@ export function ReportFormScreen({
           </Field>
           <Field
             id="report-details"
-            label="Private details (optional)"
-            hint="Add identifying marks that could help verify a claim."
+            label={t("reports.privateDetailsOptional")}
+            hint={t("reports.addIdentifyingMarksThatCouldHelpVerify")}
             error={errors.details}
             wide
           >
@@ -634,11 +643,11 @@ export function ReportFormScreen({
           </div>
           <div className="eq-form-actions eq-field-wide">
             <Action type="submit" disabled={busy || suggestionBusy}>
-              {busy ? "Saving…" : report ? "Save changes" : "Publish report"}
+              {busy ? t("reports.saving") : report ? t("reports.saveChanges") : t("reports.publishReport")}
               <ArrowRightIcon size={17} aria-hidden />
             </Action>
             <ActionLink href={back} variant="plain">
-              Back
+              {t("reports.back")}
             </ActionLink>
           </div>
         </form>
@@ -654,6 +663,8 @@ export function ReportScreen({
   report: OwnedReport
   notice?: "saved" | "existing"
 }) {
+  const translator = useTranslator()
+  const { t } = translator
   const router = useRouter()
   const submitting = useRef(false)
   const [busy, setBusy] = useState(false)
@@ -684,7 +695,7 @@ export function ReportScreen({
       }
     } catch {
       setError({
-        message: "Unable to change the report status. Reload and try again.",
+        message: t("reports.unableToChangeTheReportStatusReload"),
       })
     } finally {
       submitting.current = false
@@ -695,17 +706,17 @@ export function ReportScreen({
   return (
     <>
       <Link className="eq-back" href="/workspace/reports">
-        <ArrowLeftIcon size={16} aria-hidden /> My reports
+        <ArrowLeftIcon size={16} aria-hidden /> {" "}{t("reports.myReports")}
       </Link>
       <PageHeading
-        title="Report details"
+        title={t("reports.reportDetails")}
         action={
           editable && (
             <ActionLink
               href={"/workspace/reports/" + report.id + "/edit"}
               variant="secondary"
             >
-              Edit report
+              {t("reports.editReport")}
             </ActionLink>
           )
         }
@@ -713,32 +724,32 @@ export function ReportScreen({
       {notice && !complete && (
         <p className="eq-form-success" role="status">
           {notice === "existing"
-            ? "This report was already saved. Review the saved details below."
-            : "Report saved."}
+            ? t("reports.thisReportWasAlreadySavedReviewThe")
+            : t("reports.reportSaved")}
         </p>
       )}
       <ItemDetails listing={report} />
       <Panel className="eq-detail-panel">
         <div className="eq-section-title">
-          <h2>Report status</h2>
+          <h2>{t("reports.reportStatus")}</h2>
           <div className="eq-tags">
             <Status>{report.status}</Status>
-            {report.hidden && <Status>Hidden</Status>}
+            {report.hidden && <Status>{t("reports.hidden")}</Status>}
           </div>
         </div>
         {matchingState && (
           <p className="eq-helper">
-            AI processing <Status>{matchingLabels[matchingState]}</Status>
+            {t("reports.aiProcessing")}{" "} <Status>{displayValue(translator, matchingLabels[matchingState])}</Status>
           </p>
         )}
         {report.locked && (
           <p className="eq-helper">
-            An approved claim is under review. Report changes are paused.
+            {t("reports.anApprovedClaimIsUnderReviewReport")}
           </p>
         )}
         {(report.details || report.hasPhoto) && (
           <div className="eq-private">
-            <h3>Private report details</h3>
+            <h3>{t("reports.privateReportDetails")}</h3>
             {report.details && <p>{report.details}</p>}
             {report.hasPhoto && (
               <PrivatePhoto key={report.revision} report={report} />
@@ -748,15 +759,15 @@ export function ReportScreen({
         <FormFeedback
           error={error}
           complete={complete}
-          message="Report status updated."
+          message={t("reports.reportStatusUpdated")}
         />
         {editable && !complete && (
           <div className="eq-form-actions">
             {(["Closed", "Cancelled"] as const).map((status) => (
               <ConfirmAction key={status} className={"eq-action eq-action-" + (status === "Closed" ? "secondary" : "danger")} disabled={busy}
-                confirmation={{ title: status === "Closed" ? "Close this report?" : "Cancel this report?", description: "It will leave campus search and stop receiving new match suggestions.", confirmLabel: status === "Closed" ? "Close report" : "Cancel report", destructive: status === "Cancelled" }}
+                confirmation={{ title: status === "Closed" ? t("reports.closeThisReport") : t("reports.cancelThisReport"), description: t("reports.itWillLeaveCampusSearchAndStop"), confirmLabel: status === "Closed" ? t("reports.closeReport") : t("reports.cancelReport"), destructive: status === "Cancelled" }}
                 onConfirm={() => void changeStatus(status)}>
-                {status === "Closed" ? "Close report" : "Cancel report"}
+                {status === "Closed" ? t("reports.closeReport") : t("reports.cancelReport")}
               </ConfirmAction>
             ))}
           </div>

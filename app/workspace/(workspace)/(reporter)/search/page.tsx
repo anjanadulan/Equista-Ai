@@ -1,3 +1,4 @@
+import { getTranslator } from "@/lib/i18n/server"
 import Link from "next/link"
 import { SearchScreen } from "@/components/workspace/report-listings"
 import { PhotoSearchForm } from "@/lib/photo-search/form"
@@ -11,6 +12,7 @@ export default async function Page({
 }: {
   searchParams: Promise<SearchParams>
 }) {
+  const { t } = await getTranslator()
   const raw = await searchParams
   const filters = parseSearchInput(raw)
   const query = new URLSearchParams()
@@ -32,7 +34,7 @@ export default async function Page({
 
   return (
     <>
-      <Link href="/workspace/search?mode=photo">Search by photo</Link>
+      <Link href="/workspace/search?mode=photo">{t("search.searchByPhoto")}</Link>
       <SearchScreen
         key={JSON.stringify(filters)}
         {...taxonomy}

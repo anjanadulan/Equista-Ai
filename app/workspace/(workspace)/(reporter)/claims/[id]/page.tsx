@@ -1,3 +1,4 @@
+import { getTranslator } from "@/lib/i18n/server"
 import { notFound } from "next/navigation"
 import { PrivateThanks } from "@/components/workspace/private-community"
 import { getThanksState } from "@/lib/community/repository"
@@ -17,6 +18,7 @@ export default async function Page({
     thanks?: string | string[]
   }>
 }) {
+  const { t } = await getTranslator()
   const [{ id }, { submitted, thanks }] = await Promise.all([
     params,
     searchParams,
@@ -38,7 +40,7 @@ export default async function Page({
       {claim.status === "Approved" && <DeskHandoverCode code={code} />}
       {thanks === "unavailable" && (
         <p className="eq-form-error" role="alert">
-          That thank-you is unavailable.
+          {t("claims.thatThankYouIsUnavailable")}
         </p>
       )}
       {thankYou && <PrivateThanks claim={id} preset={thankYou.preset} />}

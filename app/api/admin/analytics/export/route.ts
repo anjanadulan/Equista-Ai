@@ -1,3 +1,4 @@
+import { getTranslator } from "@/lib/i18n/server"
 import { buildAnalyticsCsv } from "@/lib/analytics/csv"
 import { getAnalyticsSummary } from "@/lib/analytics/repository"
 import { resolveRange } from "@/lib/analytics/range"
@@ -7,6 +8,7 @@ import { consumeRateLimit } from "@/lib/rate-limit"
 const headers = { "Cache-Control": "private, no-store" }
 
 export async function GET(request: Request) {
+  const { t } = await getTranslator()
   try {
     const { status, viewer } = await readViewer()
     if (!viewer) {
@@ -25,7 +27,7 @@ export async function GET(request: Request) {
 
     const limit = await consumeRateLimit(viewer.id, "analytics_export")
     if (!limit.ok) {
-      return new Response("Too many exports. Try again later.", {
+      return new Response(t("errors.exportRateLimited"), {
         status: 429,
         headers: { ...headers, "Retry-After": String(limit.retryAfterSeconds) },
       })
@@ -41,7 +43,7 @@ export async function GET(request: Request) {
       },
     })
   } catch {
-    return new Response("Analytics export unavailable. Try again later.", {
+    return new Response(t("errors.analyticsExportUnavailable"), {
       status: 503,
       headers,
     })

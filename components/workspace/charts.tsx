@@ -3,9 +3,9 @@
 // mark, and a visually hidden data table. Colour is never the only signal: series also differ
 // by marker shape and dash pattern, and the heat grid also prints its values.
 
+import { getTranslator } from "@/lib/i18n/server"
 import type { ReactNode } from "react"
 import {
-  formatCell,
   SMALL_CELL_LABEL,
   type AnalyticsSummary,
   type Cell,
@@ -23,14 +23,6 @@ type Series = "lost" | "found" | "returned"
 
 function niceTop(value: number) {
   return Math.max(4, Math.ceil(value / 4) * 4)
-}
-
-function weekLabel(iso: string) {
-  return new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "short",
-    timeZone: "UTC",
-  })
 }
 
 function ramp(fraction: number) {
@@ -99,7 +91,10 @@ export function ChartFigure({
 }
 
 // Weekly trend: one polyline per series, broken at suppressed weeks so gaps are visible.
-export function TrendChart({ rows }: { rows: AnalyticsSummary["trend"] }) {
+export async function TrendChart({ rows }: { rows: AnalyticsSummary["trend"] }) {
+  const { t, date, number } = await getTranslator()
+  const formatCell = (cell: Cell) => cell === null ? SMALL_CELL_LABEL : number(cell)
+  const weekLabel = (iso: string) => date(iso + "T00:00:00Z", { day: "numeric", month: "short", timeZone: "UTC" })
   const width = 640
   const height = 280
   const left = 44
@@ -137,14 +132,14 @@ export function TrendChart({ rows }: { rows: AnalyticsSummary["trend"] }) {
   const first = rows[0]?.week
   const last = rows[rows.length - 1]?.week
   const description = rows.length
-    ? `Weekly lost, found and returned counts from ${weekLabel(first)} to ${weekLabel(last)}. Gaps are weeks with fewer than three items in a series.`
-    : "No weeks in this range."
+    ? t("analytics.trendDescription", { first: weekLabel(first), last: weekLabel(last) })
+    : t("analytics.noWeeksInThisRange")
 
   return (
     <figure className="eq-analytics-figure" id="trend-chart">
       <figcaption className="eq-analytics-figure-title">
-        <h2>Weekly trend</h2>
-        <p className="eq-helper">Lost, found and returned by week (Monday start, Colombo time)</p>
+        <h2>{t("analytics.weeklyTrend")}</h2>
+        <p className="eq-helper">{t("analytics.lostFoundAndReturnedByWeekMonday")}</p>
       </figcaption>
       {rows.length ? (
         <>
@@ -154,7 +149,7 @@ export function TrendChart({ rows }: { rows: AnalyticsSummary["trend"] }) {
             aria-labelledby="trend-chart-name trend-chart-desc"
             viewBox={`0 0 ${width} ${height}`}
           >
-            <title id="trend-chart-name">Weekly lost, found and returned</title>
+            <title id="trend-chart-name">{t("analytics.weeklyLostFoundAndReturned")}</title>
             <desc id="trend-chart-desc">{description}</desc>
             {[0, 1, 2, 3, 4].map((step) => {
               const value = (yMax / 4) * step
@@ -206,35 +201,37 @@ export function TrendChart({ rows }: { rows: AnalyticsSummary["trend"] }) {
               })
             )}
           </svg>
-          <ul className="eq-analytics-legend" aria-label="Legend">
+          <ul className="eq-analytics-legend" aria-label={t("analytics.legend")}>
             <li>
               <svg width="26" height="10" aria-hidden><line x1="0" y1="5" x2="26" y2="5" stroke={lineColour.lost} strokeWidth="2.5" /><circle cx="13" cy="5" r="4" fill={lineColour.lost} /></svg>
-              Lost
+              {t("analytics.lost")}
             </li>
             <li>
               <svg width="26" height="10" aria-hidden><line x1="0" y1="5" x2="26" y2="5" stroke={lineColour.found} strokeWidth="2.5" strokeDasharray="6 4" /><rect x="9" y="1" width="8" height="8" fill={lineColour.found} /></svg>
-              Found
+              {t("analytics.found")}
             </li>
             <li>
               <svg width="26" height="10" aria-hidden><line x1="0" y1="5" x2="26" y2="5" stroke={lineColour.returned} strokeWidth="2.5" strokeDasharray="2 3" /><polygon points="13,0 18,9 8,9" fill={lineColour.returned} /></svg>
-              Returned
+              {t("analytics.returned")}
             </li>
           </ul>
         </>
       ) : (
-        <p className="eq-helper">No weeks in this range.</p>
+        <p className="eq-helper">{t("analytics.noWeeksInThisRange")}</p>
       )}
       <DataTable
-        caption="Weekly trend data"
-        head={["Week", "Lost", "Found", "Returned"]}
-        rows={rows.map((row) => [row.week, formatCell(row.lost), formatCell(row.found), formatCell(row.returned)])}
+        caption={t("analytics.weeklyTrendData")}
+        head={[t("analytics.week"), t("analytics.lost"), t("analytics.found"), t("analytics.returned")]}
+        rows={rows.map((row) => [weekLabel(row.week), formatCell(row.lost), formatCell(row.found), formatCell(row.returned)])}
       />
     </figure>
   )
 }
 
 // Horizontal bars for categories. Each bar shows the total; lost and found are printed as text.
-export function CategoryBars({ rows }: { rows: AnalyticsSummary["categories"] }) {
+export async function CategoryBars({ rows }: { rows: AnalyticsSummary["categories"] }) {
+  const { t, number } = await getTranslator()
+  const formatCell = (cell: Cell) => cell === null ? SMALL_CELL_LABEL : number(cell)
   const width = 360
   const rowHeight = 58
   const height = Math.max(1, rows.length) * rowHeight + 4
@@ -243,19 +240,19 @@ export function CategoryBars({ rows }: { rows: AnalyticsSummary["categories"] })
   return (
     <ChartFigure
       id="category-chart"
-      title="Reports by category"
-      note="Bar length is the total. Lost and found counts are printed under each bar."
+      title={t("analytics.reportsByCategory")}
+      note={t("analytics.barLengthIsTheTotalLostAnd")}
       table={
         <DataTable
-          caption="Reports by category"
-          head={["Category", "Lost", "Found", "Total"]}
+          caption={t("analytics.reportsByCategory")}
+          head={[t("analytics.category"), t("analytics.lost"), t("analytics.found"), t("analytics.total")]}
           rows={rows.map((row) => [row.name, formatCell(row.lost), formatCell(row.found), formatCell(row.total)])}
         />
       }
     >
       <svg className="eq-analytics-svg" role="img" aria-labelledby="category-chart-name category-chart-desc" viewBox={`0 0 ${width} ${height}`}>
-        <title id="category-chart-name">Reports by category</title>
-        <desc id="category-chart-desc">Total reports per category with lost and found counts.</desc>
+        <title id="category-chart-name">{t("analytics.reportsByCategory")}</title>
+        <desc id="category-chart-desc">{t("analytics.totalReportsPerCategoryWithLostAnd")}</desc>
         {rows.map((row, index) => {
           const top = index * rowHeight
           const barWidth = row.total === null ? 0 : Math.max(3, (row.total / max) * width)
@@ -270,7 +267,7 @@ export function CategoryBars({ rows }: { rows: AnalyticsSummary["categories"] })
               <rect x="0" y={top + 22} width={width} height="16" rx="8" fill="#ede9e4" />
               {row.total !== null && <rect x="0" y={top + 22} width={barWidth} height="16" rx="8" fill={barColour} />}
               <text x="0" y={top + 52} fontSize="11" fill={muted}>
-                Lost {formatCell(row.lost)} · Found {formatCell(row.found)}
+                {t("analytics.lostFoundValues", { lost: formatCell(row.lost), found: formatCell(row.found) })}
               </text>
             </g>
           )
@@ -281,7 +278,9 @@ export function CategoryBars({ rows }: { rows: AnalyticsSummary["categories"] })
 }
 
 // Zone heat grid: each zone is a tile shaded by lost reports. Suppressed tiles are hatched.
-export function ZoneHeatGrid({ zones }: { zones: AnalyticsSummary["zones"] }) {
+export async function ZoneHeatGrid({ zones }: { zones: AnalyticsSummary["zones"] }) {
+  const { t, number } = await getTranslator()
+  const formatCell = (cell: Cell) => cell === null ? SMALL_CELL_LABEL : number(cell)
   const width = 360
   const columns = Math.min(3, Math.max(1, zones.length))
   const gap = 8
@@ -294,19 +293,19 @@ export function ZoneHeatGrid({ zones }: { zones: AnalyticsSummary["zones"] }) {
   return (
     <ChartFigure
       id="zone-heat"
-      title="Lost reports by zone"
-      note="Darker tiles have more lost reports. Hatched tiles have fewer than three."
+      title={t("analytics.lostReportsByZone")}
+      note={t("analytics.darkerTilesHaveMoreLostReportsHatched")}
       table={
         <DataTable
-          caption="Lost reports by zone"
-          head={["Zone", "Lost"]}
+          caption={t("analytics.lostReportsByZone")}
+          head={[t("analytics.zone"), t("analytics.lost")]}
           rows={zones.map((zone) => [zone.name, formatCell(zone.lost)])}
         />
       }
     >
       <svg className="eq-analytics-svg" role="img" aria-labelledby="zone-heat-name zone-heat-desc" viewBox={`0 0 ${width} ${height}`}>
-        <title id="zone-heat-name">Lost reports by zone</title>
-        <desc id="zone-heat-desc">Heat grid of lost reports per campus zone. Hatched tiles are fewer than three.</desc>
+        <title id="zone-heat-name">{t("analytics.lostReportsByZone")}</title>
+        <desc id="zone-heat-desc">{t("analytics.heatGridOfLostReportsPerCampus")}</desc>
         <defs>
           <pattern id="zone-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
             <rect width="8" height="8" fill="#ede9e4" />
@@ -329,7 +328,7 @@ export function ZoneHeatGrid({ zones }: { zones: AnalyticsSummary["zones"] }) {
                 {zone.name}
               </text>
               <text x={x0 + 8} y={y0 + 50} fontSize="20" fontWeight="700" fill={textFill}>
-                {count === null ? SMALL_CELL_LABEL : count}
+                {formatCell(count)}
               </text>
             </g>
           )
@@ -337,7 +336,7 @@ export function ZoneHeatGrid({ zones }: { zones: AnalyticsSummary["zones"] }) {
       </svg>
       {zones.length > 0 && (
         <p className="eq-helper eq-analytics-scale">
-          Scale: 0 to {max} lost reports
+          {t("analytics.zoneScale", { count: max })}
         </p>
       )}
     </ChartFigure>
@@ -345,11 +344,13 @@ export function ZoneHeatGrid({ zones }: { zones: AnalyticsSummary["zones"] }) {
 }
 
 // Claims funnel for the cohort of claims submitted in range. Bars scale to the submitted count.
-export function FunnelChart({ funnel }: { funnel: AnalyticsSummary["funnel"] }) {
+export async function FunnelChart({ funnel }: { funnel: AnalyticsSummary["funnel"] }) {
+  const { t, number } = await getTranslator()
+  const formatCell = (cell: Cell) => cell === null ? SMALL_CELL_LABEL : number(cell)
   const stages: { label: string; value: Cell }[] = [
-    { label: "Submitted", value: funnel.submitted },
-    { label: "Approved at least once", value: funnel.approved },
-    { label: "Handed over", value: funnel.handedOver },
+    { label: t("analytics.submitted"), value: funnel.submitted },
+    { label: t("analytics.approvedAtLeastOnce"), value: funnel.approved },
+    { label: t("analytics.handedOver"), value: funnel.handedOver },
   ]
   const width = 360
   const rowHeight = 56
@@ -359,23 +360,23 @@ export function FunnelChart({ funnel }: { funnel: AnalyticsSummary["funnel"] }) 
   return (
     <ChartFigure
       id="funnel-chart"
-      title="Claims funnel"
-      note="Claims submitted in the range. Rejected and withdrawn are listed below."
+      title={t("analytics.claimsFunnel")}
+      note={t("analytics.claimsSubmittedInTheRangeRejectedAnd")}
       table={
         <DataTable
-          caption="Claims funnel"
-          head={["Stage", "Claims"]}
+          caption={t("analytics.claimsFunnel")}
+          head={[t("analytics.stage"), t("analytics.claims")]}
           rows={[
             ...stages.map((stage) => [stage.label, formatCell(stage.value)]),
-            ["Rejected", formatCell(funnel.rejected)],
-            ["Withdrawn", formatCell(funnel.withdrawn)],
+            [t("analytics.rejected"), formatCell(funnel.rejected)],
+            [t("analytics.withdrawn"), formatCell(funnel.withdrawn)],
           ]}
         />
       }
     >
       <svg className="eq-analytics-svg" role="img" aria-labelledby="funnel-chart-name funnel-chart-desc" viewBox={`0 0 ${width} ${height}`}>
-        <title id="funnel-chart-name">Claims funnel</title>
-        <desc id="funnel-chart-desc">Submitted, approved and handed over claims in the range.</desc>
+        <title id="funnel-chart-name">{t("analytics.claimsFunnel")}</title>
+        <desc id="funnel-chart-desc">{t("analytics.submittedApprovedAndHandedOverClaimsIn")}</desc>
         {stages.map((stage, index) => {
           const top = index * rowHeight
           const barWidth = stage.value === null ? 0 : Math.max(3, (stage.value / max) * width)

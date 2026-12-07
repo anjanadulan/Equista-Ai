@@ -1837,3 +1837,65 @@
     justify-self: start;
   }
 }
+
+.eq-workspace-language,
+.eq-auth-language {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 0.75rem;
+}
+
+.eq-language-menu {
+  position: relative;
+  width: fit-content;
+}
+
+.eq-language-menu summary,
+.eq-language-options button {
+  cursor: pointer;
+  border: 1px solid currentColor;
+  border-radius: 0.6rem;
+  padding: 0.3rem 0.65rem;
+  line-height: 1.5;
+}
+
+.eq-language-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.eq-language-menu .eq-language-options {
+  position: absolute;
+  z-index: 5;
+  inset-inline-end: 0;
+  top: calc(100% + 0.35rem);
+  min-width: max-content;
+  flex-direction: column;
+  padding: 0.4rem;
+  border: 1px solid currentColor;
+  border-radius: 0.6rem;
+  background: var(--eq-canvas, white);
+}
+
+.eq-language-options [aria-current="true"] {
+  font-weight: 700;
+  border-width: 2px;
+}
+
+.eq-language-options button:focus-visible,
+.eq-language-menu summary:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+:is(html[lang="si"], html[lang="ta"]) .eq-theme :is(.eq-action, .eq-status, .eq-nav-link, .eq-page-heading, .eq-crumb) {
+  min-inline-size: 0;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+:is(html[lang="si"], html[lang="ta"]) .eq-theme :is(.eq-action, .eq-nav-link) > svg {
+  flex-shrink: 0;
+}

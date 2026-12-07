@@ -1,6 +1,8 @@
 // Pure policy data and messages. Kept free of `server-only` so tests can import it directly.
 // The database-backed limiter lives in lib/rate-limit.ts.
 
+import type { Translator } from "./i18n/messages.ts"
+
 export type RateLimitRule = { limit: number; seconds: number }
 
 export const RATE_LIMIT_POLICIES = {
@@ -39,7 +41,8 @@ export function retryAfterSeconds(seconds: number, nowMs: number) {
   return Math.max(1, seconds - elapsed)
 }
 
-export function rateLimitMessage(retryAfter: number) {
+export function rateLimitMessage(retryAfter: number, t?: Translator["t"]) {
   const minutes = Math.max(1, Math.ceil(retryAfter / 60))
+  if (t) return t("errors.rateLimited", { count: minutes })
   return `You've done that a lot recently. Try again in ${minutes} ${minutes === 1 ? "minute" : "minutes"}.`
 }

@@ -51,12 +51,25 @@ async function fixture(dir) {
   }
   const entry = `
     import {createRoot} from "react-dom/client";
+    import {useState} from "react";
+    import {TranslationProvider, useTranslator} from "@/lib/i18n/client";
     import {ChoiceField} from "./choice-field.js"; import {ConfirmForm} from "./confirm-action.js";
     import {SearchFilters} from "./search-filters.js";
     const choices=[{value:"",label:"All types"},{value:"lost",label:"Lost"},{value:"found",label:"Found"}];
     const many=Array.from({length:12},(_,i)=>({value:"zone-"+i,label:"Zone "+i}));
     window.submissions=[];
-    createRoot(document.querySelector("main")).render(<>
+    function PreviewLabels(){
+      const {t}=useTranslator();
+      return <div className="eq-theme" id="localized-layout">
+        <nav><button className="eq-nav-link">{t("nav.staffRoles")}</button></nav>
+        <div className="eq-stat"><strong>{t("analytics.reportsCreated")}</strong></div>
+        <button className="eq-action">{t("claims.submitPrivateClaim")}</button>
+      </div>;
+    }
+    function Fixture(){
+      const [locale,setLocale]=useState("en");
+      window.setFixtureLocale=(next)=>{document.documentElement.lang=next;setLocale(next)};
+      return <TranslationProvider locale={locale}>
       <ConfirmForm action={data=>window.submissions.push(Object.fromEntries(data))}
         confirmation={button=>({title:"Confirm "+button.value+"?",description:"Synthetic test.",confirmLabel:"Confirm decision"})}>
         <label htmlFor="kind">Report type</label><ChoiceField id="kind" name="kind" options={choices}/>
@@ -66,7 +79,10 @@ async function fixture(dir) {
         <button type="submit" id="reject" name="decision" value="reject">Reject</button>
       </ConfirmForm>
       <SearchFilters activeCount={1}><form id="search"><label htmlFor="scope">Scope</label><ChoiceField id="scope" name="scope" options={choices}/></form></SearchFilters>
-    </>);
+      <PreviewLabels />
+      </TranslationProvider>;
+    }
+    createRoot(document.querySelector("main")).render(<Fixture />);
   `
   await writeFile(
     join(dir, "entry.js"),
@@ -78,13 +94,37 @@ async function fixture(dir) {
       },
     }).outputText
   )
+  await writeFile(join(dir, "translation-loader.cjs"), `
+    const ts = require(${JSON.stringify(require.resolve("typescript"))});
+    module.exports = function (source) {
+      return ts.transpileModule(source, {
+        fileName: this.resourcePath,
+        compilerOptions: {
+          jsx: ts.JsxEmit.ReactJSX,
+          module: ts.ModuleKind.ESNext,
+          target: ts.ScriptTarget.ES2022,
+        },
+      }).outputText;
+    };
+  `)
   const { webpack } = require("next/dist/compiled/webpack/webpack")
   const compiler = webpack({
     mode: "development",
     devtool: false,
     entry: join(dir, "entry.js"),
     context: dir,
-    resolve: { modules: [join(checkout, "node_modules")] },
+    resolve: {
+      alias: { "@": checkout },
+      extensions: [".tsx", ".ts", ".js", ".json"],
+      modules: [join(checkout, "node_modules")],
+    },
+    module: {
+      rules: [{
+        test: /\.tsx?$/,
+        include: [join(checkout, "lib", "i18n")],
+        use: [{ loader: join(dir, "translation-loader.cjs") }],
+      }],
+    },
     output: { path: dir, filename: "fixture.js" },
   })
   try {
@@ -100,10 +140,11 @@ async function fixture(dir) {
       compiler.close((err) => (err ? rej(err) : res()))
     )
   }
+  const workspaceCss = await readFile(join(checkout, "app/workspace/workspace.css"), "utf8")
   await writeFile(
     join(dir, "index.html"),
-    '<!doctype html><html lang="en"><meta name="viewport" content="width=device-width"><title>Private synthetic fixture</title><style>' +
-      css +
+    '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Private synthetic fixture</title><style>' +
+      css + workspaceCss +
       '</style><main class="eq-theme"></main><script src="fixture.js"></script></html>'
   )
 }
@@ -289,6 +330,17 @@ test(
       await until(
         "!document.querySelector('[role=dialog]') && document.activeElement.textContent.includes('Search and filters')"
       )
+      for (const [locale, script] of [["si", "Sinhala"], ["ta", "Tamil"]]) {
+        await run(`window.setFixtureLocale(${JSON.stringify(locale)})`)
+        await until(
+          `[...document.querySelectorAll('#localized-layout button, #localized-layout .eq-stat')]
+            .every(el => /\\p{Script=${script}}/u.test(el.textContent))`
+        )
+        assert.equal(await run(`
+          [...document.querySelectorAll('#localized-layout, #localized-layout button, #localized-layout .eq-stat')]
+            .every(el => el.scrollWidth <= el.clientWidth && el.getBoundingClientRect().right <= innerWidth)
+        `), true, `${locale} labels fit at 390 CSS pixels`)
+      }
       const closed = once(child, "exit")
       await send("Browser.close").catch(() => {})
       await closed

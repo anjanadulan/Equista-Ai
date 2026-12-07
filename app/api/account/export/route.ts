@@ -1,3 +1,4 @@
+import { getTranslator } from "@/lib/i18n/server"
 import { exportAccount } from "@/lib/account/export"
 import { readViewer } from "@/lib/auth/viewer"
 import { consumeRateLimit } from "@/lib/rate-limit"
@@ -5,6 +6,7 @@ import { consumeRateLimit } from "@/lib/rate-limit"
 const headers = { "Cache-Control": "private, no-store" }
 
 export async function GET() {
+  const { t } = await getTranslator()
   try {
     const { status, viewer } = await readViewer()
     if (!viewer) {
@@ -13,7 +15,7 @@ export async function GET() {
 
     const limit = await consumeRateLimit(viewer.id, "data_export")
     if (!limit.ok) {
-      return new Response("Too many exports. Try again later.", {
+      return new Response(t("errors.exportRateLimited"), {
         status: 429,
         headers: { ...headers, "Retry-After": String(limit.retryAfterSeconds) },
       })
@@ -29,6 +31,6 @@ export async function GET() {
       },
     })
   } catch {
-    return new Response("Account export unavailable. Try again later.", { status: 503, headers })
+    return new Response(t("errors.accountExportUnavailable"), { status: 503, headers })
   }
 }

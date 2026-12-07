@@ -1,5 +1,6 @@
 "use client"
 
+import { useTranslator } from "@/lib/i18n/client"
 import { Combobox } from "@base-ui/react/combobox"
 import { Select } from "@base-ui/react/select"
 import { CaretDownIcon, CheckIcon } from "@phosphor-icons/react"
@@ -34,6 +35,7 @@ export function ChoiceField({
   required,
   ...a11y
 }: Props) {
+  const { t } = useTranslator()
   const anchor = useRef<HTMLElement | null>(null)
   const [host, setHost] = useState<HTMLElement | null>(null)
   function onOpenChange(open: boolean) {
@@ -68,10 +70,10 @@ export function ChoiceField({
             }}
             autoComplete="off"
             placeholder={
-              options.find((option) => !option.value)?.label ?? "Search options"
+              options.find((option) => !option.value)?.label ?? t("common.searchOptions")
             }
           />
-          <Combobox.Trigger aria-label="Show options" className={styles.arrow}>
+          <Combobox.Trigger aria-label={t("common.showOptions")} className={styles.arrow}>
             <CaretDownIcon aria-hidden />
           </Combobox.Trigger>
         </Combobox.InputGroup>
@@ -79,7 +81,7 @@ export function ChoiceField({
           <Combobox.Positioner className={styles.positioner} sideOffset={4}>
             <Combobox.Popup className={styles.menu}>
               <Combobox.Empty className={styles.empty}>
-                No matching options
+                {t("common.noMatchingOptions")}
               </Combobox.Empty>
               <Combobox.List>
                 {(option: Choice) => (

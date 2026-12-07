@@ -1,3 +1,5 @@
+import { displayValue } from "@/lib/i18n/labels"
+import { getTranslator } from "@/lib/i18n/server"
 import Link from "next/link"
 import {
   matchConfidence,
@@ -9,25 +11,26 @@ import { saveMatchFeedback } from "@/lib/matching/feedback-actions"
 import { requireViewer } from "@/lib/auth/viewer"
 import { Panel, Status } from "./ui"
 
-export function MatchFeedback({ reportId, match }: { reportId: string; match: MatchSuggestion }) {
+export async function MatchFeedback({ reportId, match }: { reportId: string; match: MatchSuggestion }) {
+  const { t } = await getTranslator()
   return (
     <form action={saveMatchFeedback.bind(null, reportId, match.id)}>
-      {match.confirmed && <Status>Marked as your item</Status>}
-      <button type="submit" name="verdict" value="confirmed">This is it</button>
+      {match.confirmed && <Status>{t("matches.markedAsYourItem")}</Status>}
+      <button type="submit" name="verdict" value="confirmed">{t("matches.thisIsIt")}</button>
       <fieldset>
-        <legend>Reason (optional)</legend>
+        <legend>{t("matches.reasonOptional")}</legend>
         {[
-          ["different_item", "Different item"],
-          ["wrong_colour", "Wrong colour"],
-          ["wrong_place", "Wrong place"],
-          ["other", "Other"],
+          ["different_item", t("matches.differentItem")],
+          ["wrong_colour", t("matches.wrongColour")],
+          ["wrong_place", t("matches.wrongPlace")],
+          ["other", t("matches.other")],
         ].map(([value, label]) => (
           <label className="eq-status" key={value}>
             <input type="radio" name="reason" value={value} /> {label}
           </label>
         ))}
       </fieldset>
-      <button type="submit" name="verdict" value="rejected">Not my item</button>
+      <button type="submit" name="verdict" value="rejected">{t("matches.notMyItem")}</button>
     </form>
   )
 }
@@ -41,12 +44,14 @@ export async function ReportMatches({
   matches: MatchSuggestion[]
   pending: boolean
 }) {
+  const translator = await getTranslator()
+  const { t } = translator
   const viewer = await requireViewer("/workspace/reports/" + reportId, "Reporter")
   const dismissed = await listDismissedMatches(viewer.id, reportId)
   return (
     <section aria-labelledby="report-matches">
       <div className="eq-section-title">
-        <h2 id="report-matches">Possible matches</h2>
+        <h2 id="report-matches">{t("matches.possibleMatches")}</h2>
       </div>
       {matches.length ? (
         <ol className="eq-list">
@@ -63,7 +68,7 @@ export async function ReportMatches({
                   <small>
                     {strongestMatchFactors(match.factors)
                       .slice(0, 2)
-                      .map(({ label }) => label)
+                      .map(({ label }) => displayValue(translator, label))
                       .join(" · ")}
                   </small>
                 </div>
@@ -77,20 +82,20 @@ export async function ReportMatches({
         <Panel>
           <p>
             {pending
-              ? "Matching is in progress. Refresh after processing to check for suggestions."
-              : "No suggestions yet."}
+              ? t("matches.matchingIsInProgressRefreshAfterProcessing")
+              : t("matches.noSuggestionsYet")}
           </p>
         </Panel>
       )}
       {!!dismissed.length && (
         <details>
-          <summary>Dismissed matches</summary>
+          <summary>{t("matches.dismissedMatches")}</summary>
           <ul className="eq-list">
             {dismissed.map(({ id, title }) => (
               <li key={id}>
                 <span>{title}</span>
                 <form action={saveMatchFeedback.bind(null, reportId, id)}>
-                  <button type="submit" name="verdict" value="confirmed">This is it</button>
+                  <button type="submit" name="verdict" value="confirmed">{t("matches.thisIsIt")}</button>
                 </form>
               </li>
             ))}

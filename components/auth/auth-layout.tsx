@@ -1,14 +1,17 @@
+import { getTranslator } from "@/lib/i18n/server"
 import Link from "next/link"
 import { SparkleIcon } from "@phosphor-icons/react/dist/ssr"
 import type { ReactNode } from "react"
 
 import { Mascot } from "@/components/workspace/ui"
+import { LanguageSwitcher } from "@/components/language-switcher"
 
-export function AuthLayout({ children }: { children: ReactNode }) {
+export async function AuthLayout({ children, showLanguage = true }: { children: ReactNode; showLanguage?: boolean }) {
+  const { t } = await getTranslator()
   return (
     <main className="eq-auth">
       <div className="eq-auth-visual">
-        <Link href="/" className="eq-brand" aria-label="EquistaAI home">
+        <Link href="/" className="eq-brand" aria-label={t("auth.equistaaiHome")}>
           <span className="eq-brand-mark">
             <SparkleIcon size={21} weight="fill" aria-hidden />
           </span>
@@ -23,12 +26,15 @@ export function AuthLayout({ children }: { children: ReactNode }) {
           <Mascot eager />
         </div>
         <div className="eq-auth-intro">
-          <small>CAMPUS LOST &amp; FOUND</small>
-          <p>Bring lost things home.</p>
+          <small>{t("auth.campusLostFound")}</small>
+          <p>{t("auth.bringLostThingsHome")}</p>
         </div>
       </div>
       <div className="eq-auth-content">
-        <div className="eq-auth-inner">{children}</div>
+        <div className="eq-auth-inner">
+          {showLanguage && <div className="eq-auth-language"><LanguageSwitcher compact /></div>}
+          {children}
+        </div>
       </div>
     </main>
   )

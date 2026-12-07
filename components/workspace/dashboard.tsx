@@ -1,3 +1,4 @@
+import { getTranslator } from "@/lib/i18n/server"
 import Link from "next/link"
 import { dateText } from "@/lib/workspace/dates"
 import {
@@ -37,26 +38,28 @@ type DashboardData =
       events: StaffAuditEvent[]
     }
 
-export function StaffDashboard({ data }: { data: DashboardData }) {
+export async function StaffDashboard({ data }: { data: DashboardData }) {
+  const translator = await getTranslator()
+  const { t, locale, number } = translator
   const custodian = data.role === "Custodian"
   const features = custodian
     ? [
         {
-          label: "Pending claims",
+          label: t("dash.pendingClaims"),
           count: data.counts.pending,
           icon: ClipboardTextIcon,
           tone: "pink",
           href: "/workspace/review",
         },
         {
-          label: "Ready for handover",
+          label: t("dash.readyForHandover"),
           count: data.counts.approved,
           icon: CheckCircleIcon,
           tone: "blue",
           href: "/workspace/review",
         },
         {
-          label: "Hidden listings",
+          label: t("dash.hiddenListings"),
           count: data.counts.hidden,
           icon: ShieldCheckIcon,
           tone: "green",
@@ -65,21 +68,21 @@ export function StaffDashboard({ data }: { data: DashboardData }) {
       ]
     : [
         {
-          label: "Campus accounts",
+          label: t("dash.campusAccounts"),
           count: data.counts.staff,
           icon: UserListIcon,
           tone: "pink",
           href: "/workspace/admin/staff",
         },
         {
-          label: "Active categories",
+          label: t("dash.activeCategories"),
           count: data.counts.categories,
           icon: TagIcon,
           tone: "blue",
           href: "/workspace/admin/categories",
         },
         {
-          label: "Campus zones",
+          label: t("dash.campusZones"),
           count: data.counts.zones,
           icon: MapPinIcon,
           tone: "green",
@@ -90,32 +93,32 @@ export function StaffDashboard({ data }: { data: DashboardData }) {
   return (
     <>
       <PageHeading
-        title={"Good to see you, " + data.name.split(" ")[0] + "."}
-        action={<ActionLink href="/workspace/reports">My reports</ActionLink>}
+        title={t("dash.greeting", { name: data.name.split(" ")[0] })}
+        action={<ActionLink href="/workspace/reports">{t("dash.myReports")}</ActionLink>}
         detail={
           custodian
-            ? "Review ownership claims and help belongings get back to their owners."
-            : "Manage access and keep your campus directory up to date."
+            ? t("dash.reviewOwnershipClaimsAndHelpBelongingsGet")
+            : t("dash.manageAccessAndKeepYourCampusDirectory")
         }
       />
-      <section className="eq-dashboard-top" aria-label="Workspace overview">
+      <section className="eq-dashboard-top" aria-label={t("dash.workspaceOverview")}>
         <div className="eq-hero tone-yellow">
           <div className="eq-hero-content">
             <div className="eq-hero-label">
               <CompassIcon weight="fill" size={18} aria-hidden />
-              {custodian ? "Custodian workspace" : "Administration"}
+              {custodian ? t("dash.custodianWorkspace") : t("dash.administration")}
             </div>
             <h2>
-              {custodian ? "Help a return happen." : "Keep campus organized."}
+              {custodian ? t("dash.helpAReturnHappen") : t("dash.keepCampusOrganized")}
             </h2>
             <p>
               {custodian
-                ? "Check evidence and move verified claims to handover."
-                : "Manage who can access the tools and where reports belong."}
+                ? t("dash.checkEvidenceAndMoveVerifiedClaimsTo")
+                : t("dash.manageWhoCanAccessTheToolsAnd")}
             </p>
             <ActionLink href={custodian ? "/workspace/review" : "/workspace/admin/staff"}>
               <ArrowRightIcon size={17} aria-hidden />
-              {custodian ? "Open review queue" : "Manage staff roles"}
+              {custodian ? t("dash.openReviewQueue") : t("dash.manageStaffRoles")}
             </ActionLink>
           </div>
           <div className="eq-hero-orbit" aria-hidden />
@@ -131,21 +134,21 @@ export function StaffDashboard({ data }: { data: DashboardData }) {
           <span className="eq-tile-icon">
             <TrophyIcon size={25} weight="duotone" aria-hidden />
           </span>
-          <h2>{custodian ? "Handover desk" : "Campus activity"}</h2>
+          <h2>{custodian ? t("dash.handoverDesk") : t("dash.campusActivity")}</h2>
           <div className="eq-big-count">
-            {custodian ? data.counts.approved : data.counts.audit}
-            <small>{custodian ? "ready" : "events"}</small>
+            {number(custodian ? data.counts.approved : data.counts.audit)}
+            <small>{custodian ? t("dash.ready") : t("dash.events")}</small>
           </div>
           <p>
             {custodian
-              ? "Approved claims ready for a verified release."
-              : "Review changes to reports, claims, and campus settings."}
+              ? t("dash.approvedClaimsReadyForAVerifiedRelease")
+              : t("dash.reviewChangesToReportsClaimsAndCampus")}
           </p>
           <Link
             className="eq-text-link"
             href={custodian ? "/workspace/review" : "/workspace/admin/audit"}
           >
-            {custodian ? "View claims" : "View audit trail"}{" "}
+            {custodian ? t("dash.viewClaims") : t("dash.viewAuditTrail")}{" "}
             <ArrowRightIcon size={16} aria-hidden />
           </Link>
         </div>
@@ -157,7 +160,7 @@ export function StaffDashboard({ data }: { data: DashboardData }) {
               <Icon size={22} weight="duotone" aria-hidden />
             </span>
             <span>
-              <strong>{count}</strong>
+              <strong>{number(count)}</strong>
               <small>{label}</small>
             </span>
             <ArrowRightIcon className="eq-stat-arrow" size={17} aria-hidden />
@@ -167,9 +170,9 @@ export function StaffDashboard({ data }: { data: DashboardData }) {
       {custodian ? (
         <section>
           <div className="eq-section-title">
-            <h2>Latest claims</h2>
+            <h2>{t("dash.latestClaims")}</h2>
             <Link className="eq-text-link" href="/workspace/review">
-              View queue <ArrowRightIcon size={15} aria-hidden />
+              {t("dash.viewQueue")}{" "} <ArrowRightIcon size={15} aria-hidden />
             </Link>
           </div>
           {data.claims.length ? (
@@ -180,17 +183,17 @@ export function StaffDashboard({ data }: { data: DashboardData }) {
             </div>
           ) : (
             <Feedback
-              title="Queue is clear"
-              detail="New ownership claims will appear here."
+              title={t("dash.queueIsClear")}
+              detail={t("dash.newOwnershipClaimsWillAppearHere")}
             />
           )}
         </section>
       ) : (
         <section>
           <div className="eq-section-title">
-            <h2>Latest audit events</h2>
+            <h2>{t("dash.latestAuditEvents")}</h2>
             <Link className="eq-text-link" href="/workspace/admin/audit">
-              View all <ArrowRightIcon size={15} aria-hidden />
+              {t("dash.viewAll")}{" "} <ArrowRightIcon size={15} aria-hidden />
             </Link>
           </div>
           {data.events.length ? (
@@ -201,10 +204,10 @@ export function StaffDashboard({ data }: { data: DashboardData }) {
                     <ShieldCheckIcon size={20} aria-hidden />
                   </span>
                   <span className="eq-row-text">
-                    <strong>{auditAction(event.action)}</strong>
+                    <strong>{auditAction(translator, event.action)}</strong>
                     <small>
-                      {event.actor ?? "System"} ·{" "}
-                      {dateText(event.at, true, "Asia/Colombo")}
+                      {event.actor ?? t("dash.system")} ·{" "}
+                      {dateText(event.at, true, "Asia/Colombo", locale)}
                     </small>
                   </span>
                 </Panel>
@@ -212,8 +215,8 @@ export function StaffDashboard({ data }: { data: DashboardData }) {
             </div>
           ) : (
             <Feedback
-              title="No recorded events"
-              detail="Staff and workflow changes will appear here."
+              title={t("dash.noRecordedEvents")}
+              detail={t("dash.staffAndWorkflowChangesWillAppearHere")}
             />
           )}
         </section>

@@ -1,5 +1,8 @@
 "use client"
 
+import { displayValue } from "@/lib/i18n/labels"
+import type { Locale } from "@/lib/i18n/locale"
+import { useTranslator } from "@/lib/i18n/client"
 import Image from "next/image"
 import Link from "next/link"
 import { dateText } from "@/lib/workspace/dates"
@@ -84,10 +87,13 @@ export function ActionLink({
 export function Status({
   children,
   tone,
+  translate = true,
 }: {
   children: string
   tone?: string
+  translate?: boolean
 }) {
+  const translator = useTranslator()
   const colors: Record<string, string> = {
     Found: "green",
     Lost: "pink",
@@ -111,7 +117,7 @@ export function Status({
     <span
       className={"eq-status tone-" + (tone ?? colors[children] ?? "neutral")}
     >
-      {children}
+      {translate ? displayValue(translator, children) : children}
     </span>
   )
 }
@@ -161,6 +167,7 @@ export function Feedback({
   linkLabel?: string
   action?: { label: string; onClick: () => void }
 }) {
+  const { t } = useTranslator()
   const Icon =
     tone === "loading"
       ? CircleNotchIcon
@@ -187,7 +194,7 @@ export function Feedback({
       )}
       {href && (
         <ActionLink variant="secondary" href={href}>
-          {linkLabel ?? "Go back"}
+          {linkLabel ?? t("common.goBack")}
         </ActionLink>
       )}
     </section>
@@ -197,12 +204,13 @@ export function Feedback({
 export function FormFeedback({
   error,
   complete,
-  message = "Saved.",
+  message,
 }: {
   error: { message: string; fields?: Record<string, string | undefined> } | null
   complete?: boolean
   message?: string
 }) {
+  const { t } = useTranslator()
   const feedback = useRef<HTMLParagraphElement>(null)
   useEffect(() => {
     if (!error || !Object.keys(error.fields ?? {}).length) return
@@ -220,7 +228,7 @@ export function FormFeedback({
   if (complete)
     return (
       <p className="eq-form-success" role="status">
-        {message}
+        {message ?? t("common.saved")}
       </p>
     )
   return null
@@ -266,8 +274,8 @@ export function fieldA11y(id: string, error?: string, hint = false) {
   }
 }
 
-export function nameOf(items: TaxonomyItem[], id: string) {
-  return items.find((item) => item.id === id)?.name ?? "Other"
+function nameOf(items: TaxonomyItem[], id: string, fallback: string) {
+  return items.find((item) => item.id === id)?.name ?? fallback
 }
 
 type DisplayListing = Listing | SafeListing | OwnedReport
@@ -275,21 +283,22 @@ type DisplayListing = Listing | SafeListing | OwnedReport
 function listingLabels(
   listing: DisplayListing,
   categories: TaxonomyItem[],
-  zones: TaxonomyItem[]
+  zones: TaxonomyItem[],
+  fallback: string
 ) {
   if ("categoryName" in listing)
     return { category: listing.categoryName, zone: listing.zoneName }
   return {
-    category: nameOf(categories, listing.categoryId),
-    zone: nameOf(zones, listing.zoneId),
+    category: nameOf(categories, listing.categoryId, fallback),
+    zone: nameOf(zones, listing.zoneId, fallback),
   }
 }
 
-function listingDate(listing: DisplayListing, withTime: boolean) {
+function listingDate(listing: DisplayListing, withTime: boolean, locale: Locale) {
   if ("eventDate" in listing) {
     return {
       value: listing.eventDate,
-      display: dateText(listing.eventDate, false, "UTC"),
+      display: dateText(listing.eventDate, false, "UTC", locale),
     }
   }
   return {
@@ -297,7 +306,8 @@ function listingDate(listing: DisplayListing, withTime: boolean) {
     display: dateText(
       listing.eventAt,
       withTime,
-      "categoryName" in listing ? "Asia/Colombo" : undefined
+      "Asia/Colombo",
+      locale
     ),
   }
 }
@@ -350,8 +360,9 @@ export function ItemCard({
   zones?: TaxonomyItem[]
   href: string
 }) {
-  const { category, zone } = listingLabels(listing, categories, zones)
-  const date = listingDate(listing, false)
+  const { locale, t } = useTranslator()
+  const { category, zone } = listingLabels(listing, categories, zones, t("labels.other"))
+  const date = listingDate(listing, false, locale)
   return (
     <Link href={href} className="eq-item-card">
       <div className="eq-item-image">
@@ -385,25 +396,26 @@ export function ItemDetails({
   categories?: TaxonomyItem[]
   zones?: TaxonomyItem[]
 }) {
-  const { category, zone } = listingLabels(listing, categories, zones)
-  const date = listingDate(listing, true)
+  const { locale, t } = useTranslator()
+  const { category, zone } = listingLabels(listing, categories, zones, t("labels.other"))
+  const date = listingDate(listing, true, locale)
   return (
     <Panel className="eq-item-details">
       <ItemArt listing={listing} large />
       <div className="eq-detail-copy">
         <div className="eq-tags">
           <Status>{listing.kind}</Status>
-          <Status>{category}</Status>
+          <Status translate={false}>{category}</Status>
         </div>
         <h2>{listing.title}</h2>
         <p>{listing.summary}</p>
         <dl className="eq-facts">
           <div>
-            <dt>Campus zone</dt>
+            <dt>{t("common.campusZone")}</dt>
             <dd>{zone}</dd>
           </div>
           <div>
-            <dt>Event date</dt>
+            <dt>{t("common.eventDate")}</dt>
             <dd>
               <time dateTime={date.value}>{date.display}</time>
             </dd>

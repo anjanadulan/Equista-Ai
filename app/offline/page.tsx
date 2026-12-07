@@ -1,22 +1,24 @@
+import { getTranslator } from "@/lib/i18n/server"
 import type { Metadata } from "next"
 import Link from "next/link"
 
-export const metadata: Metadata = {
-  title: "Offline | EquistaAI",
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getTranslator()
+  return {
+    title: t("errors.offlineEquistaai"),
+  }
 }
 
-export default function OfflinePage() {
+export default async function OfflinePage() {
+  const { t } = await getTranslator()
   return (
     <main className="eq-auth">
       <div className="eq-auth-content">
-        <h1>You are offline</h1>
-        <p>
-          EquistaAI needs a connection to show reports, claims and your inbox. Your
-          information is not stored on this device. Reconnect, then try again.
-        </p>
+        <h1>{t("errors.youAreOffline")}</h1>
+        <p>{t("errors.equistaaiNeedsAConnectionToShowReports")}</p>
         <div className="eq-auth-links">
           <Link href="/workspace" className="eq-action eq-action-primary">
-            Try again
+            {t("errors.tryAgain")}
           </Link>
         </div>
       </div>

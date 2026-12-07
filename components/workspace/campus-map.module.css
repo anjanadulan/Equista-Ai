@@ -1,5 +1,6 @@
 .map {
   position: relative;
+  container-type: inline-size;
   width: 100%;
   max-width: 640px;
 }
@@ -12,10 +13,49 @@
 
 .shape {
   position: absolute;
+  inset: 0;
   border: 0;
   border-radius: 5px;
   background: transparent;
   cursor: pointer;
+}
+
+.region,
+.title,
+.entrance {
+  position: absolute;
+  color: #203d38;
+  font-weight: 650;
+}
+
+.region {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-size: clamp(8px, 3cqi, 20px);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.region span {
+  padding: 0.1rem;
+}
+
+.title,
+.entrance {
+  font-size: clamp(8px, 2.5cqi, 16px);
+  line-height: 1;
+}
+
+.title {
+  left: 5.625%;
+  top: 5%;
+}
+
+.entrance {
+  left: 47.2%;
+  top: 89%;
+  transform: translateX(-50%);
 }
 
 .shape:hover,

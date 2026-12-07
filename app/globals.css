@@ -127,3 +127,16 @@
     @apply font-sans;
     }
 }
+:root {
+  --font-script: var(--font-sinhala), var(--font-tamil);
+  --font-sans: var(--font-ibm-sans), var(--font-script);
+  --font-heading: var(--font-source-heading), var(--font-script);
+}
+
+:lang(si) {
+  --font-script: var(--font-sinhala), var(--font-tamil);
+}
+
+:lang(ta) {
+  --font-script: var(--font-tamil), var(--font-sinhala);
+}

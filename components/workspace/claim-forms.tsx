@@ -1,5 +1,7 @@
 "use client"
 
+import { displayValue } from "@/lib/i18n/labels"
+import { useTranslator } from "@/lib/i18n/client"
 import { useActionState, useState } from "react"
 import {
   decideClaim,
@@ -25,6 +27,7 @@ export function NewClaimForm({
   source: ClaimSource
   lostReports: { id: string; title: string; eventDate: string }[]
 }) {
+  const { t } = useTranslator()
   const [result, action, pending] = useActionState(submitClaim, {})
   const [lostId, setLostId] = useState(
     lostReports.some((report) => report.id === source.sourceId)
@@ -47,7 +50,7 @@ export function NewClaimForm({
         {lostReports.length > 0 && (
           <Field
             id="claim-report"
-            label="Link my lost report (optional)"
+            label={t("claims.linkMyLostReportOptional")}
             error={errors?.lostId}
           >
             <ChoiceField
@@ -56,7 +59,7 @@ export function NewClaimForm({
               value={lostId}
               onValueChange={setLostId}
               options={[
-                { value: "", label: "Choose a report" },
+                { value: "", label: t("claims.chooseAReport") },
                 ...lostReports.map((report) => ({
                   value: report.id,
                   label: report.title + " · " + report.eventDate,
@@ -67,8 +70,8 @@ export function NewClaimForm({
         )}
         <Field
           id="claim-evidence"
-          label="Private ownership evidence"
-          hint="Describe a detail only the owner would know. You and custodians can read this evidence."
+          label={t("claims.privateOwnershipEvidence")}
+          hint={t("claims.describeADetailOnlyTheOwnerWould")}
           error={errors?.evidence}
         >
           <Textarea
@@ -83,7 +86,7 @@ export function NewClaimForm({
         </Field>
         <FormFeedback error={result.error ?? null} />
         <Action type="submit" disabled={pending}>
-          {pending ? "Submitting…" : "Submit private claim"}
+          {pending ? t("claims.submitting") : t("claims.submitPrivateClaim")}
         </Action>
       </form>
     </Panel>
@@ -91,22 +94,23 @@ export function NewClaimForm({
 }
 
 export function WithdrawClaimForm({ id }: { id: string }) {
+  const { t } = useTranslator()
   const [result, action, pending] = useActionState(withdrawClaim, {})
   return (
     <ConfirmForm
       className="eq-form"
       action={action}
       confirmation={{
-        title: "Withdraw this claim?",
-        description: "Custodians will no longer review this ownership claim.",
-        confirmLabel: "Withdraw claim",
+        title: t("claims.withdrawThisClaim"),
+        description: t("claims.custodiansWillNoLongerReviewThisOwnership"),
+        confirmLabel: t("claims.withdrawClaim"),
         destructive: true,
       }}
     >
       <input type="hidden" name="id" value={id} />
       <FormFeedback error={result.error ?? null} complete={result.saved} />
       <Action type="submit" variant="danger" disabled={pending}>
-        {pending ? "Withdrawing…" : "Withdraw claim"}
+        {pending ? t("claims.withdrawing") : t("claims.withdrawClaim")}
       </Action>
     </ConfirmForm>
   )
@@ -125,13 +129,14 @@ export function ClaimDecisionForm({
   foundRevision: number
   lostRevision: number | null
 }) {
+  const { t } = useTranslator()
   const [result, action, pending] = useActionState(decideClaim, {})
   const [reason, setReason] = useState("")
   const [verified, setVerified] = useState(false)
   const error = result.error?.fields?.reason
   return (
     <Panel className="eq-form-panel">
-      <h2>{approved ? "Revoke approval" : "Record a decision"}</h2>
+      <h2>{approved ? t("claims.revokeApproval") : t("claims.recordADecision")}</h2>
       <ConfirmForm
         className="eq-form"
         action={action}
@@ -139,17 +144,17 @@ export function ClaimDecisionForm({
           const decision = submitter?.getAttribute("value")
           if (decision === "approve")
             return {
-              title: "Approve this claim?",
+              title: t("claims.approveThisClaim"),
               description:
-                "This records your decision and allows staff to arrange a verified handover.",
-              confirmLabel: "Approve claim",
+                t("claims.thisRecordsYourDecisionAndAllowsStaff"),
+              confirmLabel: t("claims.approveClaim"),
             }
           return {
-            title: approved ? "Revoke this approval?" : "Reject this claim?",
+            title: approved ? t("claims.revokeThisApproval") : t("claims.rejectThisClaim"),
             description: approved
-              ? "The approval will be withdrawn and the claimant will see your rejection reason."
-              : "The claimant will see your decision and reason. No handover will be authorized.",
-            confirmLabel: approved ? "Revoke and reject" : "Reject claim",
+              ? t("claims.theApprovalWillBeWithdrawnAndThe")
+              : t("claims.theClaimantWillSeeYourDecisionAnd"),
+            confirmLabel: approved ? t("claims.revokeAndReject") : t("claims.rejectClaim"),
             destructive: true,
           }
         }}
@@ -159,9 +164,9 @@ export function ClaimDecisionForm({
         <input type="hidden" name="lostRevision" value={lostRevision ?? ""} />
         <Field
           id="decision-reason"
-          label="Decision reason"
+          label={t("claims.decisionReason")}
           error={error}
-          hint="The claimant can read this reason. Keep private identifying details out of it."
+          hint={t("claims.theClaimantCanReadThisReasonKeep")}
         >
           <Textarea
             {...fieldA11y("decision-reason", error, true)}
@@ -181,19 +186,18 @@ export function ClaimDecisionForm({
               checked={verified}
               onChange={(event) => setVerified(event.target.checked)}
             />
-            Verify the linked lost report for closure at handover
+            {t("claims.verifyTheLinkedLostReportForClosure")}
           </label>
         )}
         {!approved && !canApprove && (
           <p className="eq-helper">
-            Approval is unavailable. Check the evidence, report visibility, and
-            competing claims.
+            {t("claims.approvalIsUnavailableCheckTheEvidenceReport")}
           </p>
         )}
         <FormFeedback
           error={result.error ?? null}
           complete={result.saved}
-          message="Decision recorded."
+          message={t("claims.decisionRecorded")}
         />
         <div className="eq-form-actions">
           {!approved && (
@@ -203,7 +207,7 @@ export function ClaimDecisionForm({
               value="approve"
               disabled={pending || !canApprove}
             >
-              Approve claim
+              {t("claims.approveClaim")}
             </Action>
           )}
           <Action
@@ -213,7 +217,7 @@ export function ClaimDecisionForm({
             variant="danger"
             disabled={pending}
           >
-            {approved ? "Revoke and reject" : "Reject claim"}
+            {approved ? t("claims.revokeAndReject") : t("claims.rejectClaim")}
           </Action>
         </div>
       </ConfirmForm>
@@ -232,6 +236,8 @@ export function HandoverForm({
   initialAt: string
   initialPin?: string
 }) {
+  const translator = useTranslator()
+  const { t } = translator
   const [result, action, pending] = useActionState(recordHandover, {})
   const [at, setAt] = useState(initialAt)
   const [outcome, setOutcome] = useState<HandoverOutcome>("Completed")
@@ -240,17 +246,17 @@ export function HandoverForm({
   const errors = result.error?.fields
   return (
     <Panel className="eq-form-panel">
-      <h2>Handover outcome</h2>
+      <h2>{t("claims.handoverOutcome")}</h2>
       <ConfirmForm
         className="eq-form eq-form-grid"
         action={action}
         confirmation={() =>
           outcome === "Completed"
             ? {
-                title: "Complete this handover?",
+                title: t("claims.completeThisHandover"),
                 description:
-                  "This records that the item was returned and closes the found report. Confirm only after the physical handover.",
-                confirmLabel: "Complete handover",
+                  t("claims.thisRecordsThatTheItemWasReturned"),
+                confirmLabel: t("claims.completeHandover"),
               }
             : null
         }
@@ -259,7 +265,7 @@ export function HandoverForm({
         <input type="hidden" name="attempt" value={attempt} />
         <Field
           id="handover-at"
-          label="Date and time (Sri Lanka)"
+          label={t("claims.dateAndTimeSriLanka")}
           error={errors?.at}
         >
           <Input
@@ -271,7 +277,7 @@ export function HandoverForm({
             required
           />
         </Field>
-        <Field id="handover-outcome" label="Outcome">
+        <Field id="handover-outcome" label={t("claims.outcome")}>
           <ChoiceField
             id="handover-outcome"
             name="outcome"
@@ -279,12 +285,12 @@ export function HandoverForm({
             onValueChange={(value) => setOutcome(value as HandoverOutcome)}
             options={["Completed", "Incomplete"].map((value) => ({
               value,
-              label: value,
+              label: displayValue(translator, value),
             }))}
           />
         </Field>
         {outcome === "Completed" && (
-          <Field id="handover-pin" label="Claimant’s six-digit PIN" error={errors?.pin} wide>
+          <Field id="handover-pin" label={t("claims.claimantSSixDigitPin")} error={errors?.pin} wide>
             <Input
               {...fieldA11y("handover-pin", errors?.pin)}
               name="pin"
@@ -302,9 +308,9 @@ export function HandoverForm({
         <Field
           id="handover-note"
           label={
-            outcome === "Incomplete" ? "Reason" : "Handover note (optional)"
+            outcome === "Incomplete" ? t("claims.reason") : t("claims.handoverNoteOptional")
           }
-          hint="The claimant can read this note."
+          hint={t("claims.theClaimantCanReadThisNote")}
           error={errors?.note}
           wide
         >
@@ -323,7 +329,7 @@ export function HandoverForm({
         </div>
         <div className="eq-form-actions eq-field-wide">
           <Action type="submit" disabled={pending}>
-            {pending ? "Recording…" : "Save handover"}
+            {pending ? t("claims.recording") : t("claims.saveHandover")}
           </Action>
         </div>
       </ConfirmForm>
@@ -332,19 +338,20 @@ export function HandoverForm({
 }
 
 export function RegenerateHandoverCodeForm({ id }: { id: string }) {
+  const { t } = useTranslator()
   const [result, action, pending] = useActionState(regenerateHandoverCode, {})
   return (
     <Panel className="eq-form-panel">
-      <h2>Replace the handover code</h2>
+      <h2>{t("claims.replaceTheHandoverCode")}</h2>
       <ConfirmForm className="eq-form" action={action} confirmation={{
-        title: "Generate a new handover code?",
-        description: "The current PIN and QR code expire immediately. The claimant can reload their claim to see the new code.",
-        confirmLabel: "Generate new code",
+        title: t("claims.generateANewHandoverCode"),
+        description: t("claims.theCurrentPinAndQrCodeExpire"),
+        confirmLabel: t("claims.generateNewCode"),
       }}>
         <input type="hidden" name="id" value={id} />
         <FormFeedback error={result.error ?? null} complete={result.saved}
-          message="New code generated. Ask the claimant to reload their claim." />
-        <Action type="submit" variant="secondary" disabled={pending}>Generate new code</Action>
+          message={t("claims.newCodeGeneratedAskTheClaimantTo")} />
+        <Action type="submit" variant="secondary" disabled={pending}>{t("claims.generateNewCode")}</Action>
       </ConfirmForm>
     </Panel>
   )

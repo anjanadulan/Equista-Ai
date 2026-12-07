@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
 import { WorkspaceShell } from "@/components/workspace/shell"
+import { LanguageSwitcher } from "@/components/language-switcher"
 import { readViewer } from "@/lib/auth/viewer"
 import { countUnreadInbox } from "@/lib/notifications/repository"
 
@@ -17,6 +18,7 @@ export default async function WorkspaceLayout({
     <WorkspaceShell
       account={{ name, role }}
       unread={unread}
+      languageSwitcher={<LanguageSwitcher compact />}
     >
       {children}
     </WorkspaceShell>

@@ -1,3 +1,4 @@
+import { getTranslator } from "@/lib/i18n/server"
 import type { Metadata } from "next"
 import { TagFindingForm } from "@/components/workspace/tags-forms"
 import { ActionLink, PageHeading, Panel } from "@/components/workspace/ui"
@@ -11,34 +12,38 @@ import "../../workspace/workspace.css"
 import styles from "./scan.module.css"
 import { submitTagFinding } from "./actions"
 
-export const metadata: Metadata = {
-  title: "Found a tagged item · NIBM EquistaAI",
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getTranslator()
+  return {
+  title: t("tags.foundATaggedItemNibmEquistaai"),
   robots: { index: false, follow: false },
   referrer: "no-referrer",
 }
+}
 
 export default async function ScanTagPage({ params }: { params: Promise<{ code: string }> }) {
+  const { t } = await getTranslator()
   const code = normalizeTagCode((await params).code)
   const { viewer, status } = code ? await readViewer() : { viewer: null, status: null }
   let content
 
   if (!code || (!viewer && !(await isTagActive(code)))) {
-    content = <p>This tag is no longer active.</p>
+    content = <p>{t("tags.thisTagIsNoLongerActive")}</p>
   } else if (!viewer) {
     content = (
       <>
-        <p>This EquistaAI tag helps return belongings found on campus. Sign in with your verified NIBM campus account to report the item.</p>
+        <p>{t("tags.thisEquistaaiTagHelpsReturnBelongingsFound")}</p>
         {status === "ineligible" ? (
-          <ActionLink href="/workspace/access-restricted">Check campus account access</ActionLink>
+          <ActionLink href="/workspace/access-restricted">{t("tags.checkCampusAccountAccess")}</ActionLink>
         ) : (
-          <ActionLink href={signInFor("/t/" + code)}>Sign in with a campus account</ActionLink>
+          <ActionLink href={signInFor("/t/" + code)}>{t("tags.signInWithACampusAccount")}</ActionLink>
         )}
       </>
     )
   } else {
     const tag = await scanTag(viewer.id, code)
     if (!tag) {
-      content = <p>This tag is no longer active.</p>
+      content = <p>{t("tags.thisTagIsNoLongerActive")}</p>
     } else {
       const { zones } = await getReportTaxonomy()
       content = (
@@ -58,7 +63,7 @@ export default async function ScanTagPage({ params }: { params: Promise<{ code: 
   return (
     <div className="eq-theme">
       <main className={styles.scan}>
-        <PageHeading title="Found a tagged item?" />
+        <PageHeading title={t("tags.foundATaggedItem")} />
         <Panel className="eq-detail-panel">{content}</Panel>
       </main>
     </div>

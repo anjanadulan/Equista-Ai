@@ -1,5 +1,6 @@
 "use client"
 
+import { useTranslator } from "@/lib/i18n/client"
 import { useActionState } from "react"
 import { Button } from "@/components/ui/button"
 
@@ -20,35 +21,35 @@ export function ParticipationForm({
   paused?: boolean
   changeParticipation: ParticipationAction
 }) {
+  const { t } = useTranslator()
   const [result, action, pending] = useActionState(changeParticipation, null)
   const leaving = paused || optedIn
   const heading = paused
-    ? "Leaderboard privacy"
+    ? t("rewards.leaderboardPrivacy")
     : optedIn
-      ? "Leaderboard sharing is on"
-      : "You're not on the board"
+      ? t("rewards.leaderboardSharingIsOn")
+      : t("rewards.youReNotOnTheBoard")
   const button = paused
-    ? "Clear my participation"
+    ? t("rewards.clearMyParticipation")
     : optedIn
-      ? "Leave the board"
-      : "Join with an alias"
+      ? t("rewards.leaveTheBoard")
+      : t("rewards.joinWithAnAlias")
   return (
     <form
       action={action}
-      aria-label="Leaderboard participation"
+      aria-label={t("rewards.leaderboardParticipation")}
       className="eq-private"
     >
       <h3>{heading}</h3>
       <p id="board-privacy">
         {paused ? (
-          "Rankings are not visible. If you joined before, you can clear your participation now so your alias won't return when rewards reopen."
+          t("rewards.rankingsAreNotVisibleIfYouJoined")
         ) : optedIn ? (
           <>
-            Your campus alias is <strong>{alias}</strong>. Leaving removes your
-            entry without changing your points.
+            {t("rewards.aliasMessage", { alias: alias ?? "" })}
           </>
         ) : (
-          "Join to share a generated alias, badge and monthly points with campus members. Your name is never listed."
+          t("rewards.joinToShareAGeneratedAliasBadge")
         )}
       </p>
       <input
@@ -67,7 +68,7 @@ export function ParticipationForm({
         aria-describedby="board-privacy"
         disabled={pending}
       >
-        {pending ? "Saving..." : button}
+        {pending ? t("rewards.saving") : button}
       </Button>
       <span
         role="status"

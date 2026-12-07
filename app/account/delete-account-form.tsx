@@ -1,10 +1,12 @@
 "use client"
 
+import { useTranslator } from "@/lib/i18n/client"
 import { startTransition, useActionState } from "react"
 import { ConfirmAction } from "@/components/ui/confirm-action"
 import { deleteAccount } from "./actions"
 
 export function DeleteAccountForm() {
+  const { t } = useTranslator()
   const [result, action, pending] = useActionState(deleteAccount, {})
 
   return (
@@ -15,13 +17,13 @@ export function DeleteAccountForm() {
           disabled={pending}
           className="eq-action eq-action-danger"
           confirmation={{
-            title: "Delete your account?",
-            description: "Your profile will be anonymised and your open reports cancelled. Audit, handover and reward records will be kept.",
-            confirmLabel: "Delete account",
+            title: t("account.deleteYourAccount"),
+            description: t("account.yourProfileWillBeAnonymisedAndYour"),
+            confirmLabel: t("account.deleteAccount"),
             destructive: true,
           }}
         >
-          {pending ? "Deleting account…" : "Delete account"}
+          {pending ? t("account.deletingAccount") : t("account.deleteAccount")}
         </ConfirmAction>
       )}
       {result.error && <p className="eq-field-error" role="alert">{result.error}</p>}
