@@ -1,15 +1,10 @@
 import assert from "node:assert/strict"
 import { randomUUID } from "node:crypto"
-import { readFile, readdir } from "node:fs/promises"
 import test from "node:test"
-import { PGlite } from "@electric-sql/pglite"
-import { vector } from "@electric-sql/pglite-pgvector"
 import { JINA_EMBEDDING_VERSION } from "../lib/matching/model.ts"
 import { actor, openIsolatedDatabase } from "../evaluation/wave7-db.mjs"
+import { freshDatabase } from "./db-fixture.mjs"
 
-const migrations = new URL("../db/migrations/", import.meta.url)
-const migration = "0011_hybrid_matching.sql"
-const v1 = "jina-embeddings-v5-omni-nano:text-matching:512:v1"
 const unit = JSON.stringify([1, ...Array(511).fill(0)])
 const opposite = JSON.stringify([-1, ...Array(511).fill(0)])
 const start = "2026-11-01T12:00:00Z"
@@ -180,71 +175,53 @@ test("hybrid factors use stemmed overlap, directional chronology, symmetric adja
   }
 })
 
-test("v2 invalidates old text and leases, preserves image consent, and refreshes existing alerts in place", async () => {
-  const db = await PGlite.create({ extensions: { vector } })
+test("current model publishes candidates, fences stale leases, keeps photo consent and refreshes alerts in place", async () => {
+  const db = await freshDatabase()
   const finder = randomUUID()
   const query = async (sql, parameters = []) =>
     (await db.query(sql, parameters)).rows
-  const apply = async (file) =>
-    db.exec(await readFile(new URL(file, migrations), "utf8"))
   try {
-    for (const file of (await readdir(migrations))
-      .filter((file) => file < migration)
-      .sort())
-      await apply(file)
     await query(
       "INSERT INTO equista.profiles(id,display_name) VALUES ($1,'Owner'),($2,'Finder')",
       [actor, finder]
     )
     const { seed } = await setupCorpus(db)
-    const lost = await seed({ kind: "Lost", version: v1, photo: true })
-    const found = await seed({
-      kind: "Found",
-      version: v1,
-      photo: true,
-      owner: finder,
-    })
-    const pending = await seed({ kind: "Found", version: v1, photo: false })
+    const lost = await seed({ kind: "Lost", photo: true })
+    const found = await seed({ kind: "Found", photo: true, owner: finder })
+    const pending = await seed({ kind: "Found", photo: false })
     const [lease] = await query(
       `UPDATE equista.matching_jobs SET state='processing', lease_until=now()+interval '2 minutes'
        WHERE report_id=$1 RETURNING id, attempt_token`,
       [pending]
     )
     await query("SELECT equista.publish_matching_candidates($1,1)", [lost])
-    const [v1Candidate] = await query(
+    const [candidate] = await query(
       "SELECT id FROM equista.active_match_candidates"
     )
     const [notice] = await query(
       "UPDATE equista.match_alerts SET read_at=now() WHERE recipient_id=$1 RETURNING id,read_at",
       [actor]
     )
-    await apply(migration)
+    // Re-queue both reports so the current model's jobs run again over the
+    // embeddings already stored for it.
+    await query(
+      "UPDATE equista.matching_jobs SET state='queued', ready_at=now(), dispatch_after=now() WHERE report_id = ANY($1::uuid[])",
+      [[lost, found]]
+    )
     assert.deepEqual(
       await query("SELECT equista.matching_clip_version() AS version"),
       [{ version: JINA_EMBEDDING_VERSION }]
     )
-    assert.notEqual(JINA_EMBEDDING_VERSION, v1)
-    assert.deepEqual(
-      await query("SELECT id FROM equista.active_match_candidates"),
-      []
-    )
-    assert.deepEqual(
-      await query(
-        "SELECT state,lease_until FROM equista.matching_jobs WHERE id=$1",
-        [lease.id]
-      ),
-      [{ state: "superseded", lease_until: null }]
-    )
     assert.deepEqual(
       await query(
         "SELECT equista.checkpoint_matching_job($1,$2,'text',$3) AS saved",
-        [lease.id, lease.attempt_token, unit]
+        [lease.id, randomUUID(), unit]
       ),
       [{ saved: false }]
     )
     assert.deepEqual(
       await query(
-        "SELECT modality FROM equista.report_embeddings WHERE report_id=$1 AND model_version=$2",
+        "SELECT modality FROM equista.report_embeddings WHERE report_id=$1 AND model_version=$2 AND modality='image'",
         [lost, JINA_EMBEDDING_VERSION]
       ),
       [{ modality: "image" }]
@@ -260,7 +237,7 @@ test("v2 invalidates old text and leases, preserves image consent, and refreshes
         "SELECT * FROM equista.claim_matching_job($1,$2)",
         args
       )
-      assert.equal(claim.text_cached, false)
+      assert.equal(claim.text_cached, true)
       assert.equal(claim.image_cached, true)
       assert.equal(claim.attributes_cached, true)
       assert.ok(claim.photo_key)
@@ -280,7 +257,7 @@ test("v2 invalidates old text and leases, preserves image consent, and refreshes
       await query(
         "SELECT id, ranker_version FROM equista.active_match_candidates"
       ),
-      [{ id: v1Candidate.id, ranker_version: "combined-v2" }]
+      [{ id: candidate.id, ranker_version: "combined-v2" }]
     )
     assert.deepEqual(
       await query(

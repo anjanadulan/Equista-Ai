@@ -1,20 +1,11 @@
 import { randomUUID } from "node:crypto"
-import { readdir, readFile } from "node:fs/promises"
 
-import { PGlite } from "@electric-sql/pglite"
-import { vector } from "@electric-sql/pglite-pgvector"
 import { JINA_EMBEDDING_VERSION as version } from "../lib/matching/model.ts"
-
-const migrations = new URL("../db/migrations/", import.meta.url)
+import { freshDatabase } from "./db-fixture.mjs"
 
 export async function fixture(t) {
-  const db = await PGlite.create({ extensions: { vector } })
+  const db = await freshDatabase()
   t.after(() => db.close())
-  for (const name of (await readdir(migrations)).sort()) {
-    if (/^\d+_.*\.sql$/.test(name) && name <= "0017_match_feedback.sql") {
-      await db.exec(await readFile(new URL(name, migrations), "utf8"))
-    }
-  }
   const query = async (sql, values = []) => (await db.query(sql, values)).rows
   const [owner, finder, admin, category, zone] = Array.from({ length: 5 }, randomUUID)
   await query("INSERT INTO equista.profiles(id,display_name,role) VALUES ($1,'Owner','Reporter'),($2,'Finder','Reporter'),($3,'Admin','Administrator')", [owner, finder, admin])

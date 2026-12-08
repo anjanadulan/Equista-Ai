@@ -1,24 +1,14 @@
 import assert from "node:assert/strict"
 import { randomUUID } from "node:crypto"
-import { readdir, readFile } from "node:fs/promises"
 import test from "node:test"
-import { PGlite } from "@electric-sql/pglite"
-import { vector } from "@electric-sql/pglite-pgvector"
 import { deskTestKeySql, deskTestPinSql } from "./desk-fixtures.mjs"
+import { freshDatabase } from "./db-fixture.mjs"
 
 test("retention and account privacy against the migrated schema", async (t) => {
-  const db = await PGlite.create({ extensions: { vector } })
+  const db = await freshDatabase()
   t.after(() => db.close())
   const rows = async (sql, args = []) => (await db.query(sql, args)).rows
   const value = async (sql, args) => (await rows(sql, args))[0]?.value
-  const migrations = new URL("../db/migrations/", import.meta.url)
-  await db.exec(
-    'CREATE SCHEMA neon_auth; CREATE TABLE neon_auth."user" (id uuid PRIMARY KEY, email text, "emailVerified" boolean)'
-  )
-  for (const file of (await readdir(migrations)).sort()) {
-    await db.exec(await readFile(new URL(file, migrations), "utf8"))
-  }
-
   const [owner, other, finder, staff, category, zone] = Array.from({ length: 6 }, randomUUID)
   await rows(
     "INSERT INTO equista.profiles (id, display_name, role) VALUES ($1,'Owner','Reporter'),($2,'Other','Reporter'),($3,'Finder','Reporter'),($4,'Staff','Custodian')",

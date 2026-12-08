@@ -1,21 +1,11 @@
 import assert from "node:assert/strict"
 import { randomUUID } from "node:crypto"
-import { readdir, readFile } from "node:fs/promises"
 import test from "node:test"
-import { PGlite } from "@electric-sql/pglite"
-import { vector } from "@electric-sql/pglite-pgvector"
-
-const migrations = new URL("../db/migrations/", import.meta.url)
+import { freshDatabase } from "./db-fixture.mjs"
 
 async function openDatabase(t) {
-  const db = await PGlite.create({ extensions: { vector } })
+  const db = await freshDatabase()
   t.after(() => db.close())
-  await db.exec(`
-    CREATE SCHEMA neon_auth;
-    CREATE TABLE neon_auth."user" (id uuid PRIMARY KEY, email text, "emailVerified" boolean);
-  `)
-  for (const name of (await readdir(migrations)).sort())
-    await db.exec(await readFile(new URL(name, migrations), "utf8"))
   return db
 }
 

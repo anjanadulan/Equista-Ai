@@ -1,25 +1,15 @@
 import assert from "node:assert/strict"
 import { randomUUID } from "node:crypto"
-import { readdir, readFile } from "node:fs/promises"
 import test from "node:test"
-import { PGlite } from "@electric-sql/pglite"
-import { vector } from "@electric-sql/pglite-pgvector"
 import { deskTestKeySql, deskTestPinSql } from "./desk-fixtures.mjs"
-
-const migrations = new URL("../db/migrations/", import.meta.url)
+import { freshDatabase } from "./db-fixture.mjs"
 
 test("verified-return recognition: transaction, identity, review, privacy and local-month boundaries", async (t) => {
-  const db = await PGlite.create({ extensions: { vector } })
+  const db = await freshDatabase()
   t.after(() => db.close())
   const query = async (text, params = []) => (await db.query(text, params)).rows
   const value = async (text, params = []) =>
     Object.values((await query(text, params))[0])[0]
-  await db.exec(
-    'CREATE SCHEMA neon_auth; CREATE TABLE neon_auth."user"(id uuid PRIMARY KEY,email text,"emailVerified" boolean)'
-  )
-  for (const file of (await readdir(migrations)).sort()) {
-    await db.exec(await readFile(new URL(file, migrations), "utf8"))
-  }
   const actor = async (role = "Reporter", verified = true) => {
     const id = randomUUID()
     await query(

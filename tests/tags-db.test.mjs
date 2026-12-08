@@ -1,24 +1,13 @@
 import assert from "node:assert/strict"
 import { randomUUID } from "node:crypto"
-import { readdir, readFile } from "node:fs/promises"
 import test from "node:test"
-import { PGlite } from "@electric-sql/pglite"
-import { vector } from "@electric-sql/pglite-pgvector"
 import { deriveTagCode, hashTagCode } from "../lib/tags/code.ts"
+import { freshDatabase } from "./db-fixture.mjs"
 
 test("tag workflows and custodian evidence", async (t) => {
-  const db = await PGlite.create({ extensions: { vector } })
+  const db = await freshDatabase()
   t.after(() => db.close())
-  const migrations = new URL("../db/migrations/", import.meta.url)
   const rows = async (sql, args = []) => (await db.query(sql, args)).rows
-  await db.exec(`
-    CREATE SCHEMA neon_auth;
-    CREATE TABLE neon_auth."user" (id uuid PRIMARY KEY, email text, "emailVerified" boolean);
-  `)
-  for (const name of (await readdir(migrations)).sort()) {
-    await db.exec(await readFile(new URL(name, migrations), "utf8"))
-  }
-
   const [owner, finder, other, reviewer, category, zone, tag, replacement] =
     Array.from({ length: 8 }, randomUUID)
   await rows(`INSERT INTO equista.profiles (id, display_name, role) VALUES

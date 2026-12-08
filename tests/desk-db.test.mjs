@@ -1,22 +1,13 @@
 import assert from "node:assert/strict"
 import { createHash, randomUUID } from "node:crypto"
-import { readdir, readFile } from "node:fs/promises"
 import test from "node:test"
-import { PGlite } from "@electric-sql/pglite"
-import { vector } from "@electric-sql/pglite-pgvector"
+import { freshDatabase } from "./db-fixture.mjs"
 
 const key = Buffer.alloc(32, 42)
-const migrations = new URL("../db/migrations/", import.meta.url)
-const deskMigration = "0016_custodian_desk.sql"
 
 test("custodian desk and handover codes", async (t) => {
-  const db = await PGlite.create({ extensions: { vector } })
+  const db = await freshDatabase()
   t.after(() => db.close())
-  await db.exec(`CREATE SCHEMA neon_auth;
-    CREATE TABLE neon_auth."user" (id uuid PRIMARY KEY, email text, "emailVerified" boolean);`)
-  const names = (await readdir(migrations)).sort().filter((name) => name <= deskMigration)
-  assert.ok(names.includes(deskMigration), "custodian desk migration exists")
-  for (const name of names) await db.exec(await readFile(new URL(name, migrations), "utf8"))
 
   const rows = async (sql, args) => (await db.query(sql, args)).rows
   const value = async (sql, args) => Object.values((await rows(sql, args))[0])[0]

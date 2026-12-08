@@ -1,13 +1,9 @@
 import assert from "node:assert/strict"
 import { createECDH, randomBytes, randomUUID } from "node:crypto"
-import { readdir, readFile } from "node:fs/promises"
 import test from "node:test"
-import { PGlite } from "@electric-sql/pglite"
-import { vector } from "@electric-sql/pglite-pgvector"
 import { pushConfigFromEnv } from "../lib/push/config.ts"
 import { runPushDeliveries } from "../lib/push/delivery.ts"
-
-const migrations = new URL("../db/migrations/", import.meta.url)
+import { freshDatabase } from "./db-fixture.mjs"
 
 function subscriberKeys() {
   const ecdh = createECDH("prime256v1")
@@ -37,15 +33,8 @@ function vapid(wantShortKey = false) {
 const endpointFor = () => "https://fcm.googleapis.com/fcm/send/" + randomUUID()
 
 async function setup(t) {
-  const db = await PGlite.create({ extensions: { vector } })
+  const db = await freshDatabase()
   t.after(() => db.close())
-  await db.exec(`
-    CREATE SCHEMA neon_auth;
-    CREATE TABLE neon_auth."user" (id uuid PRIMARY KEY, email text, "emailVerified" boolean);
-  `)
-  for (const name of (await readdir(migrations)).sort()) {
-    await db.exec(await readFile(new URL(name, migrations), "utf8"))
-  }
   return db
 }
 
