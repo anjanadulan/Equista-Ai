@@ -1,6 +1,16 @@
 # Database simplification plan
 
-Status: proposal, nothing changed yet. Written 2026-12-10 against branch `codex/equista-wave-2` (HEAD `2590e77`).
+Status: **done** (2026-12-10), commits `02ef852` (squash), `5e08809` (consolidations), `b40d6ba` (repositories). Originally written against `2590e77`.
+
+## Outcome
+
+- `db/migrations/` holds 11 domain files (core, identity, catalogue, reports, claims, matching, custody, community, notifications, platform, analytics). The old 22 files live in `db/migrations-archive/` and are not applied. The squash was proven schema-identical with `scripts/schema-snapshot.mjs` before any change was made.
+- Done from §2: `settings` replaces the three policy tables; `lock_workflow_now()`; every object revoked from PUBLIC; one photo-consent column with `photo_matchable()`; `clip_version` renamed to `model_version`; `rank_clip` dropped; `held_by_desk` replaced by `is_desk_report()`; `notification_deliveries` replaces the two delivery tables; `delete_account` also clears notifications and dismissed listings; `current_reports` view; all app SQL in `lib/<domain>/repository.ts`.
+- Not done, deliberately: folding `match_alerts` and thanks into `notifications` would change what users see in the inbox and when alerts are emailed. Gap C1 (tag found at desk → desk_items) needs a product decision about which desk location to use. `has_role()` was skipped, because most role checks also take a `FOR SHARE` lock that a boolean helper would drop.
+- Since there is no data to preserve, schema changes are now made by editing the domain files and rebuilding the database. Once real data exists, go back to append-only numbered migrations.
+
+---
+
 
 ## 1. Where things stand
 
@@ -70,7 +80,6 @@ Net effect: **38 → 34 tables** (match_alerts, notification_push_deliveries and
 equista.has_role(actor uuid, role account_role) RETURNS boolean   -- includes deleted_at IS NULL
 equista.require_live_actor(actor uuid)                            -- raises if deleted
 equista.lock_workflow_now()                                       -- wraps lock (1855627294, 2)
-equista.lock_push_now()                                           -- wraps lock (1855627294, 3)
 equista.matching_model_version() RETURNS text                     -- replaces matching_clip_version
 equista.photo_matchable(report_id, revision) RETURNS boolean      -- the 8× consent predicate
 equista.setting(...) / view equista.current_settings
