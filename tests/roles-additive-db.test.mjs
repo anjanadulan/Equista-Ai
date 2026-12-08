@@ -112,8 +112,8 @@ test("staff personal access and independent review", async (t) => {
         await rows(
           `
         INSERT INTO equista.match_candidates
-          (id,lost_id,lost_revision,found_id,found_revision,clip_version,ranker_version,score,evidence_score,factors)
-        VALUES ($1,$2,1,$3,1,equista.matching_clip_version(),'combined-v2',0.99,0.99,'{}')`,
+          (id,lost_id,lost_revision,found_id,found_revision,model_version,ranker_version,score,evidence_score,factors)
+        VALUES ($1,$2,1,$3,1,equista.matching_model_version(),'combined-v2',0.99,0.99,'{}')`,
           [candidate, lost, found]
         )
         const alert = await value(
@@ -178,7 +178,7 @@ test("staff personal access and independent review", async (t) => {
   await t.test(
     "only independent custodians receive review alerts and act on a claim",
     async () => {
-      await db.exec("UPDATE equista.reward_policy SET enabled=true")
+      await db.exec("UPDATE equista.settings SET rewards_enabled = true")
       const lost = await report(custodian, "Lost")
       const found = await report(finder, "Found")
       const claim = await submit(custodian, found, lost)

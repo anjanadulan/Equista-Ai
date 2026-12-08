@@ -209,7 +209,7 @@ test("current model publishes candidates, fences stale leases, keeps photo conse
       [[lost, found]]
     )
     assert.deepEqual(
-      await query("SELECT equista.matching_clip_version() AS version"),
+      await query("SELECT equista.matching_model_version() AS version"),
       [{ version: JINA_EMBEDDING_VERSION }]
     )
     assert.deepEqual(
@@ -229,7 +229,7 @@ test("current model publishes candidates, fences stale leases, keeps photo conse
 
     for (const id of [lost, found]) {
       const [job] = await query(
-        "SELECT id,attempt_token FROM equista.matching_jobs WHERE report_id=$1 AND clip_version=$2",
+        "SELECT id,attempt_token FROM equista.matching_jobs WHERE report_id=$1 AND model_version=$2",
         [id, JINA_EMBEDDING_VERSION]
       )
       const args = [job.id, job.attempt_token]

@@ -377,9 +377,6 @@
     "matchingErrors": {
       "enqueue_failed": "Queue delivery unavailable",
       "lease_expired": "Processing stopped before completion",
-      "clip_config": "CLIP request rejected or configuration missing",
-      "clip_unavailable": "CLIP unavailable",
-      "clip_response": "Invalid CLIP result",
       "jina_config": "Jina request rejected or configuration missing",
       "jina_unavailable": "Jina unavailable",
       "jina_response": "Invalid Jina result",

@@ -83,8 +83,8 @@ test("analytics summary is admin-only, suppresses small cells and times returns"
     await query(
       `
       INSERT INTO equista.match_candidates
-        (id,lost_id,lost_revision,found_id,found_revision,clip_version,ranker_version,score,evidence_score,factors,created_at)
-      VALUES ($1,$2,1,$3,1,equista.matching_clip_version(),'combined-v2',0.99,0.99,'{}', now() - interval '1 day')
+        (id,lost_id,lost_revision,found_id,found_revision,model_version,ranker_version,score,evidence_score,factors,created_at)
+      VALUES ($1,$2,1,$3,1,equista.matching_model_version(),'combined-v2',0.99,0.99,'{}', now() - interval '1 day')
     `,
       [randomUUID(), lost, found]
     )

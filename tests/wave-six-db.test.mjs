@@ -59,8 +59,8 @@ test("Wave 6 claims from search and suggestions, staff actions and return invari
   await query(
     `
     INSERT INTO equista.match_candidates
-      (id,lost_id,lost_revision,found_id,found_revision,clip_version,ranker_version,score,evidence_score,factors)
-    VALUES ($1,$2,1,$3,1,equista.matching_clip_version(),'combined-v1',0.99,0.99,'{}')
+      (id,lost_id,lost_revision,found_id,found_revision,model_version,ranker_version,score,evidence_score,factors)
+    VALUES ($1,$2,1,$3,1,equista.matching_model_version(),'combined-v1',0.99,0.99,'{}')
   `,
     [candidate, lost, found]
   )

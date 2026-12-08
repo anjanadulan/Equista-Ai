@@ -192,7 +192,7 @@ AS $$
     SELECT 1 FROM equista.reports AS found
     JOIN equista.profiles AS actor ON actor.id = p_actor
     WHERE actor.deleted_at IS NULL AND found.id = p_found AND found.kind = 'Found' AND found.status = 'Open'
-      AND NOT found.hidden AND (found.owner_id <> p_actor OR found.held_by_desk)
+      AND NOT found.hidden AND (found.owner_id <> p_actor OR equista.is_desk_report(found.id))
       AND NOT equista.report_has_approved_claim(found.id)
       AND NOT EXISTS (
         SELECT 1 FROM equista.handovers WHERE found_report_id = found.id AND outcome = 'Completed'
@@ -254,7 +254,7 @@ AS $$
     JOIN equista.reports AS found ON found.id = claim.found_report_id
     LEFT JOIN equista.reports AS lost ON lost.id = claim.lost_report_id
     WHERE claim.id = p_claim
-      AND (p_actor = claim.claimant_id OR (p_actor = found.owner_id AND NOT found.held_by_desk) OR p_actor = lost.owner_id)
+      AND (p_actor = claim.claimant_id OR (p_actor = found.owner_id AND NOT equista.is_desk_report(found.id)) OR p_actor = lost.owner_id)
   )
 $$;
 
@@ -267,7 +267,7 @@ AS $$
 DECLARE
   existing equista.claims%ROWTYPE;
 BEGIN
-  PERFORM pg_advisory_xact_lock(1855627294, 2);
+  PERFORM equista.lock_workflow_now();
   PERFORM 1 FROM equista.profiles WHERE id = p_actor FOR SHARE;
   IF NOT FOUND THEN RETURN 'unavailable'; END IF;
 
@@ -315,7 +315,7 @@ AS $$
 DECLARE
   existing equista.claim_status;
 BEGIN
-  PERFORM pg_advisory_xact_lock(1855627294, 2);
+  PERFORM equista.lock_workflow_now();
   PERFORM 1 FROM equista.profiles WHERE id = p_actor FOR SHARE;
   IF NOT FOUND THEN RETURN 'unavailable'; END IF;
   SELECT status INTO existing FROM equista.claims WHERE id = p_claim AND claimant_id = p_actor;
@@ -342,7 +342,7 @@ DECLARE
   found_revision integer;
   lost_revision integer;
 BEGIN
-  PERFORM pg_advisory_xact_lock(1855627294, 2);
+  PERFORM equista.lock_workflow_now();
   PERFORM 1 FROM equista.profiles WHERE id = p_actor AND role = 'Custodian' AND deleted_at IS NULL FOR SHARE;
   IF NOT FOUND THEN RETURN 'unavailable'; END IF;
   SELECT * INTO existing FROM equista.claims WHERE id = p_claim;
@@ -398,7 +398,7 @@ DECLARE
   attempt equista.handovers%ROWTYPE;
   code equista.handover_codes%ROWTYPE;
 BEGIN
-  PERFORM pg_advisory_xact_lock(1855627294, 2);
+  PERFORM equista.lock_workflow_now();
   PERFORM 1 FROM equista.profiles WHERE id = p_actor AND role = 'Custodian' AND deleted_at IS NULL FOR SHARE;
   IF NOT FOUND THEN RETURN 'unavailable'; END IF;
   SELECT * INTO existing FROM equista.claims WHERE id = p_claim;
@@ -479,3 +479,6 @@ REVOKE ALL ON FUNCTION equista.decide_claim(uuid, uuid, text, text, integer, int
 REVOKE ALL ON FUNCTION equista.record_handover(uuid, uuid, uuid, equista.handover_outcome, timestamp with time zone, text, text, bytea) FROM PUBLIC;
 REVOKE ALL ON TABLE equista.claim_evidence FROM PUBLIC;
 
+-- Privileges: no PUBLIC access to anything in this file.
+REVOKE ALL ON TABLE equista.claims FROM PUBLIC;
+REVOKE ALL ON TABLE equista.handovers FROM PUBLIC;

@@ -173,7 +173,7 @@ test("delivery is idempotent, leases are exclusive and payloads stay generic", a
   await runPushDeliveries({ config, lease, finish, send })
   assert.equal(sent.length, 1)
   const [delivery] = (
-    await db.query("SELECT delivered_at IS NOT NULL AS done FROM equista.notification_push_deliveries")
+    await db.query("SELECT delivered_at IS NOT NULL AS done FROM equista.notification_deliveries WHERE channel = 'push'")
   ).rows
   assert.equal(delivery.done, true)
 })
@@ -217,12 +217,12 @@ test("leases block duplicate sends and transient failures back off", async (t) =
   assert.equal(calls, 0)
 
   // Once the backoff window passes, the delivery is retried and counted.
-  await db.query("UPDATE equista.notification_push_deliveries SET next_attempt_at = now() - interval '1 second'")
+  await db.query("UPDATE equista.notification_deliveries SET next_attempt_at = now() - interval '1 second' WHERE channel = 'push'")
   const counts = await runPushDeliveries({ config, lease, finish, send })
   assert.equal(calls, 1)
   assert.equal(counts.retry, 1)
   const [row] = (
-    await db.query("SELECT attempts, delivered_at FROM equista.notification_push_deliveries")
+    await db.query("SELECT attempts, delivered_at FROM equista.notification_deliveries WHERE channel = 'push'")
   ).rows
   assert.equal(row.attempts, 2)
   assert.equal(row.delivered_at, null)
@@ -253,7 +253,7 @@ test("a stale lease cannot mark a delivery and a 410 removes the subscription", 
     VAPID_SUBJECT: "mailto:ops@nibm.lk",
   })
   // The lease taken above is still held. Expire it so the real lease path runs.
-  await db.query("UPDATE equista.notification_push_deliveries SET lease_until = now() - interval '1 second'")
+  await db.query("UPDATE equista.notification_deliveries SET lease_until = now() - interval '1 second' WHERE channel = 'push'")
   const counts = await runPushDeliveries({
     config,
     lease: () => leaseRows(db),
@@ -262,7 +262,7 @@ test("a stale lease cannot mark a delivery and a 410 removes the subscription", 
   })
   assert.equal(counts.gone, 1)
   const subscriptions = await db.query("SELECT count(*)::int AS n FROM equista.push_subscriptions")
-  const deliveries = await db.query("SELECT count(*)::int AS n FROM equista.notification_push_deliveries")
+  const deliveries = await db.query("SELECT count(*)::int AS n FROM equista.notification_deliveries WHERE channel = 'push'")
   assert.equal(subscriptions.rows[0].n, 0)
   assert.equal(deliveries.rows[0].n, 0)
 })

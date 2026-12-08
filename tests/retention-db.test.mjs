@@ -65,8 +65,8 @@ test("retention and account privacy against the migrated schema", async (t) => {
     assert.equal(await approve(await claim(other, locked)), "saved")
     await rows(
       `INSERT INTO equista.match_candidates
-        (lost_id,lost_revision,found_id,found_revision,clip_version,ranker_version,score,evidence_score,factors)
-        VALUES ($1,1,$2,1,equista.matching_clip_version(),'test',0.99,0.99,'{}')`,
+        (lost_id,lost_revision,found_id,found_revision,model_version,ranker_version,score,evidence_score,factors)
+        VALUES ($1,1,$2,1,equista.matching_model_version(),'test',0.99,0.99,'{}')`,
       [stale, fresh]
     )
     assert.equal(await value("SELECT count(*)::int AS value FROM equista.active_match_candidates WHERE lost_id=$1", [stale]), 1)
@@ -82,13 +82,13 @@ test("retention and account privacy against the migrated schema", async (t) => {
     )
   })
 
-  await t.test("delivers one reminder per eligible revision through the notification outbox", async () => {
+  await t.test("delivers one reminder per eligible revision through the email delivery queue", async () => {
     const due = await report(owner, "Lost", 54)
     await report(owner, "Lost", 52)
     assert.equal(await value("SELECT equista.send_retention_reminders(25) AS value"), 1)
     assert.equal(await value("SELECT equista.send_retention_reminders(25) AS value"), 0)
     assert.deepEqual(await rows(
-      "SELECT n.recipient_id,n.href FROM equista.notifications n JOIN equista.notification_outbox o ON o.notification_id=n.id WHERE n.kind='report_retention_reminder'"
+      "SELECT n.recipient_id,n.href FROM equista.notifications n JOIN equista.notification_deliveries o ON o.notification_id=n.id AND o.channel='email' WHERE n.kind='report_retention_reminder'"
     ), [{ recipient_id: owner, href: "/workspace/reports/" + due }])
   })
 
@@ -156,6 +156,20 @@ test("retention and account privacy against the migrated schema", async (t) => {
     assert.equal(await reportStatus(found), "Open")
     assert.equal(await mark(), 0)
     assert.equal(await value("SELECT equista.decide_claim($1,$2,'revoke','Review complete',NULL,NULL,false) AS value", [staff, pending]), "saved")
+  })
+
+  await t.test("account deletion removes the actor's notifications, their deliveries and dismissed watches", async () => {
+    const leaver = randomUUID()
+    const listing = await report(finder, "Found", 1)
+    await rows("INSERT INTO equista.profiles (id, display_name, role) VALUES ($1,'Leaver','Reporter')", [leaver])
+    await rows("INSERT INTO equista.campus_watches(actor_id,category_id) VALUES ($1,$2)", [leaver, category])
+    const notice = await value("SELECT equista.create_notification($1,'test','Leaver title','Leaver notice','/workspace/inbox','leaver') AS value", [leaver])
+    await rows("INSERT INTO equista.dismissed_watch_listings(actor_id,report_id) VALUES ($1,$2)", [leaver, listing])
+    assert.equal(await value("SELECT count(*)::int AS value FROM equista.notification_deliveries WHERE notification_id=$1", [notice]), 1)
+    assert.equal(await remove(leaver), "deleted")
+    assert.equal(await value("SELECT count(*)::int AS value FROM equista.notifications WHERE recipient_id=$1", [leaver]), 0)
+    assert.equal(await value("SELECT count(*)::int AS value FROM equista.notification_deliveries WHERE notification_id=$1", [notice]), 0)
+    assert.equal(await value("SELECT count(*)::int AS value FROM equista.dismissed_watch_listings WHERE actor_id=$1", [leaver]), 0)
   })
 
   await t.test("cancels, anonymises, clears participation and queues photos while preserving history", async () => {

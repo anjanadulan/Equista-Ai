@@ -17,7 +17,7 @@ test("custodian desk and handover codes", async (t) => {
     ($1,'Logger','Custodian'), ($2,'Reviewer','Custodian'), ($3,'Reporter','Reporter'), ($4,'Admin','Administrator')`,
   [logger, reviewer, reporter, admin])
   await db.exec(`INSERT INTO neon_auth."user" SELECT id, id::text || '@student.nibm.lk', true FROM equista.profiles;
-    UPDATE equista.reward_policy SET enabled = true;`)
+    UPDATE equista.settings SET rewards_enabled = true;`)
   await rows("INSERT INTO equista.categories(id,slug,name) VALUES ($1,'bags','Bags')", [category])
   await rows("INSERT INTO equista.zones(id,slug,name) VALUES ($1,'lab','Lab')", [zone])
   const location = (actor, id, operation, name = null) => value(
@@ -55,8 +55,8 @@ test("custodian desk and handover codes", async (t) => {
     assert.equal(await intake(id, reporter), "unavailable")
     assert.equal(await intake(id), "saved")
     assert.equal(await intake(id), "already_saved")
-    assert.deepEqual(await rows("SELECT owner_id, held_by_desk, kind FROM equista.reports WHERE id=$1", [id]),
-      [{ owner_id: logger, held_by_desk: true, kind: "Found" }])
+    assert.deepEqual(await rows("SELECT owner_id, equista.is_desk_report(id) AS in_desk_custody, kind FROM equista.reports WHERE id=$1", [id]),
+      [{ owner_id: logger, in_desk_custody: true, kind: "Found" }])
     assert.equal(await value("SELECT count(*)::int FROM equista.matching_jobs WHERE report_id=$1", [id]), 1)
     const listing = await rows("SELECT * FROM equista.search_listings('',NULL,NULL,NULL,$1,1,0)", [id])
     assert.equal(listing[0].title, "Black backpack")
@@ -98,13 +98,13 @@ test("custodian desk and handover codes", async (t) => {
     assert.equal(await value("SELECT status FROM equista.reports WHERE id=$1", [id]), "Cancelled")
     await rows("UPDATE equista.desk_items SET received_at = now() - interval '45 days' WHERE report_id=$1", [id])
     assert.equal(await custody(reviewer, id, "disposed", null, "Damaged item"), "not_due")
-    await db.exec("UPDATE equista.desk_policy SET disposal_days = 30 WHERE singleton")
+    await db.exec("UPDATE equista.settings SET desk_disposal_days = 30 WHERE singleton")
     try {
       assert.equal(await custody(reviewer, id, "disposed", null, "Damaged item"), "saved")
       assert.equal((await history(id)).at(-1).event, "disposed")
       assert.equal(await value("SELECT status FROM equista.reports WHERE id=$1", [id]), "Cancelled")
     } finally {
-      await db.exec("UPDATE equista.desk_policy SET disposal_days = 90 WHERE singleton")
+      await db.exec("UPDATE equista.settings SET desk_disposal_days = 90 WHERE singleton")
     }
   })
 

@@ -30,14 +30,6 @@ CREATE TABLE equista.dismissed_watch_listings (
   PRIMARY KEY(actor_id, report_id)
 );
 
--- A single NIBM campus. Never infer enrollment from traffic or a UI toggle.
--- The policy owner must explicitly enable this after campus approval (no backfill).
-CREATE TABLE equista.reward_policy (
-  singleton boolean PRIMARY KEY DEFAULT true CHECK (singleton),
-  enabled boolean NOT NULL DEFAULT false
-);
-INSERT INTO equista.reward_policy DEFAULT VALUES;
-
 CREATE TABLE equista.reward_ledger (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   handover_id uuid NOT NULL REFERENCES equista.handovers(id),
@@ -170,11 +162,11 @@ $$;
 CREATE OR REPLACE FUNCTION equista.reward_completed_handover() RETURNS trigger
 LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp AS $$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM equista.reward_policy WHERE enabled) THEN RETURN NEW; END IF;
+  IF NOT EXISTS (SELECT 1 FROM equista.settings WHERE rewards_enabled) THEN RETURN NEW; END IF;
   INSERT INTO equista.reward_ledger(handover_id, recipient_id, event, points, effective_at)
   SELECT NEW.id, found.owner_id, 'return', 10, NEW.occurred_at
   FROM equista.claims c JOIN equista.reports found ON found.id = c.found_report_id
-  WHERE c.id = NEW.claim_id AND c.status = 'Handed over' AND found.kind = 'Found' AND NOT found.held_by_desk
+  WHERE c.id = NEW.claim_id AND c.status = 'Handed over' AND found.kind = 'Found' AND NOT equista.is_desk_report(found.id)
     AND NEW.found_report_id = found.id AND found.status = 'Closed' AND NOT found.hidden
     AND equista.reward_member(found.owner_id, 'Reporter')
     AND equista.reward_member(NEW.custodian_id, 'Custodian')
@@ -231,7 +223,7 @@ RETURNS boolean LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp AS $$
 BEGIN
   IF p_opt_in IS NULL OR NOT equista.reward_member(p_actor,'Reporter') THEN RETURN false; END IF;
   IF p_opt_in THEN
-    IF NOT EXISTS (SELECT 1 FROM equista.reward_policy WHERE enabled) THEN RETURN false; END IF;
+    IF NOT EXISTS (SELECT 1 FROM equista.settings WHERE rewards_enabled) THEN RETURN false; END IF;
     INSERT INTO equista.reward_participants(profile_id) VALUES (p_actor) ON CONFLICT (profile_id) DO NOTHING;
   ELSE
     DELETE FROM equista.reward_participants WHERE profile_id = p_actor;
@@ -272,7 +264,7 @@ RETURNS jsonb LANGUAGE sql STABLE SET search_path = pg_catalog, pg_temp AS $$
     SELECT count(*) >= 5 AS visible FROM participants
   )
   SELECT CASE WHEN NOT equista.reward_member(p_actor,'Reporter') OR NOT EXISTS (
-    SELECT 1 FROM equista.reward_policy WHERE enabled
+    SELECT 1 FROM equista.settings WHERE rewards_enabled
   ) THEN '{"enabled":false}'::jsonb ELSE jsonb_build_object(
     'enabled', true, 'points', mine.n*10, 'returns', mine.n, 'month', period.label,
     'badges', jsonb_build_array(jsonb_build_object('name','First Return','target',1,'earned',mine.n>=1),
@@ -303,4 +295,4 @@ REVOKE ALL ON FUNCTION equista.reward_completed_handover() FROM PUBLIC;
 REVOKE ALL ON FUNCTION equista.review_reward(uuid, uuid, text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION equista.set_reward_participation(uuid, boolean) FROM PUBLIC;
 REVOKE ALL ON FUNCTION equista.reward_dashboard(uuid) FROM PUBLIC;
-REVOKE ALL ON TABLE equista.return_thanks, equista.campus_watches, equista.dismissed_watch_listings, equista.reward_policy, equista.reward_ledger, equista.reward_reviews, equista.reward_participants FROM PUBLIC;
+REVOKE ALL ON TABLE equista.return_thanks, equista.campus_watches, equista.dismissed_watch_listings, equista.reward_ledger, equista.reward_reviews, equista.reward_participants FROM PUBLIC;

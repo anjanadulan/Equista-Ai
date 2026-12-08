@@ -35,7 +35,7 @@ test("atomic intent, photo consent, retry cache, stale fencing and authorized re
       `SELECT * FROM equista.save_report_with_matching_consent(
       $1, $2, $3, 'Lost', $4, 'Blue bottle', 'secret proof', $5, $6,
       '2026-11-01T02:30:00Z', $7, $8, $9, $10::boolean,
-      CASE WHEN $10::boolean THEN equista.matching_clip_version() END)`,
+      CASE WHEN $10::boolean THEN equista.matching_model_version() END)`,
       args
     )
     return row

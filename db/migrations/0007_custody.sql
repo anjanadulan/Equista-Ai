@@ -1,12 +1,6 @@
 SET check_function_bodies = off;
--- Custody: front-desk policy and held items, append-only custody history, handover codes,
+-- Custody: held items, append-only custody history, handover codes,
 -- item tags for lost-item recovery, and their functions and triggers.
-
-CREATE TABLE equista.desk_policy (
-  singleton boolean PRIMARY KEY DEFAULT true CHECK (singleton),
-  disposal_days integer NOT NULL DEFAULT 90 CHECK (disposal_days BETWEEN 1 AND 36500)
-);
-INSERT INTO equista.desk_policy DEFAULT VALUES;
 
 CREATE TABLE equista.desk_items (
   report_id uuid PRIMARY KEY REFERENCES equista.reports(id),
@@ -16,6 +10,24 @@ CREATE TABLE equista.desk_items (
   ended_at timestamptz
 );
 CREATE INDEX desk_held_items ON equista.desk_items (location_id, received_at, report_id) WHERE ended_at IS NULL;
+
+-- Only found reports can be held at the desk. Custody is the desk_items row itself.
+CREATE FUNCTION equista.guard_desk_item() RETURNS trigger
+LANGUAGE plpgsql AS $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM equista.reports WHERE id = NEW.report_id AND kind = 'Found') THEN
+    RAISE EXCEPTION 'Only found reports can be held at the desk' USING ERRCODE = '23514';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER desk_items_found_only BEFORE INSERT ON equista.desk_items
+  FOR EACH ROW EXECUTE FUNCTION equista.guard_desk_item();
+
+CREATE FUNCTION equista.is_desk_report(p_report uuid) RETURNS boolean
+LANGUAGE sql STABLE
+AS $$ SELECT EXISTS (SELECT 1 FROM equista.desk_items WHERE report_id = p_report) $$;
 
 CREATE TABLE equista.desk_custody_events (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -75,13 +87,13 @@ DECLARE
   location_name text;
   intake_time timestamptz;
 BEGIN
-  PERFORM pg_advisory_xact_lock(1855627294, 2);
+  PERFORM equista.lock_workflow_now();
   PERFORM 1 FROM equista.profiles WHERE id = p_actor AND role = 'Custodian' AND deleted_at IS NULL FOR SHARE;
   IF NOT FOUND THEN RETURN QUERY SELECT 'unavailable', NULL::integer, false; RETURN; END IF;
 
   IF EXISTS (SELECT 1 FROM equista.reports WHERE id = p_report) THEN
     RETURN QUERY SELECT
-      CASE WHEN r.held_by_desk AND r.owner_id = p_actor THEN 'already_saved' ELSE 'unavailable' END,
+      CASE WHEN equista.is_desk_report(r.id) AND r.owner_id = p_actor THEN 'already_saved' ELSE 'unavailable' END,
       r.current_revision, coalesce(EXISTS (
         SELECT 1 FROM equista.report_photos photo WHERE photo.report_id = r.id AND photo.object_key = p_object_key
       ), false)
@@ -102,7 +114,6 @@ BEGIN
   );
   IF saved.result = 'saved' THEN
     intake_time := clock_timestamp();
-    UPDATE equista.reports SET held_by_desk = true WHERE id = p_report;
     INSERT INTO equista.desk_items (report_id, location_id, received_at, handed_in_by)
     VALUES (p_report, p_location, intake_time, p_handed_in_by);
     INSERT INTO equista.desk_custody_events (report_id, location_id, location_name, actor_id, event, occurred_at)
@@ -114,8 +125,8 @@ $$;
 
 CREATE FUNCTION equista.desk_disposal_due(p_received_at timestamptz)
 RETURNS boolean LANGUAGE sql STABLE SET search_path = pg_catalog, equista, pg_temp AS $$
-  SELECT p_received_at <= statement_timestamp() - make_interval(days => disposal_days)
-  FROM equista.desk_policy WHERE singleton
+  SELECT p_received_at <= statement_timestamp() - make_interval(days => desk_disposal_days)
+  FROM equista.settings WHERE singleton
 $$;
 
 CREATE FUNCTION equista.record_desk_event(
@@ -127,7 +138,7 @@ DECLARE
   transition_result text;
   event_time timestamptz;
 BEGIN
-  PERFORM pg_advisory_xact_lock(1855627294, 2);
+  PERFORM equista.lock_workflow_now();
   PERFORM 1 FROM equista.profiles WHERE id = p_actor AND role = 'Custodian' AND deleted_at IS NULL FOR SHARE;
   IF NOT FOUND THEN RETURN 'unavailable'; END IF;
 
@@ -246,7 +257,7 @@ $$;
 CREATE FUNCTION equista.regenerate_handover_code(p_actor uuid, p_claim uuid, p_key bytea) RETURNS text
 LANGUAGE plpgsql SET search_path = pg_catalog, equista, pg_temp AS $$
 BEGIN
-  PERFORM pg_advisory_xact_lock(1855627294, 2);
+  PERFORM equista.lock_workflow_now();
   PERFORM 1 FROM equista.profiles WHERE id = p_actor AND role = 'Custodian' AND deleted_at IS NULL FOR SHARE;
   IF NOT FOUND OR equista.claim_review_conflict(p_actor, p_claim) THEN RETURN 'unavailable'; END IF;
 
@@ -351,7 +362,7 @@ DECLARE
 BEGIN
   -- Match the existing save path's lock order. The tag row also serializes
   -- submissions against tag replacement and deactivation.
-  PERFORM pg_advisory_xact_lock(1855627294, 2);
+  PERFORM equista.lock_workflow_now();
   PERFORM 1 FROM equista.profiles WHERE id = p_actor AND deleted_at IS NULL FOR SHARE;
   IF NOT FOUND THEN RETURN QUERY SELECT 'unavailable', NULL::uuid; RETURN; END IF;
 
@@ -455,4 +466,8 @@ REVOKE ALL ON FUNCTION equista.scan_item_tag(uuid, text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION equista.report_item_tag_found(uuid, text, uuid, timestamp with time zone, text, text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION equista.claimant_owns_item_tag(uuid, uuid) FROM PUBLIC;
 REVOKE ALL ON FUNCTION equista.scrub_deleted_profile_tags() FROM PUBLIC;
-REVOKE ALL ON TABLE equista.desk_policy, equista.desk_items, equista.desk_custody_events, equista.handover_codes, equista.item_tags, equista.item_tag_found_reports FROM PUBLIC;
+REVOKE ALL ON TABLE equista.desk_items, equista.desk_custody_events, equista.handover_codes, equista.item_tags, equista.item_tag_found_reports FROM PUBLIC;
+
+-- Privileges: no PUBLIC access to anything in this file.
+REVOKE ALL ON FUNCTION equista.guard_desk_item() FROM PUBLIC;
+REVOKE ALL ON FUNCTION equista.is_desk_report(uuid) FROM PUBLIC;

@@ -24,9 +24,6 @@ const pageSize = 25
 const errorLabels: Partial<Record<string, MessageKey>> = {
   enqueue_failed: "admin.matchingErrors.enqueue_failed",
   lease_expired: "admin.matchingErrors.lease_expired",
-  clip_config: "admin.matchingErrors.clip_config",
-  clip_unavailable: "admin.matchingErrors.clip_unavailable",
-  clip_response: "admin.matchingErrors.clip_response",
   jina_config: "admin.matchingErrors.jina_config",
   jina_unavailable: "admin.matchingErrors.jina_unavailable",
   jina_response: "admin.matchingErrors.jina_response",
@@ -42,7 +39,7 @@ type ReviewJob = {
   id: string
   report_id: string
   revision: number
-  clip_version: string
+  model_version: string
   state: MatchingState
   attempt_count: number
   last_error: string | null
@@ -72,7 +69,7 @@ export default async function Page({
   const metrics = await sql`SELECT * FROM equista.read_match_feedback_metrics(${viewer.id})`
   const percent = (value: unknown) => value == null ? "—" : number(Number(value), { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 })
   const jobs = (await sql`
-    SELECT job.id, job.report_id, job.revision, job.clip_version, job.state,
+    SELECT job.id, job.report_id, job.revision, job.model_version, job.state,
       job.attempt_count, job.last_error, job.updated_at::text,
       (job.state = 'failed' AND report.current_revision = job.revision
         AND report.status = 'Open' AND NOT report.hidden) AS can_replay
@@ -143,7 +140,7 @@ export default async function Page({
                 <div className="eq-row-text">
                   <strong>{t("admin.report")}{" "} {job.report_id}</strong>
                   <small>
-                    {t("admin.revisionNumber", { number: job.revision })} · {job.clip_version}
+                    {t("admin.revisionNumber", { number: job.revision })} · {job.model_version}
                   </small>
                   <small>
                     {t("admin.attemptCount", { count: job.attempt_count })} ·{" "}

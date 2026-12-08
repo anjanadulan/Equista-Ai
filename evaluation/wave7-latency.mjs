@@ -31,10 +31,10 @@ async function seedTo(db, last, count) {
       INSERT INTO equista.report_revisions(report_id,revision,category_id,zone_id,event_at,title,safe_summary,private_details)
         SELECT id,1,category,zone,timestamptz '2026-11-01 00:00:00Z'+(n*11%336)*interval '1 hour',
         'Synthetic item','Generated benchmark report','' FROM batch;
-      INSERT INTO equista.report_photos(report_id,revision,object_key,content_type,byte_size,matching_approved,matching_approval_model)
-        SELECT id,1,'reports/'||id||'/synthetic.webp','image/webp',512,true,equista.matching_clip_version() FROM batch;
+      INSERT INTO equista.report_photos(report_id,revision,object_key,content_type,byte_size,matching_approval_model)
+        SELECT id,1,'reports/'||id||'/synthetic.webp','image/webp',512,equista.matching_model_version() FROM batch;
       INSERT INTO equista.report_embeddings(report_id,revision,modality,model_version,embedding)
-        SELECT b.id,1,v.modality,equista.matching_clip_version(),v.embedding FROM batch b JOIN bench_vectors v ON v.slot=b.n%31;
+        SELECT b.id,1,v.modality,equista.matching_model_version(),v.embedding FROM batch b JOIN bench_vectors v ON v.slot=b.n%31;
       UPDATE equista.matching_jobs AS j SET state='complete',
         attributes='{"item":"bag","colors":["black"],"materials":["nylon"],"shape":null}'::jsonb
         FROM batch WHERE j.report_id=batch.id

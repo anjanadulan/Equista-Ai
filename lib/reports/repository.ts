@@ -54,7 +54,7 @@ export async function getOwnedReport(
       rev.category_id AS "categoryId", rev.zone_id AS "zoneId", rev.revision,
       rev.private_details AS details, equista.report_has_approved_claim(report.id) AS locked,
       photo.report_id IS NOT NULL AS "hasPhoto",
-      coalesce(photo.matching_approved AND photo.matching_approval_model = equista.matching_clip_version(), false)
+      coalesce(photo.matching_approval_model = equista.matching_model_version(), false)
         AS "photoMatchingApproved",
       job.state AS "matchingState"
     FROM equista.reports AS report
@@ -66,7 +66,7 @@ export async function getOwnedReport(
       ON (photo.report_id, photo.revision) = (report.id, report.current_revision)
     LEFT JOIN equista.matching_jobs AS job
       ON (job.report_id, job.revision) = (report.id, report.current_revision)
-      AND job.clip_version = equista.matching_clip_version()
+      AND job.model_version = equista.matching_model_version()
     WHERE report.id = ${id} AND report.owner_id = ${ownerId}
   `
   return row

@@ -46,7 +46,7 @@ DECLARE
   previous_name text;
   previous_retired_at timestamptz;
 BEGIN
-  PERFORM pg_advisory_xact_lock(1855627294, 2);
+  PERFORM equista.lock_workflow_now();
   PERFORM 1 FROM equista.profiles WHERE id = p_actor AND role = 'Administrator' AND deleted_at IS NULL FOR SHARE;
   IF NOT FOUND THEN RETURN 'unavailable'; END IF;
   subject := CASE p_kind WHEN 'categories' THEN 'category' WHEN 'zones' THEN 'zone' END;
@@ -91,7 +91,7 @@ $$;
 CREATE FUNCTION equista.manage_desk_location(p_actor uuid, p_location uuid, p_action text, p_name text)
 RETURNS text LANGUAGE plpgsql SET search_path = pg_catalog, equista, pg_temp AS $$
 BEGIN
-  PERFORM pg_advisory_xact_lock(1855627294, 2);
+  PERFORM equista.lock_workflow_now();
   PERFORM 1 FROM equista.profiles WHERE id = p_actor
     AND role IN ('Custodian', 'Administrator') AND deleted_at IS NULL FOR SHARE;
   IF NOT FOUND THEN RETURN 'unavailable'; END IF;
@@ -130,7 +130,7 @@ AS $$
 DECLARE
   previous_shape text;
 BEGIN
-  PERFORM pg_advisory_xact_lock(1855627294, 2);
+  PERFORM equista.lock_workflow_now();
   PERFORM 1 FROM equista.profiles WHERE id = p_actor
     AND role = 'Administrator' AND deleted_at IS NULL FOR SHARE;
   IF NOT FOUND THEN RETURN 'unavailable'; END IF;
@@ -161,7 +161,7 @@ DECLARE
   first_zone uuid := least(p_zone, p_neighbour);
   second_zone uuid := greatest(p_zone, p_neighbour);
 BEGIN
-  PERFORM pg_advisory_xact_lock(1855627294, 2);
+  PERFORM equista.lock_workflow_now();
   PERFORM 1 FROM equista.profiles WHERE id = p_actor
     AND role = 'Administrator' AND deleted_at IS NULL FOR SHARE;
   IF NOT FOUND THEN RETURN 'unavailable'; END IF;
@@ -198,3 +198,6 @@ REVOKE ALL ON FUNCTION equista.set_zone_neighbour(uuid, uuid, uuid, boolean) FRO
 REVOKE ALL ON TABLE equista.zone_adjacency FROM PUBLIC;
 REVOKE ALL ON TABLE equista.desk_locations FROM PUBLIC;
 
+-- Privileges: no PUBLIC access to anything in this file.
+REVOKE ALL ON TABLE equista.categories FROM PUBLIC;
+REVOKE ALL ON TABLE equista.zones FROM PUBLIC;

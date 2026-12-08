@@ -12,9 +12,7 @@ CREATE TABLE equista.reports (
   current_revision integer NOT NULL DEFAULT 1 CHECK (current_revision > 0),
   created_at timestamptz NOT NULL DEFAULT now(),
   visibility_revision integer NOT NULL DEFAULT 1,
-  closed_at timestamptz,
-  held_by_desk boolean NOT NULL DEFAULT false,
-  CONSTRAINT desk_report_is_found CHECK (NOT held_by_desk OR kind = 'Found')
+  closed_at timestamptz
 );
 CREATE INDEX reports_owner_idx ON equista.reports (owner_id);
 CREATE INDEX reports_matching_idx ON equista.reports (kind, id, current_revision)
@@ -52,7 +50,7 @@ CREATE TABLE equista.report_photos (
   content_type text NOT NULL CHECK (content_type IN ('image/jpeg', 'image/png', 'image/webp')),
   byte_size integer NOT NULL CHECK (byte_size > 0),
   created_at timestamptz NOT NULL DEFAULT now(),
-  matching_approved boolean NOT NULL DEFAULT false,
+  -- Set exactly when the owner consented to matching this photo, naming the model consented to.
   matching_approval_model text,
   PRIMARY KEY (report_id, revision),
   FOREIGN KEY (report_id, revision) REFERENCES equista.report_revisions (report_id, revision)
@@ -173,10 +171,10 @@ CREATE OR REPLACE FUNCTION equista.transition_report(
   p_actor uuid, p_report uuid, p_expected_revision integer, p_status equista.report_status
 ) RETURNS text LANGUAGE plpgsql AS $$
 BEGIN
-  PERFORM pg_advisory_xact_lock(1855627294, 2);
+  PERFORM equista.lock_workflow_now();
   PERFORM 1 FROM equista.profiles WHERE id = p_actor FOR SHARE;
   IF NOT FOUND THEN RETURN 'unavailable'; END IF;
-  IF EXISTS (SELECT 1 FROM equista.reports WHERE id = p_report AND owner_id = p_actor AND held_by_desk)
+  IF equista.is_desk_report(p_report) AND EXISTS (SELECT 1 FROM equista.reports WHERE id = p_report AND owner_id = p_actor)
     THEN RETURN 'desk_custody'; END IF;
   PERFORM 1 FROM equista.reports WHERE id = p_report AND owner_id = p_actor;
   IF NOT FOUND THEN RETURN 'unavailable'; END IF;
@@ -226,11 +224,11 @@ DECLARE
   prior_approval boolean;
   approve_photo boolean;
 BEGIN
-  IF p_matching_approved AND p_approval_model IS DISTINCT FROM equista.matching_clip_version() THEN
+  IF p_matching_approved AND p_approval_model IS DISTINCT FROM equista.matching_model_version() THEN
     RAISE EXCEPTION 'Matching photo consent must name the current model' USING ERRCODE = '22023';
   END IF;
   -- Acquire the existing workflow lock before any row locks, including on replay.
-  PERFORM pg_advisory_xact_lock(1855627294, 2);
+  PERFORM equista.lock_workflow_now();
   PERFORM 1 FROM equista.profiles WHERE id = p_actor FOR SHARE;
   IF NOT FOUND THEN
     RETURN QUERY SELECT 'unavailable', NULL::integer, false;
@@ -265,8 +263,7 @@ BEGIN
     SELECT * INTO old_photo FROM equista.report_photos
       WHERE report_id = p_report AND revision = existing.current_revision;
     had_photo := FOUND;
-    prior_approval := coalesce(old_photo.matching_approved
-      AND old_photo.matching_approval_model = equista.matching_clip_version(), false);
+    prior_approval := coalesce(old_photo.matching_approval_model = equista.matching_model_version(), false);
     approve_photo := coalesce(p_matching_approved, prior_approval);
 
     IF (previous.title, previous.safe_summary, previous.private_details, previous.category_id, previous.zone_id, previous.event_at)
@@ -307,13 +304,13 @@ BEGIN
   ) VALUES (p_report, next_revision, p_category, p_zone, p_event_at, p_title, p_summary, p_details);
 
   IF p_photo_mode = 'replace' THEN
-    INSERT INTO equista.report_photos (report_id, revision, object_key, content_type, byte_size, matching_approved, matching_approval_model)
-      VALUES (p_report, next_revision, p_object_key, 'image/webp', p_byte_size, coalesce(p_matching_approved, false),
-        CASE WHEN p_matching_approved THEN equista.matching_clip_version() END);
+    INSERT INTO equista.report_photos (report_id, revision, object_key, content_type, byte_size, matching_approval_model)
+      VALUES (p_report, next_revision, p_object_key, 'image/webp', p_byte_size,
+        CASE WHEN p_matching_approved THEN equista.matching_model_version() END);
   ELSIF p_photo_mode = 'keep' AND had_photo THEN
-    INSERT INTO equista.report_photos (report_id, revision, object_key, content_type, byte_size, matching_approved, matching_approval_model)
-      VALUES (p_report, next_revision, old_photo.object_key, old_photo.content_type, old_photo.byte_size, approve_photo,
-        CASE WHEN approve_photo THEN equista.matching_clip_version() END);
+    INSERT INTO equista.report_photos (report_id, revision, object_key, content_type, byte_size, matching_approval_model)
+      VALUES (p_report, next_revision, old_photo.object_key, old_photo.content_type, old_photo.byte_size,
+        CASE WHEN approve_photo THEN equista.matching_model_version() END);
   END IF;
 
   IF existing.id IS NOT NULL THEN
@@ -384,8 +381,8 @@ SET search_path = pg_catalog, equista, pg_temp AS $$
   JOIN equista.report_embeddings AS embedding ON (embedding.report_id, embedding.revision) = (rev.report_id, rev.revision)
   JOIN equista.report_photos AS photo ON (photo.report_id, photo.revision) = (rev.report_id, rev.revision)
   WHERE report.status = 'Open' AND NOT report.hidden AND report.kind = 'Found'
-    AND embedding.modality = 'image' AND embedding.model_version = equista.matching_clip_version()
-    AND photo.matching_approved AND photo.matching_approval_model = embedding.model_version
+    AND embedding.modality = 'image' AND embedding.model_version = equista.matching_model_version()
+    AND photo.matching_approval_model = embedding.model_version
     AND (p_category IS NULL OR rev.category_id = p_category)
     AND (p_zone IS NULL OR rev.zone_id = p_zone)
   ORDER BY embedding.embedding OPERATOR(public.<=>) p_embedding, report.id
@@ -421,7 +418,7 @@ AS $$
 DECLARE
   report_revision integer;
 BEGIN
-  PERFORM pg_advisory_xact_lock(1855627294, 2);
+  PERFORM equista.lock_workflow_now();
   PERFORM 1 FROM equista.profiles WHERE id = p_actor AND role = 'Custodian' FOR SHARE;
   IF NOT FOUND THEN RETURN 'unavailable'; END IF;
   p_reason := btrim(p_reason);
@@ -466,3 +463,12 @@ REVOKE ALL ON FUNCTION equista.moderate_report(uuid, uuid, boolean, text, intege
 REVOKE ALL ON TABLE equista.report_autofill_outcomes FROM PUBLIC;
 REVOKE ALL ON TABLE equista.report_autofill_counts FROM PUBLIC;
 
+-- Privileges: no PUBLIC access to anything in this file.
+REVOKE ALL ON FUNCTION equista.owned_report_photo(uuid, uuid, integer) FROM PUBLIC;
+REVOKE ALL ON FUNCTION equista.report_has_approved_claim(uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION equista.save_report(uuid, uuid, integer, equista.report_kind, text, text, text, uuid, uuid, timestamp with time zone, text, text, integer, boolean) FROM PUBLIC;
+REVOKE ALL ON FUNCTION equista.search_listings(text, equista.report_kind, uuid, uuid, uuid, integer, integer) FROM PUBLIC;
+REVOKE ALL ON FUNCTION equista.transition_report(uuid, uuid, integer, equista.report_status) FROM PUBLIC;
+REVOKE ALL ON TABLE equista.report_photos FROM PUBLIC;
+REVOKE ALL ON TABLE equista.report_revisions FROM PUBLIC;
+REVOKE ALL ON TABLE equista.reports FROM PUBLIC;

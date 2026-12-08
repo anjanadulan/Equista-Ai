@@ -108,7 +108,7 @@ test("verified-return recognition: transaction, identity, review, privacy and lo
   assert.equal(await participate(finders[0], true), false)
   await give(finders[0])
   assert.equal(await latest(), 0, "disabled campus must not accrue points")
-  await db.exec("UPDATE equista.reward_policy SET enabled=true")
+  await db.exec("UPDATE equista.settings SET rewards_enabled = true")
   const initial = await impact(finders[0])
   assert.equal(initial.points, 0)
   assert.deepEqual(initial.history, [])

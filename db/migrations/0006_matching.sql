@@ -1,10 +1,21 @@
 SET check_function_bodies = off;
--- Matching: CLIP and text embeddings, background matching jobs, ranked candidate pairs,
+-- Matching: image and text embeddings, background matching jobs, ranked candidate pairs,
 -- alerts, user feedback, matching views, ranking and matching workflow functions and triggers.
 
-CREATE OR REPLACE FUNCTION equista.matching_clip_version() RETURNS text
+CREATE OR REPLACE FUNCTION equista.matching_model_version() RETURNS text
 LANGUAGE sql IMMUTABLE
 RETURN 'jina-embeddings-v5-omni-nano:text-matching:512:v2';
+
+-- A photo may be matched only while its owner's consent names the current model.
+CREATE FUNCTION equista.photo_matchable(p_report uuid, p_revision integer) RETURNS boolean
+LANGUAGE sql STABLE
+AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM equista.report_photos
+    WHERE report_id = p_report AND revision = p_revision
+      AND matching_approval_model = equista.matching_model_version()
+  )
+$$;
 
 CREATE TABLE equista.report_embeddings (
   report_id uuid NOT NULL,
@@ -24,7 +35,7 @@ CREATE TABLE equista.matching_jobs (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   report_id uuid NOT NULL,
   revision integer NOT NULL,
-  clip_version text NOT NULL DEFAULT equista.matching_clip_version(),
+  model_version text NOT NULL DEFAULT equista.matching_model_version(),
   gpt_model text NOT NULL DEFAULT 'gpt-5.4-mini-2026-03-17',
   attribute_schema_version smallint NOT NULL DEFAULT 1 CHECK (attribute_schema_version = 1),
   state equista.matching_state NOT NULL DEFAULT 'queued',
@@ -34,14 +45,14 @@ CREATE TABLE equista.matching_jobs (
   dispatch_after timestamptz NOT NULL DEFAULT now(),
   lease_until timestamptz,
   last_error text CHECK (last_error IN (
-    'enqueue_failed', 'lease_expired', 'clip_config', 'clip_unavailable', 'clip_response',
+    'enqueue_failed', 'lease_expired',
     'jina_config', 'jina_unavailable', 'jina_response',
     'blob_config', 'blob_unavailable', 'photo_invalid', 'gpt_config', 'gpt_unavailable', 'gpt_response'
   )),
   attributes jsonb,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
-  UNIQUE (report_id, revision, clip_version),
+  UNIQUE (report_id, revision, model_version),
   FOREIGN KEY (report_id, revision) REFERENCES equista.report_revisions (report_id, revision)
     DEFERRABLE INITIALLY DEFERRED,
   CHECK ((state = 'processing') = (lease_until IS NOT NULL)),
@@ -57,17 +68,17 @@ CREATE TABLE equista.match_candidates (
   lost_revision integer NOT NULL,
   found_id uuid NOT NULL,
   found_revision integer NOT NULL,
-  clip_version text NOT NULL,
+  model_version text NOT NULL,
   ranker_version text NOT NULL,
   score numeric(7,6) NOT NULL CHECK (score BETWEEN 0 AND 1),
   evidence_score numeric(7,6) NOT NULL CHECK (evidence_score BETWEEN 0 AND 1),
   factors jsonb NOT NULL,
   created_at timestamptz NOT NULL DEFAULT now(),
   UNIQUE (lost_id, lost_revision, found_id, found_revision),
-  FOREIGN KEY (lost_id, lost_revision, clip_version)
-    REFERENCES equista.matching_jobs (report_id, revision, clip_version),
-  FOREIGN KEY (found_id, found_revision, clip_version)
-    REFERENCES equista.matching_jobs (report_id, revision, clip_version)
+  FOREIGN KEY (lost_id, lost_revision, model_version)
+    REFERENCES equista.matching_jobs (report_id, revision, model_version),
+  FOREIGN KEY (found_id, found_revision, model_version)
+    REFERENCES equista.matching_jobs (report_id, revision, model_version)
 );
 CREATE INDEX match_candidates_found_idx ON equista.match_candidates (found_id, found_revision);
 
@@ -107,14 +118,10 @@ JOIN equista.reports AS lost ON (lost.id, lost.current_revision) = (pair.lost_id
 JOIN equista.reports AS found ON (found.id, found.current_revision) = (pair.found_id, pair.found_revision)
 WHERE lost.status = 'Open' AND NOT lost.hidden AND lost.kind = 'Lost'
   AND found.status = 'Open' AND NOT found.hidden AND found.kind = 'Found'
-  AND pair.clip_version = equista.matching_clip_version()
+  AND pair.model_version = equista.matching_model_version()
   AND (NOT (pair.factors ? 'image') OR (
-    EXISTS (SELECT 1 FROM equista.report_photos AS photo
-      WHERE (photo.report_id, photo.revision) = (pair.lost_id, pair.lost_revision)
-        AND photo.matching_approved AND photo.matching_approval_model = pair.clip_version)
-    AND EXISTS (SELECT 1 FROM equista.report_photos AS photo
-      WHERE (photo.report_id, photo.revision) = (pair.found_id, pair.found_revision)
-        AND photo.matching_approved AND photo.matching_approval_model = pair.clip_version)
+    equista.photo_matchable(pair.lost_id, pair.lost_revision)
+    AND equista.photo_matchable(pair.found_id, pair.found_revision)
   ));
 
 CREATE OR REPLACE VIEW equista.active_match_alerts AS
@@ -155,41 +162,6 @@ SELECT ranker_version, band, count(*)::integer AS suggestions,
   count(*) FILTER (WHERE handed_over)::integer AS handovers
 FROM outcomes GROUP BY ranker_version, band;
 
-CREATE FUNCTION equista.rank_clip(
-  source_report_id uuid,
-  target_model_version text,
-  target_modality equista.embedding_modality,
-  max_results integer DEFAULT 10
-)
-RETURNS TABLE (report_id uuid, revision integer, similarity double precision)
-LANGUAGE sql STABLE
-SET search_path = pg_catalog, equista, public
-AS $$
-  WITH source AS (
-    SELECT report.kind, revision.category_id, vector.embedding
-    FROM equista.reports AS report
-    JOIN equista.report_revisions AS revision
-      ON (revision.report_id, revision.revision) = (report.id, report.current_revision)
-    JOIN equista.report_embeddings AS vector
-      ON (vector.report_id, vector.revision) = (report.id, report.current_revision)
-    WHERE report.id = source_report_id AND report.status = 'Open' AND NOT report.hidden
-      AND vector.model_version = target_model_version AND vector.modality = target_modality
-  )
-  SELECT candidate.id, candidate.current_revision, 1 - (vector.embedding <=> source.embedding)
-  FROM source
-  JOIN equista.report_revisions AS revision ON revision.category_id = source.category_id
-  JOIN equista.reports AS candidate
-    ON (candidate.id, candidate.current_revision) = (revision.report_id, revision.revision)
-  JOIN equista.report_embeddings AS vector
-    ON (vector.report_id, vector.revision) = (candidate.id, candidate.current_revision)
-  WHERE candidate.kind = CASE source.kind WHEN 'Lost' THEN 'Found'::equista.report_kind ELSE 'Lost'::equista.report_kind END
-    AND candidate.status = 'Open' AND NOT candidate.hidden
-    AND vector.model_version = target_model_version AND vector.modality = target_modality
-  ORDER BY vector.embedding <=> source.embedding, candidate.id
-  LIMIT least(greatest(coalesce(max_results, 10), 0), 100)
-$$;
-
-
 CREATE FUNCTION equista.sync_matching_jobs() RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER
 SET search_path = pg_catalog, equista, pg_temp
@@ -223,7 +195,7 @@ BEGIN
   IF NEW.status = 'Open' AND NOT NEW.hidden THEN
     INSERT INTO equista.matching_jobs (report_id, revision)
     VALUES (NEW.id, NEW.current_revision)
-    ON CONFLICT (report_id, revision, clip_version) DO NOTHING;
+    ON CONFLICT (report_id, revision, model_version) DO NOTHING;
   END IF;
   RETURN NEW;
 END;
@@ -298,7 +270,7 @@ $$;
 
 CREATE OR REPLACE FUNCTION equista.claim_matching_job(p_job uuid, p_token uuid)
 RETURNS TABLE (
-  title text, summary text, category text, clip_version text, gpt_model text,
+  title text, summary text, category text, model_version text, gpt_model text,
   photo_key text, photo_size integer, text_cached boolean, image_cached boolean, attributes_cached boolean
 )
 LANGUAGE plpgsql SECURITY DEFINER
@@ -316,19 +288,19 @@ BEGIN
   WHERE id = p_job;
 
   RETURN QUERY SELECT revision.title, revision.safe_summary, category.slug,
-    target.clip_version, target.gpt_model, photo.object_key, photo.byte_size,
+    target.model_version, target.gpt_model, photo.object_key, photo.byte_size,
     EXISTS (SELECT 1 FROM equista.report_embeddings AS embedding
       WHERE (embedding.report_id, embedding.revision, embedding.model_version)
-          = (target.report_id, target.revision, target.clip_version) AND embedding.modality = 'text'),
+          = (target.report_id, target.revision, target.model_version) AND embedding.modality = 'text'),
     EXISTS (SELECT 1 FROM equista.report_embeddings AS embedding
       WHERE (embedding.report_id, embedding.revision, embedding.model_version)
-          = (target.report_id, target.revision, target.clip_version) AND embedding.modality = 'image'),
+          = (target.report_id, target.revision, target.model_version) AND embedding.modality = 'image'),
     target.attributes IS NOT NULL
   FROM equista.report_revisions AS revision
   JOIN equista.categories AS category ON category.id = revision.category_id
   LEFT JOIN equista.report_photos AS photo
     ON (photo.report_id, photo.revision) = (revision.report_id, revision.revision)
-    AND photo.matching_approved AND photo.matching_approval_model = target.clip_version
+    AND photo.matching_approval_model = target.model_version
   WHERE (revision.report_id, revision.revision) = (target.report_id, target.revision);
 END;
 $$;
@@ -354,11 +326,11 @@ BEGIN
   ELSIF p_stage IN ('text', 'image') THEN
     IF p_stage = 'image' AND NOT EXISTS (
       SELECT 1 FROM equista.report_photos
-      WHERE (report_id, revision) = (target.report_id, target.revision) AND matching_approved
-        AND matching_approval_model = target.clip_version
+      WHERE (report_id, revision) = (target.report_id, target.revision)
+        AND matching_approval_model = target.model_version
     ) THEN RETURN false; END IF;
     INSERT INTO equista.report_embeddings (report_id, revision, modality, model_version, embedding)
-    VALUES (target.report_id, target.revision, p_stage::equista.embedding_modality, target.clip_version, p_value::public.vector)
+    VALUES (target.report_id, target.revision, p_stage::equista.embedding_modality, target.model_version, p_value::public.vector)
     ON CONFLICT (report_id, revision, modality, model_version) DO NOTHING;
   ELSE
     RETURN false;
@@ -380,8 +352,8 @@ AS $$
     JOIN equista.report_photos AS photo ON (photo.report_id, photo.revision) = (job.report_id, job.revision)
     WHERE job.id = p_job AND job.attempt_token = p_token
       AND job.state = 'processing' AND job.lease_until > clock_timestamp()
-      AND report.status = 'Open' AND NOT report.hidden AND photo.matching_approved
-      AND photo.matching_approval_model = job.clip_version
+      AND report.status = 'Open' AND NOT report.hidden
+      AND photo.matching_approval_model = job.model_version
   )
 $$;
 
@@ -397,7 +369,7 @@ DECLARE
 BEGIN
   -- Serialize publication with report transitions and other successful completions.
   IF p_code IS NULL THEN
-    PERFORM pg_advisory_xact_lock(1855627294, 2);
+    PERFORM equista.lock_workflow_now();
   END IF;
   target := equista.lock_eligible_matching_job(p_job);
   IF target.id IS NULL OR target.state <> 'processing'
@@ -411,17 +383,17 @@ BEGIN
       FROM (VALUES ('text'::equista.embedding_modality), ('image'::equista.embedding_modality)) AS required(modality)
       WHERE (required.modality = 'text' OR EXISTS (
         SELECT 1 FROM equista.report_photos
-        WHERE (report_id, revision) = (target.report_id, target.revision) AND matching_approved
-          AND matching_approval_model = target.clip_version
+        WHERE (report_id, revision) = (target.report_id, target.revision)
+          AND matching_approval_model = target.model_version
       )) AND NOT EXISTS (
         SELECT 1 FROM equista.report_embeddings
         WHERE (report_id, revision, model_version, modality) =
-          (target.report_id, target.revision, target.clip_version, required.modality)
+          (target.report_id, target.revision, target.model_version, required.modality)
       )
     ) THEN RETURN false; END IF;
     UPDATE equista.matching_jobs SET state = 'complete', lease_until = NULL, updated_at = now()
     WHERE id = p_job;
-    IF target.clip_version = equista.matching_clip_version() THEN
+    IF target.model_version = equista.matching_model_version() THEN
       PERFORM equista.publish_matching_candidates(target.report_id, target.revision);
     END IF;
   ELSIF p_retryable AND target.attempt_count < 4 THEN
@@ -456,7 +428,7 @@ BEGIN
   WHERE id = p_job;
   PERFORM set_config('equista.actor_id', p_actor::text, true);
   PERFORM equista.record_audit('matching.replay', 'report', target.report_id,
-    jsonb_build_object('job_id', p_job, 'revision', target.revision, 'clip_version', target.clip_version));
+    jsonb_build_object('job_id', p_job, 'revision', target.revision, 'model_version', target.model_version));
   RETURN true;
 END;
 $$;
@@ -529,16 +501,16 @@ AS $$
       ON (rev.report_id, rev.revision) = (report.id, report.current_revision)
     JOIN equista.matching_jobs AS job
       ON (job.report_id, job.revision) = (rev.report_id, rev.revision)
-      AND job.clip_version = equista.matching_clip_version() AND job.state = 'complete'
+      AND job.model_version = equista.matching_model_version() AND job.state = 'complete'
     LEFT JOIN equista.report_embeddings AS description
       ON (description.report_id, description.revision, description.model_version)
-        = (rev.report_id, rev.revision, job.clip_version) AND description.modality = 'text'
+        = (rev.report_id, rev.revision, job.model_version) AND description.modality = 'text'
     LEFT JOIN equista.report_photos AS photo
       ON p_use_images AND (photo.report_id, photo.revision) = (rev.report_id, rev.revision)
-      AND photo.matching_approved AND photo.matching_approval_model = job.clip_version
+      AND photo.matching_approval_model = job.model_version
     LEFT JOIN equista.report_embeddings AS image
       ON (image.report_id, image.revision, image.model_version)
-        = (photo.report_id, photo.revision, job.clip_version) AND image.modality = 'image'
+        = (photo.report_id, photo.revision, job.model_version) AND image.modality = 'image'
     WHERE report.status = 'Open' AND NOT report.hidden
   )
   SELECT peer.id, peer.revision,
@@ -611,13 +583,13 @@ SET search_path = pg_catalog, equista, pg_temp
 AS $$
   WITH inserted AS (
     INSERT INTO equista.match_candidates
-      (lost_id, lost_revision, found_id, found_revision, clip_version, ranker_version, score, evidence_score, factors)
+      (lost_id, lost_revision, found_id, found_revision, model_version, ranker_version, score, evidence_score, factors)
     SELECT
       CASE source.kind WHEN 'Lost' THEN source.id ELSE ranked.peer_id END,
       CASE source.kind WHEN 'Lost' THEN p_revision ELSE ranked.peer_revision END,
       CASE source.kind WHEN 'Found' THEN source.id ELSE ranked.peer_id END,
       CASE source.kind WHEN 'Found' THEN p_revision ELSE ranked.peer_revision END,
-      equista.matching_clip_version(), 'combined-v2', ranked.score, ranked.evidence_score, ranked.factors
+      equista.matching_model_version(), 'combined-v2', ranked.score, ranked.evidence_score, ranked.factors
     FROM equista.reports AS source
     CROSS JOIN LATERAL equista.score_matching_pairs(source.id) AS ranked
     WHERE source.id = p_report AND source.current_revision = p_revision
@@ -626,10 +598,10 @@ AS $$
     ORDER BY ranked.score DESC, ranked.peer_id
     LIMIT 5
     ON CONFLICT (lost_id, lost_revision, found_id, found_revision) DO UPDATE
-    SET clip_version = excluded.clip_version, ranker_version = excluded.ranker_version,
+    SET model_version = excluded.model_version, ranker_version = excluded.ranker_version,
       score = excluded.score, evidence_score = excluded.evidence_score, factors = excluded.factors
     -- Keep existing candidate IDs and read alerts when the pair qualifies after re-embedding.
-    WHERE match_candidates.clip_version <> excluded.clip_version
+    WHERE match_candidates.model_version <> excluded.model_version
     RETURNING id, lost_id, found_id
   )
   INSERT INTO equista.match_alerts (candidate_id, recipient_id)
@@ -679,7 +651,7 @@ LANGUAGE plpgsql
 SET search_path = pg_catalog, equista, pg_temp
 AS $$
 BEGIN
-  PERFORM pg_advisory_xact_lock(1855627294, 2);
+  PERFORM equista.lock_workflow_now();
   RETURN QUERY
   UPDATE equista.match_alerts AS alert
   SET read_at = coalesce(alert.read_at, now())
@@ -699,7 +671,7 @@ AS $$
   SET state = 'queued', attempt_count = 0, last_error = NULL,
     attempt_token = gen_random_uuid(), ready_at = now(), dispatch_after = now(), updated_at = now()
   WHERE (report_id, revision) = (p_report, p_revision)
-    AND clip_version = equista.matching_clip_version() AND state = 'complete'
+    AND model_version = equista.matching_model_version() AND state = 'complete'
 $$;
 
 
@@ -723,7 +695,7 @@ CREATE FUNCTION equista.save_match_feedback(
 ) RETURNS boolean LANGUAGE plpgsql
 SET search_path = pg_catalog, equista, pg_temp AS $$
 BEGIN
-  PERFORM pg_advisory_xact_lock(1855627294, 2);
+  PERFORM equista.lock_workflow_now();
   INSERT INTO equista.match_feedback (
     candidate_id, actor_id, lost_id, lost_revision, found_id, found_revision,
     verdict, reason, suggestion_rank, ranker_version, band, factors
@@ -764,7 +736,6 @@ $$;
 
 
 
-REVOKE ALL ON FUNCTION equista.rank_clip(uuid, text, equista.embedding_modality, integer) FROM PUBLIC;
 REVOKE ALL ON FUNCTION equista.sync_matching_jobs() FROM PUBLIC;
 REVOKE ALL ON FUNCTION equista.reserve_matching_jobs() FROM PUBLIC;
 REVOKE ALL ON FUNCTION equista.release_matching_job(uuid, uuid) FROM PUBLIC;
@@ -790,3 +761,14 @@ REVOKE ALL ON TABLE equista.match_feedback FROM PUBLIC;
 REVOKE ALL ON TABLE equista.active_match_candidates FROM PUBLIC;
 REVOKE ALL ON TABLE equista.active_match_alerts FROM PUBLIC;
 REVOKE ALL ON TABLE equista.match_feedback_metrics FROM PUBLIC;
+
+-- Privileges: no PUBLIC access to anything in this file.
+REVOKE ALL ON FUNCTION equista.combined_match_weights() FROM PUBLIC;
+REVOKE ALL ON FUNCTION equista.match_attribute_tokens(jsonb) FROM PUBLIC;
+REVOKE ALL ON FUNCTION equista.match_time_score(timestamp with time zone, timestamp with time zone) FROM PUBLIC;
+REVOKE ALL ON FUNCTION equista.match_token_overlap(text[], text[]) FROM PUBLIC;
+REVOKE ALL ON FUNCTION equista.matching_model_version() FROM PUBLIC;
+REVOKE ALL ON TABLE equista.report_embeddings FROM PUBLIC;
+
+-- Privileges: no PUBLIC access to anything in this file.
+REVOKE ALL ON FUNCTION equista.photo_matchable(uuid, integer) FROM PUBLIC;

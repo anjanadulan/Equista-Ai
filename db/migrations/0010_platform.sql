@@ -1,5 +1,5 @@
 SET check_function_bodies = off;
--- Platform: fixed-window rate limits, retention policy and photo purge queue, with the
+-- Platform: fixed-window rate limits, photo purge queue, with the
 -- functions that prune, purge, remind, close stale reports, delete and export accounts.
 
 -- Fixed-window counters for sensitive actions. Rows hold only an opaque actor id,
@@ -11,15 +11,6 @@ CREATE TABLE equista.rate_limit_buckets (
   count integer NOT NULL CHECK (count >= 1),
   PRIMARY KEY (actor_id, action, window_start)
 );
-
-CREATE TABLE equista.retention_policy (
-  singleton boolean PRIMARY KEY DEFAULT true CHECK (singleton),
-  report_idle_days integer NOT NULL DEFAULT 60 CHECK (report_idle_days > 0),
-  reminder_lead_days integer NOT NULL DEFAULT 7 CHECK (reminder_lead_days >= 0),
-  photo_grace_days integer NOT NULL DEFAULT 30 CHECK (photo_grace_days >= 0),
-  CHECK (reminder_lead_days < report_idle_days)
-);
-INSERT INTO equista.retention_policy DEFAULT VALUES;
 
 CREATE TABLE equista.purged_photos (
   object_key text PRIMARY KEY,
@@ -66,7 +57,7 @@ LANGUAGE sql STABLE AS $$
   SELECT EXISTS (
     SELECT 1 FROM equista.reports r
     JOIN equista.profiles owner ON owner.id = r.owner_id
-    CROSS JOIN equista.retention_policy policy
+    CROSS JOIN equista.settings policy
     WHERE r.id = p_report AND r.status IN ('Closed', 'Cancelled')
       AND (owner.deleted_at IS NOT NULL OR
         r.closed_at <= statement_timestamp() - make_interval(days => policy.photo_grace_days))
@@ -81,7 +72,7 @@ CREATE FUNCTION equista.mark_photos_for_purge(p_limit integer) RETURNS integer
 LANGUAGE plpgsql AS $$
 DECLARE marked integer;
 BEGIN
-  PERFORM pg_advisory_xact_lock(1855627294, 2);
+  PERFORM equista.lock_workflow_now();
   INSERT INTO equista.purged_photos (object_key)
   SELECT DISTINCT p.object_key FROM equista.report_photos p
   WHERE equista.photo_purge_allowed(p.report_id)
@@ -115,11 +106,11 @@ DECLARE
   target record;
   closed integer := 0;
 BEGIN
-  PERFORM pg_advisory_xact_lock(1855627294, 2);
+  PERFORM equista.lock_workflow_now();
   FOR target IN
     SELECT r.id, r.current_revision FROM equista.reports r
     JOIN equista.report_revisions rev ON (rev.report_id, rev.revision) = (r.id, r.current_revision)
-    CROSS JOIN equista.retention_policy policy
+    CROSS JOIN equista.settings policy
     WHERE r.status = 'Open'
       AND rev.created_at <= statement_timestamp() - make_interval(days => policy.report_idle_days)
       AND NOT equista.report_has_approved_claim(r.id)
@@ -139,13 +130,13 @@ DECLARE
   target record;
   sent integer := 0;
 BEGIN
-  PERFORM pg_advisory_xact_lock(1855627294, 2);
+  PERFORM equista.lock_workflow_now();
   FOR target IN
     SELECT r.id, r.owner_id, reminder.event_key
     FROM equista.reports r
     JOIN equista.report_revisions rev ON (rev.report_id, rev.revision) = (r.id, r.current_revision)
     JOIN equista.profiles owner ON owner.id = r.owner_id AND owner.deleted_at IS NULL
-    CROSS JOIN equista.retention_policy policy
+    CROSS JOIN equista.settings policy
     CROSS JOIN LATERAL (
       SELECT 'report:' || r.id || ':retention:' || r.current_revision AS event_key,
         rev.created_at + make_interval(days => policy.report_idle_days) AS expires_at
@@ -172,7 +163,7 @@ DECLARE
   target record;
   previous_actor text;
 BEGIN
-  PERFORM pg_advisory_xact_lock(1855627294, 2);
+  PERFORM equista.lock_workflow_now();
   PERFORM 1 FROM equista.profiles WHERE id = p_actor AND deleted_at IS NULL FOR UPDATE;
   IF NOT FOUND THEN RETURN 'unavailable'; END IF;
 
@@ -194,6 +185,9 @@ BEGIN
 
   DELETE FROM equista.reward_participants WHERE profile_id = p_actor;
   DELETE FROM equista.campus_watches WHERE actor_id = p_actor;
+  DELETE FROM equista.dismissed_watch_listings WHERE actor_id = p_actor;
+  -- Deliveries for these notifications cascade with them.
+  DELETE FROM equista.notifications WHERE recipient_id = p_actor;
   -- This timestamp also queues all owned photos for the next retention batch,
   -- bypassing the normal grace period once any active claim has cleared.
   UPDATE equista.profiles SET display_name = 'Deleted user', deleted_at = clock_timestamp() WHERE id = p_actor;
@@ -266,4 +260,4 @@ REVOKE ALL ON FUNCTION equista.close_stale_reports(integer) FROM PUBLIC;
 REVOKE ALL ON FUNCTION equista.send_retention_reminders(integer) FROM PUBLIC;
 REVOKE ALL ON FUNCTION equista.delete_account(uuid) FROM PUBLIC;
 REVOKE ALL ON FUNCTION equista.account_export(uuid) FROM PUBLIC;
-REVOKE ALL ON TABLE equista.rate_limit_buckets, equista.retention_policy, equista.purged_photos FROM PUBLIC;
+REVOKE ALL ON TABLE equista.rate_limit_buckets, equista.purged_photos FROM PUBLIC;

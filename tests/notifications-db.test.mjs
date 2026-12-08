@@ -258,8 +258,8 @@ test("notification workflows, private inbox and delivery leases", async (t) => {
       await rows(
         `
       INSERT INTO equista.match_candidates
-        (id,lost_id,lost_revision,found_id,found_revision,clip_version,ranker_version,score,evidence_score,factors)
-      VALUES ($1,$2,1,$3,1,equista.matching_clip_version(),'combined-v2',0.99,0.99,'{}')
+        (id,lost_id,lost_revision,found_id,found_revision,model_version,ranker_version,score,evidence_score,factors)
+      VALUES ($1,$2,1,$3,1,equista.matching_model_version(),'combined-v2',0.99,0.99,'{}')
     `,
         [candidate, lostId, foundId]
       )
@@ -299,7 +299,7 @@ test("notification workflows, private inbox and delivery leases", async (t) => {
   )
 
   await t.test(
-    "creation replays preserve one outbox row and workers cannot double-lease it",
+    "creation replays preserve one email delivery row and workers cannot double-lease it",
     async () => {
       const key = "retention:test:" + report
       const create = (title) =>
@@ -315,15 +315,15 @@ test("notification workflows, private inbox and delivery leases", async (t) => {
       assert.deepEqual(
         await rows(
           `
-      SELECT n.title, o.attempt_count FROM equista.notifications n
-      JOIN equista.notification_outbox o ON o.notification_id = n.id WHERE n.id = $1
+      SELECT n.title, o.attempts FROM equista.notifications n
+      JOIN equista.notification_deliveries o ON o.notification_id = n.id AND o.channel = 'email' WHERE n.id = $1
     `,
           [id]
         ),
-        [{ title: "Report reminder", attempt_count: 0 }]
+        [{ title: "Report reminder", attempts: 0 }]
       )
       await rows(
-        "UPDATE equista.notification_outbox SET next_attempt_at = now() + interval '1 day' WHERE notification_id <> $1",
+        "UPDATE equista.notification_deliveries SET next_attempt_at = now() + interval '1 day' WHERE channel = 'email' AND notification_id <> $1",
         [id]
       )
       const lease = () =>
@@ -340,7 +340,7 @@ test("notification workflows, private inbox and delivery leases", async (t) => {
       )
       assert.deepEqual(await lease(), [])
       await rows(
-        "UPDATE equista.notification_outbox SET next_attempt_at = now() WHERE notification_id=$1",
+        "UPDATE equista.notification_deliveries SET next_attempt_at = now() WHERE channel = 'email' AND notification_id=$1",
         [id]
       )
       const [retry] = await lease()

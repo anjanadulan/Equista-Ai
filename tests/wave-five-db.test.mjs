@@ -70,7 +70,7 @@ test("matching completion publishes eligible, explained, revision-scoped suggest
       const [job] = await query(
         `SELECT j.id, j.attempt_token FROM equista.matching_jobs j
         JOIN equista.reports r ON (r.id,r.current_revision)=(j.report_id,j.revision)
-        WHERE r.id=$1 AND j.clip_version=equista.matching_clip_version()`,
+        WHERE r.id=$1 AND j.model_version=equista.matching_model_version()`,
         [id]
       )
       const args = [job.id, job.attempt_token]

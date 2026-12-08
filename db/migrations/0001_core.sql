@@ -13,14 +13,32 @@ CREATE TYPE equista.handover_outcome AS ENUM ('Incomplete', 'Completed');
 CREATE TYPE equista.embedding_modality AS ENUM ('image', 'text');
 CREATE TYPE equista.matching_state AS ENUM ('queued', 'processing', 'complete', 'failed', 'paused', 'superseded');
 
+-- Singleton operational settings: campus rewards (enabled only after campus approval, never
+-- backfilled), report retention windows, and front-desk disposal.
+CREATE TABLE equista.settings (
+  singleton boolean PRIMARY KEY DEFAULT true CHECK (singleton),
+  rewards_enabled boolean NOT NULL DEFAULT false,
+  report_idle_days integer NOT NULL DEFAULT 60 CHECK (report_idle_days > 0),
+  reminder_lead_days integer NOT NULL DEFAULT 7 CHECK (reminder_lead_days >= 0),
+  photo_grace_days integer NOT NULL DEFAULT 30 CHECK (photo_grace_days >= 0),
+  desk_disposal_days integer NOT NULL DEFAULT 90 CHECK (desk_disposal_days BETWEEN 1 AND 36500),
+  CHECK (reminder_lead_days < report_idle_days)
+);
+INSERT INTO equista.settings DEFAULT VALUES;
+
 CREATE FUNCTION equista.actor_id() RETURNS uuid
 LANGUAGE sql STABLE
 AS $$ SELECT nullif(current_setting('equista.actor_id', true), '')::uuid $$;
 
+-- The workflow advisory lock: writers that must serialise take this helper.
+-- (Push leasing uses a try-lock on key (1855627294, 3) in 0009.)
+CREATE FUNCTION equista.lock_workflow_now() RETURNS void
+LANGUAGE sql AS $$ SELECT pg_advisory_xact_lock(1855627294, 2) $$;
+
 CREATE FUNCTION equista.lock_workflow() RETURNS trigger
 LANGUAGE plpgsql AS $$
 BEGIN
-  PERFORM pg_advisory_xact_lock(1855627294, 2);
+  PERFORM equista.lock_workflow_now();
   RETURN NULL;
 END;
 $$;
@@ -68,3 +86,6 @@ REVOKE ALL ON FUNCTION equista.record_audit(text, text, uuid, jsonb) FROM PUBLIC
 REVOKE ALL ON FUNCTION equista.reject_history_change() FROM PUBLIC;
 REVOKE ALL ON FUNCTION equista.guard_live_profile() FROM PUBLIC;
 
+-- Privileges: no PUBLIC access to anything in this file.
+REVOKE ALL ON FUNCTION equista.lock_workflow_now() FROM PUBLIC;
+REVOKE ALL ON TABLE equista.settings FROM PUBLIC;

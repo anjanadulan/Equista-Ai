@@ -68,7 +68,7 @@ export async function listDeskItems(
           WHEN 'history' THEN d.ended_at IS NOT NULL ELSE d.ended_at IS NULL END
       ORDER BY lower(l.name), l.id, d.received_at DESC, r.id
     `,
-    sql`SELECT disposal_days AS days FROM equista.desk_policy WHERE singleton`,
+    sql`SELECT desk_disposal_days AS days FROM equista.settings WHERE singleton`,
   ])
   return { items: items as DeskItem[], disposalDays: policy.days as number }
 }

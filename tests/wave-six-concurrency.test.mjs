@@ -151,7 +151,7 @@ test(
       ('${first}','First','Reporter'), ('${second}','Second','Reporter'),
       ('${finder}','Finder','Reporter'), ('${custodian}','Custodian','Custodian');
     INSERT INTO neon_auth."user" SELECT id, id::text || '@student.nibm.lk', true FROM equista.profiles;
-    UPDATE equista.reward_policy SET enabled=true;
+    UPDATE equista.settings SET rewards_enabled = true;
     INSERT INTO equista.categories (id,slug,name) VALUES ('${category}','bags','Bags');
     INSERT INTO equista.zones (id,slug,name) VALUES ('${zone}','lab','Lab');
     BEGIN;

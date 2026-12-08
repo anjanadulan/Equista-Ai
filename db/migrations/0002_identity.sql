@@ -77,7 +77,7 @@ AS $$
 DECLARE
   target_revision integer;
 BEGIN
-  PERFORM pg_advisory_xact_lock(1855627294, 2);
+  PERFORM equista.lock_workflow_now();
   PERFORM 1 FROM equista.profiles WHERE id = p_actor AND role = 'Administrator' FOR SHARE;
   IF NOT FOUND THEN RETURN 'unavailable'; END IF;
   IF p_actor = p_target THEN RETURN 'conflict'; END IF;
@@ -106,3 +106,6 @@ REVOKE ALL ON FUNCTION equista.set_profile_locale(uuid, text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION equista.staff_directory(uuid) FROM PUBLIC;
 REVOKE ALL ON FUNCTION equista.assign_staff_role(uuid, uuid, equista.account_role, integer) FROM PUBLIC;
 
+-- Privileges: no PUBLIC access to anything in this file.
+REVOKE ALL ON TABLE equista.audit_events FROM PUBLIC;
+REVOKE ALL ON TABLE equista.profiles FROM PUBLIC;

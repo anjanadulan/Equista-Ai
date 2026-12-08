@@ -239,7 +239,7 @@ export async function evaluateRanking(embed) {
   try {
     const {
       rows: [config],
-    } = await db.query("SELECT equista.matching_clip_version() AS model")
+    } = await db.query("SELECT equista.matching_model_version() AS model")
     assert.equal(config.model, JINA_EMBEDDING_VERSION)
     await db.query(
       "INSERT INTO equista.profiles (id, display_name) VALUES ($1, 'Ranking evaluation')",

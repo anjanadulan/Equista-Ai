@@ -377,9 +377,6 @@
     "matchingErrors": {
       "enqueue_failed": "පෝලිමේ සැපයුම ලබා ගත නොහැක",
       "lease_expired": "නිමාවට පෙර සැකසීම නතර කළා",
-      "clip_config": "CLIP ඉල්ලීම ප් රතික්ෂේප කිරීම හෝ වින් යාසය අතුරුදහන් වීම",
-      "clip_unavailable": "CLIP ලබා ගත නොහැක",
-      "clip_response": "අක් රිය CLIP ප්‍රතිඵලය",
       "jina_config": "ජිනා ඉල්ලීම ප් රතික්ෂේප කිරීම හෝ සැකසුම නැතිවීම",
       "jina_unavailable": "ජිනා අතුරුදහන්",
       "jina_response": "අක් රිය ජිනා ප්‍රතිඵලය",
