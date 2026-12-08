@@ -64,3 +64,68 @@ export async function readInboxEntry(
 export async function readAllInboxEntries(actor: string) {
   await getDatabase()`SELECT equista.mark_all_inbox_read(${actor})`
 }
+
+export type PendingEmailDelivery = {
+  notification_id: string
+  lease_token: string
+  title: string
+  email: string | null
+}
+
+export async function leaseNotificationEmails(): Promise<PendingEmailDelivery[]> {
+  // Resolve only verified identities at delivery. An auth schema or grant error
+  // rolls back this statement, including its leases, before any email is sent.
+  return (await getDatabase()`
+    SELECT pending.notification_id, pending.lease_token, pending.title, identity.email
+    FROM equista.lease_notification_emails() AS pending
+    JOIN equista.profiles AS profile ON profile.id = pending.recipient_id
+    LEFT JOIN neon_auth."user" AS identity
+      ON identity.id = pending.recipient_id AND identity."emailVerified" IS TRUE
+      AND profile.deleted_at IS NULL
+  `) as PendingEmailDelivery[]
+}
+
+export async function finishNotificationEmail(
+  notificationId: string,
+  leaseToken: string,
+  result: "sent" | "retry" | "failed"
+): Promise<boolean> {
+  const [row] = await getDatabase()`
+      SELECT equista.finish_notification_email(
+        ${notificationId}, ${leaseToken}, ${result}
+      ) AS finished
+    `
+  return row.finished === true
+}
+
+export type LeasedPushRow = {
+  out_notification_id: string
+  out_subscription_id: string
+  out_lease_token: string
+  out_endpoint: string
+  out_p256dh: string
+  out_auth: string
+  out_title: string
+}
+
+export async function leasePushDeliveries(): Promise<LeasedPushRow[]> {
+  return (await getDatabase()`
+    SELECT out_notification_id, out_subscription_id, out_lease_token,
+      out_endpoint, out_p256dh, out_auth, out_title
+    FROM equista.lease_push_deliveries()
+  `) as LeasedPushRow[]
+}
+
+export async function finishNotificationPush(
+  notificationId: string,
+  subscriptionId: string,
+  leaseToken: string,
+  result: string
+): Promise<boolean> {
+  const [row] = await getDatabase()`
+        SELECT equista.finish_notification_push(
+          ${notificationId}, ${subscriptionId}, ${leaseToken}, ${result}
+        ) AS finished
+      `
+  return row.finished === true
+}

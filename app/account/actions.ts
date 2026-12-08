@@ -3,11 +3,10 @@
 import { getTranslator } from "@/lib/i18n/server"
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
-import { deleteAccountProfile } from "@/lib/account/delete"
+import { deleteAccountProfile, updateDisplayName } from "@/lib/account/repository"
 import { displayName } from "@/lib/auth/policy"
 import { auth } from "@/lib/auth/server"
 import { requireViewer } from "@/lib/auth/viewer"
-import { getDatabase } from "@/lib/db"
 
 type SaveResult = { error?: string; saved?: boolean }
 
@@ -21,8 +20,7 @@ export async function saveDisplayName(
   if (!name) return { error: t("errors.action.enterADisplayNameUpTo80") }
 
   try {
-    const sql = getDatabase()
-    await sql`UPDATE equista.profiles SET display_name = ${name} WHERE id = ${viewer.id}`
+    await updateDisplayName(viewer.id, name)
   } catch {
     return { error: t("errors.action.unableToSaveYourDisplayNameTry") }
   }

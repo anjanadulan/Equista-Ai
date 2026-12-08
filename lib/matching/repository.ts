@@ -4,7 +4,7 @@ import { cache } from "react"
 import { getDatabase } from "@/lib/db"
 import type { SafeListing } from "@/lib/reports/model"
 import { isReportId } from "@/lib/reports/validation"
-import type { MatchFactors } from "./model"
+import type { MatchFactors, MatchingState } from "./model"
 
 export type MatchSuggestion = {
   id: string
@@ -150,4 +150,74 @@ export async function readMatchAlert(actor: string, id: string) {
   return (
     (row as Pick<MatchAlert, "reportId" | "candidateId"> | undefined) ?? null
   )
+}
+
+export async function recordMatchFeedback(input: {
+  actorId: string
+  reportId: string
+  candidateId: string
+  verdict: "confirmed" | "rejected"
+  reason: string | null
+}): Promise<boolean> {
+  const { actorId, reportId, candidateId, verdict, reason } = input
+  const sql = getDatabase()
+  const [result] = await sql`
+    SELECT equista.save_match_feedback(${actorId}, ${reportId}, ${candidateId}, ${verdict}, ${reason}) AS saved
+  `
+  return Boolean(result.saved)
+}
+
+export type MatchFeedbackMetric = {
+  ranker_version: string
+  band: string
+  precision_at_1: number | string | null
+  precision_at_5: number | string | null
+  confirmed_rate: number | string | null
+  suggestions: number | string
+  claims: number | string
+  handovers: number | string
+}
+
+export async function readMatchFeedbackMetrics(actorId: string) {
+  const sql = getDatabase()
+  return (await sql`SELECT * FROM equista.read_match_feedback_metrics(${actorId})`) as MatchFeedbackMetric[]
+}
+
+export type MatchingReviewJob = {
+  id: string
+  report_id: string
+  revision: number
+  model_version: string
+  state: MatchingState
+  attempt_count: number
+  last_error: string | null
+  updated_at: string
+  can_replay: boolean
+}
+
+export async function listMatchingJobsForReview(input: {
+  state: MatchingState
+  page: number
+  pageSize: number
+}) {
+  const { state, page, pageSize } = input
+  const sql = getDatabase()
+  return (await sql`
+    SELECT job.id, job.report_id, job.revision, job.model_version, job.state,
+      job.attempt_count, job.last_error, job.updated_at::text,
+      (job.state = 'failed' AND report.current_revision = job.revision
+        AND report.status = 'Open' AND NOT report.hidden) AS can_replay
+    FROM equista.matching_jobs AS job
+    JOIN equista.reports AS report ON report.id = job.report_id
+    WHERE job.state = ${state}
+    ORDER BY job.updated_at DESC, job.id DESC
+    LIMIT ${pageSize + 1} OFFSET ${(page - 1) * pageSize}
+  `) as MatchingReviewJob[]
+}
+
+export async function queueMatchingJobReplay(actorId: string, id: string) {
+  const sql = getDatabase()
+  const [row] =
+    await sql`SELECT equista.replay_matching_job(${actorId}, ${id}) AS accepted`
+  return row.accepted === true
 }

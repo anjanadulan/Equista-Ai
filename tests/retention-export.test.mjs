@@ -43,14 +43,15 @@ test("account export route downloads decrypted evidence without storage metadata
     match_alerts: [],
     reward_ledger: [],
   }
-  const database = () => async (_sql, actor) => {
-    assert.equal(actor, viewer.id)
-    return [{ data }]
-  }
   const accountExport = load("../lib/account/export.ts", {
     "server-only": {},
     "@/lib/claims/crypto": crypto,
-    "@/lib/db": { getDatabase: database },
+    "@/lib/account/repository": {
+      exportAccountData: async (actor) => {
+        assert.equal(actor, viewer.id)
+        return data
+      },
+    },
   }, { CLAIM_EVIDENCE_KEYS: keyring })
   let current = { status: "eligible", viewer }
   let limited = false

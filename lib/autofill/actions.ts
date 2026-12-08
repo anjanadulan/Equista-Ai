@@ -5,10 +5,14 @@ import { rateLimitMessage } from "@/lib/rate-limit-policy"
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto"
 
 import { readViewer } from "@/lib/auth/viewer"
-import { getDatabase } from "@/lib/db"
 import { consumeRateLimit } from "@/lib/rate-limit"
 import { isReportId } from "@/lib/reports/validation"
 import type { AutofillOutcome, AutofillSuggestion } from "./model"
+import {
+  insertAutofillOutcome,
+  listActiveCategoryOptions,
+  updateAutofillOutcome,
+} from "./repository"
 import { suggestPhotoDetails } from "./provider"
 
 const tokenLifetime = 24 * 60 * 60 * 1000
@@ -50,10 +54,7 @@ export async function suggestReportDetails(
     if (!limit.ok)
       return fail("rate_limited", rateLimitMessage(limit.retryAfterSeconds, t))
 
-    const sql = getDatabase()
-    const categories = (await sql`
-      SELECT id, name FROM equista.categories WHERE retired_at IS NULL ORDER BY name, id
-    `) as { id: string; name: string }[]
+    const categories = await listActiveCategoryOptions()
     const result = await suggestPhotoDetails(file, categories, {
       apiKey,
       model: process.env.OPENAI_VISION_MODEL,
@@ -76,7 +77,7 @@ export async function suggestReportDetails(
     const expires = String(Date.now() + tokenLifetime)
     let receipt: string | null = null
     try {
-      await sql`INSERT INTO equista.report_autofill_outcomes (id) VALUES (${id})`
+      await insertAutofillOutcome(id)
       receipt = [id, expires, sign(apiKey, viewer.id, id, expires)].join(".")
     } catch {
       console.info("report_autofill", {
@@ -119,11 +120,7 @@ export async function recordAutofillOutcome(
     const expected = sign(apiKey, viewer.id, id, expires)
     if (!timingSafeEqual(Buffer.from(mac, "hex"), Buffer.from(expected, "hex")))
       return
-    const sql = getDatabase()
-    await sql`
-      UPDATE equista.report_autofill_outcomes SET outcome = ${outcome}
-      WHERE id = ${id} AND outcome IS NULL
-    `
+    await updateAutofillOutcome(id, outcome)
   } catch {
     console.info("report_autofill", {
       outcome: "metrics_unavailable",

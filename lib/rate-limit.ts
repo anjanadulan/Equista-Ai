@@ -1,6 +1,6 @@
 import "server-only"
 
-import { getDatabase } from "@/lib/db"
+import { consumeRateLimitBucket } from "@/lib/platform/repository"
 import {
   RATE_LIMIT_POLICIES,
   rateLimitBucket,
@@ -21,15 +21,10 @@ export async function consumeRateLimit(
 ): Promise<RateLimitResult> {
   const now = Date.now()
   try {
-    const sql = getDatabase()
     for (const rule of RATE_LIMIT_POLICIES[action]) {
       const bucket = rateLimitBucket(action, rule)
-      const [row] = await sql`
-        SELECT equista.consume_rate_limit(
-          ${actorId}::uuid, ${bucket}, ${rule.limit}, make_interval(secs => ${rule.seconds})
-        ) AS ok
-      `
-      if (row.ok !== true)
+      const ok = await consumeRateLimitBucket(actorId, bucket, rule.limit, rule.seconds)
+      if (!ok)
         return {
           ok: false,
           retryAfterSeconds: retryAfterSeconds(rule.seconds, now),

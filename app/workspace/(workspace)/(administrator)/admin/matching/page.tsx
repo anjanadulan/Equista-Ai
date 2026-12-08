@@ -2,7 +2,6 @@ import { displayValue } from "@/lib/i18n/labels"
 import type { MessageKey } from "@/lib/i18n/messages"
 import { getTranslator } from "@/lib/i18n/server"
 import { requireViewer } from "@/lib/auth/viewer"
-import { getDatabase } from "@/lib/db"
 import {
   Action,
   ActionLink,
@@ -15,8 +14,11 @@ import {
   isMatchingState,
   matchingLabels,
   matchingStates,
-  type MatchingState,
 } from "@/lib/matching/model"
+import {
+  listMatchingJobsForReview,
+  readMatchFeedbackMetrics,
+} from "@/lib/matching/repository"
 import { replayMatchingJob } from "./actions"
 
 const path = "/workspace/admin/matching"
@@ -33,18 +35,6 @@ const errorLabels: Partial<Record<string, MessageKey>> = {
   gpt_config: "admin.matchingErrors.gpt_config",
   gpt_unavailable: "admin.matchingErrors.gpt_unavailable",
   gpt_response: "admin.matchingErrors.gpt_response",
-}
-
-type ReviewJob = {
-  id: string
-  report_id: string
-  revision: number
-  model_version: string
-  state: MatchingState
-  attempt_count: number
-  last_error: string | null
-  updated_at: string
-  can_replay: boolean
 }
 
 export default async function Page({
@@ -65,20 +55,9 @@ export default async function Page({
     typeof params.page === "string" && /^[1-9]\d{0,5}$/.test(params.page)
       ? Number(params.page)
       : 1
-  const sql = getDatabase()
-  const metrics = await sql`SELECT * FROM equista.read_match_feedback_metrics(${viewer.id})`
+  const metrics = await readMatchFeedbackMetrics(viewer.id)
   const percent = (value: unknown) => value == null ? "—" : number(Number(value), { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 })
-  const jobs = (await sql`
-    SELECT job.id, job.report_id, job.revision, job.model_version, job.state,
-      job.attempt_count, job.last_error, job.updated_at::text,
-      (job.state = 'failed' AND report.current_revision = job.revision
-        AND report.status = 'Open' AND NOT report.hidden) AS can_replay
-    FROM equista.matching_jobs AS job
-    JOIN equista.reports AS report ON report.id = job.report_id
-    WHERE job.state = ${state}
-    ORDER BY job.updated_at DESC, job.id DESC
-    LIMIT ${pageSize + 1} OFFSET ${(page - 1) * pageSize}
-  `) as ReviewJob[]
+  const jobs = await listMatchingJobsForReview({ state, page, pageSize })
   const href = (number: number) => path + "?state=" + state + "&page=" + number
 
   return (

@@ -62,6 +62,21 @@ CREATE TABLE equista.report_autofill_outcomes (
   outcome text CHECK (outcome IN ('accepted-unchanged', 'edited', 'rejected'))
 );
 
+-- Every report joined to its current revision and taxonomy names. Read this
+-- instead of re-writing the (report_id, revision) = (id, current_revision) join.
+CREATE VIEW equista.current_reports AS
+SELECT report.id, report.owner_id, report.kind, report.status, report.hidden,
+  report.moderation_reason, report.current_revision AS revision, report.visibility_revision,
+  report.created_at, report.closed_at,
+  revision.category_id, category.name AS category_name,
+  revision.zone_id, zone.name AS zone_name,
+  revision.event_at, revision.title, revision.safe_summary, revision.private_details
+FROM equista.reports AS report
+JOIN equista.report_revisions AS revision
+  ON (revision.report_id, revision.revision) = (report.id, report.current_revision)
+JOIN equista.categories AS category ON category.id = revision.category_id
+JOIN equista.zones AS zone ON zone.id = revision.zone_id;
+
 CREATE VIEW equista.report_autofill_counts AS
   SELECT count(*) AS suggested,
     count(*) FILTER (WHERE outcome = 'accepted-unchanged') AS accepted_unchanged,
@@ -462,6 +477,7 @@ REVOKE ALL ON FUNCTION equista.search_listings_by_photo(vector, uuid, uuid) FROM
 REVOKE ALL ON FUNCTION equista.moderate_report(uuid, uuid, boolean, text, integer) FROM PUBLIC;
 REVOKE ALL ON TABLE equista.report_autofill_outcomes FROM PUBLIC;
 REVOKE ALL ON TABLE equista.report_autofill_counts FROM PUBLIC;
+REVOKE ALL ON TABLE equista.current_reports FROM PUBLIC;
 
 -- Privileges: no PUBLIC access to anything in this file.
 REVOKE ALL ON FUNCTION equista.owned_report_photo(uuid, uuid, integer) FROM PUBLIC;

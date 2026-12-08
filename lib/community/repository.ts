@@ -36,3 +36,33 @@ export async function getCommunityInbox(
     zones: choices(taxonomy.zones),
   }
 }
+
+export async function sendReturnThanks(
+  actorId: string,
+  claim: string,
+  preset: ThanksPreset
+): Promise<boolean> {
+  const [row] =
+    await getDatabase()`SELECT equista.send_return_thanks(${actorId},${claim},${preset}) AS saved`
+  return Boolean(row.saved)
+}
+
+export async function saveCampusWatch(
+  actorId: string,
+  category: string | null,
+  zone: string | null,
+  from: number | null,
+  to: number | null
+): Promise<boolean> {
+  const [row] =
+    await getDatabase()`SELECT equista.save_campus_watch(${actorId},${category},${zone},${from},${to}) AS saved`
+  return Boolean(row.saved)
+}
+
+export async function clearCampusWatch(actorId: string) {
+  await getDatabase()`SELECT equista.save_campus_watch(${actorId},NULL,NULL,NULL,NULL)`
+}
+
+export async function dismissWatchSuggestion(actorId: string, id: string) {
+  await getDatabase()`SELECT equista.dismiss_watch_suggestion(${actorId},${id})`
+}

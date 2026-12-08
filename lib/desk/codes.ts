@@ -1,7 +1,7 @@
 import "server-only"
 
-import { getDatabase } from "@/lib/db"
 import { isReportId } from "@/lib/reports/validation"
+import { selectClaimantHandoverCode, selectHandoverScan } from "./repository"
 
 export function handoverKeyHex() {
   const value = process.env.HANDOVER_CODE_KEY
@@ -15,22 +15,13 @@ export function handoverKeyHex() {
 export async function getClaimantHandoverCode(actor: string, id: string) {
   const key = handoverKeyHex()
   if (!key || !isReportId(id)) return null
-  const sql = getDatabase()
-  const [row] = await sql`
-    SELECT pin, token, expires_at AS "expiresAt"
-    FROM equista.desk_handover_code_for_claimant(${actor}, ${id}, decode(${key}, 'hex'))
-  `
-  return (row as { pin: string; token: string; expiresAt: string | Date } | undefined) ?? null
+  return selectClaimantHandoverCode(actor, id, key)
 }
 
 export async function resolveHandoverScan(actor: string, token: string) {
   const key = handoverKeyHex()
   if (!key || !/^[0-9a-f]{32}$/.test(token)) return null
-  const sql = getDatabase()
-  const [row] = await sql`
-    SELECT id, pin FROM equista.desk_handover_scan(${actor}, ${token}, decode(${key}, 'hex'))
-  `
-  return (row as { id: string; pin: string } | undefined) ?? null
+  return selectHandoverScan(actor, token, key)
 }
 
 export function handoverScanUrl(token: string) {

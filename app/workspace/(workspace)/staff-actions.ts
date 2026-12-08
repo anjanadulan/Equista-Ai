@@ -7,7 +7,11 @@ import { revalidatePath } from "next/cache"
 import { readViewer } from "@/lib/auth/viewer"
 import { formText, invalidField, unavailable } from "@/lib/claims/model"
 import type { WorkflowResult } from "@/lib/claims/model"
-import { getDatabase } from "@/lib/db"
+import {
+  runAssignStaffRole,
+  runManageTaxonomy,
+  runModerateReport,
+} from "@/lib/staff/repository"
 import { consumeRateLimit } from "@/lib/rate-limit"
 import { isReportId, positiveInteger } from "@/lib/reports/validation"
 
@@ -45,17 +49,20 @@ export async function moderateReport(
   if (limited) return limited
 
   try {
-    const sql = getDatabase()
-    const [row] = await sql`
-      SELECT equista.moderate_report(${viewer.id}, ${id}, ${hidden === "hide"}, ${reason}, ${revision}) AS result
-    `
-    if (row.result === "conflict")
+    const result = await runModerateReport({
+      actorId: viewer.id,
+      id,
+      hidden: hidden === "hide",
+      reason,
+      revision,
+    })
+    if (result === "conflict")
       return {
         error: {
           message: t("errors.action.listingVisibilityChangedReloadAndReviewThe"),
         },
       }
-    if (row.result !== "saved") return unavailable(t)
+    if (result !== "saved") return unavailable(t)
   } catch {
     return failed(t)
   }
@@ -87,17 +94,20 @@ export async function assignStaffRole(
   if (limited) return limited
 
   try {
-    const sql = getDatabase()
-    const [row] =
-      await sql`SELECT equista.assign_staff_role(${viewer.id}, ${target}, ${role}, ${revision}) AS result`
-    if (row.result === "conflict")
+    const result = await runAssignStaffRole({
+      actorId: viewer.id,
+      target,
+      role,
+      revision,
+    })
+    if (result === "conflict")
       return {
         error: {
           message:
             t("errors.action.thisAccountSRoleChangedReloadBefore"),
         },
       }
-    if (row.result !== "saved") return unavailable(t)
+    if (result !== "saved") return unavailable(t)
   } catch {
     return failed(t)
   }
@@ -131,13 +141,16 @@ export async function manageTaxonomy(
   if (limited) return limited
 
   try {
-    const sql = getDatabase()
-    const [row] = await sql`
-      SELECT equista.manage_taxonomy(${viewer.id}, ${kind}, ${id}, ${command}, ${name}) AS result
-    `
-    if (row.result === "duplicate")
+    const result = await runManageTaxonomy({
+      actorId: viewer.id,
+      kind,
+      id,
+      command,
+      name,
+    })
+    if (result === "duplicate")
       return invalidField(t, "name", t("errors.action.thatNameAlreadyExists"))
-    if (row.result !== "saved") return unavailable(t)
+    if (result !== "saved") return unavailable(t)
   } catch {
     return failed(t)
   }
