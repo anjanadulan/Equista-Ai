@@ -270,6 +270,8 @@
     "createTag": "Create tag",
     "replace": "Replace",
     "deactivate": "Deactivate",
+    "deactivateThisTag": "Deactivate this tag?",
+    "deactivateThisTagDescription": "Once deactivated, this tag will show that it is no longer active.",
     "thankYouThisTaggedItemHasBeen": "Thank you. This tagged item has been reported found.",
     "viewYourReport": "View your report",
     "campusZone": "Campus zone",

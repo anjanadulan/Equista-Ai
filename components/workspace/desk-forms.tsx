@@ -66,28 +66,28 @@ export function DeskIntakeForm({
       <form className="eq-form eq-form-grid" onSubmit={submit}>
         <input type="hidden" name="id" value={id} />
         <input type="hidden" name="kind" value="Found" />
-        <Field id="desk-title" label={t("desk.itemName")} error={errors?.title} wide>
+        <Field id="desk-title" label={t("desk.itemName")} error={errors?.title} required wide>
           <Input {...fieldA11y("desk-title", errors?.title)} name="title" required maxLength={90} />
         </Field>
-        <Field id="desk-summary" label={t("desk.publicSummary")} error={errors?.summary} wide
+        <Field id="desk-summary" label={t("desk.publicSummary")} error={errors?.summary} required wide
           hint={t("desk.describeTheItemWithoutContactDetailsOr")}>
           <Textarea {...fieldA11y("desk-summary", errors?.summary, true)} name="summary" required rows={3} maxLength={240} />
         </Field>
         <Field id="desk-details" label={t("desk.privateDetailsOptional")} error={errors?.details} wide>
           <Textarea {...fieldA11y("desk-details", errors?.details)} name="details" rows={3} maxLength={1200} />
         </Field>
-        <Field id="desk-category" label={t("desk.category")} error={errors?.categoryId}>
+        <Field id="desk-category" label={t("desk.category")} error={errors?.categoryId} required>
           <ChoiceField {...fieldA11y("desk-category", errors?.categoryId)} name="categoryId" required
             options={options(categories, t("desk.chooseACategory"))} />
         </Field>
-        <Field id="desk-zone" label={t("desk.zoneFound")} error={errors?.zoneId}>
+        <Field id="desk-zone" label={t("desk.zoneFound")} error={errors?.zoneId} required>
           <ChoiceField {...fieldA11y("desk-zone", errors?.zoneId)} name="zoneId" required
             options={options(zones, t("desk.chooseAZone"))} />
         </Field>
-        <Field id="desk-event" label={t("desk.dateAndTimeFoundSriLanka")} error={errors?.eventAt}>
+        <Field id="desk-event" label={t("desk.dateAndTimeFoundSriLanka")} error={errors?.eventAt} required>
           <Input {...fieldA11y("desk-event", errors?.eventAt)} type="datetime-local" name="eventAt" max={latest} required />
         </Field>
-        <Field id="desk-location" label={t("desk.storageLocation")}>
+        <Field id="desk-location" label={t("desk.storageLocation")} required>
           <ChoiceField id="desk-location" name="locationId" required options={options(locations, t("desk.chooseStorage"))} />
         </Field>
         <Field id="desk-handed-in" label={t("desk.handedInByOptional")} wide

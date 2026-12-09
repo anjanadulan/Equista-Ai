@@ -67,6 +67,15 @@
   --brand-purple: #775790;
   --sidebar-brand-purple: #c8b5e6;
   --scrim: rgb(20 17 23 / 54%);
+
+  /* Chart series and tiles (analytics SVG charts). */
+  --chart-lost: #b4437a;
+  --chart-found: #2f6fb0;
+  --chart-returned: #3c7a2e;
+  --chart-bar: #5b408c;
+  --chart-track: #ede9e4;
+  --chart-grid: #e5e0d7;
+  --chart-on-bar: #fffefa;
 }
 
 @media screen {
@@ -94,6 +103,13 @@
     --tone-blue: #2f405c;
     --brand-purple: #d6b5ec;
     --scrim: rgb(12 10 14 / 72%);
+    --chart-lost: #f08fc0;
+    --chart-found: #8fb8ea;
+    --chart-returned: #95cf8a;
+    --chart-bar: #cfaae9;
+    --chart-track: #302b35;
+    --chart-grid: #4a424f;
+    --chart-on-bar: #242129;
   }
 }
 

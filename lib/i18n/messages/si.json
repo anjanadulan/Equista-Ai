@@ -270,6 +270,8 @@
     "createTag": "ටැගය නිර්මාණය කරන්න",
     "replace": "වෙනුවට",
     "deactivate": "අක් රිය කරන්න",
+    "deactivateThisTag": "මෙම ටැගය අක් රිය කරන්නද?",
+    "deactivateThisTagDescription": "අක් රිය කළ පසු, මෙම ටැගය තවදුරටත් සක්‍රිය නොවන බව පෙන්වනු ඇත.",
     "thankYouThisTaggedItemHasBeen": "ස්තුතියි. මේ ලකුණු කර ඇති අයිතමය සොයා ගැනීමක් වාර්තා වී තිබෙනවා.",
     "viewYourReport": "ඔබගේ වාර්තාව බලන්න",
     "campusZone": "පරිශ්‍ර කලාපය",

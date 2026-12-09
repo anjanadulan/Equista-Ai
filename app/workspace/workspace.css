@@ -172,6 +172,12 @@
   gap: 9px;
   border-top: 1px solid var(--sidebar-border);
   padding-top: 15px;
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--radius-md);
+}
+.eq-sidebar-profile:hover {
+  background: var(--sidebar-accent);
 }
 .eq-sidebar-profile strong,
 .eq-sidebar-profile small {
@@ -558,7 +564,9 @@
   background: color-mix(in srgb, var(--tone), var(--card) 40%);
   text-decoration: none;
 }
-.eq-stat:hover {
+/* Only tiles that are links or buttons respond to hover; static tiles (e.g. analytics) stay still. */
+a.eq-stat:hover,
+button.eq-stat:hover {
   background: var(--tone);
 }
 .eq-stat strong,
@@ -1064,6 +1072,10 @@
   color: var(--destructive);
   font-weight: 650;
 }
+.eq-field-required {
+  margin-inline-start: 0.2em;
+  color: var(--destructive);
+}
 .eq-form-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
@@ -1382,9 +1394,9 @@
 .eq-auth-intro p {
   margin-top: 9px;
   font-family: var(--font-heading), sans-serif;
-  font-size: var(--text-display);
+  font-size: var(--text-title);
   font-weight: 750;
-  line-height: 0.92;
+  line-height: 1.1;
   letter-spacing: -0.055em;
   text-wrap: balance;
 }
@@ -1548,8 +1560,7 @@
   .eq-topbar-actions {
     gap: 4px;
   }
-  .eq-topbar-avatar,
-  .eq-topbar .eq-icon-link[aria-label="Search items"] {
+  .eq-topbar-avatar {
     display: none;
   }
   .eq-page-heading {
@@ -1705,7 +1716,7 @@
   display: grid;
   gap: 4px;
 }
-.eq-topbar .eq-sign-out [role="alert"] {
+.eq-sign-out [role="alert"] {
   position: absolute;
   z-index: 2;
   top: 100%;
@@ -1739,9 +1750,6 @@
   font-weight: 650;
 }
 @media (max-width: 620px) {
-  .eq-topbar .eq-desktop-sign-out {
-    display: none;
-  }
   .eq-mobile-nav .eq-sign-out {
     grid-column: 1 / -1;
     justify-self: start;

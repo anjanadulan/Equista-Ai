@@ -134,7 +134,8 @@ export async function ClaimScreen({
   staff?: boolean
   submitted?: boolean
 }) {
-  const { t, locale } = await getTranslator()
+  const translator = await getTranslator()
+  const { t, locale } = translator
   const approved = claim.status === "Approved"
   const pending = claim.status === "Pending"
   return (
@@ -195,7 +196,7 @@ export async function ClaimScreen({
                   )}
                   {staff &&
                     " · " +
-                      claim.lost.status +
+                      displayValue(translator, claim.lost.status) +
                       (claim.lost.hidden ? t("claims.hidden") : "")}
                 </dd>
               </div>
@@ -204,7 +205,7 @@ export async function ClaimScreen({
               <div>
                 <dt>{t("claims.foundReport")}</dt>
                 <dd>
-                  {claim.foundStatus}
+                  {displayValue(translator, claim.foundStatus)}
                   {claim.foundHidden && t("claims.hidden")}
                 </dd>
               </div>

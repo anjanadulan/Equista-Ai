@@ -241,6 +241,7 @@ export function Field({
   error,
   children,
   wide,
+  required,
 }: {
   id: string
   label: string
@@ -248,10 +249,19 @@ export function Field({
   error?: string
   children: ReactNode
   wide?: boolean
+  /** Shows a decorative marker. Pass `required` to the control too, which sets the native and ARIA state. */
+  required?: boolean
 }) {
   return (
     <div className={"eq-field" + (wide ? " eq-field-wide" : "")}>
-      <label htmlFor={id}>{label}</label>
+      <label htmlFor={id}>
+        {label}
+        {required && (
+          <span className="eq-field-required" aria-hidden>
+            *
+          </span>
+        )}
+      </label>
       {hint && <small id={id + "-hint"}>{hint}</small>}
       {children}
       {error && (

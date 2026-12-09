@@ -15,7 +15,6 @@ import {
   HouseSimpleIcon,
   IdentificationCardIcon,
   ListIcon,
-  MagnifyingGlassIcon,
   MapPinIcon,
   ShieldCheckIcon,
   SparkleIcon,
@@ -24,15 +23,17 @@ import {
   TagIcon,
   UserListIcon,
   UserCircleIcon,
+  XIcon,
 } from "@phosphor-icons/react"
-import { AnimatePresence, motion, useIsPresent } from "motion/react"
-import { useState, ViewTransition, type ReactNode } from "react"
+import { useRef, useState, ViewTransition, type ReactNode } from "react"
 import { SignOutButton } from "@/components/auth/sign-out-button"
+import { Elevated } from "@/components/ui/elevated"
 import { FluidHover } from "@/components/ui/fluid-hover"
 import { useMotionDisabled } from "@/components/ui/motion-provider"
-import { spring } from "@/lib/springs"
+import styles from "@/components/ui/workspace-controls.module.css"
 import type { Account } from "@/lib/workspace/model"
-import { Action, Feedback, Mascot } from "./ui"
+import { Dialog } from "@base-ui/react/dialog"
+import { Feedback, Mascot } from "./ui"
 
 const dashboard = {
   label: "nav.dashboard" as const,
@@ -117,22 +118,56 @@ function NavLinks({
   })
 }
 
-function MobileNavigation({ children, label }: { children: ReactNode; label: string }) {
-  const present = useIsPresent()
-  const disabled = useMotionDisabled()
+/** Overlay sheet for small screens: it floats over the page and never pushes it down. */
+function MobileNavigation({
+  links,
+  showSection,
+}: {
+  links: { label: MessageKey; href: string; icon: typeof HouseSimpleIcon }[]
+  showSection: boolean
+}) {
+  const { t } = useTranslator()
+  const [open, setOpen] = useState(false)
+  const [host, setHost] = useState<HTMLElement | null>(null)
+  const anchor = useRef<HTMLButtonElement>(null)
+  const close = () => setOpen(false)
   return (
-    <motion.nav
-      id="eq-mobile-nav"
-      className="eq-mobile-nav"
-      aria-label={label}
-      inert={!present}
-      initial={disabled ? false : { opacity: 0, y: -6 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={disabled ? undefined : { opacity: 0, y: -6, transition: spring.moderate.exit }}
-      transition={disabled ? { duration: 0 } : spring.moderate}
+    <Dialog.Root
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next)
+        if (next) setHost(anchor.current?.closest<HTMLElement>(".eq-theme") ?? null)
+      }}
     >
-      {children}
-    </motion.nav>
+      <Dialog.Trigger
+        ref={anchor}
+        className="eq-action eq-action-plain"
+        aria-label={t("nav.openNavigation")}
+      >
+        <ListIcon size={23} aria-hidden />
+      </Dialog.Trigger>
+      <Dialog.Portal container={host}>
+        <Dialog.Backdrop className={styles.backdrop} data-sheet />
+        <Elevated offset={4} render={<Dialog.Popup className={styles.sheet} />}>
+          <div className={styles.sheetHead}>
+            <Dialog.Title className={styles.title}>{t("nav.workspaceNavigation")}</Dialog.Title>
+            <Dialog.Close className="eq-action eq-action-plain" aria-label={t("nav.closeNavigation")}>
+              <XIcon size={20} aria-hidden />
+            </Dialog.Close>
+          </div>
+          <nav id="eq-mobile-nav" className="eq-mobile-nav" aria-label={t("nav.workspaceNavigation")}>
+            <NavLinks links={links} close={close} />
+            {showSection && <span className="eq-nav-section">{t("nav.myItems")}</span>}
+            <NavLinks links={personalLinks} close={close} />
+            <Link href="/account" className="eq-nav-link" onClick={close}>
+              <UserCircleIcon size={20} aria-hidden />
+              {t("nav.myAccount")}
+            </Link>
+            <SignOutButton />
+          </nav>
+        </Elevated>
+      </Dialog.Portal>
+    </Dialog.Root>
   )
 }
 
@@ -151,7 +186,6 @@ export function WorkspaceShell({
   const { t, number } = translator
   const pathname = usePathname()
   const motionDisabled = useMotionDisabled()
-  const [mobileOpen, setMobileOpen] = useState(false)
   const links = navigation[account.role]
   const current = [...links, ...personalLinks].find(
     ({ href }) => pathname === href || pathname.startsWith(href + "/")
@@ -181,7 +215,7 @@ export function WorkspaceShell({
             <Mascot />
             <span>{t("nav.pipSCampusDesk")}</span>
           </div>
-          <div className="eq-sidebar-profile">
+          <Link href="/account" className="eq-sidebar-profile" title={t("nav.myAccount")}>
             <span className="eq-avatar" aria-hidden>
               {initials}
             </span>
@@ -189,7 +223,8 @@ export function WorkspaceShell({
               <strong>{account.name}</strong>
               <small>{displayValue(translator, account.role)}</small>
             </span>
-          </div>
+          </Link>
+          <SignOutButton />
         </div>
       </aside>
       <div className="eq-workspace-content">
@@ -202,36 +237,11 @@ export function WorkspaceShell({
               <strong>{current ? t(current.label) : displayValue(translator, account.role)}</strong>
             </div>
             <div className="eq-mobile-top">
-              <Action
-                variant="plain"
-                aria-label={mobileOpen ? t("nav.closeNavigation") : t("nav.openNavigation")}
-                aria-expanded={mobileOpen}
-                aria-controls="eq-mobile-nav"
-                onClick={() => setMobileOpen(!mobileOpen)}
-              >
-                <ListIcon size={23} aria-hidden />
-              </Action>
+              <MobileNavigation links={links} showSection={account.role !== "Reporter"} />
               <Brand />
             </div>
           </div>
           <div className="eq-topbar-actions">
-            <Link
-              href="/account"
-              className="eq-icon-link eq-account-link"
-              aria-label={t("nav.myAccount")}
-            >
-              <UserCircleIcon size={22} aria-hidden />
-            </Link>
-            <div className="eq-desktop-sign-out">
-              <SignOutButton />
-            </div>
-            <Link
-              className="eq-icon-link"
-              href="/workspace/search"
-              aria-label={t("nav.searchItems")}
-            >
-              <MagnifyingGlassIcon size={20} aria-hidden />
-            </Link>
             <Link
               className="eq-icon-link"
               href="/workspace/inbox"
@@ -260,18 +270,6 @@ export function WorkspaceShell({
             </span>
           </div>
         </header>
-        <AnimatePresence initial={false}>
-          {mobileOpen && (
-            <MobileNavigation label={t("nav.workspaceNavigation")}>
-              <NavLinks links={links} close={() => setMobileOpen(false)} />
-              {account.role !== "Reporter" && (
-                <span className="eq-nav-section">{t("nav.myItems")}</span>
-              )}
-              <NavLinks links={personalLinks} close={() => setMobileOpen(false)} />
-              <SignOutButton />
-            </MobileNavigation>
-          )}
-        </AnimatePresence>
         <main className="eq-main" id="eq-main" tabIndex={-1}>
           <div className="eq-workspace-language">{languageSwitcher}</div>
           <ViewTransition

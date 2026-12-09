@@ -265,6 +265,11 @@ const outcomeLabels: Partial<Record<string, MessageKey>> = {
   to_hidden: "admin.outcomeLabels.to_hidden",
 }
 
+/** Audit subjects are lower-case record types such as "claim"; the label map uses capitals. */
+function capitalize(value: string) {
+  return value.charAt(0).toUpperCase() + value.slice(1)
+}
+
 export function auditAction({ t }: Translator, action: string) {
   const key = actionTitles[action]
   return key ? t(key) : action
@@ -307,17 +312,11 @@ export async function AuditScreen({
             <dl className="eq-facts eq-audit-facts">
               <div>
                 <dt>{t("admin.record")}</dt>
-                <dd>
-                  {event.subject} · {event.subjectId}
-                </dd>
+                <dd>{displayValue(translator, capitalize(event.subject))}</dd>
               </div>
-              {event.actorId && (
-                <div>
-                  <dt>{t("admin.actorId")}</dt>
-                  <dd>{event.actorId}</dd>
-                </div>
-              )}
-              {Object.entries(event.outcome).map(([key, value]) => (
+              {Object.entries(event.outcome)
+                .filter(([key]) => !key.endsWith("_id"))
+                .map(([key, value]) => (
                 <div key={key}>
                   <dt>{outcomeLabels[key] ? t(outcomeLabels[key]) : key}</dt>
                   <dd>
@@ -326,7 +325,7 @@ export async function AuditScreen({
                         ? t("admin.yes")
                         : t("admin.no")
                       : typeof value === "number" ? number(value)
-                        : typeof value === "string" && ["kind", "status", "outcome"].includes(key)
+                        : typeof value === "string" && ["kind", "status", "outcome", "from", "to"].includes(key)
                           ? displayValue(translator, value)
                           : value}
                   </dd>
