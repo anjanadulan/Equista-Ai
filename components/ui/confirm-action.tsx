@@ -3,6 +3,7 @@
 import { useTranslator } from "@/lib/i18n/client"
 import { AlertDialog } from "@base-ui/react/alert-dialog"
 import { useRef, useState, type ComponentProps, type ReactNode } from "react"
+import { Elevated } from "./elevated"
 import styles from "./workspace-controls.module.css"
 
 export type Confirmation = {
@@ -13,11 +14,13 @@ export type Confirmation = {
 }
 
 function Prompt({
+  open,
   prompt,
   trigger,
   onClose,
   onConfirm,
 }: {
+  open: boolean
   prompt: Confirmation | null
   trigger: HTMLElement | null
   onClose: () => void
@@ -27,7 +30,7 @@ function Prompt({
   const cancel = useRef<HTMLButtonElement>(null)
   return (
     <AlertDialog.Root
-      open={Boolean(prompt)}
+      open={open}
       onOpenChange={(open) => {
         if (!open) onClose()
       }}
@@ -36,10 +39,15 @@ function Prompt({
         container={trigger?.closest<HTMLElement>(".eq-theme")}
       >
         <AlertDialog.Backdrop className={styles.backdrop} />
-        <AlertDialog.Popup
-          className={styles.dialog}
-          initialFocus={cancel}
-          finalFocus={() => (trigger?.isConnected ? trigger : true)}
+        <Elevated
+          offset={4}
+          render={
+            <AlertDialog.Popup
+              className={styles.dialog}
+              initialFocus={cancel}
+              finalFocus={() => (trigger?.isConnected ? trigger : true)}
+            />
+          }
         >
           <AlertDialog.Title className={styles.title}>
             {prompt?.title}
@@ -65,7 +73,7 @@ function Prompt({
               {prompt?.confirmLabel}
             </button>
           </div>
-        </AlertDialog.Popup>
+        </Elevated>
       </AlertDialog.Portal>
     </AlertDialog.Root>
   )
@@ -85,6 +93,7 @@ export function ConfirmForm({
   const [focus, setFocus] = useState<HTMLElement | null>(null)
   const allowOnce = useRef(false)
   const [prompt, setPrompt] = useState<Confirmation | null>(null)
+  const [open, setOpen] = useState(false)
   return (
     <>
       <form
@@ -111,17 +120,19 @@ export function ConfirmForm({
                 : null)
           )
           setPrompt(next)
+          setOpen(true)
         }}
       >
         {children}
       </form>
       <Prompt
+        open={open}
         prompt={prompt}
         trigger={focus}
-        onClose={() => setPrompt(null)}
+        onClose={() => setOpen(false)}
         onConfirm={() => {
           const button = submitter.current
-          setPrompt(null)
+          setOpen(false)
           if (
             !form.current ||
             (button && (button.disabled || button.form !== form.current))
@@ -165,7 +176,8 @@ export function ConfirmAction({
         {children}
       </button>
       <Prompt
-        prompt={open ? confirmation : null}
+        open={open}
+        prompt={confirmation}
         trigger={trigger}
         onClose={() => setOpen(false)}
         onConfirm={() => {

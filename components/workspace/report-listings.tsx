@@ -2,6 +2,8 @@ import { getTranslator } from "@/lib/i18n/server"
 import { Input } from "@/components/ui/text-controls"
 import { ChoiceField } from "@/components/ui/choice-field"
 import { SearchFilters } from "@/components/ui/search-filters"
+import { MotionList } from "@/components/ui/motion-list"
+import Form from "next/form"
 import Link from "next/link"
 import {
   ArrowLeftIcon,
@@ -69,7 +71,7 @@ export async function SearchScreen({
             ).length
           }
         >
-          <form action="/workspace/search" method="get">
+          <Form action="/workspace/search" key={searchHref(filters, 1)}>
             <div className="eq-filters">
               <Field id="item-search" label={t("search.keyword")}>
                 <div className="eq-search-field">
@@ -133,7 +135,7 @@ export async function SearchScreen({
                 </ActionLink>
               )}
             </div>
-          </form>
+          </Form>
         </SearchFilters>
       </Panel>
       <section aria-labelledby="search-results-title">
@@ -146,8 +148,22 @@ export async function SearchScreen({
             title={t("search.checkYourSearchFilters")}
             detail={t("search.chooseValidFiltersAndUseUpTo")}
           />
-        ) : listings.length ? (
-          <div className="eq-gallery">
+        ) : (
+          <MotionList
+            className="eq-gallery"
+            empty={
+              <Feedback
+                title={t("search.noItemsFound")}
+                detail={
+                  filters.page > 1
+                    ? t("search.thisPageHasNoResults")
+                    : isFiltered
+                      ? t("search.tryADifferentKeywordOrClearThe")
+                      : t("search.newCampusReportsWillAppearHere")
+                }
+              />
+            }
+          >
             {listings.map((listing) => (
               <ItemCard
                 key={listing.id}
@@ -155,18 +171,7 @@ export async function SearchScreen({
                 href={"/workspace/search/" + listing.id}
               />
             ))}
-          </div>
-        ) : (
-          <Feedback
-            title={t("search.noItemsFound")}
-            detail={
-              filters.page > 1
-                ? t("search.thisPageHasNoResults")
-                : isFiltered
-                  ? t("search.tryADifferentKeywordOrClearThe")
-                  : t("search.newCampusReportsWillAppearHere")
-            }
-          />
+          </MotionList>
         )}
         {!filters.invalid && (hasMore || filters.page > 1) && (
           <nav className="eq-form-actions" aria-label={t("search.searchResultPages")}>

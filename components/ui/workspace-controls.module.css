@@ -53,7 +53,17 @@
   border-radius: var(--radius-xl);
   background: var(--popover);
   color: var(--popover-foreground);
-  box-shadow: var(--shadow-2);
+  transform-origin: var(--transform-origin, top);
+  transition:
+    opacity var(--motion-moderate) var(--motion-ease),
+    scale var(--motion-moderate) var(--motion-ease);
+}
+.menu:is([data-starting-style], [data-ending-style]) {
+  opacity: 0;
+  scale: 0.98;
+}
+.menu[data-ending-style] {
+  transition-duration: var(--motion-moderate-exit);
 }
 .option {
   display: flex;
@@ -80,6 +90,19 @@
   inset: 0;
   z-index: 65;
   background: var(--scrim);
+  transition: opacity var(--motion-slow) var(--motion-ease);
+}
+.backdrop:is([data-starting-style], [data-ending-style]) {
+  opacity: 0;
+}
+.backdrop[data-ending-style] {
+  transition-duration: var(--motion-slow-exit);
+}
+.backdrop[data-sheet] {
+  transition-duration: var(--motion-moderate);
+}
+.backdrop[data-sheet][data-ending-style] {
+  transition-duration: var(--motion-moderate-exit);
 }
 .dialog,
 .sheet {
@@ -90,15 +113,26 @@
   border: 1px solid var(--border);
   overflow-y: auto;
   overscroll-behavior: contain;
-  box-shadow: var(--shadow-4);
 }
 .dialog {
-  inset: 50% auto auto 50%;
-  transform: translate(-50%, -50%);
+  inset: 0;
+  margin: auto;
+  height: fit-content;
   width: min(27rem, calc(100% - 2rem));
   border-radius: var(--radius-xl);
   max-height: calc(100dvh - 2rem);
   padding: 1.25rem;
+  transition:
+    opacity var(--motion-slow) var(--motion-ease),
+    scale var(--motion-slow) var(--motion-dialog-ease);
+}
+.dialog:is([data-starting-style], [data-ending-style]) {
+  opacity: 0;
+  scale: 0.97;
+}
+.dialog[data-ending-style] {
+  transition-duration: var(--motion-slow-exit);
+  transition-timing-function: var(--motion-ease);
 }
 .title {
   font-size: var(--text-subtitle);
@@ -120,6 +154,22 @@
   max-height: calc(100dvh - 2rem);
   border-radius: var(--radius-xl) var(--radius-xl) 0 0;
   padding: 1rem 1rem max(1rem, env(safe-area-inset-bottom));
+  transition:
+    opacity var(--motion-moderate) var(--motion-ease),
+    translate var(--motion-moderate) var(--motion-ease);
+}
+.sheet:is([data-starting-style], [data-ending-style]) {
+  opacity: 0;
+  translate: 0 1rem;
+}
+.sheet[data-ending-style] {
+  transition-duration: var(--motion-moderate-exit);
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu, .dialog, .sheet {
+    scale: none !important;
+    translate: none !important;
+  }
 }
 .sheetHead {
   display: flex;

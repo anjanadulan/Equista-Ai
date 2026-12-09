@@ -1,7 +1,9 @@
 import { getTranslator } from "@/lib/i18n/server"
+import Form from "next/form"
 import Link from "next/link"
 import { Action, ActionLink, Feedback, PageHeading, Panel, RowLink, Status } from "@/components/workspace/ui"
 import { Input } from "@/components/ui/text-controls"
+import { MotionList } from "@/components/ui/motion-list"
 import { requireViewer } from "@/lib/auth/viewer"
 import { deskDateTime } from "@/lib/desk/dates"
 import { listDeskItems, listDeskLocations } from "@/lib/desk/repository"
@@ -42,7 +44,7 @@ export default async function Page({
         <Link className="eq-back" href={base + "/locations"}>{t("desk.manageStorage")}</Link>
       </nav>
       <Panel className="eq-form-panel">
-        <form className="eq-form eq-form-grid" action={base}>
+        <Form className="eq-form eq-form-grid" action={base} key={JSON.stringify([query, selectedLocation, view])}>
           <input type="hidden" name="view" value={view} />
           <div className="eq-field">
             <label htmlFor="desk-search">{t("desk.searchItems")}</label>
@@ -58,28 +60,29 @@ export default async function Page({
             </select>
           </div>
           <div><Action type="submit" variant="secondary">{t("desk.filterItems")}</Action></div>
-        </form>
+        </Form>
       </Panel>
       {view === "due" && <p className="eq-helper">{t("desk.dueAfter", { count: disposalDays })}</p>}
-      {items.length === 0 && (
-        <Feedback title={view === "due" ? t("desk.noItemsDueForDisposal") : t("desk.noItemsFound")} />
-      )}
-      {[...groups.entries()].map(([locationId, items]) => (
-        <Panel key={locationId}>
-          <h2>{items[0].locationName}</h2>
-          <div className="eq-list">
-            {items.map((item) => (
-              <RowLink key={item.id} href={base + "/items/" + item.id}>
-                <span className="eq-row-text">
-                  <strong>{item.title}</strong>
-                  <small>{t("desk.receivedAt", { date: deskDateTime(item.receivedAt, locale) })}</small>
-                </span>
-                {item.due && <Status>{t("desk.dueForDisposal")}</Status>}
-              </RowLink>
-            ))}
-          </div>
-        </Panel>
-      ))}
+      <MotionList className="eq-page-content"
+        empty={<Feedback title={view === "due" ? t("desk.noItemsDueForDisposal") : t("desk.noItemsFound")} />}
+      >
+        {[...groups.entries()].map(([locationId, items]) => (
+          <Panel key={locationId}>
+            <h2>{items[0].locationName}</h2>
+            <MotionList>
+              {items.map((item) => (
+                <RowLink key={item.id} href={base + "/items/" + item.id}>
+                  <span className="eq-row-text">
+                    <strong>{item.title}</strong>
+                    <small>{t("desk.receivedAt", { date: deskDateTime(item.receivedAt, locale) })}</small>
+                  </span>
+                  {item.due && <Status>{t("desk.dueForDisposal")}</Status>}
+                </RowLink>
+              ))}
+            </MotionList>
+          </Panel>
+        ))}
+      </MotionList>
     </>
   )
 }

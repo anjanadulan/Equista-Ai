@@ -1,5 +1,6 @@
 import { displayValue } from "@/lib/i18n/labels"
 import { getTranslator } from "@/lib/i18n/server"
+import { MotionList } from "@/components/ui/motion-list"
 import Link from "next/link"
 import { dateText } from "@/lib/workspace/dates"
 import {
@@ -96,24 +97,24 @@ export async function ClaimsScreen({
           ...CLAIM_STATUSES.map((value) => ({ value, label: displayValue(translator, value) })),
         ]}
       />
-      {claims.length ? (
-        <div className="eq-list">
-          {claims.map((claim) => (
-            <ClaimRow key={claim.id} claim={claim} staff={staff} />
-          ))}
-        </div>
-      ) : (
-        <Feedback
-          title={t("claims.noClaimsInThisView")}
-          detail={
-            staff
-              ? t("claims.newClaimsWillAppearInTheQueue")
-              : t("claims.startAClaimFromAFoundItem")
-          }
-          href={staff ? undefined : "/workspace/search?kind=Found"}
-          linkLabel={t("claims.findItems")}
-        />
-      )}
+      <MotionList
+        empty={
+          <Feedback
+            title={t("claims.noClaimsInThisView")}
+            detail={
+              staff
+                ? t("claims.newClaimsWillAppearInTheQueue")
+                : t("claims.startAClaimFromAFoundItem")
+            }
+            href={staff ? undefined : "/workspace/search?kind=Found"}
+            linkLabel={t("claims.findItems")}
+          />
+        }
+      >
+        {claims.map((claim) => (
+          <ClaimRow key={claim.id} claim={claim} staff={staff} />
+        ))}
+      </MotionList>
       <WorkflowPagination
         path={path}
         filter={status}

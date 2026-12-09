@@ -1,6 +1,7 @@
 import { displayValue } from "@/lib/i18n/labels"
 import type { MessageKey } from "@/lib/i18n/messages"
 import { getTranslator } from "@/lib/i18n/server"
+import { MotionList } from "@/components/ui/motion-list"
 import { requireViewer } from "@/lib/auth/viewer"
 import {
   Action,
@@ -106,45 +107,45 @@ export default async function Page({
           </ActionLink>
         ))}
       </nav>
-      {jobs.length === 0 ? (
-        <Feedback
-          title={t("admin.noJobsInThisView")}
-          detail={t("admin.changeTheFilterOrCheckAgainLater")}
-        />
-      ) : (
-        <Panel>
-          <ul className="eq-list">
-            {jobs.slice(0, pageSize).map((job) => (
-              <li className="eq-row" key={job.id}>
-                <div className="eq-row-text">
-                  <strong>{t("admin.report")}{" "} {job.report_id}</strong>
-                  <small>
-                    {t("admin.revisionNumber", { number: job.revision })} · {job.model_version}
-                  </small>
-                  <small>
-                    {t("admin.attemptCount", { count: job.attempt_count })} ·{" "}
-                    {date(job.updated_at, { dateStyle: "medium", timeStyle: "short" })}
-                  </small>
-                  {job.last_error && (
-                    <small>
-                      {t(errorLabels[job.last_error] ?? "admin.processingError")}
-                    </small>
-                  )}
-                </div>
-                <Status>{matchingLabels[job.state]}</Status>
-                {job.can_replay && (
-                  <form action={replayMatchingJob}>
-                    <input type="hidden" name="jobId" value={job.id} />
-                    <Action type="submit" variant="secondary">
-                      {t("admin.replay")}
-                    </Action>
-                  </form>
-                )}
-              </li>
-            ))}
-          </ul>
-        </Panel>
-      )}
+      <MotionList
+        role={jobs.length ? "list" : undefined}
+        className={jobs.length ? "eq-panel eq-list" : "eq-list"}
+        empty={
+          <Feedback
+            title={t("admin.noJobsInThisView")}
+            detail={t("admin.changeTheFilterOrCheckAgainLater")}
+          />
+        }
+      >
+        {jobs.slice(0, pageSize).map((job) => (
+          <div className="eq-row" key={job.id}>
+            <div className="eq-row-text">
+              <strong>{t("admin.report")}{" "} {job.report_id}</strong>
+              <small>
+                {t("admin.revisionNumber", { number: job.revision })} · {job.model_version}
+              </small>
+              <small>
+                {t("admin.attemptCount", { count: job.attempt_count })} ·{" "}
+                {date(job.updated_at, { dateStyle: "medium", timeStyle: "short" })}
+              </small>
+              {job.last_error && (
+                <small>
+                  {t(errorLabels[job.last_error] ?? "admin.processingError")}
+                </small>
+              )}
+            </div>
+            <Status>{matchingLabels[job.state]}</Status>
+            {job.can_replay && (
+              <form action={replayMatchingJob}>
+                <input type="hidden" name="jobId" value={job.id} />
+                <Action type="submit" variant="secondary">
+                  {t("admin.replay")}
+                </Action>
+              </form>
+            )}
+          </div>
+        ))}
+      </MotionList>
       {(page > 1 || jobs.length > pageSize) && (
         <nav className="eq-form-actions" aria-label={t("admin.matchingJobPages")}>
           {page > 1 && (

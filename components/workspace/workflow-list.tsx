@@ -1,4 +1,5 @@
 import { getTranslator } from "@/lib/i18n/server"
+import { FluidHover } from "@/components/ui/fluid-hover"
 import Link from "next/link"
 import { positiveInteger } from "@/lib/reports/validation"
 
@@ -24,7 +25,7 @@ export async function WorkflowFilters<T extends string>({
 }) {
   const { t } = await getTranslator()
   return (
-    <nav className="eq-segmented" aria-label={t("common.filterResults")}>
+    <FluidHover as="nav" className="eq-segmented" selector="a" trackSelection aria-label={t("common.filterResults")}>
       {items.map(({ value, label }) => (
         <Link
           key={label}
@@ -34,7 +35,7 @@ export async function WorkflowFilters<T extends string>({
           {label}
         </Link>
       ))}
-    </nav>
+    </FluidHover>
   )
 }
 

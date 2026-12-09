@@ -6,6 +6,9 @@ import { useTranslator } from "@/lib/i18n/client"
 import { Input, Textarea } from "@/components/ui/text-controls"
 import { ChoiceField } from "@/components/ui/choice-field"
 import { ConfirmAction } from "@/components/ui/confirm-action"
+import { FluidHover } from "@/components/ui/fluid-hover"
+import { MotionList } from "@/components/ui/motion-list"
+import { Tabs } from "@base-ui/react/tabs"
 import controlStyles from "@/components/ui/workspace-controls.module.css"
 import Image from "next/image"
 import Link from "next/link"
@@ -72,57 +75,64 @@ export function ReportsScreen({ reports }: { reports: OwnedReportSummary[] }) {
           </ActionLink>
         }
       />
-      {reports.length > 0 && (
-        <div className="eq-segmented" aria-label={t("reports.filterByReportType")}>
-          {["", "Lost", "Found"].map((value) => (
-            <button
-              type="button"
-              key={value}
-              aria-pressed={kind === value}
-              onClick={() => setKind(value)}
+      {reports.length > 0 ? (
+        <Tabs.Root className="eq-report-tabs" value={kind} onValueChange={setKind}>
+          <FluidHover
+            render={<Tabs.List aria-label={t("reports.filterByReportType")} />}
+            className="eq-segmented"
+            selector="[role=tab]"
+            trackSelection
+          >
+            {["", "Lost", "Found"].map((value) => (
+              <Tabs.Tab key={value} value={value}>
+                {value ? displayValue(translator, value) : t("reports.allReports")}
+              </Tabs.Tab>
+            ))}
+          </FluidHover>
+          <Tabs.Panel value={kind}>
+            <MotionList
+              empty={
+                <Feedback
+                  title={kind === "Lost" ? t("reports.noLostReports") : t("reports.noFoundReports")}
+                  detail={t("reports.yourLostAndFoundReportsWillAppear")}
+                  href="/workspace/reports/new"
+                  linkLabel={t("reports.createAReport")}
+                />
+              }
             >
-              {value ? displayValue(translator, value) : t("reports.allReports")}
-            </button>
-          ))}
-        </div>
-      )}
-      {filtered.length === 0 ? (
+              {filtered.map((report) => (
+                <RowLink key={report.id} href={"/workspace/reports/" + report.id}>
+                  <span
+                    className={
+                      "eq-row-icon tone-" +
+                      (report.kind === "Lost" ? "pink" : "green")
+                    }
+                  >
+                    <StackIcon size={22} weight="duotone" aria-hidden />
+                  </span>
+                  <span className="eq-row-text">
+                    <strong>{report.title}</strong>
+                    <small>
+                      {report.categoryName} · {report.zoneName}
+                    </small>
+                  </span>
+                  <span className="eq-tags">
+                    <Status>{report.kind}</Status>
+                    <Status>{report.status}</Status>
+                    {report.hidden && <Status>{t("reports.hidden")}</Status>}
+                  </span>
+                </RowLink>
+              ))}
+            </MotionList>
+          </Tabs.Panel>
+        </Tabs.Root>
+      ) : (
         <Feedback
-          title={
-            kind
-              ? kind === "Lost" ? t("reports.noLostReports") : t("reports.noFoundReports")
-              : t("reports.youHavenTReportedAnyItems")
-          }
+          title={t("reports.youHavenTReportedAnyItems")}
           detail={t("reports.yourLostAndFoundReportsWillAppear")}
           href="/workspace/reports/new"
           linkLabel={t("reports.createAReport")}
         />
-      ) : (
-        <div className="eq-list">
-          {filtered.map((report) => (
-            <RowLink key={report.id} href={"/workspace/reports/" + report.id}>
-              <span
-                className={
-                  "eq-row-icon tone-" +
-                  (report.kind === "Lost" ? "pink" : "green")
-                }
-              >
-                <StackIcon size={22} weight="duotone" aria-hidden />
-              </span>
-              <span className="eq-row-text">
-                <strong>{report.title}</strong>
-                <small>
-                  {report.categoryName} · {report.zoneName}
-                </small>
-              </span>
-              <span className="eq-tags">
-                <Status>{report.kind}</Status>
-                <Status>{report.status}</Status>
-                {report.hidden && <Status>{t("reports.hidden")}</Status>}
-              </span>
-            </RowLink>
-          ))}
-        </div>
       )}
     </>
   )

@@ -14,6 +14,7 @@ export async function LanguageSwitcher({
     <form
       action={setLanguage}
       className="eq-language-options"
+      data-elevation={compact ? 2 : undefined}
       aria-label={t("common.language")}
     >
       {LOCALES.map((option) => (

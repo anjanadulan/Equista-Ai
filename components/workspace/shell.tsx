@@ -25,8 +25,12 @@ import {
   UserListIcon,
   UserCircleIcon,
 } from "@phosphor-icons/react"
-import { useState, type ReactNode } from "react"
+import { AnimatePresence, motion, useIsPresent } from "motion/react"
+import { useState, ViewTransition, type ReactNode } from "react"
 import { SignOutButton } from "@/components/auth/sign-out-button"
+import { FluidHover } from "@/components/ui/fluid-hover"
+import { useMotionDisabled } from "@/components/ui/motion-provider"
+import { spring } from "@/lib/springs"
 import type { Account } from "@/lib/workspace/model"
 import { Action, Feedback, Mascot } from "./ui"
 
@@ -113,6 +117,25 @@ function NavLinks({
   })
 }
 
+function MobileNavigation({ children, label }: { children: ReactNode; label: string }) {
+  const present = useIsPresent()
+  const disabled = useMotionDisabled()
+  return (
+    <motion.nav
+      id="eq-mobile-nav"
+      className="eq-mobile-nav"
+      aria-label={label}
+      inert={!present}
+      initial={disabled ? false : { opacity: 0, y: -6 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={disabled ? undefined : { opacity: 0, y: -6, transition: spring.moderate.exit }}
+      transition={disabled ? { duration: 0 } : spring.moderate}
+    >
+      {children}
+    </motion.nav>
+  )
+}
+
 export function WorkspaceShell({
   account,
   children,
@@ -127,6 +150,7 @@ export function WorkspaceShell({
   const translator = useTranslator()
   const { t, number } = translator
   const pathname = usePathname()
+  const motionDisabled = useMotionDisabled()
   const [mobileOpen, setMobileOpen] = useState(false)
   const links = navigation[account.role]
   const current = [...links, ...personalLinks].find(
@@ -145,13 +169,13 @@ export function WorkspaceShell({
       </a>
       <aside className="eq-sidebar">
         <Brand />
-        <nav aria-label={t("nav.workspaceNavigation")}>
+        <FluidHover as="nav" selector=".eq-nav-link" aria-label={t("nav.workspaceNavigation")}>
           <NavLinks links={links} />
           {account.role !== "Reporter" && (
             <span className="eq-nav-section">{t("nav.myItems")}</span>
           )}
           <NavLinks links={personalLinks} />
-        </nav>
+        </FluidHover>
         <div className="eq-sidebar-bottom">
           <div className="eq-sidebar-pip">
             <Mascot />
@@ -236,23 +260,30 @@ export function WorkspaceShell({
             </span>
           </div>
         </header>
-        {mobileOpen && (
-          <nav
-            id="eq-mobile-nav"
-            className="eq-mobile-nav"
-            aria-label={t("nav.workspaceNavigation")}
-          >
-            <NavLinks links={links} close={() => setMobileOpen(false)} />
-            {account.role !== "Reporter" && (
-              <span className="eq-nav-section">{t("nav.myItems")}</span>
-            )}
-            <NavLinks links={personalLinks} close={() => setMobileOpen(false)} />
-            <SignOutButton />
-          </nav>
-        )}
+        <AnimatePresence initial={false}>
+          {mobileOpen && (
+            <MobileNavigation label={t("nav.workspaceNavigation")}>
+              <NavLinks links={links} close={() => setMobileOpen(false)} />
+              {account.role !== "Reporter" && (
+                <span className="eq-nav-section">{t("nav.myItems")}</span>
+              )}
+              <NavLinks links={personalLinks} close={() => setMobileOpen(false)} />
+              <SignOutButton />
+            </MobileNavigation>
+          )}
+        </AnimatePresence>
         <main className="eq-main" id="eq-main" tabIndex={-1}>
           <div className="eq-workspace-language">{languageSwitcher}</div>
-          {children}
+          <ViewTransition
+            key={pathname}
+            name="workspace-content"
+            default="none"
+            share={motionDisabled ? "none" : "eq-workspace-page"}
+            enter={motionDisabled ? "none" : "eq-workspace-page"}
+            exit={motionDisabled ? "none" : "eq-workspace-page"}
+          >
+            <div className="eq-page-content">{children}</div>
+          </ViewTransition>
         </main>
       </div>
     </div>

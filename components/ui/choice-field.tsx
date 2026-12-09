@@ -5,6 +5,7 @@ import { Combobox } from "@base-ui/react/combobox"
 import { Select } from "@base-ui/react/select"
 import { CaretDownIcon, CheckIcon } from "@phosphor-icons/react"
 import { useRef, useState } from "react"
+import { Elevated } from "./elevated"
 import styles from "./workspace-controls.module.css"
 
 export interface Choice {
@@ -79,7 +80,7 @@ export function ChoiceField({
         </Combobox.InputGroup>
         <Combobox.Portal container={host}>
           <Combobox.Positioner className={styles.positioner} sideOffset={4}>
-            <Combobox.Popup className={styles.menu}>
+            <Elevated offset={2} render={<Combobox.Popup className={styles.menu} />}>
               <Combobox.Empty className={styles.empty}>
                 {t("common.noMatchingOptions")}
               </Combobox.Empty>
@@ -97,7 +98,7 @@ export function ChoiceField({
                   </Combobox.Item>
                 )}
               </Combobox.List>
-            </Combobox.Popup>
+            </Elevated>
           </Combobox.Positioner>
         </Combobox.Portal>
       </Combobox.Root>
@@ -133,7 +134,7 @@ export function ChoiceField({
           alignItemWithTrigger={false}
           sideOffset={4}
         >
-          <Select.Popup className={styles.menu}>
+          <Elevated offset={2} render={<Select.Popup className={styles.menu} />}>
             <Select.List>
               {options.map((option) => (
                 <Select.Item
@@ -149,7 +150,7 @@ export function ChoiceField({
                 </Select.Item>
               ))}
             </Select.List>
-          </Select.Popup>
+          </Elevated>
         </Select.Positioner>
       </Select.Portal>
     </Select.Root>

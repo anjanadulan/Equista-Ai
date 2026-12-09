@@ -1,5 +1,6 @@
 import { inboxCopy } from "@/lib/i18n/notifications"
 import { getTranslator } from "@/lib/i18n/server"
+import { MotionList } from "@/components/ui/motion-list"
 import Link from "next/link"
 import {
   BellIcon,
@@ -81,75 +82,75 @@ export default async function Page({
           {t("inbox.thatInboxItemIsUnavailable")}
         </p>
       )}
-      {entries.length ? (
-        <div className="eq-list">
-          {entries.map((entry) => {
-            const Icon = inboxIcon(entry.kind)
-            const at = new Date(entry.at)
-            const copy = inboxCopy(translator, entry)
-            return (
-              <Panel
-                className="eq-row eq-inbox-row"
-                key={entry.source + ":" + entry.id}
+      <MotionList
+        empty={
+          <Feedback
+            title={page === 1 ? t("inbox.yourInboxIsEmpty") : t("inbox.noItemsOnThisPage")}
+          />
+        }
+      >
+        {entries.map((entry) => {
+          const Icon = inboxIcon(entry.kind)
+          const at = new Date(entry.at)
+          const copy = inboxCopy(translator, entry)
+          return (
+            <Panel
+              className="eq-row eq-inbox-row"
+              key={entry.source + ":" + entry.id}
+            >
+              <span
+                className={
+                  "eq-row-icon tone-" + (entry.read ? "blue" : "pink")
+                }
               >
-                <span
-                  className={
-                    "eq-row-icon tone-" + (entry.read ? "blue" : "pink")
-                  }
-                >
-                  <Icon size={21} weight="duotone" aria-hidden />
-                </span>
-                <div className="eq-row-text">
-                  <strong>{copy.title}</strong>
-                  <p>
-                    {copy.body}
-                  </p>
-                  <small>
-                    <time dateTime={at.toISOString()}>
-                      {date(at, { dateStyle: "medium", timeStyle: "short" })}
-                    </time>
-                  </small>
-                </div>
-                <Status>{entry.read ? t("inbox.read") : t("inbox.unread")}</Status>
-                <div className="eq-form-actions">
-                  {entry.href && (
-                    <form
-                      action={markInboxRead.bind(
-                        null,
-                        entry.source,
-                        entry.id,
-                        true
-                      )}
-                    >
-                      <Action type="submit" variant="secondary">
-                        {entry.source === "match" ? t("inbox.openSuggestion") : t("inbox.open")}
-                      </Action>
-                    </form>
-                  )}
-                  {!entry.read && (
-                    <form
-                      action={markInboxRead.bind(
-                        null,
-                        entry.source,
-                        entry.id,
-                        false
-                      )}
-                    >
-                      <Action type="submit" variant="plain">
-                        {t("inbox.markAsRead")}
-                      </Action>
-                    </form>
-                  )}
-                </div>
-              </Panel>
-            )
-          })}
-        </div>
-      ) : (
-        <Feedback
-          title={page === 1 ? t("inbox.yourInboxIsEmpty") : t("inbox.noItemsOnThisPage")}
-        />
-      )}
+                <Icon size={21} weight="duotone" aria-hidden />
+              </span>
+              <div className="eq-row-text">
+                <strong>{copy.title}</strong>
+                <p>
+                  {copy.body}
+                </p>
+                <small>
+                  <time dateTime={at.toISOString()}>
+                    {date(at, { dateStyle: "medium", timeStyle: "short" })}
+                  </time>
+                </small>
+              </div>
+              <Status>{entry.read ? t("inbox.read") : t("inbox.unread")}</Status>
+              <div className="eq-form-actions">
+                {entry.href && (
+                  <form
+                    action={markInboxRead.bind(
+                      null,
+                      entry.source,
+                      entry.id,
+                      true
+                    )}
+                  >
+                    <Action type="submit" variant="secondary">
+                      {entry.source === "match" ? t("inbox.openSuggestion") : t("inbox.open")}
+                    </Action>
+                  </form>
+                )}
+                {!entry.read && (
+                  <form
+                    action={markInboxRead.bind(
+                      null,
+                      entry.source,
+                      entry.id,
+                      false
+                    )}
+                  >
+                    <Action type="submit" variant="plain">
+                      {t("inbox.markAsRead")}
+                    </Action>
+                  </form>
+                )}
+              </div>
+            </Panel>
+          )
+        })}
+      </MotionList>
       {(page > 1 || hasMore) && (
         <nav className="eq-form-actions" aria-label={t("inbox.inboxPages")}>
           {page > 1 && (

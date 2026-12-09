@@ -8,6 +8,7 @@ import type { Metadata, Viewport } from "next"
 
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
+import { MotionProvider } from "@/components/ui/motion-provider"
 import { RegisterServiceWorker } from "@/components/pwa/register-sw"
 import { TranslationProvider } from "@/lib/i18n/client"
 import { getLocale } from "@/lib/i18n/server"
@@ -67,7 +68,9 @@ export default async function RootLayout({
     >
       <body>
         <TranslationProvider locale={locale}>
-          <ThemeProvider>{children}</ThemeProvider>
+          <ThemeProvider>
+            <MotionProvider>{children}</MotionProvider>
+          </ThemeProvider>
         </TranslationProvider>
         <RegisterServiceWorker />
       </body>
