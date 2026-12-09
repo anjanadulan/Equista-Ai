@@ -1,4 +1,4 @@
-/* Analytics page. Uses the eq- design tokens from workspace.css and only adds layout for this page. */
+/* Analytics page layout using the shared design tokens. */
 
 .eq-analytics-actions {
   display: flex;
@@ -19,9 +19,9 @@
   gap: 12px;
   margin: 20px 0;
   padding: 14px;
-  border: 1px solid var(--eq-line);
-  border-radius: 17px;
-  background: var(--eq-paper);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-2xl);
+  background: var(--card);
 }
 .eq-analytics-field {
   display: grid;
@@ -29,19 +29,18 @@
   min-width: 0;
 }
 .eq-analytics-field label {
-  font-size: 0.8rem;
+  font-size: var(--text-caption);
   font-weight: 650;
 }
 .eq-analytics-field select,
 .eq-analytics-field input {
   min-height: 44px;
   min-width: 0;
-  border: 1px solid var(--eq-line);
-  border-radius: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
   padding: 8px 10px;
-  background: var(--eq-canvas);
-  color: var(--eq-ink);
-  font: inherit;
+  background: var(--background);
+  color: var(--foreground);
 }
 .eq-analytics-range .eq-action {
   min-height: 44px;
@@ -54,7 +53,7 @@
   margin-bottom: 18px;
 }
 .eq-analytics-tile-detail {
-  color: var(--eq-muted);
+  color: var(--muted-foreground);
 }
 
 .eq-analytics-grid {
@@ -71,7 +70,7 @@
 }
 .eq-analytics-heading {
   font-family: var(--font-heading), system-ui, sans-serif;
-  font-size: 1.05rem;
+  font-size: var(--text-subtitle);
 }
 
 .eq-analytics-figure {
@@ -80,7 +79,7 @@
 }
 .eq-analytics-figure-title h2 {
   font-family: var(--font-heading), system-ui, sans-serif;
-  font-size: 1.05rem;
+  font-size: var(--text-subtitle);
 }
 .eq-analytics-figure-title p {
   margin-top: 4px;
@@ -99,7 +98,7 @@
   margin: 8px 0 0;
   padding: 0;
   list-style: none;
-  font-size: 0.85rem;
+  font-size: var(--text-caption);
   font-weight: 600;
 }
 .eq-analytics-legend li {
@@ -119,10 +118,10 @@
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 8px 12px;
   margin: 0;
-  font-size: 0.92rem;
+  font-size: var(--text-body);
 }
 .eq-analytics-dl dt {
-  color: var(--eq-muted);
+  color: var(--muted-foreground);
 }
 .eq-analytics-dl dd {
   margin: 0;

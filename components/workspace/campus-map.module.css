@@ -32,7 +32,7 @@
   display: grid;
   place-items: center;
   text-align: center;
-  font-size: clamp(8px, 3cqi, 20px);
+  font-size: clamp(var(--text-micro), 3cqi, var(--text-subtitle));
   line-height: 1.25;
   overflow-wrap: anywhere;
 }
@@ -43,7 +43,7 @@
 
 .title,
 .entrance {
-  font-size: clamp(8px, 2.5cqi, 16px);
+  font-size: clamp(var(--text-micro), 2.5cqi, var(--text-body));
   line-height: 1;
 }
 

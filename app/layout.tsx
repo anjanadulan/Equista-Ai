@@ -1,6 +1,5 @@
 import {
-  Geist_Mono,
-  IBM_Plex_Sans,
+  Inter,
   Noto_Sans_Sinhala,
   Noto_Sans_Tamil,
   Source_Sans_3,
@@ -31,9 +30,10 @@ const sourceSans3Heading = Source_Sans_3({
   variable: "--font-source-heading",
 })
 
-const ibmPlexSans = IBM_Plex_Sans({
+const inter = Inter({
   subsets: ["latin"],
-  variable: "--font-ibm-sans",
+  axes: ["opsz"],
+  variable: "--font-inter",
 })
 
 const sinhala = Noto_Sans_Sinhala({
@@ -45,11 +45,6 @@ const tamil = Noto_Sans_Tamil({
   subsets: ["tamil"],
   variable: "--font-tamil",
   preload: false,
-})
-
-const fontMono = Geist_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
 })
 
 export default async function RootLayout({
@@ -64,8 +59,7 @@ export default async function RootLayout({
       suppressHydrationWarning
       className={cn(
         "font-sans antialiased",
-        fontMono.variable,
-        ibmPlexSans.variable,
+        inter.variable,
         sourceSans3Heading.variable,
         sinhala.variable,
         tamil.variable

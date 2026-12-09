@@ -164,7 +164,7 @@ export async function TrendChart({ rows }: { rows: AnalyticsSummary["trend"] }) 
             })}
             {rows.map((row, index) =>
               index % labelEvery === 0 ? (
-                <text key={row.week} x={x(index)} y={height - 22} textAnchor="middle" fontSize="11" fill={muted}>
+                <text key={row.week} x={x(index)} y={height - 22} textAnchor="middle" fontSize="12" fill={muted}>
                   {weekLabel(row.week)}
                 </text>
               ) : null
@@ -266,7 +266,7 @@ export async function CategoryBars({ rows }: { rows: AnalyticsSummary["categorie
               </text>
               <rect x="0" y={top + 22} width={width} height="16" rx="8" fill="#ede9e4" />
               {row.total !== null && <rect x="0" y={top + 22} width={barWidth} height="16" rx="8" fill={barColour} />}
-              <text x="0" y={top + 52} fontSize="11" fill={muted}>
+              <text x="0" y={top + 52} fontSize="12" fill={muted}>
                 {t("analytics.lostFoundValues", { lost: formatCell(row.lost), found: formatCell(row.found) })}
               </text>
             </g>
