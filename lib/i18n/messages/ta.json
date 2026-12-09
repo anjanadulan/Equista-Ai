@@ -1004,6 +1004,13 @@
     "precisionMetrics": "Precision@1 {first} · Precision@5 {fifth} · உறுதிப்படுத்தப்பட்ட {confirmed}"
   },
   "dash": {
+    "foundThisWeek": "இந்த வாரம் {total} இல் {count} கண்டெடுக்கப்பட்டன",
+    "thisWeek": "இந்த வாரம்",
+    "quickActions": "விரைவுச் செயல்கள்",
+    "openReports": "திறந்த அறிக்கைகள்",
+    "recentListings": "சமீபத்தில் கண்டெடுத்த பொருட்கள்",
+    "inRecentFinds": "சமீபத்தில் கண்டெடுத்தவற்றில்",
+    "checkForMatches": "பொருத்தங்களையும் அறிக்கை புதுப்பிப்புகளையும் பாருங்கள்.",
     "pendingClaims": "நிலுவையில் உள்ள கோரிக்கைகள்",
     "readyForHandover": "ஒப்படைக்க தயார்",
     "hiddenListings": "மறைக்கப்பட்ட பட்டியல்கள்",

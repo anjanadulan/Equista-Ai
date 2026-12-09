@@ -1,11 +1,12 @@
 "use client"
 
 import { useTranslator } from "@/lib/i18n/client"
+import { SignOutIcon } from "@phosphor-icons/react"
 import { useState } from "react"
 import { Action } from "@/components/workspace/ui"
 import { authClient } from "@/lib/auth/client"
 
-export function SignOutButton() {
+export function SignOutButton({ iconOnly = false }: { iconOnly?: boolean }) {
   const { t } = useTranslator()
   const [pending, setPending] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -27,10 +28,18 @@ export function SignOutButton() {
     }
   }
 
+  const label = pending ? t("auth.signingOut") : t("auth.signOut")
+
   return (
     <div className="eq-sign-out">
-      <Action variant="secondary" disabled={pending} onClick={handleSignOut}>
-        {pending ? t("auth.signingOut") : t("auth.signOut")}
+      <Action
+        variant={iconOnly ? "plain" : "secondary"}
+        disabled={pending}
+        onClick={handleSignOut}
+        aria-label={iconOnly ? label : undefined}
+        title={iconOnly ? label : undefined}
+      >
+        {iconOnly ? <SignOutIcon size={21} aria-hidden /> : label}
       </Action>
       {failed && (
         <p className="eq-field-error" role="alert">

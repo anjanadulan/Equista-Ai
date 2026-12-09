@@ -1004,6 +1004,13 @@
     "precisionMetrics": "Precision@1 {first} · Precision@5 {fifth} · Confirmed {confirmed}"
   },
   "dash": {
+    "foundThisWeek": "{count} of {total} found this week",
+    "thisWeek": "This week",
+    "quickActions": "Quick actions",
+    "openReports": "Open reports",
+    "recentListings": "Latest found listings",
+    "inRecentFinds": "In recent finds",
+    "checkForMatches": "Check for matches and report updates.",
     "pendingClaims": "Pending claims",
     "readyForHandover": "Ready for handover",
     "hiddenListings": "Hidden listings",

@@ -1,8 +1,7 @@
 import {
-  Inter,
   Noto_Sans_Sinhala,
   Noto_Sans_Tamil,
-  Source_Sans_3,
+  Poppins,
 } from "next/font/google"
 import type { Metadata, Viewport } from "next"
 
@@ -22,20 +21,19 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#201e24",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#cbc5f4" },
+    { media: "(prefers-color-scheme: dark)", color: "#15132a" },
+  ],
   width: "device-width",
   initialScale: 1,
 }
 
-const sourceSans3Heading = Source_Sans_3({
+const poppins = Poppins({
   subsets: ["latin"],
-  variable: "--font-source-heading",
-})
-
-const inter = Inter({
-  subsets: ["latin"],
-  axes: ["opsz"],
-  variable: "--font-inter",
+  weight: ["400", "500", "600"],
+  variable: "--font-poppins",
+  display: "swap",
 })
 
 const sinhala = Noto_Sans_Sinhala({
@@ -61,8 +59,7 @@ export default async function RootLayout({
       suppressHydrationWarning
       className={cn(
         "font-sans antialiased",
-        inter.variable,
-        sourceSans3Heading.variable,
+        poppins.variable,
         sinhala.variable,
         tamil.variable
       )}

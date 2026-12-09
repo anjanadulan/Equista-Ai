@@ -8,112 +8,132 @@
   --radius-sm: 0.5rem;
   --radius-md: 0.625rem;
   --radius-lg: 0.75rem;
-  --radius-xl: 0.875rem;
-  --radius-2xl: 1rem;
-  --radius-3xl: 1.25rem;
-  --radius-4xl: 1.5rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
+  --radius-3xl: 1.5rem;
+  --radius-4xl: 2rem;
   --radius-full: 9999px;
 
-  --text-display: clamp(2rem, 4.4vw, 3.15rem);
+  --text-display: clamp(1.9rem, 3.4vw, 3rem);
   --text-title: 1.75rem;
   --text-subtitle: 1.25rem;
-  --text-body: 1rem;
+  --text-body: 0.9375rem;
   --text-caption: 0.875rem;
   --text-micro: 0.75rem;
 
-  --shadow-1: 0 2px 3px rgb(0 0 0 / 10%);
-  --shadow-2: 0 6px 14px rgb(0 0 0 / 16%);
-  --shadow-3: 0 12px 24px rgb(0 0 0 / 22%);
-  --shadow-4: 0 18px 36px rgb(0 0 0 / 30%);
+  --shadow-1: 0 2px 5px rgb(22 20 43 / 7%);
+  --shadow-2: 0 6px 18px rgb(22 20 43 / 12%);
+  --shadow-3: 0 14px 30px rgb(22 20 43 / 16%);
+  --shadow-4: 0 28px 65px rgb(22 20 43 / 24%);
 }
 
 :root {
-  --background: #f8f6f0;
-  --foreground: #211f25;
-  --card: #fffefa;
+  --navy: #16142b;
+  --canvas: #cbc5f4;
+  --background: #f4f4fa;
+  --foreground: var(--navy);
+  --card: #fff;
   --popover: var(--card);
   --card-foreground: var(--foreground);
   --popover-foreground: var(--foreground);
-  --primary: #396741;
-  --primary-foreground: #fffefa;
-  --secondary: #ede4f6;
+  --primary: var(--navy);
+  --primary-foreground: #fff;
+  --secondary: #eae6fa;
   --secondary-foreground: var(--foreground);
-  --muted: #ede9e4;
-  --muted-foreground: #5c5764;
-  --accent: #f2edf5;
-  --accent-foreground: #4b3559;
-  --destructive: #88284c;
-  --border: #e5e0d7;
-  --input: #a99eab;
-  --ring: #5b408c;
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: #201e24;
-  --sidebar-foreground: #f9f6ef;
+  --muted: #eae9f0;
+  --muted-foreground: #59566b;
+  --accent: #eeebfc;
+  --accent-foreground: #403566;
+  --destructive: #9d2850;
+  --border: #dfddeb;
+  --input: #8a849f;
+  --ring: #6551a5;
+  --chart-1: #6551a5;
+  --chart-2: #a54a26;
+  --chart-3: #a43880;
+  --chart-4: #287161;
+  --chart-5: #4064a4;
+  --sidebar: var(--card);
+  --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: #353139;
-  --sidebar-accent-foreground: #e9e0ec;
-  --sidebar-border: #4b4551;
-  --sidebar-ring: #f8da72;
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--muted-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
 
-  --tone-green: color-mix(in srgb, var(--primary) 21%, var(--card));
-  --tone-pink: #f2beda;
-  --tone-yellow: #f8da72;
-  --tone-blue: #c4d8f7;
-  --brand-purple: #775790;
-  --sidebar-brand-purple: #c8b5e6;
-  --scrim: rgb(20 17 23 / 54%);
+  --pastel-lavender: #bfb7f3;
+  --pastel-lavender-ink: #221942;
+  --pastel-orange: #ffb26b;
+  --pastel-orange-ink: #492508;
+  --pastel-pink: #ff8ad8;
+  --pastel-pink-ink: #4d1641;
+  --pastel-mint: #b9eddd;
+  --pastel-mint-ink: #17493b;
+  --hero-lavender: #bbb3ef;
+  --art-paper: #fff;
+  --art-lavender: #dfdafb;
+  --art-pink: #ff9cdb;
+  --tone-green: #d8f4e9;
+  --tone-pink: #f9d9ee;
+  --tone-yellow: #ffe1bb;
+  --tone-blue: #e0dbfa;
+  --brand-purple: #5b438e;
+  --sidebar-brand-purple: var(--brand-purple);
+  --scrim: rgb(22 20 43 / 54%);
 
   /* Chart series and tiles (analytics SVG charts). */
-  --chart-lost: #b4437a;
-  --chart-found: #2f6fb0;
-  --chart-returned: #3c7a2e;
-  --chart-bar: #5b408c;
-  --chart-track: #ede9e4;
-  --chart-grid: #e5e0d7;
-  --chart-on-bar: #fffefa;
+  --chart-lost: var(--chart-3);
+  --chart-found: var(--chart-5);
+  --chart-returned: var(--chart-4);
+  --chart-bar: var(--chart-1);
+  --chart-track: var(--muted);
+  --chart-grid: var(--border);
+  --chart-on-bar: var(--card);
 }
 
 @media screen {
   .dark {
-    --background: #19171d;
-    --foreground: #f4eef6;
-    --card: #242129;
-    --secondary: #3c3048;
-    --muted: #302b35;
-    --muted-foreground: #c4b8ca;
-    --accent: #382e40;
-    --accent-foreground: #eddbf6;
-    --primary: #a4d7a3;
-    --primary-foreground: #1b3020;
-    --destructive: #ff9dbd;
-    --border: #4a424f;
-    --input: #8b7e91;
-    --ring: #cfaae9;
-    --sidebar: #141117;
-    --sidebar-accent: #2e2633;
-    --sidebar-border: #42384a;
+    --canvas: #15132a;
+    --background: #1d1b33;
+    --foreground: #f6f3ff;
+    --card: #26243f;
+    --secondary: #3a3458;
+    --muted: #34314c;
+    --muted-foreground: #bfbad6;
+    --accent: #363152;
+    --accent-foreground: #e6defa;
+    --primary: #d5ccfb;
+    --primary-foreground: var(--navy);
+    --destructive: #ff9fba;
+    --border: #49455f;
+    --input: #827b9f;
+    --ring: #c3b4ff;
+    --chart-1: #c3b4ff;
+    --chart-2: #f2ab76;
+    --chart-3: #ef99cf;
+    --chart-4: #99d7c2;
+    --chart-5: #aabff2;
 
-    --tone-pink: #56334a;
-    --tone-yellow: #514323;
-    --tone-blue: #2f405c;
-    --brand-purple: #d6b5ec;
-    --scrim: rgb(12 10 14 / 72%);
-    --chart-lost: #f08fc0;
-    --chart-found: #8fb8ea;
-    --chart-returned: #95cf8a;
-    --chart-bar: #cfaae9;
-    --chart-track: #302b35;
-    --chart-grid: #4a424f;
-    --chart-on-bar: #242129;
+    --pastel-lavender: #a99fd9;
+    --pastel-orange: #e6aa7c;
+    --pastel-pink: #df9acb;
+    --pastel-mint: #a1cdbf;
+    --hero-lavender: #9c92cc;
+    --art-paper: #f8f4ff;
+    --art-lavender: #d4ccef;
+    --art-pink: #eaa4d2;
+    --tone-green: #28443f;
+    --tone-pink: #4c304b;
+    --tone-yellow: #50392f;
+    --tone-blue: #3d365a;
+    --brand-purple: #d4c5ff;
+    --scrim: rgb(12 10 24 / 72%);
   }
 }
 
 @theme inline {
+    --font-sans: var(--font-poppins), var(--font-script), system-ui, sans-serif;
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -166,8 +186,7 @@
 
 :root {
   --font-script: var(--font-sinhala), var(--font-tamil);
-  --font-sans: var(--font-inter), var(--font-script);
-  --font-heading: var(--font-source-heading), var(--font-script);
+  --font-heading: var(--font-poppins), var(--font-script);
 }
 
 :lang(si) {

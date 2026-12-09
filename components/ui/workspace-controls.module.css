@@ -1,3 +1,14 @@
+.textControl {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 9px 14px;
+  border: 1px solid var(--input);
+  border-radius: var(--radius-full);
+  background: var(--card);
+  color: var(--foreground);
+}
+textarea.textControl { border-radius: var(--radius-xl); }
 .textControl::placeholder { color: var(--muted-foreground); opacity: .85; }
 .trigger[aria-invalid="true"], .textControl[aria-invalid="true"] { border-color: var(--destructive); }
 .trigger,
@@ -12,9 +23,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  padding: 9px 10px;
+  padding: 9px 14px;
   border: 1px solid var(--input);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-full);
   color: var(--foreground);
   background: var(--card);
   font: inherit;
@@ -150,9 +161,9 @@
   gap: 0.5rem;
 }
 .sheet {
-  inset: auto 0 0;
+  inset: auto 0.5rem 0.5rem;
   max-height: calc(100dvh - 2rem);
-  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  border-radius: var(--radius-4xl);
   padding: 1rem 1rem max(1rem, env(safe-area-inset-bottom));
   transition:
     opacity var(--motion-moderate) var(--motion-ease),
@@ -172,6 +183,7 @@
   }
 }
 .sheetHead {
+  padding: 0 0.4rem 0.65rem;
   display: flex;
   justify-content: space-between;
   align-items: center;

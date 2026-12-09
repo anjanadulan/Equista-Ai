@@ -23,6 +23,68 @@ import {
 } from "react"
 import type { Listing, TaxonomyItem } from "@/lib/workspace/model"
 import type { OwnedReport, SafeListing } from "@/lib/reports/model"
+import { cn } from "@/lib/utils"
+
+export type PastelTone = "lavender" | "orange" | "pink" | "mint"
+
+export function Tag({ children, tone = "lavender", className }: {
+  children: ReactNode
+  tone?: PastelTone
+  className?: string
+}) {
+  return <span className={cn("eq-tag", `eq-pastel-${tone}`, className)}>{children}</span>
+}
+
+export function PastelCard({ children, tone = "lavender", className }: {
+  children: ReactNode
+  tone?: PastelTone
+  className?: string
+}) {
+  return <div className={cn("eq-pastel-card", `eq-pastel-${tone}`, className)}>{children}</div>
+}
+
+export function StatCard({ label, value, icon, caption, tone, href, progress }: {
+  label: string
+  value: ReactNode
+  icon: ReactNode
+  caption: ReactNode
+  tone?: PastelTone
+  href?: string
+  progress?: { value: number; max: number; label: string }
+}) {
+  return (
+    <PastelCard tone={tone} className="eq-stat-card">
+      <div className="eq-stat-card-head">
+        <span className="eq-stat-card-icon" aria-hidden>{icon}</span>
+        <strong>{value}</strong>
+      </div>
+      <div className="eq-stat-card-label">
+        {href ? <Link href={href}>{label}<ArrowRightIcon size={14} aria-hidden /></Link> : label}
+      </div>
+      {progress && progress.max > 0 ? (
+        <progress className="eq-stat-card-track" aria-label={progress.label} value={progress.value} max={progress.max} />
+      ) : <span className="eq-stat-card-track" aria-hidden />}
+      <small>{caption}</small>
+    </PastelCard>
+  )
+}
+
+export function AvatarStack({ people, label, className }: {
+  people: readonly { id: string; name: string; initials: string; tone?: PastelTone }[]
+  label: string
+  className?: string
+}) {
+  return (
+    <ul className={cn("eq-avatar-stack", className)} aria-label={label}>
+      {people.map(({ id, name, initials, tone = "lavender" }) => (
+        <li key={id} className={`eq-avatar eq-pastel-${tone}`} title={name}>
+          <span className="eq-sr-only">{name}</span>
+          <span aria-hidden>{initials}</span>
+        </li>
+      ))}
+    </ul>
+  )
+}
 
 const itemArt: Record<string, { asset: string; tone: string }> = {
   bottles: { asset: "bottle", tone: "blue" },

@@ -6,9 +6,9 @@ import "./workspace.css"
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getTranslator()
   return {
-  title: t("nav.equistaaiCampusLostFound"),
-  description: t("nav.equistaaiCampusAccountsAndTheLostAnd"),
-}
+    title: t("nav.equistaaiCampusLostFound"),
+    description: t("nav.equistaaiCampusAccountsAndTheLostAnd"),
+  }
 }
 
 export default function WorkspaceThemeLayout({ children }: { children: ReactNode }) {

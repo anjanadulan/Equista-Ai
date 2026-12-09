@@ -1,7 +1,6 @@
 "use client"
 
 import { useTranslator } from "@/lib/i18n/client"
-import { displayValue } from "@/lib/i18n/labels"
 import type { MessageKey } from "@/lib/i18n/messages"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
@@ -18,7 +17,7 @@ import {
   MapPinIcon,
   ShieldCheckIcon,
   SparkleIcon,
-  SquaresFourIcon,
+  MagnifyingGlassIcon,
   StackIcon,
   TagIcon,
   UserListIcon,
@@ -33,7 +32,7 @@ import { useMotionDisabled } from "@/components/ui/motion-provider"
 import styles from "@/components/ui/workspace-controls.module.css"
 import type { Account } from "@/lib/workspace/model"
 import { Dialog } from "@base-ui/react/dialog"
-import { Feedback, Mascot } from "./ui"
+import { Feedback } from "./ui"
 
 const dashboard = {
   label: "nav.dashboard" as const,
@@ -85,7 +84,7 @@ export function Brand() {
       <span className="eq-brand-mark">
         <SparkleIcon size={21} weight="fill" aria-hidden />
       </span>
-      <span>
+      <span className="eq-brand-word">
         equista<span className="eq-brand-ai">ai</span>
       </span>
     </Link>
@@ -102,17 +101,21 @@ function NavLinks({
   const { t } = useTranslator()
   const pathname = usePathname()
   return links.map(({ label, href, icon: Icon }) => {
-    const active = pathname === href || pathname.startsWith(href + "/")
+    const active =
+      pathname === href ||
+      pathname.startsWith(href + "/") ||
+      (href === dashboard.href && pathname === "/workspace")
     return (
       <Link
         key={href}
         href={href}
         onClick={close}
         className="eq-nav-link"
+        aria-label={t(label)}
         aria-current={active ? "page" : undefined}
       >
         <Icon size={20} weight={active ? "fill" : "regular"} aria-hidden />
-        {t(label)}
+        <span className="eq-nav-label" aria-hidden>{t(label)}</span>
       </Link>
     )
   })
@@ -182,107 +185,92 @@ export function WorkspaceShell({
   unread: number
   languageSwitcher: ReactNode
 }) {
-  const translator = useTranslator()
-  const { t, number } = translator
+  const { t, number } = useTranslator()
   const pathname = usePathname()
   const motionDisabled = useMotionDisabled()
   const links = navigation[account.role]
-  const current = [...links, ...personalLinks].find(
-    ({ href }) => pathname === href || pathname.startsWith(href + "/")
-  )
   const initials = account.name
+    .trim()
     .split(/\s+/)
     .slice(0, 2)
     .map((name) => name.at(0))
     .join("")
 
   return (
-    <div className="eq-workspace">
-      <a href="#eq-main" className="eq-skip">
-        {t("nav.skipToContent")}
-      </a>
-      <aside className="eq-sidebar">
-        <Brand />
-        <FluidHover as="nav" selector=".eq-nav-link" aria-label={t("nav.workspaceNavigation")}>
-          <NavLinks links={links} />
-          {account.role !== "Reporter" && (
-            <span className="eq-nav-section">{t("nav.myItems")}</span>
-          )}
-          <NavLinks links={personalLinks} />
-        </FluidHover>
-        <div className="eq-sidebar-bottom">
-          <div className="eq-sidebar-pip">
-            <Mascot />
-            <span>{t("nav.pipSCampusDesk")}</span>
+    <div className="eq-workspace-canvas">
+      <div className="eq-workspace">
+        <a href="#eq-main" className="eq-skip">
+          {t("nav.skipToContent")}
+        </a>
+        <aside className="eq-sidebar">
+          <Brand />
+          <FluidHover as="nav" selector=".eq-nav-link" aria-label={t("nav.workspaceNavigation")}>
+            <NavLinks links={links} />
+            {account.role !== "Reporter" && (
+              <span className="eq-nav-section">{t("nav.myItems")}</span>
+            )}
+            <NavLinks links={personalLinks} />
+          </FluidHover>
+          <div className="eq-sidebar-bottom">
+            <SignOutButton iconOnly />
           </div>
-          <Link href="/account" className="eq-sidebar-profile" title={t("nav.myAccount")}>
-            <span className="eq-avatar" aria-hidden>
-              {initials}
-            </span>
-            <span>
-              <strong>{account.name}</strong>
-              <small>{displayValue(translator, account.role)}</small>
-            </span>
-          </Link>
-          <SignOutButton />
-        </div>
-      </aside>
-      <div className="eq-workspace-content">
-        <header className="eq-topbar">
-          <div className="eq-topbar-left">
-            <div className="eq-crumb">
-              <SquaresFourIcon weight="duotone" size={20} aria-hidden />{" "}
-              <span>{t("nav.campusDesk")}</span>
-              <span aria-hidden>/</span>
-              <strong>{current ? t(current.label) : displayValue(translator, account.role)}</strong>
-            </div>
+        </aside>
+        <div className="eq-workspace-content">
+          <header className="eq-topbar">
             <div className="eq-mobile-top">
               <MobileNavigation links={links} showSection={account.role !== "Reporter"} />
               <Brand />
             </div>
-          </div>
-          <div className="eq-topbar-actions">
-            <Link
-              className="eq-icon-link"
-              href="/workspace/inbox"
-              prefetch={false}
-              aria-label={unread ? t("nav.inboxUnread", { count: unread }) : t("nav.inbox")}
+            <form action="/workspace/search" role="search" className="eq-workspace-search">
+              <button type="submit" aria-label={t("search.search")}>
+                <MagnifyingGlassIcon size={22} aria-hidden />
+              </button>
+              <input
+                type="search"
+                name="q"
+                maxLength={120}
+                aria-label={t("nav.searchItems")}
+                placeholder={t("nav.searchItems")}
+              />
+            </form>
+            <div className="eq-topbar-actions">
+              <div className="eq-workspace-language">{languageSwitcher}</div>
+              <Link
+                className="eq-icon-link"
+                href="/workspace/inbox"
+                prefetch={false}
+                aria-label={unread ? t("nav.inboxUnread", { count: unread }) : t("nav.inbox")}
+              >
+                <BellIcon size={20} weight="duotone" aria-hidden />
+                {unread > 0 && (
+                  <span className="eq-inbox-count" aria-hidden>
+                    {unread > 99 ? number(99) + "+" : number(unread)}
+                  </span>
+                )}
+              </Link>
+              <Link
+                href="/account"
+                className="eq-avatar eq-topbar-avatar"
+                aria-label={t("nav.myAccount")}
+                title={account.name}
+              >
+                {initials}
+              </Link>
+            </div>
+          </header>
+          <main className="eq-main" id="eq-main" tabIndex={-1}>
+            <ViewTransition
+              key={pathname}
+              name="workspace-content"
+              default="none"
+              share={motionDisabled ? "none" : "eq-workspace-page"}
+              enter={motionDisabled ? "none" : "eq-workspace-page"}
+              exit={motionDisabled ? "none" : "eq-workspace-page"}
             >
-              <BellIcon size={20} aria-hidden />
-              {unread > 0 && (
-                <span
-                  aria-hidden
-                  className="eq-status tone-pink"
-                  style={{
-                    position: "absolute",
-                    top: -5,
-                    right: -6,
-                    padding: "2px 4px",
-                    minHeight: 17,
-                  }}
-                >
-                  {unread > 99 ? number(99) + "+" : number(unread)}
-                </span>
-              )}
-            </Link>
-            <span className="eq-avatar eq-topbar-avatar" aria-hidden>
-              {initials}
-            </span>
-          </div>
-        </header>
-        <main className="eq-main" id="eq-main" tabIndex={-1}>
-          <div className="eq-workspace-language">{languageSwitcher}</div>
-          <ViewTransition
-            key={pathname}
-            name="workspace-content"
-            default="none"
-            share={motionDisabled ? "none" : "eq-workspace-page"}
-            enter={motionDisabled ? "none" : "eq-workspace-page"}
-            exit={motionDisabled ? "none" : "eq-workspace-page"}
-          >
-            <div className="eq-page-content">{children}</div>
-          </ViewTransition>
-        </main>
+              <div className="eq-page-content">{children}</div>
+            </ViewTransition>
+          </main>
+        </div>
       </div>
     </div>
   )

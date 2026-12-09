@@ -1004,6 +1004,13 @@
     "precisionMetrics": "නිරවද් යතාව@1 {first} · නිරවද් යතාව@5 {fifth} · තහවුරු කරන ලද {confirmed}"
   },
   "dash": {
+    "foundThisWeek": "මෙම සතියේ {total} න් {count} ක් හමු විය",
+    "thisWeek": "මෙම සතිය",
+    "quickActions": "ඉක්මන් ක්‍රියා",
+    "openReports": "විවෘත වාර්තා",
+    "recentListings": "මෑතකදී හමු වූ අයිතම",
+    "inRecentFinds": "මෑතකදී හමු වූ අයිතම අතර",
+    "checkForMatches": "ගැළපීම් සහ වාර්තා යාවත්කාලීන කිරීම් බලන්න.",
     "pendingClaims": "විභාගයට නොපැමිණෙන හිමිකම්",
     "readyForHandover": "භාරදීමට සූදානම්.",
     "hiddenListings": "සැඟවුණු ලැයිස්තු",
