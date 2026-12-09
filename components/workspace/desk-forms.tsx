@@ -2,7 +2,7 @@
 
 import { useTranslator } from "@/lib/i18n/client"
 import { useRouter } from "next/navigation"
-import { useActionState, useRef, useState, type FormEvent } from "react"
+import { startTransition, useActionState, useRef, useState, type FormEvent } from "react"
 import { logDeskItem, manageDeskLocation, recordDeskEvent } from "@/app/workspace/(workspace)/(custodian)/desk/actions"
 import { ChoiceField } from "@/components/ui/choice-field"
 import { ConfirmForm } from "@/components/ui/confirm-action"
@@ -32,29 +32,33 @@ export function DeskIntakeForm({
   const { t } = useTranslator()
   const router = useRouter()
   const submitting = useRef(false)
-  const [pending, setPending] = useState(false)
-  const [error, setError] = useState<ReportError | null>(null)
-  const errors = error?.fields
-
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (submitting.current) return
-    const data = new FormData(event.currentTarget)
-    submitting.current = true
-    setPending(true)
-    setError(null)
+  const [result, logItem, pending] = useActionState(async (
+    _: { saved?: boolean; error?: ReportError },
+    data: FormData
+  ): Promise<{ saved?: boolean; error?: ReportError }> => {
     try {
       const result = await logDeskItem(data)
       if (result.ok) {
         router.replace("/workspace/desk/items/" + result.id)
-        return
+        return { saved: true }
       }
-      setError(result.error)
+      return { error: result.error }
     } catch {
-      setError({ message: t("desk.theIntakeCouldNotBeConfirmedCheck") })
+      return { error: { message: t("desk.theIntakeCouldNotBeConfirmedCheck") } }
+    } finally {
+      submitting.current = false
     }
-    submitting.current = false
-    setPending(false)
+  }, {})
+  const error = pending ? null : result.error ?? null
+  const errors = error?.fields
+  const busy = pending || result.saved
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (busy || submitting.current) return
+    const data = new FormData(event.currentTarget)
+    submitting.current = true
+    startTransition(() => logItem(data))
   }
 
   return (
@@ -100,7 +104,7 @@ export function DeskIntakeForm({
         </label>
         <div className="eq-field-wide"><FormFeedback error={error} /></div>
         <div className="eq-field-wide">
-          <Action type="submit" disabled={pending}>{pending ? t("desk.logging") : t("desk.logFoundItem")}</Action>
+          <Action type="submit" disabled={busy}>{busy ? t("desk.logging") : t("desk.logFoundItem")}</Action>
         </div>
       </form>
     </Panel>

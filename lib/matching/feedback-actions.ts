@@ -9,7 +9,12 @@ import { isReportId } from "@/lib/reports/validation"
 import { getReportSuggestion, recordMatchFeedback } from "./repository"
 import { reportMatchHref } from "./model"
 
-export async function saveMatchFeedback(reportId: string, candidateId: string, form: FormData) {
+export async function saveMatchFeedback(
+  reportId: string,
+  candidateId: string,
+  form: FormData,
+  returnResult = false
+) {
   if (!isReportId(reportId) || !isReportId(candidateId)) return
   const reportPath = "/workspace/reports/" + reportId
   const viewer = await requireViewer(reportPath, "Reporter")
@@ -28,11 +33,19 @@ export async function saveMatchFeedback(reportId: string, candidateId: string, f
   revalidatePath(reportPath)
   revalidatePath(reportMatchHref(reportId, candidateId))
   revalidatePath("/workspace", "layout")
-  if (!saved || verdict === "rejected") redirect(reportPath)
-  const match = await getReportSuggestion(viewer.id, reportId, candidateId)
-  if (match?.listing.kind === "Found") {
-    const source = { foundId: match.listing.id, sourceId: reportId, candidateId }
-    if (await canStartClaim(viewer.id, source)) redirect(claimHref(source))
+  if (!saved) {
+    if (returnResult) return
+    redirect(reportPath)
   }
-  redirect(reportMatchHref(reportId, candidateId))
+  let href = reportPath
+  if (verdict === "confirmed") {
+    href = reportMatchHref(reportId, candidateId)
+    const match = await getReportSuggestion(viewer.id, reportId, candidateId)
+    if (match?.listing.kind === "Found") {
+      const source = { foundId: match.listing.id, sourceId: reportId, candidateId }
+      if (await canStartClaim(viewer.id, source)) href = claimHref(source)
+    }
+  }
+  if (returnResult) return href
+  redirect(href)
 }

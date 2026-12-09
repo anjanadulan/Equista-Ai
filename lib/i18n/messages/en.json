@@ -1,5 +1,7 @@
 {
   "common": {
+    "loading": "Loading…",
+    "saving": "Saving…",
     "language": "Language",
     "unknownDate": "Unknown date",
     "itemUnavailable": "Item unavailable",
@@ -95,6 +97,9 @@
     "newToEquistaaiCreateAnAccount": "New to EquistaAI? Create an account"
   },
   "errors": {
+    "pageNotFound": "Page not found",
+    "checkPageAddress": "Check the page address or return to campus lost and found.",
+    "pageUnavailable": "This page is temporarily unavailable",
     "offlineEquistaai": "Offline | EquistaAI",
     "youAreOffline": "You are offline",
     "equistaaiNeedsAConnectionToShowReports": "EquistaAI needs a connection to show reports, claims and your inbox. Your information is not stored on this device. Reconnect, then try again.",
@@ -1150,5 +1155,16 @@
     "securityDesk": "Security desk",
     "canteen": "Canteen",
     "sportsArea": "Sports area"
+  },
+  "toast": {
+    "matchConfirmed": "Match confirmed.",
+    "matchDismissed": "Match dismissed.",
+    "matchFailed": "Could not save your match feedback. Try again.",
+    "optionRetired": "Option retired.",
+    "retireFailed": "Could not retire this option. Try again.",
+    "watchDismissed": "Suggestion dismissed.",
+    "watchDismissFailed": "Could not dismiss this suggestion. Try again.",
+    "watchOff": "Watchlist turned off.",
+    "watchUpdateFailed": "Could not update your watchlist."
   }
 }

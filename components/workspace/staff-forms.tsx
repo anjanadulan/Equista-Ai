@@ -14,6 +14,7 @@ import type { StaffAccount } from "@/lib/staff/repository"
 import { Input } from "@/components/ui/text-controls"
 import { ChoiceField } from "@/components/ui/choice-field"
 import { ConfirmForm } from "@/components/ui/confirm-action"
+import { useToast } from "@/components/ui/toast"
 import { Action, Field, fieldA11y, FormFeedback } from "./ui"
 
 export function ModerationForm({
@@ -198,8 +199,18 @@ export function TaxonomyItemForms({
   item: TaxonomyItem
 }) {
   const { t } = useTranslator()
+  const toast = useToast()
   const [renaming, setRenaming] = useState(false)
-  const [result, action, pending] = useActionState(manageTaxonomy, {})
+  const [result, action, pending] = useActionState(async (state: WorkflowResult, data: FormData) => {
+    try {
+      const result = await manageTaxonomy(state, data)
+      if (result.saved) toast({ message: "toast.optionRetired" })
+      return result
+    } catch {
+      toast({ message: "toast.retireFailed", tone: "error" })
+      return {}
+    }
+  }, {})
   if (renaming) {
     return (
       <TaxonomyNameForm
@@ -212,7 +223,7 @@ export function TaxonomyItemForms({
   }
   return (
     <div className="eq-tags">
-      <Action variant="secondary" onClick={() => setRenaming(true)}>
+      <Action variant="secondary" disabled={pending} onClick={() => setRenaming(true)}>
         {t("admin.rename")}
       </Action>
       {item.active && (

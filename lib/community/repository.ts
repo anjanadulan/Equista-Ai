@@ -60,9 +60,11 @@ export async function saveCampusWatch(
 }
 
 export async function clearCampusWatch(actorId: string) {
-  await getDatabase()`SELECT equista.save_campus_watch(${actorId},NULL,NULL,NULL,NULL)`
+  const [row] = await getDatabase()`SELECT equista.save_campus_watch(${actorId},NULL,NULL,NULL,NULL) AS ok`
+  return row?.ok === true
 }
 
 export async function dismissWatchSuggestion(actorId: string, id: string) {
-  await getDatabase()`SELECT equista.dismiss_watch_suggestion(${actorId},${id})`
+  const [row] = await getDatabase()`SELECT equista.dismiss_watch_suggestion(${actorId},${id}) AS ok`
+  return row?.ok === true
 }

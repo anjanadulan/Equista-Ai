@@ -20,7 +20,7 @@ import {
   PlusIcon,
   StackIcon,
 } from "@phosphor-icons/react"
-import { useEffect, useRef, useState, type FormEvent } from "react"
+import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent } from "react"
 
 import {
   changeReportStatus,
@@ -217,8 +217,6 @@ export function ReportFormScreen({
   const form = useRef<HTMLFormElement>(null)
   const photoInput = useRef<HTMLInputElement>(null)
   const cameraInput = useRef<HTMLInputElement>(null)
-  const [busy, setBusy] = useState(false)
-  const [suggestionBusy, setSuggestionBusy] = useState(false)
   const [suggestionMessage, setSuggestionMessage] = useState("")
   const [suggestion, setSuggestion] = useState<{
     applied: AppliedSuggestion
@@ -277,10 +275,11 @@ export function ReportFormScreen({
     if (cameraInput.current) cameraInput.current.value = ""
   }
 
-  async function suggestDetails() {
-    if (!file || suggesting.current || submitting.current || suggestion) return
-    suggesting.current = true
-    setSuggestionBusy(true)
+  const [, suggest, suggestionBusy] = useActionState(async () => {
+    if (!file || suggestion) {
+      suggesting.current = false
+      return
+    }
     setSuggestionMessage("")
     const request = new FormData()
     request.set("photo", file, "item-photo")
@@ -315,8 +314,13 @@ export function ReportFormScreen({
       setSuggestionMessage(t("reports.photoSuggestionsAreUnavailableRightNowYou"))
     } finally {
       suggesting.current = false
-      setSuggestionBusy(false)
     }
+  }, undefined)
+
+  function suggestDetails() {
+    if (!file || suggesting.current || submitting.current || suggestion) return
+    suggesting.current = true
+    startTransition(suggest)
   }
 
   function rejectSuggestion() {
@@ -328,25 +332,11 @@ export function ReportFormScreen({
       void recordAutofillOutcome(suggestion.receipt, "rejected").catch(() => {})
   }
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (submitting.current || suggesting.current) return
-    if (fileError) {
-      photoInput.current?.focus()
-      return
-    }
-    const data = new FormData(event.currentTarget)
-    data.set("kind", kind)
-    if (file) data.set("photo", file)
-    if (removed) data.set("removePhoto", "1")
-    submitting.current = true
-    setBusy(true)
+  const [saved, save, pending] = useActionState(async (_: boolean, data: FormData) => {
     setError(null)
-    let saved = false
     try {
       const result = await saveReport(data)
       if (result.ok) {
-        saved = true
         if (suggestion?.receipt && !result.alreadySaved) {
           const outcome = autofillSaveOutcome({
             title: String(data.get("title") ?? ""),
@@ -360,19 +350,32 @@ export function ReportFormScreen({
             result.id +
             (result.alreadySaved ? "?saved=existing" : "?saved=1")
         )
-      } else {
-        setError(result.error)
+        return true
       }
+      setError(result.error)
     } catch {
       setError({
         message: t("reports.unableToSaveCheckYourConnectionAnd"),
       })
-    } finally {
-      if (!saved) {
-        submitting.current = false
-        setBusy(false)
-      }
     }
+    submitting.current = false
+    return false
+  }, false)
+  const busy = pending || saved
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (submitting.current || suggesting.current) return
+    if (fileError) {
+      photoInput.current?.focus()
+      return
+    }
+    const data = new FormData(event.currentTarget)
+    data.set("kind", kind)
+    if (file) data.set("photo", file)
+    if (removed) data.set("removePhoto", "1")
+    submitting.current = true
+    startTransition(() => save(data))
   }
 
   const photoField = (
@@ -676,21 +679,15 @@ export function ReportScreen({
   const translator = useTranslator()
   const { t } = translator
   const router = useRouter()
-  const submitting = useRef(false)
-  const [busy, setBusy] = useState(false)
-  const [complete, setComplete] = useState(false)
-  const [error, setError] = useState<ReportError | null>(null)
   const editable = report.status === "Open" && !report.locked
   const matchingState =
     report.status !== "Open" ? "superseded" :
       report.hidden ? "paused" : report.matchingState
 
-  async function changeStatus(status: "Closed" | "Cancelled") {
-    if (submitting.current) return
-
-    submitting.current = true
-    setBusy(true)
-    setError(null)
+  const [statusResult, changeStatus, busy] = useActionState(async (
+    _: { complete?: boolean; error?: ReportError },
+    status: "Closed" | "Cancelled"
+  ): Promise<{ complete?: boolean; error?: ReportError }> => {
     try {
       const result = await changeReportStatus(
         report.id,
@@ -698,20 +695,15 @@ export function ReportScreen({
         status
       )
       if (result.ok) {
-        setComplete(true)
         router.refresh()
-      } else {
-        setError(result.error)
+        return { complete: true }
       }
+      return { error: result.error }
     } catch {
-      setError({
-        message: t("reports.unableToChangeTheReportStatusReload"),
-      })
-    } finally {
-      submitting.current = false
-      setBusy(false)
+      return { error: { message: t("reports.unableToChangeTheReportStatusReload") } }
     }
-  }
+  }, {})
+  const { complete, error } = statusResult
 
   return (
     <>
@@ -767,7 +759,7 @@ export function ReportScreen({
           </div>
         )}
         <FormFeedback
-          error={error}
+          error={busy ? null : error ?? null}
           complete={complete}
           message={t("reports.reportStatusUpdated")}
         />
@@ -776,8 +768,8 @@ export function ReportScreen({
             {(["Closed", "Cancelled"] as const).map((status) => (
               <ConfirmAction key={status} className={"eq-action eq-action-" + (status === "Closed" ? "secondary" : "danger")} disabled={busy}
                 confirmation={{ title: status === "Closed" ? t("reports.closeThisReport") : t("reports.cancelThisReport"), description: t("reports.itWillLeaveCampusSearchAndStop"), confirmLabel: status === "Closed" ? t("reports.closeReport") : t("reports.cancelReport"), destructive: status === "Cancelled" }}
-                onConfirm={() => void changeStatus(status)}>
-                {status === "Closed" ? t("reports.closeReport") : t("reports.cancelReport")}
+                onConfirm={() => startTransition(() => changeStatus(status))}>
+                {busy ? t("common.saving") : status === "Closed" ? t("reports.closeReport") : t("reports.cancelReport")}
               </ConfirmAction>
             ))}
           </div>

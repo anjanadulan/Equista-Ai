@@ -1,0 +1,31 @@
+.stack {
+  position: fixed;
+  z-index: 60;
+  inset-inline-end: 1rem;
+  inset-block-end: max(1rem, env(safe-area-inset-bottom));
+  width: min(24rem, calc(100% - 2rem));
+  display: grid;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.group {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.toast {
+  border: 1px solid var(--border);
+  border-inline-start: 0.25rem solid var(--primary);
+  border-radius: var(--radius-xl);
+  background: var(--card);
+  color: var(--card-foreground);
+  box-shadow: var(--shadow-3);
+  padding: 0.75rem 1rem;
+  font-size: var(--text-body);
+  overflow-wrap: anywhere;
+}
+
+.group[role="alert"] .toast {
+  border-inline-start-color: var(--destructive);
+}

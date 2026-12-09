@@ -7,32 +7,12 @@ import {
   strongestMatchFactors,
 } from "@/lib/matching/model"
 import { listDismissedMatches, type MatchSuggestion } from "@/lib/matching/repository"
-import { saveMatchFeedback } from "@/lib/matching/feedback-actions"
+import { MatchFeedbackForm } from "./match-feedback"
 import { requireViewer } from "@/lib/auth/viewer"
 import { Panel, Status } from "./ui"
 
-export async function MatchFeedback({ reportId, match }: { reportId: string; match: MatchSuggestion }) {
-  const { t } = await getTranslator()
-  return (
-    <form action={saveMatchFeedback.bind(null, reportId, match.id)}>
-      {match.confirmed && <Status>{t("matches.markedAsYourItem")}</Status>}
-      <button type="submit" name="verdict" value="confirmed">{t("matches.thisIsIt")}</button>
-      <fieldset>
-        <legend>{t("matches.reasonOptional")}</legend>
-        {[
-          ["different_item", t("matches.differentItem")],
-          ["wrong_colour", t("matches.wrongColour")],
-          ["wrong_place", t("matches.wrongPlace")],
-          ["other", t("matches.other")],
-        ].map(([value, label]) => (
-          <label className="eq-status" key={value}>
-            <input type="radio" name="reason" value={value} /> {label}
-          </label>
-        ))}
-      </fieldset>
-      <button type="submit" name="verdict" value="rejected">{t("matches.notMyItem")}</button>
-    </form>
-  )
+export function MatchFeedback({ reportId, match }: { reportId: string; match: MatchSuggestion }) {
+  return <MatchFeedbackForm reportId={reportId} candidateId={match.id} confirmed={match.confirmed} />
 }
 
 export async function ReportMatches({
@@ -94,9 +74,7 @@ export async function ReportMatches({
             {dismissed.map(({ id, title }) => (
               <li key={id}>
                 <span>{title}</span>
-                <form action={saveMatchFeedback.bind(null, reportId, id)}>
-                  <button type="submit" name="verdict" value="confirmed">{t("matches.thisIsIt")}</button>
-                </form>
+                <MatchFeedbackForm reportId={reportId} candidateId={id} dismissed />
               </li>
             ))}
           </ul>
