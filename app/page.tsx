@@ -1,9 +1,13 @@
 import { getTranslator } from "@/lib/i18n/server"
 import type { Metadata } from "next"
-import Link from "next/link"
-import { AuthLayout } from "@/components/auth/auth-layout"
-import { ActionLink } from "@/components/workspace/ui"
+import {
+  LandingFeatures,
+  LandingFooter,
+  LandingHeader,
+  LandingHero,
+} from "@/components/workspace/landing"
 import "./workspace/workspace.css"
+import "./workspace/public-pages.css"
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getTranslator()
@@ -13,32 +17,15 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-export default async function Page() {
-  const { t } = await getTranslator()
+export default function Page() {
   return (
-    <div className="eq-theme">
-      <AuthLayout>
-        <h1>{t("home.campusLostAndFound")}</h1>
-        <p>{t("home.missingSomethingAtNibmSearchCampusListings")}</p>
-        <nav
-          className="mt-6 flex flex-wrap gap-3"
-          aria-label={t("home.campusWorkspace")}
-        >
-          <ActionLink href="/workspace/search">
-            {t("home.searchCampusItems")}
-          </ActionLink>
-          <ActionLink href="/workspace/reports/new" variant="secondary">
-            {t("home.reportAnItem")}
-          </ActionLink>
-        </nav>
-        <div className="eq-auth-links">
-          <Link href="/workspace">{t("home.openMyWorkspace")}</Link>
-          <Link href="/workspace/register">
-            {t("home.createACampusAccount")}
-          </Link>
-          <Link href="/account">{t("home.myAccount")}</Link>
-        </div>
-      </AuthLayout>
+    <div className="eq-theme eq-public">
+      <main className="eq-public-page">
+        <LandingHeader />
+        <LandingHero />
+        <LandingFeatures />
+        <LandingFooter />
+      </main>
     </div>
   )
 }

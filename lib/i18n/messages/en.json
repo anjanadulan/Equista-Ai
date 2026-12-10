@@ -249,6 +249,17 @@
     "openMyWorkspace": "Open my workspace",
     "createACampusAccount": "Create a campus account",
     "myAccount": "My account",
+    "getStarted": "Get started",
+    "heroHeadline": "Find what’s missing.",
+    "heroLine": "Add a lost or found item to the campus collection, search listings and arrange a verified return.",
+    "featuresLabel": "What you can do",
+    "featureSearchTitle": "Search listings",
+    "featureSearchText": "Browse lost and found reports by category, zone and date.",
+    "featureReportTitle": "Report in minutes",
+    "featureReportText": "Describe the item in general terms. Keep private details out of the public summary.",
+    "featureReturnTitle": "Return it safely",
+    "featureReturnText": "Arrange a verified handover with campus staff and earn points for helping.",
+    "footerTagline": "Helping campus belongings find their way home.",
     "campusLostAndFoundReportSearchAnd": "Campus lost and found: report, search and return items."
   },
   "tags": {
@@ -889,7 +900,13 @@
       "one": "{count} verified return",
       "other": "{count} verified returns"
     },
-    "returnGoalProgress": "{current} / {target} returns"
+    "returnGoalProgress": "{current} / {target} returns",
+    "nextBadgeLabel": "Next badge: {badge}",
+    "toNextBadge": {
+      "one": "{count} more verified return to go",
+      "other": "{count} more verified returns to go"
+    },
+    "allBadgesEarned": "All badges earned"
   },
   "search": {
     "searchByPhoto": "Search by photo",

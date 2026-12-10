@@ -157,9 +157,9 @@ test("published rankings use shared ranks and aliases only; private history does
     history,
     campus: { returns: 32, target: 30 },
   })
-  const board = html.match(/<table[\s\S]+?<\/table>/)?.[0]
+  const board = html.match(/<ol[\s\S]+?<\/ol>/)?.[0]
   assert.ok(board)
-  assert.equal((board.match(/<td>1<\/td>/g) || []).length, 5)
+  assert.equal((board.match(/>1<\/span>/g) || []).length, 5)
   assert.match(board, /Campus Owl 4/)
   assert.doesNotMatch(board, /<time|under review|private/)
   assert.doesNotMatch(html, leaked)

@@ -1,0 +1,382 @@
+/* Public pages: landing, sign-in and register shells, and system pages.
+   Colours come from the shared tokens so dark mode follows globals.css.
+   Selectors are prefixed with .eq-public to beat the shared button and card rules. */
+
+.eq-public {
+  min-height: 100svh;
+  background:
+    radial-gradient(circle at 43% 23px, var(--art-pink) 0 5px, transparent 6px),
+    radial-gradient(circle at 97% 78%, var(--card) 0 6px, transparent 7px),
+    radial-gradient(circle at 3% calc(100% - 25px), var(--navy) 0 4px, transparent 5px),
+    linear-gradient(142deg, color-mix(in srgb, var(--canvas) 64%, var(--background)), var(--background) 85%);
+}
+
+/* Landing */
+
+.eq-public .eq-public-page {
+  display: grid;
+  gap: clamp(36px, 5.5vw, 64px);
+  width: min(100% - 32px, 1180px);
+  margin-inline: auto;
+  padding: clamp(16px, 3vw, 32px) 0 clamp(24px, 4vw, 44px);
+}
+.eq-public .eq-public-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.eq-public .eq-public-brand {
+  font-size: var(--text-subtitle);
+}
+
+.eq-public .eq-public-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(16px, 3vw, 40px);
+  min-height: 420px;
+  padding: clamp(24px, 4.5vw, 64px);
+  overflow: hidden;
+  border-radius: var(--radius-4xl);
+  background: var(--pastel-lavender);
+  color: var(--navy);
+  isolation: isolate;
+}
+.eq-public .eq-public-hero-copy {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+.eq-public .eq-public-hero h1 {
+  max-width: 11ch;
+  color: var(--navy);
+  font-family: var(--font-heading), system-ui, sans-serif;
+  font-size: var(--text-display);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+.eq-public .eq-public-hero p {
+  max-width: 38ch;
+  margin-top: var(--space-5);
+  color: color-mix(in srgb, var(--navy) 82%, transparent);
+  font-size: var(--text-body);
+  line-height: 1.6;
+}
+.eq-public .eq-public-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-8);
+}
+.eq-public .eq-public-hero .eq-action {
+  min-height: 48px;
+  padding: 10px 22px;
+  font-size: var(--text-body);
+}
+.eq-public .eq-public-hero .eq-action-primary,
+.eq-public .eq-public-system .eq-action-primary {
+  background: var(--navy);
+  color: #fff;
+}
+.eq-public .eq-public-hero .eq-action-primary:hover {
+  background: color-mix(in srgb, var(--navy), #fff 16%);
+}
+.eq-public .eq-public-hero .eq-action-secondary {
+  border-color: transparent;
+  background: #fff;
+  color: var(--navy);
+}
+.eq-public .eq-public-hero .eq-action-secondary:hover {
+  background: color-mix(in srgb, #fff, var(--pastel-lavender) 30%);
+}
+.eq-public .eq-public-hero-art {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 440px;
+  height: auto;
+  justify-self: center;
+  filter: drop-shadow(0 18px 24px rgb(22 20 43 / 14%));
+}
+
+.eq-public .eq-public-feature-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.eq-public .eq-public-feature {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  min-height: 100%;
+  padding: clamp(20px, 2.6vw, 28px);
+  border-radius: var(--radius-3xl);
+  box-shadow: var(--shadow-1);
+  color: var(--pastel-ink);
+}
+.eq-public .eq-public-feature-icon {
+  display: grid;
+  width: 56px;
+  height: 56px;
+  margin-bottom: var(--space-3);
+  place-items: center;
+  border-radius: var(--radius-full);
+  background: var(--art-paper);
+  color: var(--navy);
+  box-shadow: var(--shadow-1);
+}
+.eq-public .eq-public-feature h2 {
+  font-family: var(--font-heading), system-ui, sans-serif;
+  font-size: var(--text-subtitle);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+.eq-public .eq-public-feature p {
+  max-width: 36ch;
+  color: color-mix(in srgb, var(--pastel-ink) 84%, transparent);
+  font-size: var(--text-caption);
+  line-height: 1.55;
+}
+
+.eq-public .eq-public-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-6);
+  padding: var(--space-5) clamp(var(--space-4), 3vw, var(--space-8));
+  border-radius: var(--radius-3xl);
+  background: var(--card);
+  box-shadow: var(--shadow-1);
+}
+.eq-public .eq-public-footer-brand {
+  display: grid;
+  gap: var(--space-2);
+}
+.eq-public .eq-public-footer-brand p {
+  color: var(--muted-foreground);
+  font-size: var(--text-caption);
+}
+.eq-public .eq-public-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+}
+.eq-public .eq-public-footer nav a {
+  padding-block: 6px;
+  font-size: var(--text-caption);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Sign-in and register shell */
+
+.eq-public .eq-public-auth {
+  display: grid;
+  grid-template-columns: minmax(300px, 0.9fr) minmax(0, 1fr);
+  gap: clamp(12px, 2vw, 24px);
+  min-height: 100svh;
+  padding: clamp(12px, 2vw, 24px);
+}
+.eq-public .eq-public-auth-panel {
+  position: relative;
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-8);
+  padding: clamp(24px, 4vw, 48px);
+  overflow: hidden;
+  border-radius: var(--radius-4xl);
+  background: var(--hero-lavender);
+  color: var(--navy);
+  isolation: isolate;
+}
+.eq-public .eq-public-auth-panel .eq-brand {
+  color: var(--navy);
+}
+/* The brand accent is light in dark mode, so it would vanish on the lavender panel. */
+.eq-public .eq-public-auth-panel .eq-brand-ai {
+  color: var(--navy);
+}
+.eq-public .eq-public-auth-copy {
+  display: grid;
+  gap: var(--space-2);
+  max-width: 18ch;
+}
+.eq-public .eq-public-auth-copy small {
+  color: color-mix(in srgb, var(--navy) 80%, transparent);
+  font-size: var(--text-micro);
+  font-weight: 700;
+  letter-spacing: 0.115em;
+  text-transform: uppercase;
+}
+.eq-public .eq-public-auth-copy h2 {
+  font-family: var(--font-heading), system-ui, sans-serif;
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+.eq-public .eq-public-auth-art {
+  width: min(100%, 320px);
+  height: auto;
+  align-self: end;
+  justify-self: end;
+}
+
+.eq-public .eq-public-auth-card-wrap {
+  display: grid;
+  align-content: center;
+  min-width: 0;
+}
+.eq-public .eq-public-auth-card {
+  display: grid;
+  width: min(100%, 520px);
+  gap: var(--space-4);
+  justify-self: center;
+  padding: clamp(20px, 3.5vw, 40px);
+  border-radius: var(--radius-4xl);
+  background: var(--card);
+  box-shadow: var(--shadow-2);
+}
+.eq-public .eq-public-auth-lang {
+  display: flex;
+  justify-content: flex-end;
+}
+/* The form keeps its fields and controls; only the outer frame is removed,
+   because this white card now provides it. */
+.eq-public .eq-public-auth-card .eq-auth-form-card {
+  width: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* System pages */
+
+.eq-public.eq-public-system {
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+.eq-public .eq-public-system-card {
+  display: grid;
+  width: min(100%, 480px);
+  justify-items: center;
+  gap: var(--space-3);
+  padding: clamp(28px, 5vw, 48px) clamp(22px, 4vw, 40px);
+  border-radius: var(--radius-4xl);
+  background: var(--card);
+  box-shadow: var(--shadow-3);
+  text-align: center;
+}
+.eq-public .eq-public-system-badge {
+  display: grid;
+  width: 112px;
+  height: 112px;
+  margin-bottom: var(--space-2);
+  place-items: center;
+  border-radius: var(--radius-full);
+  background: var(--pastel);
+  color: var(--navy);
+}
+.eq-public .eq-public-system-card h1 {
+  font-family: var(--font-heading), system-ui, sans-serif;
+  font-size: var(--text-title);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+.eq-public .eq-public-system-card > p {
+  max-width: 40ch;
+  color: var(--muted-foreground);
+  font-size: var(--text-body);
+  line-height: 1.55;
+}
+.eq-public .eq-public-system-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+/* Responsive */
+
+@media (max-width: 880px) {
+  .eq-public .eq-public-hero {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    text-align: start;
+  }
+  .eq-public .eq-public-hero-art {
+    max-width: 300px;
+    justify-self: end;
+  }
+  .eq-public .eq-public-feature-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .eq-public .eq-public-feature {
+    min-height: 0;
+  }
+
+  .eq-public .eq-public-auth {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+    min-height: 0;
+    padding: var(--space-3);
+  }
+  .eq-public .eq-public-auth-panel {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-height: 0;
+    padding: var(--space-4) var(--space-5);
+    border-radius: var(--radius-3xl);
+  }
+  .eq-public .eq-public-auth-copy {
+    max-width: none;
+  }
+  .eq-public .eq-public-auth-copy small {
+    display: none;
+  }
+  .eq-public .eq-public-auth-copy h2 {
+    font-size: var(--text-subtitle);
+  }
+  .eq-public .eq-public-auth-art {
+    display: none;
+  }
+  .eq-public .eq-public-auth-card {
+    padding: var(--space-5);
+    border-radius: var(--radius-3xl);
+  }
+}
+
+@media (max-width: 480px) {
+  .eq-public .eq-public-hero-art {
+    max-width: 240px;
+  }
+  .eq-public .eq-public-footer {
+    align-items: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eq-public .eq-action {
+    transition: none;
+  }
+}

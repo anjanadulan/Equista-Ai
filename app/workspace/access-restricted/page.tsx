@@ -1,30 +1,36 @@
 import { getTranslator } from "@/lib/i18n/server"
-import { AuthLayout } from "@/components/auth/auth-layout"
 import { SignOutButton } from "@/components/auth/sign-out-button"
 import { ActionLink } from "@/components/workspace/ui"
+import { SystemCard } from "@/components/workspace/system-card"
 import { readViewer } from "@/lib/auth/viewer"
+import { LockKeyIcon } from "@phosphor-icons/react/ssr"
+import "../public-pages.css"
 
 export default async function Page() {
   const { t } = await getTranslator()
   const { status } = await readViewer()
   return (
-    <AuthLayout>
-      <h1>{t("auth.accessRestricted")}</h1>
-      <p>
-        {status === "eligible"
+    <SystemCard
+      tone="lavender"
+      icon={<LockKeyIcon size={48} weight="duotone" aria-hidden />}
+      title={t("auth.accessRestricted")}
+      detail={
+        status === "eligible"
           ? t("auth.yourAccountRoleCannotOpenThisPage")
-          : t("auth.signInWithAVerifiedCampusEmail")}
-      </p>
-      <div className="eq-auth-links">
-        {status === "eligible" && (
-          <ActionLink href="/workspace/dashboard">{t("auth.backToDashboard")}</ActionLink>
-        )}
-        {status === "signed-out" ? (
-          <ActionLink href="/workspace/sign-in">{t("auth.signIn")}</ActionLink>
-        ) : (
-          <SignOutButton />
-        )}
-      </div>
-    </AuthLayout>
+          : t("auth.signInWithAVerifiedCampusEmail")
+      }
+      actions={
+        <>
+          {status === "eligible" && (
+            <ActionLink href="/workspace/dashboard">{t("auth.backToDashboard")}</ActionLink>
+          )}
+          {status === "signed-out" ? (
+            <ActionLink href="/workspace/sign-in">{t("auth.signIn")}</ActionLink>
+          ) : (
+            <SignOutButton />
+          )}
+        </>
+      }
+    />
   )
 }

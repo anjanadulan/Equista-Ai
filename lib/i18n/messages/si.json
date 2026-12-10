@@ -249,6 +249,17 @@
     "openMyWorkspace": "මගේ වැඩ අවකාශය විවෘත කරන්න",
     "createACampusAccount": "පරිශ්‍ර ගිණුමක් සාදන්න",
     "myAccount": "මගේ ගිණුම",
+    "getStarted": "ආරම්භ කරන්න",
+    "heroHeadline": "නැති වූ දේ සොයා ගන්න.",
+    "heroLine": "පරිශ්‍ර එකතුවට නැතිවූ හෝ සොයාගත් භාණ්ඩයක් එකතු කරන්න, වාර්තා සොයන්න සහ තහවුරු කළ භාරදීමක් සකසන්න.",
+    "featuresLabel": "ඔබට කළ හැකි දේ",
+    "featureSearchTitle": "වාර්තා සොයන්න",
+    "featureSearchText": "කාණ්ඩය, කලාපය සහ දිනය අනුව නැතිවූ සහ සොයාගත් වාර්තා පරික්ෂා කරන්න.",
+    "featureReportTitle": "මිනිත්තු ගණනකින් වාර්තා කරන්න",
+    "featureReportText": "භාණ්ඩය පොදුවේ විස්තර කරන්න. පෞද්ගලික විස්තර පොදු සාරාංශයෙන් බැහැරව තබන්න.",
+    "featureReturnTitle": "ආරක්ෂිතව ආපසු දෙන්න",
+    "featureReturnText": "පරිශ්‍ර කාර්ය මණ්ඩලය සමග තහවුරු කළ භාරදීමක් සකසා, උදවු කිරීම සඳහා ලකුණු ලබා ගන්න.",
+    "footerTagline": "පරිශ්‍ර භාණ්ඩ ගෙදර යන මාර්ගය සොයා ගැනීමට උදවු කරමු.",
     "campusLostAndFoundReportSearchAnd": "පරිශ්‍ර නැතිවුණු සහ සොයාගත්: වාර්තා, සෙවීම සහ ආපසු ලබා දීම."
   },
   "tags": {
@@ -889,7 +900,13 @@
       "one": "තහවුරු කළ භාරදීම් {count}",
       "other": "තහවුරු කළ භාරදීම් {count}"
     },
-    "returnGoalProgress": "භාරදීම් {current} / {target}"
+    "returnGoalProgress": "භාරදීම් {current} / {target}",
+    "nextBadgeLabel": "ඊළඟ ප්‍රතිලාභය: {badge}",
+    "toNextBadge": {
+      "one": "තවත් තහවුරු කළ භාරදීම් {count}ක්",
+      "other": "තවත් තහවුරු කළ භාරදීම් {count}ක්"
+    },
+    "allBadgesEarned": "සියලු ප්‍රතිලාභ ලබාගෙන ඇත"
   },
   "search": {
     "searchByPhoto": "ඡායාරූපයෙන් සොයන්න",
