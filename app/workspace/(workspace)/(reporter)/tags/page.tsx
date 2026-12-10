@@ -1,6 +1,6 @@
 import { getTranslator } from "@/lib/i18n/server"
 import { ManageTagForm, NewTagForm } from "@/components/workspace/tags-forms"
-import { ActionLink, PageHeading, Panel, Status } from "@/components/workspace/ui"
+import { ActionLink, FormHeader, PageHeading, Panel, Status } from "@/components/workspace/ui"
 import { requireViewer } from "@/lib/auth/viewer"
 import { getReportTaxonomy } from "@/lib/reports/repository"
 import { listOwnedTags, tagsPath } from "@/lib/tags/repository"
@@ -13,8 +13,8 @@ export default async function TagsPage() {
   return (
     <>
       <PageHeading title={t("tags.myTags")} />
-      <Panel className="eq-detail-panel">
-        <h2>{t("tags.registerABelonging")}</h2>
+      <Panel className="eq-form-panel">
+        <FormHeader title={t("tags.registerABelonging")} description={t("forms.tagDescription")} />
         <NewTagForm action={saveTag} categories={categories.filter((category) => category.active)} />
       </Panel>
       {tags.map((tag) => (

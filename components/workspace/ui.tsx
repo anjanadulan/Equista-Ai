@@ -16,6 +16,9 @@ import {
   WarningCircleIcon,
 } from "@phosphor-icons/react"
 import {
+  Children,
+  cloneElement,
+  isValidElement,
   useEffect,
   useRef,
   type ButtonHTMLAttributes,
@@ -214,6 +217,35 @@ export function Panel({
   return <section className={"eq-panel " + className}>{children}</section>
 }
 
+export function FormHeader({ title, description, icon }: {
+  title: string
+  description?: string
+  icon?: ReactNode
+}) {
+  return (
+    <header className="eq-form-header">
+      {icon && <span className="eq-form-header-icon" aria-hidden>{icon}</span>}
+      <div>
+        <h2>{title}</h2>
+        {description && <p>{description}</p>}
+      </div>
+    </header>
+  )
+}
+
+export function FormSection({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="eq-form-section">
+      <h3>{title}</h3>
+      <div className="eq-form-grid">{children}</div>
+    </section>
+  )
+}
+
+export function FormActions({ children }: { children: ReactNode }) {
+  return <div className="eq-form-actions eq-form-footer">{children}</div>
+}
+
 export function Feedback({
   title,
   detail,
@@ -276,14 +308,19 @@ export function FormFeedback({
   const feedback = useRef<HTMLParagraphElement>(null)
   useEffect(() => {
     if (!error || !Object.keys(error.fields ?? {}).length) return
-    feedback.current
+    const firstInvalid = feedback.current
       ?.closest("form")
       ?.querySelector<HTMLElement>('[aria-invalid="true"]')
-      ?.focus()
+    if (firstInvalid instanceof HTMLFieldSetElement) {
+      firstInvalid.querySelector<HTMLInputElement>('input:not(:disabled)')?.focus()
+    } else {
+      firstInvalid?.focus()
+    }
   }, [error])
   if (error)
     return (
       <p ref={feedback} className="eq-form-error" role="alert">
+        <WarningCircleIcon size={18} aria-hidden />
         {error.message}
       </p>
     )
@@ -304,6 +341,7 @@ export function Field({
   children,
   wide,
   required,
+  optional,
 }: {
   id: string
   label: string
@@ -313,24 +351,42 @@ export function Field({
   wide?: boolean
   /** Shows a decorative marker. Pass `required` to the control too, which sets the native and ARIA state. */
   required?: boolean
+  optional?: boolean
 }) {
+  const { t } = useTranslator()
+  let showRequired = required ?? false
+  const controls = Children.map(children, (child) => {
+    if (
+      !isValidElement<{ id?: string; required?: boolean; "aria-describedby"?: string }>(child) ||
+      child.props.id !== id
+    ) return child
+    showRequired ||= required === undefined && Boolean(child.props.required)
+    const a11y = fieldA11y(id, error, Boolean(hint))
+    const descriptions = new Set(
+      [child.props["aria-describedby"], a11y["aria-describedby"]].filter(Boolean).join(" ").split(/\s+/).filter(Boolean)
+    )
+    return cloneElement(child, {
+      "aria-describedby": [...descriptions].join(" ") || undefined,
+      ...(error ? { "aria-invalid": true } : {}),
+    })
+  })
   return (
     <div className={"eq-field" + (wide ? " eq-field-wide" : "")}>
-      <label htmlFor={id}>
-        {label}
-        {required && (
-          <span className="eq-field-required" aria-hidden>
-            *
-          </span>
-        )}
-      </label>
-      {hint && <small id={id + "-hint"}>{hint}</small>}
-      {children}
+      <div className="eq-field-heading">
+        <label htmlFor={id}>
+          {label}
+          {showRequired && <span className="eq-field-required" aria-hidden> *</span>}
+        </label>
+        {optional && !showRequired && <small>{t("forms.optional")}</small>}
+      </div>
+      {controls}
       {error && (
         <small className="eq-field-error" id={id + "-error"}>
+          <WarningCircleIcon size={16} aria-hidden />
           {error}
         </small>
       )}
+      {hint && <small id={id + "-hint"}>{hint}</small>}
     </div>
   )
 }

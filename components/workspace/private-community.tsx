@@ -1,6 +1,6 @@
 import { getTranslator } from "@/lib/i18n/server"
 import { HeartIcon } from "@phosphor-icons/react/dist/ssr"
-import { Field, Panel } from "@/components/workspace/ui"
+import { Field, FormActions, FormHeader, Panel } from "@/components/workspace/ui"
 import { ChoiceField } from "@/components/ui/choice-field"
 import { sendThanks } from "@/lib/community/actions"
 import { CommunitySubmit, WatchlistPanel } from "./watchlist-panel"
@@ -20,17 +20,16 @@ export async function PrivateThanks({
   const { t } = await getTranslator()
   return (
     <div id="private-thanks">
-      <Panel className="eq-detail-panel">
-        <h2>
-          <HeartIcon size={21} aria-hidden /> {" "}{t("inbox.thankYourFinder")}
-        </h2>
+      <Panel className={preset ? "eq-detail-panel" : "eq-form-panel"}>
+        {preset ? (
+          <h2><HeartIcon size={21} aria-hidden /> {t("inbox.thankYourFinder")}</h2>
+        ) : (
+          <FormHeader title={t("inbox.thankYourFinder")} description={t("inbox.yourReturnIsVerifiedSendOnePrivate")} icon={<HeartIcon size={21} />} />
+        )}
         {preset ? (
           <p role="status">{t("inbox.sentNote", { note: t(`inbox.thanks.${preset}`) })}</p>
         ) : (
           <>
-            <p className="eq-helper">
-              {t("inbox.yourReturnIsVerifiedSendOnePrivate")}
-            </p>
             <form action={sendThanks.bind(null, claim)} className="eq-form">
               <Field id="thanks-preset" label={t("inbox.chooseYourNote")}>
                 <ChoiceField
@@ -42,9 +41,9 @@ export async function PrivateThanks({
                   )}
                 />
               </Field>
-              <div className="eq-form-actions">
+              <FormActions>
                 <CommunitySubmit>{t("inbox.sendPrivateThankYou")}</CommunitySubmit>
-              </div>
+              </FormActions>
             </form>
           </>
         )}

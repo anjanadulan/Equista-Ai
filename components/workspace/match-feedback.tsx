@@ -76,10 +76,10 @@ export function MatchFeedbackForm({
       </Action>
       {!dismissed && (
         <>
-          <fieldset disabled={pending}>
+          <fieldset className="eq-reason-options" disabled={pending}>
             <legend>{t("matches.reasonOptional")}</legend>
             {reasons.map(([value, label]) => (
-              <label className="eq-status" key={value}>
+              <label key={value}>
                 <input type="radio" name="reason" value={value} /> {label}
               </label>
             ))}

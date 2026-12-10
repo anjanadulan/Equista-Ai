@@ -4,6 +4,8 @@ import { useTranslator } from "@/lib/i18n/client"
 import { useRouter } from "next/navigation"
 import { startTransition, useActionState, useRef, useState, type FormEvent } from "react"
 import { logDeskItem, manageDeskLocation, recordDeskEvent } from "@/app/workspace/(workspace)/(custodian)/desk/actions"
+import { ArchiveBoxIcon } from "@phosphor-icons/react"
+import { FileDrop } from "@/components/ui/file-drop"
 import { ChoiceField } from "@/components/ui/choice-field"
 import { ConfirmForm } from "@/components/ui/confirm-action"
 import { Input, Textarea } from "@/components/ui/text-controls"
@@ -11,7 +13,7 @@ import type { DeskLocation } from "@/lib/desk/repository"
 import { JINA_EMBEDDING_VERSION } from "@/lib/matching/model"
 import { PHOTO_TYPES, type ReportError } from "@/lib/reports/model"
 import type { TaxonomyItem } from "@/lib/workspace/model"
-import { Action, Field, fieldA11y, FormFeedback, Panel } from "./ui"
+import { Action, Field, fieldA11y, FormActions, FormFeedback, FormHeader, FormSection, Panel } from "./ui"
 
 function options(items: TaxonomyItem[], placeholder: string) {
   return [
@@ -63,49 +65,58 @@ export function DeskIntakeForm({
 
   return (
     <Panel className="eq-form-panel">
-      <form className="eq-form eq-form-grid" onSubmit={submit}>
+      <FormHeader title={t("desk.itemDetails")} description={t("desk.describeTheItemWithoutContactDetailsOr")} icon={<ArchiveBoxIcon size={22} />} />
+      <form className="eq-form" onSubmit={submit}>
         <input type="hidden" name="id" value={id} />
         <input type="hidden" name="kind" value="Found" />
-        <Field id="desk-title" label={t("desk.itemName")} error={errors?.title} required wide>
-          <Input {...fieldA11y("desk-title", errors?.title)} name="title" required maxLength={90} />
-        </Field>
-        <Field id="desk-summary" label={t("desk.publicSummary")} error={errors?.summary} required wide
-          hint={t("desk.describeTheItemWithoutContactDetailsOr")}>
-          <Textarea {...fieldA11y("desk-summary", errors?.summary, true)} name="summary" required rows={3} maxLength={240} />
-        </Field>
-        <Field id="desk-details" label={t("desk.privateDetailsOptional")} error={errors?.details} wide>
-          <Textarea {...fieldA11y("desk-details", errors?.details)} name="details" rows={3} maxLength={1200} />
-        </Field>
-        <Field id="desk-category" label={t("desk.category")} error={errors?.categoryId} required>
-          <ChoiceField {...fieldA11y("desk-category", errors?.categoryId)} name="categoryId" required
-            options={options(categories, t("desk.chooseACategory"))} />
-        </Field>
-        <Field id="desk-zone" label={t("desk.zoneFound")} error={errors?.zoneId} required>
-          <ChoiceField {...fieldA11y("desk-zone", errors?.zoneId)} name="zoneId" required
-            options={options(zones, t("desk.chooseAZone"))} />
-        </Field>
-        <Field id="desk-event" label={t("desk.dateAndTimeFoundSriLanka")} error={errors?.eventAt} required>
-          <Input {...fieldA11y("desk-event", errors?.eventAt)} type="datetime-local" name="eventAt" max={latest} required />
-        </Field>
-        <Field id="desk-location" label={t("desk.storageLocation")} required>
-          <ChoiceField id="desk-location" name="locationId" required options={options(locations, t("desk.chooseStorage"))} />
-        </Field>
-        <Field id="desk-handed-in" label={t("desk.handedInByOptional")} wide
-          hint={t("desk.enterANameOrRoleCustodiansCan")}>
-          <Input {...fieldA11y("desk-handed-in", undefined, true)} name="handedInBy" maxLength={160} />
-        </Field>
-        <Field id="desk-photo" label={t("desk.itemPhotoOptional")} wide
-          hint={t("desk.jpegPngOrWebpUpTo4")} error={errors?.photo}>
-          <input {...fieldA11y("desk-photo", errors?.photo, true)} name="photo" type="file" accept={PHOTO_TYPES.join(",")} />
-        </Field>
-        <label className="eq-claim-verification eq-field-wide">
-          <input type="checkbox" name="photoApproval" value={JINA_EMBEDDING_VERSION} />
-          {t("desk.allowThePhotoToBeSentTo")}
-        </label>
-        <div className="eq-field-wide"><FormFeedback error={error} /></div>
-        <div className="eq-field-wide">
+        <FormSection title={t("forms.description")}>
+          <Field id="desk-title" label={t("desk.itemName")} error={errors?.title} required>
+            <Input {...fieldA11y("desk-title", errors?.title)} name="title" required maxLength={90} />
+          </Field>
+          <Field id="desk-category" label={t("desk.category")} error={errors?.categoryId} required>
+            <ChoiceField {...fieldA11y("desk-category", errors?.categoryId)} name="categoryId" required
+              options={options(categories, t("desk.chooseACategory"))} />
+          </Field>
+          <Field id="desk-summary" label={t("desk.publicSummary")} error={errors?.summary} required wide
+            hint={t("desk.describeTheItemWithoutContactDetailsOr")}>
+            <Textarea {...fieldA11y("desk-summary", errors?.summary, true)} name="summary" required rows={3} maxLength={240} />
+          </Field>
+          <Field id="desk-details" label={t("desk.privateDetailsOptional")} error={errors?.details} wide>
+            <Textarea {...fieldA11y("desk-details", errors?.details)} name="details" rows={3} maxLength={1200} />
+          </Field>
+        </FormSection>
+        <FormSection title={t("forms.whenAndWhere")}>
+          <Field id="desk-zone" label={t("desk.zoneFound")} error={errors?.zoneId} required>
+            <ChoiceField {...fieldA11y("desk-zone", errors?.zoneId)} name="zoneId" required
+              options={options(zones, t("desk.chooseAZone"))} />
+          </Field>
+          <Field id="desk-event" label={t("desk.dateAndTimeFoundSriLanka")} error={errors?.eventAt} required>
+            <Input {...fieldA11y("desk-event", errors?.eventAt)} type="datetime-local" name="eventAt" max={latest} required />
+          </Field>
+        </FormSection>
+        <FormSection title={t("desk.deskStorage")}>
+          <Field id="desk-location" label={t("desk.storageLocation")} required>
+            <ChoiceField id="desk-location" name="locationId" required options={options(locations, t("desk.chooseStorage"))} />
+          </Field>
+          <Field id="desk-handed-in" label={t("desk.handedInByOptional")}
+            hint={t("desk.enterANameOrRoleCustodiansCan")}>
+            <Input {...fieldA11y("desk-handed-in", undefined, true)} name="handedInBy" maxLength={160} />
+          </Field>
+        </FormSection>
+        <FormSection title={t("reports.privateReportPhoto")}>
+          <Field id="desk-photo" label={t("desk.itemPhotoOptional")} wide
+            hint={t("desk.jpegPngOrWebpUpTo4")} error={errors?.photo}>
+            <FileDrop {...fieldA11y("desk-photo", errors?.photo, true)} name="photo" accept={PHOTO_TYPES.join(",")} />
+          </Field>
+          <label className="eq-claim-verification eq-field-wide">
+            <input type="checkbox" name="photoApproval" value={JINA_EMBEDDING_VERSION} />
+            {t("desk.allowThePhotoToBeSentTo")}
+          </label>
+        </FormSection>
+        <FormFeedback error={error} />
+        <FormActions>
           <Action type="submit" disabled={busy}>{busy ? t("desk.logging") : t("desk.logFoundItem")}</Action>
-        </div>
+        </FormActions>
       </form>
     </Panel>
   )
@@ -117,7 +128,7 @@ export function DeskMoveForm({ id, locations }: { id: string; locations: DeskLoc
   const errors = result.error?.fields
   return (
     <Panel className="eq-form-panel">
-      <h2>{t("desk.moveItem")}</h2>
+      <FormHeader title={t("desk.moveItem")} description={t("forms.moveDescription")} />
       <form className="eq-form" action={action}>
         <input type="hidden" name="id" value={id} />
         <input type="hidden" name="event" value="moved" />
@@ -129,7 +140,7 @@ export function DeskMoveForm({ id, locations }: { id: string; locations: DeskLoc
           <Textarea {...fieldA11y("desk-move-note", errors?.note)} name="note" rows={2} maxLength={1200} />
         </Field>
         <FormFeedback error={result.error ?? null} complete={result.saved} message={t("desk.storageLocationUpdated")} />
-        <Action type="submit" disabled={pending}>{t("desk.recordMove")}</Action>
+        <FormActions><Action type="submit" disabled={pending}>{t("desk.recordMove")}</Action></FormActions>
       </form>
     </Panel>
   )
@@ -143,7 +154,7 @@ export function DeskDisposalForm({ id }: { id: string }) {
   const error = result.error?.fields?.note
   return (
     <Panel className="eq-form-panel">
-      <h2>{t("desk.recordDisposalOrDonation")}</h2>
+      <FormHeader title={t("desk.recordDisposalOrDonation")} description={t("desk.thisClosesTheFoundReportAndEnds")} />
       <ConfirmForm className="eq-form" action={action} confirmation={{
         title: event === "donated" ? t("desk.recordDonation") : t("desk.recordDisposal"),
         description: t("desk.thisClosesTheFoundReportAndEnds"),
@@ -160,7 +171,7 @@ export function DeskDisposalForm({ id }: { id: string }) {
             value={note} onChange={(e) => setNote(e.target.value)} />
         </Field>
         <FormFeedback error={result.error ?? null} />
-        <Action type="submit" variant="danger" disabled={pending || !event}>{t("desk.saveOutcome")}</Action>
+        <FormActions><Action type="submit" variant="danger" disabled={pending || !event}>{t("desk.saveOutcome")}</Action></FormActions>
       </ConfirmForm>
     </Panel>
   )
@@ -186,7 +197,7 @@ export function DeskLocationForm({ id, initialName }: { id: string; initialName?
           value={name} onChange={(event) => setName(event.target.value)} />
       </Field>
       <FormFeedback error={result.error ?? null} complete={result.saved} />
-      <div className="eq-form-actions">
+      <FormActions>
         <Action type="submit" name="operation" value={initialName ? "rename" : "add"} disabled={pending}>
           {initialName ? t("desk.saveName") : t("desk.addLocation")}
         </Action>
@@ -195,7 +206,7 @@ export function DeskLocationForm({ id, initialName }: { id: string; initialName?
             {t("desk.retire")}
           </Action>
         )}
-      </div>
+      </FormActions>
     </ConfirmForm>
   )
 }

@@ -71,7 +71,7 @@ export async function SearchScreen({
             ).length
           }
         >
-          <Form action="/workspace/search" key={searchHref(filters, 1)}>
+          <Form action="/workspace/search" key={searchHref(filters, 1)} className="eq-filter-toolbar">
             <div className="eq-filters">
               <Field id="item-search" label={t("search.keyword")}>
                 <div className="eq-search-field">

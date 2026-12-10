@@ -23,28 +23,6 @@
   border-radius: var(--radius-2xl);
   background: var(--card);
 }
-.eq-analytics-field {
-  display: grid;
-  gap: 6px;
-  min-width: 0;
-}
-.eq-analytics-field label {
-  font-size: var(--text-caption);
-  font-weight: 650;
-}
-.eq-analytics-field select,
-.eq-analytics-field input {
-  min-height: 44px;
-  min-width: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 8px 10px;
-  background: var(--background);
-  color: var(--foreground);
-}
-.eq-analytics-range .eq-action {
-  min-height: 44px;
-}
 .eq-analytics-range-note {
   flex-basis: 100%;
 }

@@ -15,7 +15,7 @@ import { Input } from "@/components/ui/text-controls"
 import { ChoiceField } from "@/components/ui/choice-field"
 import { ConfirmForm } from "@/components/ui/confirm-action"
 import { useToast } from "@/components/ui/toast"
-import { Action, Field, fieldA11y, FormFeedback } from "./ui"
+import { Action, Field, fieldA11y, FormActions, FormFeedback, FormHeader } from "./ui"
 
 export function ModerationForm({
   id,
@@ -44,7 +44,7 @@ export function ModerationForm({
       </Action>
       {open && (
         <ConfirmForm
-          className="eq-form eq-inline-form"
+          className="eq-form eq-form-panel eq-inline-panel"
           action={action}
           confirmation={{
             title: hidden ? t("admin.restoreThisListing") : t("admin.hideThisListing"),
@@ -55,6 +55,7 @@ export function ModerationForm({
             destructive: !hidden,
           }}
         >
+          <FormHeader title={label} description={hidden ? t("admin.thisListingWillBeVisibleInCampus") : t("admin.thisListingWillBeRemovedFromCampus")} />
           <input type="hidden" name="id" value={id} />
           <input type="hidden" name="revision" value={revision} />
           <input
@@ -72,10 +73,10 @@ export function ModerationForm({
               required
             />
           </Field>
-          <Action type="submit" disabled={pending}>
-            {pending ? t("admin.saving") : label}
-          </Action>
           <FormFeedback error={result.error ?? null} complete={result.saved} />
+          <FormActions><Action type="submit" disabled={pending}>
+            {pending ? t("admin.saving") : label}
+          </Action></FormActions>
         </ConfirmForm>
       )}
     </div>

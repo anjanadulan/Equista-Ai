@@ -2,6 +2,7 @@ import { getTranslator } from "@/lib/i18n/server"
 import Form from "next/form"
 import Link from "next/link"
 import { Action, ActionLink, Feedback, PageHeading, Panel, RowLink, Status } from "@/components/workspace/ui"
+import { SearchChoice } from "@/components/ui/choice-field"
 import { Input } from "@/components/ui/text-controls"
 import { MotionList } from "@/components/ui/motion-list"
 import { requireViewer } from "@/lib/auth/viewer"
@@ -43,8 +44,8 @@ export default async function Page({
         <Link className="eq-back" href={base + "?view=history"} aria-current={view === "history" ? "page" : undefined}>{t("desk.pastCustody")}</Link>
         <Link className="eq-back" href={base + "/locations"}>{t("desk.manageStorage")}</Link>
       </nav>
-      <Panel className="eq-form-panel">
-        <Form className="eq-form eq-form-grid" action={base} key={JSON.stringify([query, selectedLocation, view])}>
+      <Panel>
+        <Form className="eq-filter-toolbar eq-filters eq-desk-filters" action={base} key={JSON.stringify([query, selectedLocation, view])}>
           <input type="hidden" name="view" value={view} />
           <div className="eq-field">
             <label htmlFor="desk-search">{t("desk.searchItems")}</label>
@@ -52,12 +53,11 @@ export default async function Page({
           </div>
           <div className="eq-field">
             <label htmlFor="desk-storage-filter">{t("desk.storageLocation")}</label>
-            <select id="desk-storage-filter" name="location" defaultValue={selectedLocation ?? ""}>
-              <option value="">{t("desk.allLocations")}</option>
-              {locations.map((location) => (
-                <option key={location.id} value={location.id}>{location.name}{location.active ? "" : t("desk.retired2")}</option>
-              ))}
-            </select>
+            <SearchChoice id="desk-storage-filter" name="location" defaultValue={selectedLocation ?? ""}
+              options={[
+                { value: "", label: t("desk.allLocations") },
+                ...locations.map((location) => ({ value: location.id, label: location.name + (location.active ? "" : t("desk.retired2")) })),
+              ]} />
           </div>
           <div><Action type="submit" variant="secondary">{t("desk.filterItems")}</Action></div>
         </Form>

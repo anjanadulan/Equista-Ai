@@ -9,7 +9,7 @@ import { ConfirmAction } from "@/components/ui/confirm-action"
 import { FluidHover } from "@/components/ui/fluid-hover"
 import { MotionList } from "@/components/ui/motion-list"
 import { Tabs } from "@base-ui/react/tabs"
-import controlStyles from "@/components/ui/workspace-controls.module.css"
+import { FileDrop } from "@/components/ui/file-drop"
 import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -18,6 +18,8 @@ import {
   ArrowRightIcon,
   CameraIcon,
   PlusIcon,
+  ClipboardTextIcon,
+  WarningCircleIcon,
   StackIcon,
 } from "@phosphor-icons/react"
 import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent } from "react"
@@ -50,7 +52,10 @@ import {
   Feedback,
   Field,
   fieldA11y,
+  FormActions,
   FormFeedback,
+  FormHeader,
+  FormSection,
   ItemDetails,
   PageHeading,
   Panel,
@@ -381,20 +386,19 @@ export function ReportFormScreen({
   const photoField = (
     <Field
       id="report-photo"
-      label={t("reports.privatePhotoOptional")}
+      label={t("reports.privateReportPhoto")}
+      optional
       hint={t("reports.jpegPngOrWebpUpTo4")}
       error={photoError}
       wide
     >
-      <input
+      <FileDrop
         {...fieldA11y("report-photo", photoError, true)}
-        ref={photoInput}
-        className={controlStyles.file}
+        onInputRef={(node) => { photoInput.current = node }}
         name="photo"
-        type="file"
         accept={PHOTO_TYPES.join(",")}
         disabled={busy || suggestionBusy}
-        onChange={(event) => chooseFile(event.currentTarget.files?.[0])}
+        onFileChange={chooseFile}
       />
       {photoAutofill && (
         <>
@@ -522,12 +526,12 @@ export function ReportFormScreen({
       </Link>
       <PageHeading
         title={report ? t("reports.editReport") : t("reports.reportAnItem")}
-        detail={t("reports.shareEnoughToHelpSomeoneRecognizeThe")}
       />
       <Panel className="eq-form-panel">
+        <FormHeader title={t("reports.reportDetails")} description={t("reports.shareEnoughToHelpSomeoneRecognizeThe")} icon={<ClipboardTextIcon size={22} />} />
         <form
           ref={form}
-          className="eq-form eq-form-grid"
+          className="eq-form"
           method="post"
           encType="multipart/form-data"
           noValidate
@@ -537,7 +541,7 @@ export function ReportFormScreen({
           {report && (
             <input type="hidden" name="revision" value={report.revision} />
           )}
-          <fieldset className="eq-field-wide eq-kind-choice">
+          <fieldset className="eq-kind-choice" aria-invalid={Boolean(errors.kind) || undefined} aria-describedby={errors.kind ? "report-kind-error" : undefined}>
             <legend>{t("reports.reportType")}</legend>
             {(["Lost", "Found"] as const).map((value) => (
               <label
@@ -556,105 +560,108 @@ export function ReportFormScreen({
               </label>
             ))}
             {errors.kind && (
-              <small className="eq-form-error">{errors.kind}</small>
+              <small id="report-kind-error" className="eq-form-error"><WarningCircleIcon size={16} aria-hidden /> {errors.kind}</small>
             )}
           </fieldset>
           {photoAutofill && photoField}
-          <Field id="report-title" label={t("reports.itemName")} error={errors.title} wide>
-            <Input
-              {...fieldA11y("report-title", errors.title)}
-              name="title"
-              value={publicFields.title}
-              onChange={(event) => setPublicFields({ ...publicFields, title: event.currentTarget.value })}
-              placeholder={t("reports.blueWaterBottle")}
-              required
-              maxLength={90}
-            />
-          </Field>
-          <Field
-            id="report-category"
-            label={t("reports.category")}
-            error={errors.categoryId}
-          >
-            <ChoiceField
-              {...fieldA11y("report-category", errors.categoryId)} name="categoryId"
-              value={publicFields.categoryId}
-              onValueChange={(categoryId) => setPublicFields({ ...publicFields, categoryId })}
-              required
-              options={taxonomyOptions(categories, report?.categoryId, t("reports.chooseACategory"), t("reports.retired"))}
-            />
-          </Field>
-          <Field
-            id="report-zone"
-            label={t("reports.approximateCampusZone")}
-            error={errors.zoneId}
-          >
-            <ChoiceField
-              {...fieldA11y("report-zone", errors.zoneId)} name="zoneId"
-              value={zoneId}
-              onValueChange={setZoneId}
-              required
-              options={taxonomyOptions(zones, report?.zoneId, t("reports.chooseAZone"), t("reports.retired"))}
-            />
-          </Field>
-          {mapChoices.length > 0 && (
-            <div className="eq-field-wide">
-              <CampusMap choices={mapChoices} value={zoneId} onChange={setZoneId} disabled={busy} />
-            </div>
-          )}
-          <Field
-            id="report-date"
-            label={t("reports.whenDidItHappen")}
-            hint={t("reports.useSriLankaTime")}
-            error={errors.eventAt}
-            wide
-          >
-            <Input
-              {...fieldA11y("report-date", errors.eventAt, true)}
-              name="eventAt"
-              type="datetime-local"
-              defaultValue={report ? toCampusInput(report.eventAt) : undefined}
-              max={latestEventAt}
-              required
-            />
-          </Field>
-          <Field
-            id="report-summary"
-            label={t("reports.publicSummary")}
-            hint={t("reports.describeTheItemInGeneralTermsKeep")}
-            error={errors.summary}
-            wide
-          >
-            <Textarea
-              {...fieldA11y("report-summary", errors.summary, true)}
-              name="summary"
-              value={publicFields.summary}
-              onChange={(event) => setPublicFields({ ...publicFields, summary: event.currentTarget.value })}
-              maxLength={240}
-              rows={3}
-              required
-            />
-          </Field>
-          <Field
-            id="report-details"
-            label={t("reports.privateDetailsOptional")}
-            hint={t("reports.addIdentifyingMarksThatCouldHelpVerify")}
-            error={errors.details}
-            wide
-          >
-            <Textarea
-              {...fieldA11y("report-details", errors.details, true)}
-              name="details"
-              defaultValue={report?.details}
-              maxLength={1200}
-              rows={3}
-            />
-          </Field>
-          {!photoAutofill && photoField}
-          <div className="eq-field-wide">
-            <FormFeedback error={error} />
-          </div>
-          <div className="eq-form-actions eq-field-wide">
+          <FormSection title={t("desk.itemDetails")}>
+            <Field id="report-title" label={t("reports.itemName")} error={errors.title}>
+              <Input
+                {...fieldA11y("report-title", errors.title)}
+                name="title"
+                value={publicFields.title}
+                onChange={(event) => setPublicFields({ ...publicFields, title: event.currentTarget.value })}
+                placeholder={t("reports.blueWaterBottle")}
+                required
+                maxLength={90}
+              />
+            </Field>
+            <Field
+              id="report-category"
+              label={t("reports.category")}
+              error={errors.categoryId}
+            >
+              <ChoiceField
+                {...fieldA11y("report-category", errors.categoryId)} name="categoryId"
+                value={publicFields.categoryId}
+                onValueChange={(categoryId) => setPublicFields({ ...publicFields, categoryId })}
+                required
+                options={taxonomyOptions(categories, report?.categoryId, t("reports.chooseACategory"), t("reports.retired"))}
+              />
+            </Field>
+          </FormSection>
+          <FormSection title={t("forms.whenAndWhere")}>
+            <Field
+              id="report-zone"
+              label={t("reports.approximateCampusZone")}
+              error={errors.zoneId}
+            >
+              <ChoiceField
+                {...fieldA11y("report-zone", errors.zoneId)} name="zoneId"
+                value={zoneId}
+                onValueChange={setZoneId}
+                required
+                options={taxonomyOptions(zones, report?.zoneId, t("reports.chooseAZone"), t("reports.retired"))}
+              />
+            </Field>
+            <Field
+              id="report-date"
+              label={t("reports.whenDidItHappen")}
+              hint={t("reports.useSriLankaTime")}
+              error={errors.eventAt}
+            >
+              <Input
+                {...fieldA11y("report-date", errors.eventAt, true)}
+                name="eventAt"
+                type="datetime-local"
+                defaultValue={report ? toCampusInput(report.eventAt) : undefined}
+                max={latestEventAt}
+                required
+              />
+            </Field>
+            {mapChoices.length > 0 && (
+              <div className="eq-field-wide">
+                <CampusMap choices={mapChoices} value={zoneId} onChange={setZoneId} disabled={busy} />
+              </div>
+            )}
+          </FormSection>
+          <FormSection title={t("forms.description")}>
+            <Field
+              id="report-summary"
+              label={t("reports.publicSummary")}
+              hint={t("reports.describeTheItemInGeneralTermsKeep")}
+              error={errors.summary}
+              wide
+            >
+              <Textarea
+                {...fieldA11y("report-summary", errors.summary, true)}
+                name="summary"
+                value={publicFields.summary}
+                onChange={(event) => setPublicFields({ ...publicFields, summary: event.currentTarget.value })}
+                maxLength={240}
+                rows={3}
+                required
+              />
+            </Field>
+            <Field
+              id="report-details"
+              label={t("reports.privateDetailsOptional")}
+              hint={t("reports.addIdentifyingMarksThatCouldHelpVerify")}
+              error={errors.details}
+              wide
+            >
+              <Textarea
+                {...fieldA11y("report-details", errors.details, true)}
+                name="details"
+                defaultValue={report?.details}
+                maxLength={1200}
+                rows={3}
+              />
+            </Field>
+            {!photoAutofill && photoField}
+          </FormSection>
+          <FormFeedback error={error} />
+          <FormActions>
             <Action type="submit" disabled={busy || suggestionBusy}>
               {busy ? t("reports.saving") : report ? t("reports.saveChanges") : t("reports.publishReport")}
               <ArrowRightIcon size={17} aria-hidden />
@@ -662,7 +669,7 @@ export function ReportFormScreen({
             <ActionLink href={back} variant="plain">
               {t("reports.back")}
             </ActionLink>
-          </div>
+          </FormActions>
         </form>
       </Panel>
     </>

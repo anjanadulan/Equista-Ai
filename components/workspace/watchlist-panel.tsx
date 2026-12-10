@@ -20,13 +20,13 @@ import type {
   WatchSuggestion,
 } from "@/lib/community/model"
 import { useTranslator } from "@/lib/i18n/client"
-import { Action, Field, Panel } from "./ui"
+import { Action, Field, FormActions, Panel } from "./ui"
 
 export function CommunitySubmit({ children }: { children: ReactNode }) {
   const { pending } = useFormStatus()
   const { t } = useTranslator()
   return (
-    <Action type="submit" variant="secondary" disabled={pending}>
+    <Action type="submit" disabled={pending}>
       {pending ? t("common.saving") : children}
     </Action>
   )
@@ -225,7 +225,7 @@ export function WatchlistPanel({
           <form
             key={[category, zone, from, to].join(":")}
             onSubmit={save}
-            className="eq-form"
+            className="eq-form eq-form-panel"
           >
             <p className="eq-helper">
               {t("inbox.changingTopicsStartsAFreshWatchAdd")}
@@ -267,13 +267,13 @@ export function WatchlistPanel({
                 />
               </Field>
             </div>
-            <div className="eq-form-actions">
+            <FormActions>
               <Action type="submit" variant="secondary" disabled={pending}>
                 {pending && operation === "save"
                   ? t("common.saving")
                   : t("inbox.saveWatchlist")}
               </Action>
-            </div>
+            </FormActions>
           </form>
         </details>
         {watch && (

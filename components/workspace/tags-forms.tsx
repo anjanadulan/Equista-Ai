@@ -8,7 +8,7 @@ import Link from "next/link"
 import { useActionState } from "react"
 import type { TagActionState } from "@/lib/tags/repository"
 import type { TaxonomyItem } from "@/lib/workspace/model"
-import { Action, Field, FormFeedback, fieldA11y } from "./ui"
+import { Action, Field, FormActions, FormFeedback, fieldA11y } from "./ui"
 
 type TagAction = (state: TagActionState, data: FormData) => Promise<TagActionState>
 
@@ -47,10 +47,12 @@ export function NewTagForm({ action, categories }: { action: TagAction; categori
       </Field>
       <div className="eq-field-wide">
         <FormFeedback error={state.error ? { message: state.error } : null} />
+      </div>
+      <FormActions>
         <Action type="submit" disabled={pending || categories.length === 0}>
           {pending ? t("tags.creating") : t("tags.createTag")}
         </Action>
-      </div>
+      </FormActions>
     </form>
   )
 }
@@ -130,10 +132,12 @@ export function TagFindingForm({ action, zones, now }: {
       </Field>
       <div className="eq-field-wide">
         <FormFeedback error={state.error ? { message: state.error } : null} />
+      </div>
+      <FormActions>
         <Action type="submit" disabled={pending || zones.length === 0}>
           {pending ? t("tags.submitting") : t("tags.reportFound")}
         </Action>
-      </div>
+      </FormActions>
     </form>
   )
 }

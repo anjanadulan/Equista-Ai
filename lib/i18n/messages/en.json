@@ -1,4 +1,15 @@
 {
+  "forms": {
+    "optional": "Optional",
+    "dropPhoto": "Drag a photo here or browse files",
+    "whenAndWhere": "When and where",
+    "description": "Description",
+    "moveDescription": "Choose the new storage location and add a note if needed.",
+    "handoverDescription": "Record the time and outcome of the handover.",
+    "tagDescription": "Create a tag so a finder can report your belonging.",
+    "profile": "Profile",
+    "profileDescription": "Update the name shown on your campus account."
+  },
   "common": {
     "loading": "Loading…",
     "saving": "Saving…",

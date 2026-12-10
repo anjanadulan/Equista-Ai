@@ -1,5 +1,7 @@
 import { getTranslator } from "@/lib/i18n/server"
 import Link from "next/link"
+import { SearchChoice } from "@/components/ui/choice-field"
+import { Input } from "@/components/ui/text-controls"
 import { DownloadSimpleIcon } from "@phosphor-icons/react/dist/ssr"
 import {
   SMALL_CELL_LABEL,
@@ -70,24 +72,19 @@ export async function AnalyticsScreen({
         }
       />
 
-      <form className="eq-analytics-range" method="get" action="/workspace/admin/analytics">
-        <div className="eq-analytics-field">
+      <form className="eq-analytics-range eq-filter-toolbar" method="get" action="/workspace/admin/analytics">
+        <div className="eq-field">
           <label htmlFor="analytics-range">{t("analytics.dateRange")}</label>
-          <select id="analytics-range" name="range" defaultValue={range.preset}>
-            {presets.map((preset) => (
-              <option key={preset.value} value={preset.value}>
-                {t(preset.label)}
-              </option>
-            ))}
-          </select>
+          <SearchChoice id="analytics-range" name="range" defaultValue={range.preset}
+            options={presets.map(({ value, label }) => ({ value, label: t(label) }))} />
         </div>
-        <div className="eq-analytics-field">
+        <div className="eq-field">
           <label htmlFor="analytics-from">{t("analytics.fromCustomOnly")}</label>
-          <input id="analytics-from" name="from" type="date" defaultValue={range.from} />
+          <Input id="analytics-from" name="from" type="date" defaultValue={range.from} />
         </div>
-        <div className="eq-analytics-field">
+        <div className="eq-field">
           <label htmlFor="analytics-to">{t("analytics.toCustomOnly")}</label>
-          <input id="analytics-to" name="to" type="date" defaultValue={range.to} />
+          <Input id="analytics-to" name="to" type="date" defaultValue={range.to} />
         </div>
         <button className="eq-action eq-action-primary" type="submit">
           {t("analytics.showReport")}

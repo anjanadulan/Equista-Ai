@@ -278,13 +278,14 @@ test(
       await key("End", "End", 35)
       await key("Enter", "Enter", 13)
       await until("new FormData(document.forms[0]).get('kind')==='found'")
-      await run(
-        "document.querySelector('#zone').focus();document.querySelector('#zone').select()"
-      )
+      await run("document.querySelector('#zone').focus()")
+      await key("Enter", "Enter", 13)
+      await until("document.activeElement.matches('input[role=combobox]')")
       await cdp("Input.insertText", { text: "Zone 11" })
       await until(
         "[...document.querySelectorAll('[role=option]')].some(el=>el.textContent.includes('Zone 11'))"
       )
+      assert.equal(await run("document.querySelector('[role=option] mark')?.textContent"), "Zone 11")
       await key("ArrowDown", "ArrowDown", 40)
       await key("Enter", "Enter", 13)
       await until("new FormData(document.forms[0]).get('zone')==='zone-11'")

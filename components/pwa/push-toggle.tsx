@@ -121,13 +121,14 @@ export function PushNotificationToggle({ available }: { available: boolean }) {
       <button
         type="button"
         role="switch"
-        className="eq-action eq-action-secondary"
+        className="eq-switch"
         aria-checked={on}
         aria-labelledby="app-notifications-heading"
         aria-describedby="push-toggle-help"
         disabled={status === "checking" || status === "busy"}
         onClick={on ? disable : enable}
       >
+        <span className="eq-switch-track" aria-hidden />
         {on ? t("inbox.on") : t("inbox.off")}
       </button>
       {status === "blocked" && (
