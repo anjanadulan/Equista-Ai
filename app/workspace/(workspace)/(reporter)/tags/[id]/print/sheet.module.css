@@ -1,14 +1,21 @@
 .sheet {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
+  align-items: center;
+  justify-content: center;
   gap: 5mm;
-  margin-block: 5mm;
+  margin-block: var(--space-5);
+  padding: clamp(16px, 4vw, 44px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-2xl);
+  background: var(--card);
+  box-shadow: var(--shadow-1);
 }
 
 .sticker {
   box-sizing: border-box;
   padding: 3mm;
+  max-width: 100%;
   border: 0.25mm dashed #666;
   background: #fff;
   color: #000;
@@ -34,6 +41,10 @@
   font-family: monospace;
 }
 
+.code span {
+  color: #42404d;
+}
+
 @media print {
   .controls,
   :global(.eq-workspace):has(.page) > :not(:global(.eq-workspace-content)),
@@ -51,5 +62,15 @@
     padding: 0 !important;
     margin: 0 !important;
     background: white !important;
+  }
+
+  .sheet {
+    justify-content: flex-start;
+    align-items: flex-start;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    background: #fff;
   }
 }

@@ -36,8 +36,11 @@ export default async function Page({
   const code = claim.status === "Approved" ? await getClaimantHandoverCode(viewer.id, id) : null
   return (
     <>
-      <ClaimScreen claim={claim} submitted={submitted === "1"} />
-      {claim.status === "Approved" && <DeskHandoverCode code={code} />}
+      <ClaimScreen
+        claim={claim}
+        submitted={submitted === "1"}
+        handover={claim.status === "Approved" ? <DeskHandoverCode code={code} /> : undefined}
+      />
       {thanks === "unavailable" && (
         <p className="eq-form-error" role="alert">
           {t("claims.thatThankYouIsUnavailable")}

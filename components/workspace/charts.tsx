@@ -13,13 +13,14 @@ import {
 
 // Colours are CSS custom properties from app/globals.css, so light and dark mode both work.
 const ink = "var(--foreground)"
-const paper = "var(--chart-on-bar)"
+const pastelInk = "var(--pastel-lavender-ink)"
 const muted = "var(--muted-foreground)"
-const track = "var(--chart-track)"
-const grid = "var(--chart-grid)"
+const track = "var(--analytics-track)"
+const grid = "var(--analytics-gridline)"
 const tileEdge = "color-mix(in srgb, var(--foreground) 20%, transparent)"
-const lineColour = { lost: "var(--chart-lost)", found: "var(--chart-found)", returned: "var(--chart-returned)" }
-const barColour = "var(--chart-bar)"
+const lineColour = { lost: "var(--analytics-lost)", found: "var(--analytics-found)", returned: "var(--analytics-returned)" }
+const barColour = "var(--pastel-lavender)"
+const funnelColours = ["var(--pastel-lavender)", "var(--pastel-orange)", "var(--pastel-mint)"]
 
 type Series = "lost" | "found" | "returned"
 
@@ -29,7 +30,7 @@ function niceTop(value: number) {
 
 function ramp(fraction: number) {
   const t = Math.min(1, Math.max(0, fraction))
-  return `color-mix(in srgb, var(--chart-bar) ${Math.round(t * 100)}%, var(--muted))`
+  return `color-mix(in srgb, var(--pastel-lavender) ${Math.round(t * 100)}%, #f7f4ff)`
 }
 
 export function DataTable({
@@ -158,14 +159,14 @@ export async function TrendChart({ rows }: { rows: AnalyticsSummary["trend"] }) 
                 <g key={step}>
                   <line x1={left} x2={width - right} y1={y(value)} y2={y(value)} style={{ stroke: grid }} />
                   <text x={left - 8} y={y(value) + 4} textAnchor="end" fontSize="12" style={{ fill: muted }}>
-                    {value}
+                    {number(value)}
                   </text>
                 </g>
               )
             })}
             {rows.map((row, index) =>
               index % labelEvery === 0 ? (
-                <text key={row.week} x={x(index)} y={height - 22} textAnchor="middle" fontSize="12" style={{ fill: muted }}>
+                <text key={row.week} className="eq-analytics-date-label" x={x(index)} y={height - 22} textAnchor="middle" fontSize="12" style={{ fill: muted }}>
                   {weekLabel(row.week)}
                 </text>
               ) : null
@@ -177,6 +178,8 @@ export async function TrendChart({ rows }: { rows: AnalyticsSummary["trend"] }) 
                   fill="none"
                   stroke={lineColour[key]}
                   strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
                   strokeDasharray={dash[key]}
                   points={run.map((point) => `${x(point.index)},${y(point.value)}`).join(" ")}
                 />
@@ -256,7 +259,7 @@ export async function CategoryBars({ rows }: { rows: AnalyticsSummary["categorie
         <desc id="category-chart-desc">{t("analytics.totalReportsPerCategoryWithLostAnd")}</desc>
         {rows.map((row, index) => {
           const top = index * rowHeight
-          const barWidth = row.total === null ? 0 : Math.max(3, (row.total / max) * width)
+          const barWidth = row.total === null ? 0 : (row.total / max) * width
           return (
             <g key={row.name}>
               <text x="0" y={top + 14} fontSize="13" fontWeight="600" style={{ fill: ink }}>
@@ -321,7 +324,7 @@ export async function ZoneHeatGrid({ zones }: { zones: AnalyticsSummary["zones"]
           const count = zone.lost
           const fraction = count === null ? 0 : count / max
           const fill = count === null ? "url(#zone-hatch)" : ramp(fraction)
-          const textFill = count !== null && fraction > 0.45 ? paper : ink
+          const textFill = count === null ? ink : pastelInk
           return (
             <g key={zone.name}>
               <rect x={x0} y={y0} width={tileW} height={tileH} rx="10" style={{ fill: fill, stroke: tileEdge }} />
@@ -380,7 +383,7 @@ export async function FunnelChart({ funnel }: { funnel: AnalyticsSummary["funnel
         <desc id="funnel-chart-desc">{t("analytics.submittedApprovedAndHandedOverClaimsIn")}</desc>
         {stages.map((stage, index) => {
           const top = index * rowHeight
-          const barWidth = stage.value === null ? 0 : Math.max(3, (stage.value / max) * width)
+          const barWidth = stage.value === null ? 0 : (stage.value / max) * width
           return (
             <g key={stage.label}>
               <text x="0" y={top + 14} fontSize="13" fontWeight="600" style={{ fill: ink }}>
@@ -390,7 +393,7 @@ export async function FunnelChart({ funnel }: { funnel: AnalyticsSummary["funnel
                 {formatCell(stage.value)}
               </text>
               <rect x="0" y={top + 22} width={width} height="18" rx="9" style={{ fill: track }} />
-              {stage.value !== null && <rect x="0" y={top + 22} width={barWidth} height="18" rx="9" style={{ fill: barColour }} />}
+              {stage.value !== null && <rect x="0" y={top + 22} width={barWidth} height="18" rx="9" style={{ fill: funnelColours[index] }} />}
             </g>
           )
         })}

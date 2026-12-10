@@ -2,9 +2,12 @@ import { displayValue } from "@/lib/i18n/labels"
 import { getTranslator } from "@/lib/i18n/server"
 import { MotionList } from "@/components/ui/motion-list"
 import Link from "next/link"
+import type { ReactNode } from "react"
 import { dateText } from "@/lib/workspace/dates"
 import {
   ArrowLeftIcon,
+  ArrowRightIcon,
+  CalendarBlankIcon,
   IdentificationCardIcon,
   LockSimpleIcon,
 } from "@phosphor-icons/react/dist/ssr"
@@ -15,13 +18,27 @@ import { ClaimDecisionForm, WithdrawClaimForm } from "./claim-forms"
 import {
   Action,
   ActionLink,
+  AvatarStack,
   Feedback,
   ItemDetails,
   PageHeading,
   Panel,
+  PastelCard,
   Status,
+  Tag,
+  type PastelTone,
 } from "./ui"
 import { WorkflowFilters, WorkflowPagination } from "./workflow-list"
+import { personInitials } from "./operations"
+import "./operations.css"
+
+const claimTones: Record<ClaimStatus, PastelTone> = {
+  Pending: "orange",
+  Approved: "mint",
+  Rejected: "pink",
+  Withdrawn: "lavender",
+  "Handed over": "mint",
+}
 
 export function claimStatusFilter(raw: string | string[] | undefined) {
   return CLAIM_STATUSES.find((status) => status === raw) ?? null
@@ -89,15 +106,18 @@ export async function ClaimsScreen({
             : t("claims.followOwnershipDecisionsAndHandoverUpdates")
         }
       />
-      <WorkflowFilters
-        path={path}
-        active={status}
-        items={[
-          { value: null, label: t("claims.allClaims") },
-          ...CLAIM_STATUSES.map((value) => ({ value, label: displayValue(translator, value) })),
-        ]}
-      />
+      <div className="eq-operations-tabs">
+        <WorkflowFilters
+          path={path}
+          active={status}
+          items={[
+            { value: null, label: t("claims.allClaims") },
+            ...CLAIM_STATUSES.map((value) => ({ value, label: displayValue(translator, value) })),
+          ]}
+        />
+      </div>
       <MotionList
+        className="eq-operations-list"
         empty={
           <Feedback
             title={t("claims.noClaimsInThisView")}
@@ -112,7 +132,7 @@ export async function ClaimsScreen({
         }
       >
         {claims.map((claim) => (
-          <ClaimRow key={claim.id} claim={claim} staff={staff} />
+          <ClaimCard key={claim.id} claim={claim} staff={staff} path={path} />
         ))}
       </MotionList>
       <WorkflowPagination
@@ -125,14 +145,52 @@ export async function ClaimsScreen({
   )
 }
 
+async function ClaimCard({ claim, staff, path }: { claim: ClaimSummary; staff: boolean; path: string }) {
+  const translator = await getTranslator()
+  const { t, locale } = translator
+  const needsAnotherCustodian = staff && claim.reviewConflict
+    && (claim.status === "Pending" || claim.status === "Approved")
+  return (
+    <Panel className="eq-operations-card">
+      <div className="eq-operations-card-main">
+        <PastelCard tone={claimTones[claim.status]} className="eq-operations-icon">
+          <IdentificationCardIcon size={27} weight="duotone" aria-hidden />
+        </PastelCard>
+        <div className="eq-operations-copy">
+          <div className="eq-tags">
+            <Tag tone={claimTones[claim.status]}>{displayValue(translator, claim.status)}</Tag>
+            {needsAnotherCustodian && <Tag tone="pink">{t("claims.needsAnotherCustodian")}</Tag>}
+          </div>
+          <h2>{claim.title}</h2>
+          <div className="eq-operations-meta">
+            {staff && <span className="eq-operations-person">
+              <AvatarStack people={[{ id: claim.id, name: claim.claimantName, initials: personInitials(claim.claimantName) }]} label={t("claims.claimant")} />
+              <span aria-hidden="true">{claim.claimantName}</span>
+            </span>}
+            <time dateTime={claim.at}><CalendarBlankIcon size={16} aria-hidden />{dateText(claim.at, false, "Asia/Colombo", locale)}</time>
+          </div>
+        </div>
+      </div>
+      <div className="eq-operations-card-side">
+        <span className="eq-operations-meta"><LockSimpleIcon size={16} aria-hidden />{t("claims.privateOwnershipEvidence")}</span>
+        <ActionLink href={path + "/" + claim.id} variant={staff && claim.status === "Pending" && !needsAnotherCustodian ? "primary" : "secondary"}>
+          {t("desk.viewClaim")} <ArrowRightIcon size={16} aria-hidden />
+        </ActionLink>
+      </div>
+    </Panel>
+  )
+}
+
 export async function ClaimScreen({
   claim,
   staff = false,
   submitted = false,
+  handover,
 }: {
   claim: ClaimDetail
   staff?: boolean
   submitted?: boolean
+  handover?: ReactNode
 }) {
   const translator = await getTranslator()
   const { t, locale } = translator
@@ -149,16 +207,17 @@ export async function ClaimScreen({
       </Link>
       <PageHeading
         title={staff ? t("claims.reviewOwnershipClaim") : t("claims.claimDetails")}
-        action={<Status>{claim.status}</Status>}
+        action={<Tag tone={claimTones[claim.status]}>{displayValue(translator, claim.status)}</Tag>}
       />
       {submitted && (
         <p role="status" className="eq-form-success">
           {t("claims.claimSubmittedForPrivateReview")}
         </p>
       )}
+      {handover}
       <ItemDetails listing={claim.found} />
       <div className="eq-detail-columns">
-        <Panel className="eq-detail-panel">
+        <Panel className="eq-detail-panel eq-operations-card">
           <h2>
             <LockSimpleIcon size={22} aria-hidden /> {" "}{t("claims.privateOwnershipEvidence")}
           </h2>
@@ -171,7 +230,10 @@ export async function ClaimScreen({
             {staff && (
               <div>
                 <dt>{t("claims.claimant")}</dt>
-                <dd>{claim.claimantName}</dd>
+                <dd className="eq-operations-person">
+                  <AvatarStack people={[{ id: claim.id, name: claim.claimantName, initials: personInitials(claim.claimantName) }]} label={t("claims.claimant")} />
+                  <span aria-hidden="true">{claim.claimantName}</span>
+                </dd>
               </div>
             )}
             <div>
@@ -218,7 +280,7 @@ export async function ClaimScreen({
             </div>
           )}
         </Panel>
-        <Panel className="eq-detail-panel">
+        <Panel className="eq-detail-panel eq-operations-card">
           <h2>
             <IdentificationCardIcon size={23} weight="duotone" aria-hidden />{" "}
             {t("claims.reviewAndHandover")}

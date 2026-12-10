@@ -4,10 +4,10 @@ import { getTranslator } from "@/lib/i18n/server"
 import { MotionList } from "@/components/ui/motion-list"
 import {
   BookOpenIcon,
+  EnvelopeSimpleIcon,
   MapPinIcon,
   PlusIcon,
   TagIcon,
-  UserCircleIcon,
 } from "@phosphor-icons/react/dist/ssr"
 import type { Taxonomy, TaxonomyItem } from "@/lib/workspace/model"
 import type {
@@ -22,8 +22,10 @@ import {
   TaxonomyItemForms,
   TaxonomyNameForm,
 } from "./staff-forms"
-import { Action, Feedback, ItemArt, PageHeading, Panel, Status } from "./ui"
+import { Action, AvatarStack, Feedback, ItemArt, PageHeading, Panel, Status, Tag } from "./ui"
+import { personInitials } from "./operations"
 import { WorkflowFilters, WorkflowPagination } from "./workflow-list"
+import "./operations.css"
 
 export async function ModerationScreen({
   reports,
@@ -115,7 +117,8 @@ export async function StaffScreen({
   page: number
   hasMore: boolean
 }) {
-  const { t } = await getTranslator()
+  const translator = await getTranslator()
+  const { t } = translator
   return (
     <>
       <PageHeading
@@ -123,6 +126,7 @@ export async function StaffScreen({
         detail={t("admin.assignVerifiedCampusAccountsToReviewClaims")}
       />
       <MotionList
+        className="eq-operations-list"
         empty={
           <Feedback
             title={t("admin.noCampusAccountsOnThisPage")}
@@ -131,31 +135,27 @@ export async function StaffScreen({
         }
       >
         {accounts.map((account) => (
-          <Panel key={account.id} className="eq-management-card">
-            <div className="eq-row">
-              <span
-                className={
-                  "eq-row-icon tone-" +
-                  (account.role === "Administrator"
-                    ? "blue"
-                    : account.role === "Custodian"
-                      ? "green"
-                      : "pink")
-                }
-              >
-                <UserCircleIcon size={24} weight="duotone" aria-hidden />
-              </span>
-              <span className="eq-row-text">
-                <strong>{account.name}</strong>
-                <small>{account.email}</small>
-              </span>
-              <Status>{account.role}</Status>
-              {account.id === currentId ? (
-                <span className="eq-helper">{t("admin.currentAccount")}</span>
-              ) : (
-                <StaffRoleForm key={account.roleRevision} account={account} />
-              )}
+          <Panel key={account.id} className="eq-operations-card eq-operations-staff">
+            <div className="eq-operations-card-main">
+              <AvatarStack
+                className="eq-operations-staff-avatar"
+                label={account.name}
+                people={[{ id: account.id, name: account.name, initials: personInitials(account.name) }]}
+              />
+              <div className="eq-operations-copy">
+                <div className="eq-tags">
+                  <Tag tone={account.role === "Administrator" ? "pink" : account.role === "Custodian" ? "mint" : "lavender"}>{displayValue(translator, account.role)}</Tag>
+                  {account.id === currentId && <Tag tone="orange">{t("admin.currentAccount")}</Tag>}
+                </div>
+                <h2>{account.name}</h2>
+                <span className="eq-operations-meta"><EnvelopeSimpleIcon size={16} aria-hidden />{account.email}</span>
+              </div>
             </div>
+            {account.id !== currentId && (
+              <div className="eq-operations-staff-form">
+                <StaffRoleForm key={account.roleRevision} account={account} />
+              </div>
+            )}
           </Panel>
         ))}
       </MotionList>
