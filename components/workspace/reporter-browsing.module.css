@@ -1,0 +1,580 @@
+.actions,
+.itemTags,
+.metaLine,
+.inboxTitle,
+.communityHeading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.filterShell:has(> :global(.eq-filter-toolbar)),
+.filterShell:has(> :global(.eq-filters)),
+.surface,
+.matchCard,
+.dismissed,
+.inboxRow,
+.reportList :global(.eq-row-link),
+.detailHero > :global(.eq-item-details),
+.reportOverview > :is(:global(.eq-item-details), :global(.eq-detail-panel)) {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-2xl);
+  background: var(--card);
+  box-shadow: var(--shadow-1);
+}
+
+.filterForm:global(.eq-filter-toolbar) {
+  padding: var(--space-5);
+}
+
+.filterShell :global(.eq-filter-toolbar) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--space-3);
+}
+
+.filterShell :global(.eq-filter-toolbar) > :global(.eq-form-actions) {
+  margin: 0;
+}
+
+.results {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.results > :global(.eq-section-title) {
+  justify-content: space-between;
+  margin: 0;
+}
+
+.gallery,
+.matchList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: var(--space-4);
+}
+
+.gallery {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+}
+
+.gallery > :global(.motion-list-item) {
+  min-width: 0;
+}
+
+.itemCard:global(.eq-item-card) {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  padding: var(--space-2);
+}
+
+.itemThumbnail > :global(.eq-item-art) {
+  aspect-ratio: 1.7;
+  border-radius: calc(var(--radius-2xl) - var(--space-2));
+}
+
+.itemCopy {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  padding-block-end: var(--space-4);
+}
+
+.itemCopy h3 {
+  font-size: var(--text-subtitle);
+  overflow-wrap: anywhere;
+}
+
+.metadata {
+  display: grid;
+  gap: var(--space-1);
+  padding-inline-end: 2rem;
+}
+
+.metadata span,
+.metaLine {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 6px;
+  color: var(--muted-foreground);
+  font-size: var(--text-caption);
+  overflow-wrap: anywhere;
+}
+
+.metadata svg,
+.metaLine svg {
+  flex: none;
+}
+
+.cardArrow {
+  position: absolute;
+  inset-inline-end: var(--space-3);
+  inset-block-end: var(--space-3);
+  display: grid;
+  width: 2rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: var(--radius-full);
+  background: var(--accent);
+  color: var(--foreground);
+}
+
+.results :global(.eq-feedback),
+.inboxList :global(.eq-feedback),
+.reportList :global(.eq-feedback) {
+  grid-column: 1 / -1;
+  min-height: 17rem;
+  gap: var(--space-3);
+  border-style: solid;
+  background: var(--card);
+  box-shadow: var(--shadow-1);
+}
+
+.results :global(.eq-feedback) > svg,
+.inboxList :global(.eq-feedback) > svg,
+.reportList :global(.eq-feedback) > svg {
+  width: 3.75rem;
+  height: 3.75rem;
+  padding: 0.9rem;
+  border-radius: var(--radius-full);
+  background: var(--pastel-lavender);
+  color: var(--pastel-lavender-ink);
+}
+
+.reportList,
+.reportOverview,
+.matchOverview {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.reportList :global(.eq-report-tabs) {
+  row-gap: var(--space-4);
+}
+
+.reportList :global(.eq-row-link) {
+  min-height: 6rem;
+  padding: var(--space-4);
+}
+
+.reportList :global(.eq-row-link):hover {
+  border-color: var(--ring);
+  background: var(--accent);
+}
+
+.reportList :global(.eq-row-icon),
+.rowThumbnail > :global(.eq-item-art),
+.inboxIcon {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: var(--radius-lg);
+}
+
+.reportList :global(.eq-row-text) > small {
+  margin-block-start: var(--space-1);
+}
+
+.reportOverview,
+.matchOverview {
+  grid-template-columns: minmax(0, 1.55fr) minmax(17rem, 1fr);
+  align-items: start;
+}
+
+.reportOverview > :not(:global(.eq-item-details), :global(.eq-detail-panel)) {
+  grid-column: 1 / -1;
+}
+
+.detailHero > :global(.eq-item-details),
+.reportOverview > :global(.eq-item-details) {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  padding: var(--space-3);
+}
+
+.detailHero :global(.eq-item-art-large),
+.reportOverview :global(.eq-item-art-large) {
+  min-height: 0;
+  aspect-ratio: 2.15;
+}
+
+.detailHero :global(.eq-detail-copy),
+.reportOverview :global(.eq-detail-copy) {
+  padding: var(--space-2) var(--space-3) var(--space-3);
+}
+
+.reportOverview > :global(.eq-detail-panel) {
+  gap: var(--space-4);
+}
+
+.reportOverview > :global(.eq-detail-panel) > :global(.eq-helper) {
+  position: relative;
+  margin-inline-start: 5px;
+  border-inline-start: 2px solid var(--border);
+  padding-inline-start: var(--space-4);
+}
+
+.reportOverview > :global(.eq-detail-panel) > :global(.eq-helper)::before {
+  position: absolute;
+  inset-block-start: 0.4em;
+  inset-inline-start: -6px;
+  width: 10px;
+  aspect-ratio: 1;
+  border: 2px solid var(--card);
+  border-radius: 50%;
+  background: var(--pastel-lavender);
+  content: "";
+}
+
+.reportOverview :global(.eq-private) {
+  gap: var(--space-2);
+  padding: var(--space-3);
+}
+
+.reportOverview :global(.eq-private-image) {
+  width: 100%;
+  height: auto;
+  max-height: 20rem;
+  object-fit: contain;
+  background: var(--muted);
+}
+
+/* Keep the protected photo and its retry in the existing report component.
+   Browsers with anchor positioning can place the loaded photo over the hero art. */
+@supports (anchor-name: --report-hero-media) and (width: anchor-size(width)) {
+  .reportOverview {
+    position: relative;
+  }
+
+  .reportOverview:has(:global(.eq-private-image)) :global(.eq-item-art-large) {
+    anchor-name: --report-hero-media;
+    opacity: 0;
+  }
+
+  .reportOverview :global(.eq-private-image) {
+    position: absolute;
+    position-anchor: --report-hero-media;
+    top: anchor(top);
+    left: anchor(left);
+    width: anchor-size(width);
+    height: anchor-size(height);
+    max-height: none;
+    border-radius: var(--radius-lg);
+  }
+
+  .reportOverview :global(.eq-private):has(> :global(.eq-private-image)):not(:has(> p)) {
+    display: contents;
+  }
+
+  .reportOverview :global(.eq-private):has(> :global(.eq-private-image)):not(:has(> p)) > h3 {
+    display: none;
+  }
+}
+
+.matchList {
+  padding: 0;
+  list-style-position: inside;
+}
+
+.matchCard {
+  padding: var(--space-4);
+}
+
+.matchCard::marker {
+  color: var(--muted-foreground);
+  font-size: var(--text-caption);
+  font-weight: 650;
+}
+
+.matchLink {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-block: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  text-decoration: none;
+}
+
+.matchLink:hover strong {
+  text-decoration: underline;
+}
+
+.matchLink > svg,
+.rowThumbnail {
+  flex: none;
+}
+
+.rowThumbnail :global(.eq-item-art) > svg {
+  width: 1.65rem;
+  height: 1.65rem;
+}
+
+.matchFactors {
+  margin-block-start: 3px;
+}
+
+.score {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.scoreLabel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--text-caption);
+}
+
+.score progress {
+  width: 100%;
+  height: 0.55rem;
+  overflow: hidden;
+  appearance: none;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--muted);
+  color: var(--pastel-lavender);
+}
+
+.score progress::-webkit-progress-bar {
+  background: var(--muted);
+}
+
+.score progress::-webkit-progress-value {
+  border-radius: var(--radius-full);
+  background: var(--pastel-lavender);
+}
+
+.score progress::-moz-progress-bar {
+  border-radius: var(--radius-full);
+  background: var(--pastel-lavender);
+}
+
+.matchFeedback {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-block-start: var(--space-3);
+}
+
+.matchFeedback > fieldset {
+  flex-basis: 100%;
+}
+
+.matchFeedback > :global(.eq-action) {
+  border-radius: var(--radius-full);
+}
+
+.dismissed {
+  margin-block-start: var(--space-3);
+  padding: var(--space-4);
+}
+
+.dismissedRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  border-block-start: 1px solid var(--border);
+  padding-block-start: var(--space-2);
+  margin-block-start: var(--space-2);
+}
+
+.dismissedRow .matchFeedback {
+  margin: 0;
+}
+
+.factorList {
+  display: grid;
+  gap: var(--space-1);
+  padding-inline-start: 1.25rem;
+  list-style: disc;
+  color: var(--muted-foreground);
+  font-size: var(--text-caption);
+}
+
+.inboxList {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.inboxRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+}
+
+.inboxIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  background: var(--pastel);
+  color: var(--pastel-ink);
+}
+
+.inboxCopy {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.inboxCopy h2 {
+  font-size: var(--text-subtitle);
+}
+
+.inboxCopy p {
+  color: var(--muted-foreground);
+  font-size: var(--text-body);
+}
+
+.unreadDot {
+  width: 0.45rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.communityHeading {
+  gap: var(--space-3);
+}
+
+.notes {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.notes li,
+.watchRow {
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--accent);
+}
+
+.watchRow,
+.watchLink {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.watchLink {
+  min-width: 0;
+  flex: 1;
+  border-radius: var(--radius-sm);
+  overflow-wrap: anywhere;
+}
+
+.watchLink span {
+  flex: 1;
+}
+
+.watchLink svg {
+  flex: none;
+}
+
+.watchSettings > summary {
+  width: fit-content;
+  max-width: 100%;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  padding: var(--space-2) var(--space-4);
+  background: var(--accent);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.watchSettings[open] > summary {
+  margin-block-end: var(--space-3);
+}
+
+.loading {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.loadingDesktop {
+  display: block;
+}
+
+.loadingMobile {
+  display: none;
+}
+
+@media (max-width: 69rem) {
+  .filterShell :global(.eq-filter-toolbar) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 55rem) {
+  .reportOverview,
+  .matchOverview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 48rem) {
+  .filterForm:global(.eq-filter-toolbar) {
+    padding: var(--space-2);
+  }
+
+  .filterForm :global(.eq-filters) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .inboxRow {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-3);
+    padding: var(--space-4);
+  }
+
+  .inboxRow > .actions {
+    grid-column: 1 / -1;
+  }
+
+  .reportList :global(.eq-row-link) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .reportList :global(.eq-row-link) > :global(.eq-tags) {
+    grid-row: 2;
+    grid-column: 2 / -1;
+  }
+
+  .reportList :global(.eq-row-arrow) {
+    grid-row: 1;
+    grid-column: 3;
+  }
+
+  .loadingDesktop {
+    display: none;
+  }
+
+  .loadingMobile {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .itemCard:global(.eq-item-card) {
+    transition: none;
+  }
+
+  .itemCard:global(.eq-item-card):hover {
+    transform: none;
+  }
+}

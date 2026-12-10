@@ -6,8 +6,12 @@ import { MotionList } from "@/components/ui/motion-list"
 import Form from "next/form"
 import Link from "next/link"
 import {
+  ArrowRightIcon,
   ArrowLeftIcon,
+  CalendarBlankIcon,
+  CameraIcon,
   MagnifyingGlassIcon,
+  MapPinIcon,
   PlusIcon,
 } from "@phosphor-icons/react/dist/ssr"
 
@@ -20,11 +24,13 @@ import {
   ActionLink,
   Feedback,
   Field,
-  ItemCard,
+  ItemArt,
   ItemDetails,
   PageHeading,
-  Panel,
+  Status,
+  Tag,
 } from "./ui"
+import styles from "./reporter-browsing.module.css"
 
 function searchHref(filters: ListingFilters, page: number) {
   const query = new URLSearchParams()
@@ -48,7 +54,8 @@ export async function SearchScreen({
   categories: TaxonomyItem[]
   zones: TaxonomyItem[]
 }) {
-  const { t } = await getTranslator()
+  const translator = await getTranslator()
+  const { t } = translator
   const isFiltered = Boolean(
     filters.q || filters.kind || filters.category || filters.zone
   )
@@ -58,12 +65,17 @@ export async function SearchScreen({
         title={t("search.exploreItems")}
         detail={t("search.browseLostAndFoundReportsAcrossCampus")}
         action={
-          <ActionLink href="/workspace/reports/new">
-            <PlusIcon size={17} aria-hidden /> {" "}{t("search.reportAnItem")}
-          </ActionLink>
+          <div className={styles.actions}>
+            <ActionLink href="/workspace/search?mode=photo" variant="secondary">
+              <CameraIcon size={17} aria-hidden /> {t("search.searchByPhoto")}
+            </ActionLink>
+            <ActionLink href="/workspace/reports/new">
+              <PlusIcon size={17} aria-hidden /> {t("search.reportAnItem")}
+            </ActionLink>
+          </div>
         }
       />
-      <Panel>
+      <div className={styles.filterShell}>
         <SearchFilters
           activeCount={
             [filters.q, filters.kind, filters.category, filters.zone].filter(
@@ -71,7 +83,7 @@ export async function SearchScreen({
             ).length
           }
         >
-          <Form action="/workspace/search" key={searchHref(filters, 1)} className="eq-filter-toolbar">
+          <Form action="/workspace/search" key={searchHref(filters, 1)} className={`eq-filter-toolbar ${styles.filterForm}`}>
             <div className="eq-filters">
               <Field id="item-search" label={t("search.keyword")}>
                 <div className="eq-search-field">
@@ -128,7 +140,9 @@ export async function SearchScreen({
               </Field>
             </div>
             <div className="eq-form-actions">
-              <Action type="submit">{t("search.search")}</Action>
+              <Action type="submit">
+                <MagnifyingGlassIcon size={17} aria-hidden /> {t("search.search")}
+              </Action>
               {(isFiltered || filters.invalid) && (
                 <ActionLink href="/workspace/search" variant="plain">
                   {t("search.clearFilters")}
@@ -137,10 +151,13 @@ export async function SearchScreen({
             </div>
           </Form>
         </SearchFilters>
-      </Panel>
-      <section aria-labelledby="search-results-title">
+      </div>
+      <section className={styles.results} aria-labelledby="search-results-title">
         <div className="eq-section-title">
           <h2 id="search-results-title">{t("search.searchResults")}</h2>
+          {!filters.invalid && (
+            <Tag>{t("search.resultsOnThisPage", { count: listings.length })}</Tag>
+          )}
         </div>
         {filters.invalid ? (
           <Feedback
@@ -150,7 +167,7 @@ export async function SearchScreen({
           />
         ) : (
           <MotionList
-            className="eq-gallery"
+            className={styles.gallery}
             empty={
               <Feedback
                 title={t("search.noItemsFound")}
@@ -161,15 +178,37 @@ export async function SearchScreen({
                       ? t("search.tryADifferentKeywordOrClearThe")
                       : t("search.newCampusReportsWillAppearHere")
                 }
+                href={isFiltered || filters.page > 1 ? "/workspace/search" : "/workspace/reports/new"}
+                linkLabel={
+                  filters.page > 1 ? t("search.exploreItems")
+                    : isFiltered ? t("search.clearFilters") : t("search.reportAnItem")
+                }
               />
             }
           >
             {listings.map((listing) => (
-              <ItemCard
-                key={listing.id}
-                listing={listing}
-                href={"/workspace/search/" + listing.id}
-              />
+              <Link key={listing.id} className={`eq-item-card ${styles.itemCard}`} href={"/workspace/search/" + listing.id}>
+                <div className={styles.itemThumbnail}>
+                  <ItemArt listing={listing} />
+                </div>
+                <div className={styles.itemCopy}>
+                  <div className={styles.itemTags}>
+                    <Tag tone="lavender">{listing.categoryName}</Tag>
+                    <Status>{listing.kind}</Status>
+                  </div>
+                  <h3>{listing.title}</h3>
+                  <div className={styles.metadata}>
+                    <span><MapPinIcon size={16} aria-hidden /> {listing.zoneName}</span>
+                    <span>
+                      <CalendarBlankIcon size={16} aria-hidden />
+                      <time dateTime={listing.eventDate}>
+                        {translator.date(new Date(listing.eventDate), { dateStyle: "medium", timeZone: "UTC" })}
+                      </time>
+                    </span>
+                  </div>
+                  <span className={styles.cardArrow} aria-hidden><ArrowRightIcon size={18} /></span>
+                </div>
+              </Link>
             ))}
           </MotionList>
         )}
@@ -230,7 +269,9 @@ export async function ListingScreen({
           )
         }
       />
-      <ItemDetails listing={listing} />
+      <div className={styles.detailHero}>
+        <ItemDetails listing={listing} />
+      </div>
     </>
   )
 }

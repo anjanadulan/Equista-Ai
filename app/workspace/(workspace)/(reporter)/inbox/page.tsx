@@ -4,6 +4,7 @@ import { MotionList } from "@/components/ui/motion-list"
 import Link from "next/link"
 import {
   BellIcon,
+  ClockIcon,
   ClipboardTextIcon,
   HeartIcon,
   MagnifyingGlassIcon,
@@ -16,8 +17,9 @@ import {
   Feedback,
   PageHeading,
   Panel,
-  Status,
+  Tag,
 } from "@/components/workspace/ui"
+import styles from "@/components/workspace/reporter-browsing.module.css"
 import { requireViewer } from "@/lib/auth/viewer"
 import { getCommunityInbox } from "@/lib/community/repository"
 import { countUnreadInbox, listInbox } from "@/lib/notifications/repository"
@@ -64,12 +66,13 @@ export default async function Page({
     <>
       <PageHeading
         title={t("inbox.inbox")}
+        detail={t("dash.checkForMatches")}
         action={
           <div className="eq-form-actions">
-            <Status tone="pink">{t("inbox.unreadAlertCount", { count: unread })}</Status>
+            <Tag tone="pink">{t("inbox.unreadAlertCount", { count: unread })}</Tag>
             {(entries.length > 0 || page > 1) && (
               <form action={markAllInboxRead}>
-                <Action type="submit" variant="secondary">
+                <Action type="submit">
                   {t("inbox.markAllAsRead")}
                 </Action>
               </form>
@@ -83,9 +86,13 @@ export default async function Page({
         </p>
       )}
       <MotionList
+        className={styles.inboxList}
         empty={
           <Feedback
             title={page === 1 ? t("inbox.yourInboxIsEmpty") : t("inbox.noItemsOnThisPage")}
+            detail={page === 1 ? t("inbox.emptyDetail") : undefined}
+            href={page === 1 ? "/workspace/search" : inbox}
+            linkLabel={page === 1 ? t("search.exploreItems") : t("inbox.inbox")}
           />
         }
       >
@@ -95,29 +102,31 @@ export default async function Page({
           const copy = inboxCopy(translator, entry)
           return (
             <Panel
-              className="eq-row eq-inbox-row"
+              className={styles.inboxRow}
               key={entry.source + ":" + entry.id}
             >
               <span
-                className={
-                  "eq-row-icon tone-" + (entry.read ? "blue" : "pink")
-                }
+                className={`${styles.inboxIcon} eq-pastel-${entry.read ? "lavender" : "pink"}`}
               >
                 <Icon size={21} weight="duotone" aria-hidden />
               </span>
-              <div className="eq-row-text">
-                <strong>{copy.title}</strong>
-                <p>
-                  {copy.body}
-                </p>
-                <small>
+              <div className={styles.inboxCopy}>
+                <div className={styles.inboxTitle}>
+                  <h2>{copy.title}</h2>
+                  <Tag tone={entry.read ? "lavender" : "pink"}>
+                    {!entry.read && <span className={styles.unreadDot} aria-hidden />}
+                    {entry.read ? t("inbox.read") : t("inbox.unread")}
+                  </Tag>
+                </div>
+                <p>{copy.body}</p>
+                <small className={styles.metaLine}>
+                  <ClockIcon size={15} aria-hidden />
                   <time dateTime={at.toISOString()}>
                     {date(at, { dateStyle: "medium", timeStyle: "short" })}
                   </time>
                 </small>
               </div>
-              <Status>{entry.read ? t("inbox.read") : t("inbox.unread")}</Status>
-              <div className="eq-form-actions">
+              <div className={styles.actions}>
                 {entry.href && (
                   <form
                     action={markInboxRead.bind(

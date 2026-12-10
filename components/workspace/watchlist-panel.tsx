@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { BellIcon } from "@phosphor-icons/react"
+import { ArrowRightIcon, BellIcon, PackageIcon } from "@phosphor-icons/react"
 import {
   startTransition,
   useActionState,
@@ -21,6 +21,7 @@ import type {
 } from "@/lib/community/model"
 import { useTranslator } from "@/lib/i18n/client"
 import { Action, Field, FormActions, Panel } from "./ui"
+import styles from "./reporter-browsing.module.css"
 
 export function CommunitySubmit({ children }: { children: ReactNode }) {
   const { pending } = useFormStatus()
@@ -157,10 +158,11 @@ export function WatchlistPanel({
 
   return (
     <div id="campus-watch" aria-busy={pending}>
-      <Panel className="eq-detail-panel">
-        <h2>
-          <BellIcon size={21} aria-hidden /> {t("inbox.campusWatchlist")}
-        </h2>
+      <Panel className={`eq-detail-panel ${styles.surface}`}>
+        <div className={styles.communityHeading}>
+          <span className={`${styles.inboxIcon} eq-pastel-mint`}><BellIcon size={22} aria-hidden /></span>
+          <h2>{t("inbox.campusWatchlist")}</h2>
+        </div>
         <p className="eq-helper">
           {shown.watch
             ? t("inbox.onNewPublicCampusListingsThatMatch")
@@ -193,12 +195,14 @@ export function WatchlistPanel({
           (shown.suggestions.length ? (
             <ul className="eq-list">
               {shown.suggestions.map((item) => (
-                <li className="eq-row" key={item.id}>
+                <li className={styles.watchRow} key={item.id}>
                   <Link
-                    className="eq-row-text"
+                    className={styles.watchLink}
                     href={"/workspace/search/" + item.id}
                   >
-                    {item.title}
+                    <PackageIcon size={20} aria-hidden />
+                    <span>{item.title}</span>
+                    <ArrowRightIcon size={16} aria-hidden />
                   </Link>
                   <form action={dismiss.bind(null, item.id)}>
                     <Action
@@ -216,7 +220,7 @@ export function WatchlistPanel({
           ) : (
             <p>{t("inbox.noNewWatchlistSuggestionsRightNow")}</p>
           ))}
-        <details open={notice === "invalid" || undefined}>
+        <details className={styles.watchSettings} open={notice === "invalid" || undefined}>
           <summary>
             {shown.watch
               ? t("inbox.changeWatchlist")

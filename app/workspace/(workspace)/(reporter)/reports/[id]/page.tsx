@@ -5,6 +5,7 @@ import { ReportScreen } from "@/components/workspace/reports"
 import { requireViewer } from "@/lib/auth/viewer"
 import { listReportSuggestions } from "@/lib/matching/repository"
 import { getOwnedReport } from "@/lib/reports/repository"
+import styles from "@/components/workspace/reporter-browsing.module.css"
 
 export default async function Page({
   params,
@@ -24,17 +25,19 @@ export default async function Page({
 
   return (
     <>
-      <ReportScreen
-        key={id}
-        report={report}
-        notice={
-          saved === "1"
-            ? "saved"
-            : saved === "existing"
-              ? "existing"
-              : undefined
-        }
-      />
+      <div className={styles.reportOverview}>
+        <ReportScreen
+          key={id}
+          report={report}
+          notice={
+            saved === "1"
+              ? "saved"
+              : saved === "existing"
+                ? "existing"
+                : undefined
+          }
+        />
+      </div>
       {report.status === "Open" && !report.hidden && (
         <ReportMatches
           reportId={report.id}

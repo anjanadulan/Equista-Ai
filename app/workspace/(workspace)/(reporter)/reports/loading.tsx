@@ -1,5 +1,5 @@
-import { WorkspaceLoading } from "@/components/workspace/loading-skeleton"
+import { ReporterLoading } from "@/components/workspace/reporter-loading"
 
 export default function Loading() {
-  return <WorkspaceLoading view="reports" />
+  return <ReporterLoading view="reports" />
 }

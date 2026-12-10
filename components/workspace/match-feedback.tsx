@@ -6,6 +6,7 @@ import { useToast } from "@/components/ui/toast"
 import { useTranslator } from "@/lib/i18n/client"
 import { saveMatchFeedback } from "@/lib/matching/feedback-actions"
 import { Action, Status } from "./ui"
+import styles from "./reporter-browsing.module.css"
 
 export function MatchFeedbackForm({
   reportId,
@@ -59,7 +60,7 @@ export function MatchFeedbackForm({
   ]
 
   return (
-    <form className="eq-form" action={submit} aria-busy={pending}>
+    <form className={styles.matchFeedback} action={submit} aria-busy={pending}>
       {verdict === "confirmed" && (
         <Status>{t("matches.markedAsYourItem")}</Status>
       )}
@@ -68,7 +69,7 @@ export function MatchFeedbackForm({
         name="verdict"
         value="confirmed"
         disabled={pending}
-        variant="secondary"
+        variant="primary"
       >
         {pending && verdict === "confirmed"
           ? t("common.saving")

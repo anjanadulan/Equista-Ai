@@ -611,6 +611,7 @@
     "handoverRequiresAnOpenVisibleFoundReport": "අත්අඩංගුවට ගැනීම සඳහා විවෘත, පෙනෙන සොයාගත් වාර්තාවක් අවශ් යයි."
   },
   "inbox": {
+    "emptyDetail": "ඔබේ වාර්තා සහ හිමිකම් පිළිබඳ ගැළපීම් සහ යාවත්කාලීන කිරීම් මෙහි දිස්වනු ඇත.",
     "inbox": "ලැබුණු පණිවිඩ",
     "markAllAsRead": "සියල්ල කියවූ ලෙස සලකුණු කරන්න",
     "thatInboxItemIsUnavailable": "ඒ එන පෙට්ටිය අතුරුදහන්.",
@@ -909,6 +910,7 @@
     "allBadgesEarned": "සියලු ප්‍රතිලාභ ලබාගෙන ඇත"
   },
   "search": {
+    "resultsOnThisPage": "මෙම පිටුවේ {count}ක්",
     "searchByPhoto": "ඡායාරූපයෙන් සොයන්න",
     "searchAndFilters": "සෙවුම සහ පෙරහන්",
     "close": "සමීපයි",

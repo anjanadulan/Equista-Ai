@@ -611,6 +611,7 @@
     "handoverRequiresAnOpenVisibleFoundReport": "Handover requires an open, visible found report."
   },
   "inbox": {
+    "emptyDetail": "Matches and updates about your reports and claims will appear here.",
     "inbox": "Inbox",
     "markAllAsRead": "Mark all as read",
     "thatInboxItemIsUnavailable": "That inbox item is unavailable.",
@@ -909,6 +910,7 @@
     "allBadgesEarned": "All badges earned"
   },
   "search": {
+    "resultsOnThisPage": "{count} on this page",
     "searchByPhoto": "Search by photo",
     "searchAndFilters": "Search and filters",
     "close": "Close",

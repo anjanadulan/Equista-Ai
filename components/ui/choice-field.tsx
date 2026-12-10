@@ -45,15 +45,16 @@ function SearchableChoice({
   const [host, setHost] = useState<HTMLElement | null>(null)
   const selected = (key?: string) => options.find((option) => option.value === key) ?? null
   const placeholder = selected("")?.label ?? t("common.showOptions")
+  const items = required ? options.filter((option) => option.value !== "") : options
   return (
     <Combobox.Root<Choice>
       name={name}
       required={required}
       disabled={disabled}
       readOnly={readOnly}
-      items={options}
-      value={value === undefined ? undefined : selected(value)}
-      defaultValue={selected(defaultValue)}
+      items={items}
+      value={value === undefined ? undefined : required && value === "" ? null : selected(value)}
+      defaultValue={required && defaultValue === "" ? null : selected(defaultValue)}
       onValueChange={(option) => onValueChange?.(option?.value ?? "")}
       onInputValueChange={setQuery}
       isItemEqualToValue={(a, b) => a.value === b.value}
@@ -101,29 +102,31 @@ export function ChoiceField(props: Props) {
   const anchor = useRef<HTMLButtonElement>(null)
   const [host, setHost] = useState<HTMLElement | null>(null)
   if (options.length > 10) return <SearchableChoice {...props} defaultValue={defaultValue} />
+  const placeholder = required ? options.find((option) => option.value === "") : undefined
+  const items = placeholder ? options.filter((option) => option !== placeholder) : options
   return (
     <Select.Root<string>
       name={name}
       required={required}
       disabled={disabled}
       readOnly={readOnly}
-      items={options}
-      value={value}
-      defaultValue={defaultValue}
+      items={items}
+      value={placeholder && value === "" ? null : value}
+      defaultValue={placeholder && defaultValue === "" ? null : defaultValue}
       onValueChange={(next) => onValueChange?.(next ?? "")}
       onOpenChange={(open) => {
         if (open) setHost(anchor.current?.closest<HTMLElement>('[role="dialog"], .eq-theme') ?? null)
       }}
     >
       <Select.Trigger id={id} ref={anchor} className={styles.trigger} {...a11y} aria-required={required}>
-        <Select.Value />
+        <Select.Value placeholder={placeholder?.label} />
         <Select.Icon className={styles.caret}><CaretDownIcon aria-hidden /></Select.Icon>
       </Select.Trigger>
       <Select.Portal container={host}>
         <Select.Positioner className={styles.positioner} alignItemWithTrigger={false} sideOffset={6}>
           <Elevated offset={2} render={<Select.Popup className={styles.menu} />}>
             <Select.List className={styles.options}>
-              {options.map((option) => (
+              {items.map((option) => (
                 <Select.Item key={option.value} value={option.value} label={option.label} disabled={option.disabled} className={styles.option}>
                   <Select.ItemText>{option.label}</Select.ItemText>
                   <Select.ItemIndicator className={styles.check}><CheckIcon aria-hidden /></Select.ItemIndicator>
