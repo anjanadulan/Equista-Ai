@@ -1,0 +1,151 @@
+/* Form page shell: full content width, form card on the left, helper column on the right. */
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+  width: 100%;
+  min-width: 0;
+}
+
+.main {
+  display: grid;
+  align-content: start;
+  gap: 23px;
+  min-width: 0;
+}
+
+/* The form card fills its column instead of stopping at the old 45rem cap. */
+.main > :global(.eq-form-panel) {
+  width: 100%;
+  max-width: none;
+}
+
+.aside {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+}
+
+@media (min-width: 1200px) {
+  .layout[data-has-aside] {
+    grid-template-columns: minmax(0, 1fr) 340px;
+  }
+
+  .layout[data-has-aside] .aside {
+    position: sticky;
+    top: 88px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Helper cards (used by report-form-aside.tsx) */
+
+.helper {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  min-width: 0;
+}
+
+.helperTitle {
+  margin: 0;
+  font-size: var(--text-subtitle);
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.steps {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+}
+
+.stepIcon {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #221942;
+  box-shadow: var(--shadow-1);
+}
+
+.stepLabel {
+  display: block;
+  color: var(--pastel-ink);
+  font-size: var(--text-micro);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.stepTitle {
+  display: block;
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.stepText,
+.privacyText {
+  margin: 2px 0 0;
+  color: color-mix(in srgb, currentColor 82%, transparent);
+  font-size: var(--text-caption);
+  line-height: 1.5;
+}
+
+.tips {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tip {
+  position: relative;
+  padding-left: 22px;
+  font-size: var(--text-caption);
+  line-height: 1.5;
+}
+
+.tip::before {
+  content: "";
+  position: absolute;
+  top: 0.55em;
+  left: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--pastel-ink);
+}
+
+.privacyIcon {
+  display: inline-grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #221942;
+}
+
+.privacyTitle {
+  margin: 0;
+  font-size: var(--text-body);
+  font-weight: 600;
+}

@@ -2,6 +2,7 @@ import { getTranslator } from "@/lib/i18n/server"
 import { randomUUID } from "node:crypto"
 import Link from "next/link"
 import { DeskIntakeForm } from "@/components/workspace/desk-forms"
+import { FormPageLayout } from "@/components/workspace/form-page-layout"
 import { Feedback, PageHeading } from "@/components/workspace/ui"
 import { requireViewer } from "@/lib/auth/viewer"
 import { listDeskLocations } from "@/lib/desk/repository"
@@ -16,7 +17,7 @@ export default async function Page() {
     listDeskLocations(viewer.id),
   ])
   return (
-    <>
+    <FormPageLayout>
       <Link className="eq-back" href="/workspace/desk">{t("desk.backToDesk")}</Link>
       <PageHeading title={t("desk.logFoundItem")} />
       {locations.some((location) => location.active) ? (
@@ -25,6 +26,6 @@ export default async function Page() {
       ) : (
         <Feedback title={t("desk.addAStorageLocationFirst")} href="/workspace/desk/locations" linkLabel={t("desk.manageStorage")} />
       )}
-    </>
+    </FormPageLayout>
   )
 }

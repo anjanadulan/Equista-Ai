@@ -46,6 +46,8 @@ import type {
 import { photoInputError, toCampusInput } from "@/lib/reports/validation"
 import type { CampusZone } from "./campus-map-data"
 import { CampusMap, type MapChoice } from "./campus-map"
+import { FormPageLayout } from "./form-page-layout"
+import { ReportFormAside } from "./report-form-aside"
 import {
   Action,
   ActionLink,
@@ -519,7 +521,7 @@ export function ReportFormScreen({
   )
 
   return (
-    <>
+    <FormPageLayout aside={report ? undefined : <ReportFormAside />}>
       <Link className="eq-back" href={back}>
         <ArrowLeftIcon size={16} aria-hidden />{" "}
         {report ? t("reports.backToReport") : t("reports.myReports")}
@@ -672,7 +674,7 @@ export function ReportFormScreen({
           </FormActions>
         </form>
       </Panel>
-    </>
+    </FormPageLayout>
   )
 }
 

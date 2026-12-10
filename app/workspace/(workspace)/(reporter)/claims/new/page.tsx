@@ -2,6 +2,7 @@ import { getTranslator } from "@/lib/i18n/server"
 import { randomUUID } from "node:crypto"
 import Link from "next/link"
 import { NewClaimForm } from "@/components/workspace/claim-forms"
+import { FormPageLayout } from "@/components/workspace/form-page-layout"
 import { Feedback, ItemDetails, PageHeading } from "@/components/workspace/ui"
 import { requireViewer } from "@/lib/auth/viewer"
 import { getClaimEntry } from "@/lib/claims/repository"
@@ -46,7 +47,7 @@ export default async function Page({
       />
     )
   return (
-    <>
+    <FormPageLayout>
       <Link href="/workspace/claims" className="eq-back">
         {t("claims.myClaims")}
       </Link>
@@ -61,6 +62,6 @@ export default async function Page({
         source={source}
         lostReports={entry.lostReports}
       />
-    </>
+    </FormPageLayout>
   )
 }
