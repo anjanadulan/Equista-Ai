@@ -58,7 +58,7 @@ Push endpoints are fetched by this server, so the subscribe route accepts only H
 
 ## Database
 
-Migration `0020_push_subscriptions.sql` adds `equista.push_subscriptions` and `equista.notification_push_deliveries`, along with the functions used above. Each function checks the actor. Subscription writes go through `equista.save_push_subscription` and `equista.delete_push_subscription`.
+Migration `0009_notifications.sql` adds `equista.push_subscriptions` and `equista.notification_push_deliveries`, along with the functions used above. Each function checks the actor. Subscription writes go through `equista.save_push_subscription` and `equista.delete_push_subscription`.
 
 ## Tests
 
