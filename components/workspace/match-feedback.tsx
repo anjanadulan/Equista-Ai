@@ -1,12 +1,13 @@
 "use client"
 
 import { useRouter } from "next/navigation"
-import { useActionState, useOptimistic } from "react"
+import { useActionState, useOptimistic, useState } from "react"
 import { useToast } from "@/components/ui/toast"
 import { useTranslator } from "@/lib/i18n/client"
 import { saveMatchFeedback } from "@/lib/matching/feedback-actions"
 import { Action, Status } from "./ui"
 import styles from "./reporter-browsing.module.css"
+import card from "./match-card.module.css"
 
 export function MatchFeedbackForm({
   reportId,
@@ -52,6 +53,7 @@ export function MatchFeedbackForm({
     null
   )
 
+  const [rejecting, setRejecting] = useState(false)
   const reasons = [
     ["different_item", t("matches.differentItem")],
     ["wrong_colour", t("matches.wrongColour")],
@@ -59,45 +61,81 @@ export function MatchFeedbackForm({
     ["other", t("matches.other")],
   ]
 
+  const confirmButton = (
+    <Action
+      type="submit"
+      name="verdict"
+      value="confirmed"
+      disabled={pending}
+      variant="primary"
+    >
+      {pending && verdict === "confirmed"
+        ? t("common.saving")
+        : t("matches.thisIsIt")}
+    </Action>
+  )
+
+  // Dismissed list: only offer to restore the match.
+  if (dismissed) {
+    return (
+      <form className={styles.matchFeedback} action={submit} aria-busy={pending}>
+        {confirmButton}
+      </form>
+    )
+  }
+
   return (
-    <form className={styles.matchFeedback} action={submit} aria-busy={pending}>
+    <form className={card.verdict} action={submit} aria-busy={pending}>
       {verdict === "confirmed" && (
         <Status>{t("matches.markedAsYourItem")}</Status>
       )}
-      <Action
-        type="submit"
-        name="verdict"
-        value="confirmed"
-        disabled={pending}
-        variant="primary"
-      >
-        {pending && verdict === "confirmed"
-          ? t("common.saving")
-          : t("matches.thisIsIt")}
-      </Action>
-      {!dismissed && (
-        <>
-          <fieldset className="eq-reason-options" disabled={pending}>
-            <legend>{t("matches.reasonOptional")}</legend>
+      {rejecting && (
+        <fieldset className={card.reasons} disabled={pending}>
+          <legend>{t("matches.reasonOptional")}</legend>
+          <div className={card.reasonChips}>
             {reasons.map(([value, label]) => (
               <label key={value}>
                 <input type="radio" name="reason" value={value} /> {label}
               </label>
             ))}
-          </fieldset>
-          <Action
-            type="submit"
-            name="verdict"
-            value="rejected"
-            disabled={pending || verdict === "rejected"}
-            variant="plain"
-          >
-            {verdict === "rejected"
-              ? t("toast.matchDismissed")
-              : t("matches.notMyItem")}
-          </Action>
-        </>
+          </div>
+        </fieldset>
       )}
+      <div className={card.buttons}>
+        {rejecting ? (
+          <>
+            <Action
+              type="submit"
+              name="verdict"
+              value="rejected"
+              disabled={pending || verdict === "rejected"}
+              variant="secondary"
+            >
+              {verdict === "rejected"
+                ? t("toast.matchDismissed")
+                : t("matches.dismissMatch")}
+            </Action>
+            <Action
+              variant="plain"
+              disabled={pending}
+              onClick={() => setRejecting(false)}
+            >
+              {t("matches.keepMatch")}
+            </Action>
+          </>
+        ) : (
+          <>
+            {confirmButton}
+            <Action
+              variant="secondary"
+              disabled={pending}
+              onClick={() => setRejecting(true)}
+            >
+              {t("matches.notMyItem")}
+            </Action>
+          </>
+        )}
+      </div>
     </form>
   )
 }

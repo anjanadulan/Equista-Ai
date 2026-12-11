@@ -9,7 +9,7 @@ import "../workspace/public-pages.css"
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getTranslator()
   return {
-    title: t("errors.offlineEquistaai"),
+    title: { absolute: t("errors.offlineEquistaai") },
   }
 }
 

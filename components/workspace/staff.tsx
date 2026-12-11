@@ -25,6 +25,7 @@ import {
 import { Action, AvatarStack, Feedback, ItemArt, PageHeading, Panel, Status, Tag } from "./ui"
 import { personInitials } from "./operations"
 import { WorkflowFilters, WorkflowPagination } from "./workflow-list"
+import { localizePhotoOnly } from "@/lib/reports/photo-first"
 import "./operations.css"
 
 export async function ModerationScreen({
@@ -38,7 +39,7 @@ export async function ModerationScreen({
   page: number
   hasMore: boolean
 }) {
-  const { t } = await getTranslator()
+  const { t, date } = await getTranslator()
   const path = "/workspace/moderation"
   return (
     <>
@@ -56,7 +57,7 @@ export async function ModerationScreen({
         ]}
       />
       <MotionList empty={<Feedback title={t("admin.noListingsInThisView")} />}>
-        {reports.map((report) => (
+        {reports.map((stored) => localizePhotoOnly(stored, t)).map((report) => (
           <Panel key={report.id} className="eq-moderation-card">
             <div className="eq-row">
               <span className="eq-mini-art">
@@ -67,7 +68,7 @@ export async function ModerationScreen({
                 <p>{report.summary}</p>
                 <small>
                   {report.categoryName} · {report.zoneName} ·{" "}
-                  {report.eventDate}
+                  {date(report.eventDate, { dateStyle: "medium" })}
                 </small>
               </div>
               <div className="eq-tags">
@@ -236,8 +237,13 @@ export async function TaxonomyScreen({
 }
 
 const actionTitles: Partial<Record<string, MessageKey>> = {
+  account_deleted: "admin.actionTitles.account_deleted",
   claim_status_changed: "admin.actionTitles.claim_status_changed",
   claim_submitted: "admin.actionTitles.claim_submitted",
+  desk_item_disposed: "admin.actionTitles.desk_item_disposed",
+  desk_item_donated: "admin.actionTitles.desk_item_donated",
+  desk_item_moved: "admin.actionTitles.desk_item_moved",
+  handover_code_regenerated: "admin.actionTitles.handover_code_regenerated",
   handover_recorded: "admin.actionTitles.handover_recorded",
   "matching.replay": "admin.actionTitles.matching_replay",
   report_created: "admin.actionTitles.report_created",
@@ -245,9 +251,21 @@ const actionTitles: Partial<Record<string, MessageKey>> = {
   report_status_changed: "admin.actionTitles.report_status_changed",
   report_visibility_changed: "admin.actionTitles.report_visibility_changed",
   role_changed: "admin.actionTitles.role_changed",
+  reward_review: "rewardAdmin.audit",
   taxonomy_create: "admin.actionTitles.taxonomy_create",
   taxonomy_rename: "admin.actionTitles.taxonomy_rename",
   taxonomy_retire: "admin.actionTitles.taxonomy_retire",
+  zone_adjacency_changed: "admin.actionTitles.zone_adjacency_changed",
+  zone_map_shape_changed: "admin.actionTitles.zone_map_shape_changed",
+}
+
+const subjectTitles: Partial<Record<string, MessageKey>> = {
+  category: "admin.subjectTitles.category",
+  claim: "admin.subjectTitles.claim",
+  handover: "admin.subjectTitles.handover",
+  profile: "admin.subjectTitles.profile",
+  report: "admin.subjectTitles.report",
+  zone: "admin.subjectTitles.zone",
 }
 
 const outcomeLabels: Partial<Record<string, MessageKey>> = {
@@ -265,14 +283,20 @@ const outcomeLabels: Partial<Record<string, MessageKey>> = {
   to_hidden: "admin.outcomeLabels.to_hidden",
 }
 
-/** Audit subjects are lower-case record types such as "claim"; the label map uses capitals. */
-function capitalize(value: string) {
-  return value.charAt(0).toUpperCase() + value.slice(1)
+/** Last resort for a code the maps above don't know yet: "zone_map.changed" reads "Zone map changed". */
+function humanize(code: string) {
+  const words = code.replace(/[_.]+/g, " ").trim()
+  return words.charAt(0).toUpperCase() + words.slice(1)
 }
 
 export function auditAction({ t }: Translator, action: string) {
   const key = actionTitles[action]
-  return key ? t(key) : action
+  return key ? t(key) : humanize(action)
+}
+
+function auditSubject({ t }: Translator, subject: string) {
+  const key = subjectTitles[subject]
+  return key ? t(key) : humanize(subject)
 }
 
 export async function AuditScreen({
@@ -294,7 +318,7 @@ export async function AuditScreen({
       />
       <MotionList empty={<Feedback title={t("admin.noAuditEventsOnThisPage")} />}>
         {events.map((event) => (
-          <Panel key={event.id} className="eq-management-card">
+          <Panel key={event.id} className="eq-admin-detail eq-audit-card">
             <div className="eq-row">
               <span className="eq-row-icon tone-blue">
                 <BookOpenIcon size={21} aria-hidden />
@@ -312,13 +336,14 @@ export async function AuditScreen({
             <dl className="eq-facts eq-audit-facts">
               <div>
                 <dt>{t("admin.record")}</dt>
-                <dd>{displayValue(translator, capitalize(event.subject))}</dd>
+                <dd>{auditSubject(translator, event.subject)}</dd>
               </div>
               {Object.entries(event.outcome)
                 .filter(([key]) => !key.endsWith("_id"))
+                .sort(([a], [b]) => (a === "from" ? -1 : b === "from" ? 1 : 0))
                 .map(([key, value]) => (
                 <div key={key}>
-                  <dt>{outcomeLabels[key] ? t(outcomeLabels[key]) : key}</dt>
+                  <dt>{outcomeLabels[key] ? t(outcomeLabels[key]) : humanize(key)}</dt>
                   <dd>
                     {typeof value === "boolean"
                       ? value

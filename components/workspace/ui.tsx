@@ -7,12 +7,9 @@ import Image from "next/image"
 import Link from "next/link"
 import { dateText } from "@/lib/workspace/dates"
 import {
-  ArrowDownRightIcon,
   ArrowRightIcon,
-  CalendarBlankIcon,
   CircleNotchIcon,
   CompassIcon,
-  MapPinIcon,
   WarningCircleIcon,
 } from "@phosphor-icons/react"
 import {
@@ -27,6 +24,7 @@ import {
 import type { Listing, TaxonomyItem } from "@/lib/workspace/model"
 import type { OwnedReport, SafeListing } from "@/lib/reports/model"
 import { cn } from "@/lib/utils"
+import { localizePhotoOnly } from "@/lib/reports/photo-first"
 
 export type PastelTone = "lavender" | "orange" | "pink" | "mint"
 
@@ -169,7 +167,7 @@ export function Status({
     Approved: "green",
     Rejected: "pink",
     Withdrawn: "neutral",
-    "Handed over": "blue",
+    "Handed over": "green",
     Hidden: "pink",
     Visible: "green",
     Retired: "neutral",
@@ -477,44 +475,6 @@ export function ItemArt({
   )
 }
 
-export function ItemCard({
-  listing,
-  categories = [],
-  zones = [],
-  href,
-}: {
-  listing: DisplayListing
-  categories?: TaxonomyItem[]
-  zones?: TaxonomyItem[]
-  href: string
-}) {
-  const { locale, t } = useTranslator()
-  const { category, zone } = listingLabels(listing, categories, zones, t("labels.other"))
-  const date = listingDate(listing, false, locale)
-  return (
-    <Link href={href} className="eq-item-card">
-      <div className="eq-item-image">
-        <ItemArt listing={listing} />
-        <Status>{listing.kind}</Status>
-      </div>
-      <div className="eq-item-copy">
-        <small>{category}</small>
-        <h3>{listing.title}</h3>
-        <p>
-          <MapPinIcon aria-hidden /> {zone}
-        </p>
-        <p>
-          <CalendarBlankIcon aria-hidden />{" "}
-          <time dateTime={date.value}>{date.display}</time>
-        </p>
-        <span className="eq-card-arrow" aria-hidden>
-          <ArrowDownRightIcon size={19} weight="bold" />
-        </span>
-      </div>
-    </Link>
-  )
-}
-
 export function ItemDetails({
   listing,
   categories = [],
@@ -525,6 +485,7 @@ export function ItemDetails({
   zones?: TaxonomyItem[]
 }) {
   const { locale, t } = useTranslator()
+  listing = localizePhotoOnly(listing, t)
   const { category, zone } = listingLabels(listing, categories, zones, t("labels.other"))
   const date = listingDate(listing, true, locale)
   return (

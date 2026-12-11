@@ -5,11 +5,14 @@ import type { MessageKey } from "@/lib/i18n/messages"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import {
+  ArchiveIcon,
+  ArrowsClockwiseIcon,
   BellIcon,
   BookOpenIcon,
   ChartBarIcon,
   ClipboardTextIcon,
   CompassIcon,
+  DeskIcon,
   GiftIcon,
   HouseSimpleIcon,
   IdentificationCardIcon,
@@ -17,15 +20,18 @@ import {
   MapPinIcon,
   ShieldCheckIcon,
   SparkleIcon,
+  SquaresFourIcon,
   MagnifyingGlassIcon,
   StackIcon,
   TagIcon,
+  TrophyIcon,
   UserListIcon,
   UserCircleIcon,
   XIcon,
 } from "@phosphor-icons/react"
 import { useRef, useState, ViewTransition, type ReactNode } from "react"
 import { SignOutButton } from "@/components/auth/sign-out-button"
+import { ThemeToggle } from "@/components/theme-provider"
 import { Elevated } from "@/components/ui/elevated"
 import { FluidHover } from "@/components/ui/fluid-hover"
 import { useMotionDisabled } from "@/components/ui/motion-provider"
@@ -62,16 +68,17 @@ const navigation = {
   Custodian: [
     dashboard,
     { label: "nav.reviewQueue" as const, href: "/workspace/review", icon: ClipboardTextIcon },
-    { label: "nav.desk" as const, href: "/workspace/desk", icon: StackIcon },
+    { label: "nav.desk" as const, href: "/workspace/desk", icon: DeskIcon },
     { label: "nav.moderation" as const, href: "/workspace/moderation", icon: ShieldCheckIcon },
   ],
   Administrator: [
     dashboard,
     { label: "nav.staffRoles" as const, href: "/workspace/admin/staff", icon: UserListIcon },
-    { label: "nav.categories" as const, href: "/workspace/admin/categories", icon: TagIcon },
+    { label: "rewardAdmin.title" as const, href: "/workspace/admin/rewards", icon: TrophyIcon },
+    { label: "nav.categories" as const, href: "/workspace/admin/categories", icon: SquaresFourIcon },
     { label: "nav.campusZones" as const, href: "/workspace/admin/zones", icon: MapPinIcon },
-    { label: "nav.deskStorage" as const, href: "/workspace/desk/locations", icon: StackIcon },
-    { label: "nav.matchingJobs" as const, href: "/workspace/admin/matching", icon: StackIcon },
+    { label: "nav.deskStorage" as const, href: "/workspace/desk/locations", icon: ArchiveIcon },
+    { label: "nav.matchingJobs" as const, href: "/workspace/admin/matching", icon: ArrowsClockwiseIcon },
     { label: "nav.auditTrail" as const, href: "/workspace/admin/audit", icon: BookOpenIcon },
     { label: "nav.analytics" as const, href: "/workspace/admin/analytics", icon: ChartBarIcon },
   ],
@@ -202,7 +209,7 @@ export function WorkspaceShell({
         <a href="#eq-main" className="eq-skip">
           {t("nav.skipToContent")}
         </a>
-        <aside className="eq-sidebar">
+        <aside className="eq-sidebar" data-long={links.length > 4 || undefined}>
           <Brand />
           <FluidHover as="nav" selector=".eq-nav-link" aria-label={t("nav.workspaceNavigation")}>
             <NavLinks links={links} />
@@ -235,6 +242,7 @@ export function WorkspaceShell({
             </form>
             <div className="eq-topbar-actions">
               <div className="eq-workspace-language">{languageSwitcher}</div>
+              <ThemeToggle />
               <Link
                 className="eq-icon-link"
                 href="/workspace/inbox"

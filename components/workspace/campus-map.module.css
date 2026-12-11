@@ -30,7 +30,7 @@
 .entrance {
   position: absolute;
   color: var(--navy);
-  font-weight: 650;
+  font-weight: 600;
 }
 
 /* Each zone gets a pastel fill from a rotating set and a navy outline. */

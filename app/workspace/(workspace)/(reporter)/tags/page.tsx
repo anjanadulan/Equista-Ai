@@ -1,4 +1,4 @@
-import { getTranslator } from "@/lib/i18n/server"
+import { getTranslator, titled } from "@/lib/i18n/server"
 import { ManageTagForm, NewTagForm } from "@/components/workspace/tags-forms"
 import { ActionLink, FormHeader, PageHeading, Panel, PastelCard, Tag } from "@/components/workspace/ui"
 import { BellSimpleIcon, PrinterIcon, TagIcon } from "@phosphor-icons/react/dist/ssr"
@@ -7,6 +7,8 @@ import { getReportTaxonomy } from "@/lib/reports/repository"
 import { listOwnedTags, tagsPath } from "@/lib/tags/repository"
 import { saveTag } from "./actions"
 import "@/components/workspace/operations.css"
+
+export const generateMetadata = titled("nav.myTags")
 
 export default async function TagsPage() {
   const { t } = await getTranslator()

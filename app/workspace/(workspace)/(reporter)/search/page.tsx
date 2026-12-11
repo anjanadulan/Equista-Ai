@@ -1,9 +1,12 @@
+import { titled } from "@/lib/i18n/server"
 import { SearchScreen } from "@/components/workspace/report-listings"
 import { PhotoSearchForm } from "@/lib/photo-search/form"
 import { requireViewer } from "@/lib/auth/viewer"
 import type { SearchParams } from "@/lib/reports/model"
 import { getReportTaxonomy, searchListings } from "@/lib/reports/repository"
 import { parseSearchInput } from "@/lib/reports/validation"
+
+export const generateMetadata = titled("nav.exploreItems")
 
 export default async function Page({
   searchParams,
