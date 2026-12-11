@@ -1,14 +1,9 @@
 "use client"
 
-import { displayValue } from "@/lib/i18n/labels"
 import { validationMessage } from "@/lib/i18n/feedback"
 import { useTranslator } from "@/lib/i18n/client"
 import { Input, Textarea } from "@/components/ui/text-controls"
 import { ChoiceField } from "@/components/ui/choice-field"
-import { ConfirmAction } from "@/components/ui/confirm-action"
-import { FluidHover } from "@/components/ui/fluid-hover"
-import { MotionList } from "@/components/ui/motion-list"
-import { Tabs } from "@base-ui/react/tabs"
 import { FileDrop } from "@/components/ui/file-drop"
 import Image from "next/image"
 import Link from "next/link"
@@ -17,180 +12,39 @@ import {
   ArrowLeftIcon,
   ArrowRightIcon,
   CameraIcon,
-  PlusIcon,
   ClipboardTextIcon,
   WarningCircleIcon,
-  StackIcon,
 } from "@phosphor-icons/react"
 import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent } from "react"
 
-import {
-  changeReportStatus,
-  saveReport,
-} from "@/app/workspace/(workspace)/(reporter)/reports/actions"
+import { saveReport } from "@/app/workspace/(workspace)/(reporter)/reports/actions"
 import type { ItemKind, TaxonomyItem } from "@/lib/workspace/model"
-import { JINA_EMBEDDING_VERSION, matchingLabels } from "@/lib/matching/model"
+import { JINA_EMBEDDING_VERSION } from "@/lib/matching/model"
 import { PHOTO_TYPES } from "@/lib/reports/model"
 import { PHOTO_FIRST_CATEGORY, PHOTO_FIRST_ZONE } from "@/lib/reports/photo-first"
-import type {
-  OwnedReport,
-  OwnedReportSummary,
-  ReportError,
-} from "@/lib/reports/model"
+import type { OwnedReport, ReportError } from "@/lib/reports/model"
 import { photoInputError, toCampusInput } from "@/lib/reports/validation"
 import type { CampusZone } from "./campus-map-data"
 import { CampusMap, type MapChoice } from "./campus-map"
 import { FormPageLayout } from "./form-page-layout"
+import { PrivatePhoto } from "./private-photo"
 import { ReportFormAside } from "./report-form-aside"
 import {
   Action,
   ActionLink,
-  Feedback,
   Field,
   fieldA11y,
   FormActions,
   FormFeedback,
   FormHeader,
   FormSection,
-  ItemDetails,
   PageHeading,
   Panel,
-  RowLink,
-  Status,
 } from "./ui"
-
-export function ReportsScreen({ reports }: { reports: OwnedReportSummary[] }) {
-  const translator = useTranslator()
-  const { t } = translator
-  const [kind, setKind] = useState("")
-  const filtered = reports.filter((report) => !kind || report.kind === kind)
-
-  return (
-    <>
-      <PageHeading
-        title={t("reports.myReports")}
-        detail={t("reports.trackTheLostAndFoundItemsYou")}
-        action={
-          <ActionLink href="/workspace/reports/new">
-            <PlusIcon size={17} aria-hidden /> {" "}{t("reports.reportAnItem")}
-          </ActionLink>
-        }
-      />
-      {reports.length > 0 ? (
-        <Tabs.Root className="eq-report-tabs" value={kind} onValueChange={setKind}>
-          <FluidHover
-            render={<Tabs.List aria-label={t("reports.filterByReportType")} />}
-            className="eq-segmented"
-            selector="[role=tab]"
-            trackSelection
-          >
-            {["", "Lost", "Found"].map((value) => (
-              <Tabs.Tab key={value} value={value}>
-                {value ? displayValue(translator, value) : t("reports.allReports")}
-              </Tabs.Tab>
-            ))}
-          </FluidHover>
-          <Tabs.Panel value={kind}>
-            <MotionList
-              empty={
-                <Feedback
-                  title={kind === "Lost" ? t("reports.noLostReports") : t("reports.noFoundReports")}
-                  detail={t("reports.yourLostAndFoundReportsWillAppear")}
-                  href="/workspace/reports/new"
-                  linkLabel={t("reports.createAReport")}
-                />
-              }
-            >
-              {filtered.map((report) => (
-                <RowLink key={report.id} href={"/workspace/reports/" + report.id}>
-                  <span
-                    className={
-                      "eq-row-icon tone-" +
-                      (report.kind === "Lost" ? "pink" : "green")
-                    }
-                  >
-                    <StackIcon size={22} weight="duotone" aria-hidden />
-                  </span>
-                  <span className="eq-row-text">
-                    <strong>{report.title}</strong>
-                    <small>
-                      {report.categoryName} · {report.zoneName}
-                    </small>
-                  </span>
-                  <span className="eq-tags">
-                    <Status>{report.kind}</Status>
-                    <Status>{report.status}</Status>
-                    {report.hidden && <Status>{t("reports.hidden")}</Status>}
-                  </span>
-                </RowLink>
-              ))}
-            </MotionList>
-          </Tabs.Panel>
-        </Tabs.Root>
-      ) : (
-        <Feedback
-          title={t("reports.youHavenTReportedAnyItems")}
-          detail={t("reports.yourLostAndFoundReportsWillAppear")}
-          href="/workspace/reports/new"
-          linkLabel={t("reports.createAReport")}
-        />
-      )}
-    </>
-  )
-}
 
 function taxonomyOptions(items: TaxonomyItem[], previous: string | undefined, label: string, retired: string) {
   return [{ value: "", label }, ...items.filter((item) => item.id === previous || (item.active && item.id !== PHOTO_FIRST_CATEGORY && item.id !== PHOTO_FIRST_ZONE))
     .map((item) => ({ value: item.id, label: item.name + (item.active ? "" : retired) }))]
-}
-
-function PrivatePhoto({
-  report,
-  small = false,
-}: {
-  report: OwnedReport
-  small?: boolean
-}) {
-  const translator = useTranslator()
-  const { t } = translator
-  const [attempt, setAttempt] = useState(0)
-  const [failed, setFailed] = useState(false)
-  const src =
-    "/api/reports/" +
-    report.id +
-    "/photo?revision=" +
-    report.revision +
-    "&attempt=" +
-    attempt
-
-  if (failed) {
-    return (
-      <div className="eq-photo-preview">
-        <span role="status">{t("reports.couldnTLoadThePrivatePhoto")}</span>
-        <Action
-          variant="plain"
-          onClick={() => {
-            setFailed(false)
-            setAttempt(attempt + 1)
-          }}
-        >
-          {t("reports.retryPhoto")}
-        </Action>
-      </div>
-    )
-  }
-  return (
-    <Image
-      src={src}
-      alt={t("reports.privateReportPhoto")}
-      width={small ? 96 : 320}
-      height={small ? 74 : 240}
-      className={small ? undefined : "eq-private-image"}
-      referrerPolicy="no-referrer"
-      onError={() => setFailed(true)}
-      unoptimized
-    />
-  )
 }
 
 export function ReportFormScreen({
@@ -303,6 +157,7 @@ export function ReportFormScreen({
     data.set("kind", kind)
     if (photoFirst) data.set("photoFirst", "1")
     if (file) data.set("photo", file)
+    else data.delete("photo")
     if (removed) data.set("removePhoto", "1")
     submitting.current = true
     startTransition(() => save(data))
@@ -579,115 +434,5 @@ export function ReportFormScreen({
         </form>
       </Panel>
     </FormPageLayout>
-  )
-}
-
-export function ReportScreen({
-  report,
-  notice,
-}: {
-  report: OwnedReport
-  notice?: "saved" | "existing"
-}) {
-  const translator = useTranslator()
-  const { t } = translator
-  const router = useRouter()
-  const editable = report.status === "Open" && !report.locked
-  const matchingState =
-    report.status !== "Open" ? "superseded" :
-      report.hidden ? "paused" : report.matchingState
-
-  const [statusResult, changeStatus, busy] = useActionState(async (
-    _: { complete?: boolean; error?: ReportError },
-    status: "Closed" | "Cancelled"
-  ): Promise<{ complete?: boolean; error?: ReportError }> => {
-    try {
-      const result = await changeReportStatus(
-        report.id,
-        String(report.revision),
-        status
-      )
-      if (result.ok) {
-        router.refresh()
-        return { complete: true }
-      }
-      return { error: result.error }
-    } catch {
-      return { error: { message: t("reports.unableToChangeTheReportStatusReload") } }
-    }
-  }, {})
-  const { complete, error } = statusResult
-
-  return (
-    <>
-      <Link className="eq-back" href="/workspace/reports">
-        <ArrowLeftIcon size={16} aria-hidden /> {" "}{t("reports.myReports")}
-      </Link>
-      <PageHeading
-        title={t("reports.reportDetails")}
-        action={
-          editable && (
-            <ActionLink
-              href={"/workspace/reports/" + report.id + "/edit"}
-              variant="secondary"
-            >
-              {t("reports.editReport")}
-            </ActionLink>
-          )
-        }
-      />
-      {notice && !complete && (
-        <p className="eq-form-success" role="status">
-          {notice === "existing"
-            ? t("reports.thisReportWasAlreadySavedReviewThe")
-            : t("reports.reportSaved")}
-        </p>
-      )}
-      <ItemDetails listing={report} />
-      <Panel className="eq-detail-panel">
-        <div className="eq-section-title">
-          <h2>{t("reports.reportStatus")}</h2>
-          <div className="eq-tags">
-            <Status>{report.status}</Status>
-            {report.hidden && <Status>{t("reports.hidden")}</Status>}
-          </div>
-        </div>
-        {matchingState && (
-          <p className="eq-helper">
-            {t("reports.aiProcessing")}{" "} <Status>{displayValue(translator, matchingLabels[matchingState])}</Status>
-          </p>
-        )}
-        {report.locked && (
-          <p className="eq-helper">
-            {t("reports.anApprovedClaimIsUnderReviewReport")}
-          </p>
-        )}
-        {(report.details || report.hasPhoto) && (
-          <div className="eq-private">
-            <h3>{t("reports.privateReportDetails")}</h3>
-            {report.details && <p>{report.details}</p>}
-            {report.hasPhoto && (
-              <PrivatePhoto key={report.revision} report={report} />
-            )}
-          </div>
-        )}
-        <FormFeedback
-          error={busy ? null : error ?? null}
-          complete={complete}
-          message={t("reports.reportStatusUpdated")}
-        />
-        {editable && !complete && (
-          <div className="eq-form-actions">
-            {(["Closed", "Cancelled"] as const).map((status) => (
-              <ConfirmAction key={status} className={"eq-action eq-action-" + (status === "Closed" ? "secondary" : "danger")} disabled={busy}
-                confirmation={{ title: status === "Closed" ? t("reports.closeThisReport") : t("reports.cancelThisReport"), description: t("reports.itWillLeaveCampusSearchAndStop"), confirmLabel: status === "Closed" ? t("reports.closeReport") : t("reports.cancelReport"), destructive: status === "Cancelled" }}
-                onConfirm={() => startTransition(() => changeStatus(status))}>
-                {busy ? t("common.saving") : status === "Closed" ? t("reports.closeReport") : t("reports.cancelReport")}
-              </ConfirmAction>
-            ))}
-          </div>
-        )}
-      </Panel>
-    </>
   )
 }

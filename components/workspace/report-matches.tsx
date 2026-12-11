@@ -1,17 +1,26 @@
 import { displayValue } from "@/lib/i18n/labels"
 import { getTranslator } from "@/lib/i18n/server"
 import Link from "next/link"
-import { ArrowRightIcon, MapPinIcon } from "@phosphor-icons/react/dist/ssr"
+import {
+  ArrowRightIcon,
+  CalendarBlankIcon,
+  MapPinIcon,
+  TagIcon,
+} from "@phosphor-icons/react/dist/ssr"
 import {
   matchConfidence,
   reportMatchHref,
   strongestMatchFactors,
+  type MatchingState,
 } from "@/lib/matching/model"
-import { listDismissedMatches, type MatchSuggestion } from "@/lib/matching/repository"
+import type { MatchSuggestion } from "@/lib/matching/repository"
 import { MatchFeedbackForm } from "./match-feedback"
-import { requireViewer } from "@/lib/auth/viewer"
+import { MatchingLive } from "./matching-live"
 import { Feedback, ItemArt, Tag } from "./ui"
 import styles from "./reporter-browsing.module.css"
+import live from "./matching-live.module.css"
+import card from "./match-card.module.css"
+import { localizePhotoOnly } from "@/lib/reports/photo-first"
 
 export async function MatchScore({ score }: { score: number }) {
   const translator = await getTranslator()
@@ -35,56 +44,111 @@ export function MatchFeedback({ reportId, match }: { reportId: string; match: Ma
   return <MatchFeedbackForm reportId={reportId} candidateId={match.id} confirmed={match.confirmed} />
 }
 
+function MatchSkeletons() {
+  return (
+    <ol className={card.list} aria-hidden="true">
+      {[0, 1, 2].map((index) => (
+        <li key={index} className={card.card}>
+          <div className={live.skeletonCard}>
+            <span className={live.skeletonThumb} />
+            <div className={live.skeletonText}>
+              <span className={live.skeletonLine} data-wide />
+              <span className={live.skeletonLine} data-short />
+            </div>
+          </div>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
 export async function ReportMatches({
   reportId,
   matches,
-  pending,
+  state,
+  revision,
+  dismissed,
 }: {
   reportId: string
   matches: MatchSuggestion[]
-  pending: boolean
+  state: MatchingState | null
+  revision: number
+  dismissed: { id: string; title: string }[]
 }) {
   const translator = await getTranslator()
   const { t } = translator
-  const viewer = await requireViewer("/workspace/reports/" + reportId, "Reporter")
-  const dismissed = await listDismissedMatches(viewer.id, reportId)
+  const pending = state === "queued" || state === "processing"
   return (
     <section aria-labelledby="report-matches">
+      <MatchingLive
+        key={revision}
+        reportId={reportId}
+        initialState={state}
+        initialSuggestions={matches.length}
+        revision={revision}
+      />
       <div className="eq-section-title">
-        <h2 id="report-matches">{t("matches.possibleMatches")}</h2>
+        <h2 id="report-matches">
+          {matches.length
+            ? t("matches.possibleMatchesCount", { count: matches.length })
+            : t("matches.possibleMatches")}
+        </h2>
       </div>
       {matches.length ? (
-        <ol className={styles.matchList}>
-          {matches.map((match) => (
-            <li key={match.id} className={styles.matchCard}>
-              <Link
-                className={styles.matchLink}
-                href={reportMatchHref(reportId, match.id)}
-                prefetch={false}
-              >
-                <div className={styles.rowThumbnail}><ItemArt listing={match.listing} /></div>
-                <div className="eq-row-text">
-                  <strong>{match.listing.title}</strong>
-                  <p className={styles.metaLine}><MapPinIcon aria-hidden size={15} /> {match.listing.zoneName}</p>
-                  <small className={styles.matchFactors}>
-                    {strongestMatchFactors(match.factors)
-                      .slice(0, 2)
-                      .map(({ label }) => displayValue(translator, label))
-                      .join(" · ")}
-                  </small>
+        <ol className={card.list}>
+          {matches.map((match, index) => {
+            const listing = localizePhotoOnly(match.listing, t)
+            const top =
+              index === 0 && matchConfidence(match.score) === "Strong match"
+            const factors = strongestMatchFactors(match.factors).slice(0, 3)
+            return (
+              <li key={match.id} className={card.card} data-top={top || undefined}>
+                <Link
+                  className={card.main}
+                  href={reportMatchHref(reportId, match.id)}
+                  prefetch={false}
+                >
+                  <div className={card.thumb}><ItemArt listing={listing} /></div>
+                  <div className={card.body}>
+                    <div className={card.tags}>
+                      <Tag tone={listing.kind === "Lost" ? "pink" : "mint"}>
+                        {displayValue(translator, listing.kind)}
+                      </Tag>
+                      {top && <Tag tone="orange">{t("matches.topMatch")}</Tag>}
+                    </div>
+                    <h3 className={card.title}>
+                      {listing.title}
+                      <ArrowRightIcon aria-hidden size={16} />
+                    </h3>
+                    <p className={card.meta}>
+                      <span><MapPinIcon aria-hidden size={14} /> {listing.zoneName}</span>
+                      <span><TagIcon aria-hidden size={14} /> {listing.categoryName}</span>
+                      <span><CalendarBlankIcon aria-hidden size={14} /> {translator.date(listing.eventDate, { dateStyle: "medium" })}</span>
+                    </p>
+                    {listing.summary && <p className={card.summary}>{listing.summary}</p>}
+                  </div>
+                </Link>
+                <div className={card.side}>
+                  <MatchScore score={match.score} />
+                  {!!factors.length && (
+                    <ul className={card.factors}>
+                      {factors.map(({ label }) => (
+                        <li key={label}>{displayValue(translator, label)}</li>
+                      ))}
+                    </ul>
+                  )}
+                  <MatchFeedback reportId={reportId} match={match} />
                 </div>
-                <ArrowRightIcon aria-hidden size={18} />
-              </Link>
-              <MatchScore score={match.score} />
-              <MatchFeedback reportId={reportId} match={match} />
-            </li>
-          ))}
+              </li>
+            )
+          })}
         </ol>
+      ) : pending ? (
+        <MatchSkeletons />
       ) : (
         <Feedback
           title={t("matches.noSuggestionsYet")}
-          detail={pending ? t("matches.matchingIsInProgressRefreshAfterProcessing") : undefined}
-          href={pending ? undefined : "/workspace/search"}
+          href="/workspace/search"
           linkLabel={t("search.exploreItems")}
         />
       )}

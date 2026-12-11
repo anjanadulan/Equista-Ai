@@ -47,8 +47,8 @@ test("analytics summary is admin-only, suppresses small cells and times returns"
   const L1 = await report(claimant, "Lost", bags, lab)
   const L2 = await report(claimant, "Lost", bags, lab)
   const L3 = await report(claimant, "Lost", keys, library)
-  const L4 = await report(claimant, "Lost", keys, library)
-  const L5 = await report(claimant, "Lost", keys, library)
+  await report(claimant, "Lost", keys, library)
+  await report(claimant, "Lost", keys, library)
   const F1 = await report(finder, "Found", bags, library)
   const F2 = await report(finder, "Found", bags, library)
   const F3 = await report(finder, "Found", bags, library)
@@ -179,9 +179,11 @@ test("analytics summary is admin-only, suppresses small cells and times returns"
   const keysRow = s.categories.find((row) => row.name === "Keys")
   assert.deepEqual(bagsRow, { name: "Bags", lost: null, found: 4, total: 6 })
   assert.deepEqual(keysRow, { name: "Keys", lost: 3, found: null, total: 3 })
+  // The built-in photo-only zone (migration 0013) is filtered out by lib/analytics/repository.ts.
   assert.deepEqual(s.zones, [
     { name: "Library", lost: 3 },
     { name: "Lab", lost: null },
+    { name: "Location not provided", lost: null },
   ])
 
   // Funnel: five claims were submitted and three of them were approved and handed over.

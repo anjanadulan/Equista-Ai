@@ -2,6 +2,7 @@ import "server-only"
 
 import { WORKFLOW_PAGE_SIZE } from "@/lib/claims/model"
 import { getDatabase } from "@/lib/db"
+import { PHOTO_FIRST_CATEGORY, PHOTO_FIRST_ZONE } from "@/lib/reports/photo-first"
 import type { Account, ReportStatus } from "@/lib/workspace/model"
 import type { SafeListing } from "@/lib/reports/model"
 
@@ -99,8 +100,10 @@ export async function getAdminCounts(actorId: string) {
   const [row] = await sql`
     SELECT
       (SELECT count(*)::int FROM equista.staff_directory(${actorId})) AS staff,
-      (SELECT count(*)::int FROM equista.categories WHERE retired_at IS NULL) AS categories,
-      (SELECT count(*)::int FROM equista.zones WHERE retired_at IS NULL) AS zones,
+      (SELECT count(*)::int FROM equista.categories
+        WHERE retired_at IS NULL AND id <> ${PHOTO_FIRST_CATEGORY}::uuid) AS categories,
+      (SELECT count(*)::int FROM equista.zones
+        WHERE retired_at IS NULL AND id <> ${PHOTO_FIRST_ZONE}::uuid) AS zones,
       (SELECT count(*)::int FROM equista.audit_events) AS audit
     WHERE EXISTS (SELECT 1 FROM equista.profiles WHERE id = ${actorId} AND role = 'Administrator')
   `
