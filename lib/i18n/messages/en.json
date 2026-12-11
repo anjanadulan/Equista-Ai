@@ -836,6 +836,72 @@
     "other": "Other"
   },
   "rewards": {
+    "quickWins": {
+      "levelHeading": "Your level",
+      "levels": {
+        "owlet": "Owlet",
+        "scout": "Scout",
+        "guardian": "Guardian",
+        "legend": "Legend"
+      },
+      "progressToNext": {
+        "one": "{count} more return to reach {level}",
+        "other": "{count} more returns to reach {level}"
+      },
+      "highestLevel": "You’ve reached the highest level.",
+      "lifetimePoints": "Lifetime points",
+      "badgesHeading": "Return badges",
+      "badges": {
+        "first_return": {
+          "name": "First Return",
+          "hint": "Return one found item to its owner."
+        },
+        "trusted_finder": {
+          "name": "Trusted Finder",
+          "hint": "Return 5 found items to their owners."
+        },
+        "campus_guardian": {
+          "name": "Campus Guardian",
+          "hint": "Return 25 found items to their owners."
+        },
+        "speed_finder": {
+          "name": "Speed Finder",
+          "hint": "Complete a handover within 24 hours of filing the found report."
+        },
+        "night_owl": {
+          "name": "Night Owl",
+          "hint": "Complete a handover from 8 pm to before 6 am, Sri Lanka time."
+        },
+        "zone_hero": {
+          "name": "Zone Hero",
+          "hint": "Lead a campus zone in verified returns this month."
+        },
+        "owl_of_month": {
+          "name": "Owl of the Month",
+          "hint": "Finish first on a past monthly leaderboard."
+        }
+      },
+      "earnedOn": "Earned {date}",
+      "locked": "Not earned yet",
+      "thanksHeading": "Thanks received",
+      "thanksEmpty": "No thank-you notes yet.",
+      "thanksCount": {
+        "one": "{count} thank-you note received",
+        "other": "{count} thank-you notes received"
+      },
+      "thanksChip": "{preset} ×{count}",
+      "thanksPresets": {
+        "grateful": "Grateful",
+        "made-day": "Made my day",
+        "campus-kindness": "Campus kindness"
+      },
+      "owlHeading": "Owl of the Month",
+      "owlWinner": {
+        "one": "{alias} · {count} return",
+        "other": "{alias} · {count} returns"
+      },
+      "owlEmpty": "No winner to show for last month."
+    },
     "weCouldnTLoadYourRewards": "We couldn't load your rewards",
     "tryAgainToSeeYourPointsAnd": "Try again to see your points and current leaderboard setting.",
     "tryAgain": "Try again",
