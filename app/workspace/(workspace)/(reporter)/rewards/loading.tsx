@@ -21,9 +21,11 @@ export default function RewardsLoading() {
         <Skeleton className="min-h-[230px] rounded-[var(--radius-3xl)]" />
       </div>
       <div className={styles.badgeGrid} aria-hidden="true">
-        <Skeleton className="h-[190px] rounded-[var(--radius-3xl)]" />
-        <Skeleton className="h-[190px] rounded-[var(--radius-3xl)]" />
-        <Skeleton className="h-[190px] rounded-[var(--radius-3xl)]" />
+        {Array.from({ length: 7 }, (_, i) => <Skeleton key={i} className="h-[190px] rounded-[var(--radius-3xl)]" />)}
+      </div>
+      <div className="eq-detail-columns" aria-hidden="true">
+        <Skeleton className="h-40 rounded-[var(--radius-3xl)]" />
+        <Skeleton className="h-40 rounded-[var(--radius-3xl)]" />
       </div>
     </div>
   )

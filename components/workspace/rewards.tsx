@@ -3,7 +3,11 @@ import { createTranslator, type Translator } from "@/lib/i18n/messages"
 import {
   FlagPennantIcon,
   HandHeartIcon,
+  MapPinIcon,
+  MedalIcon,
+  MoonStarsIcon,
   ShieldCheckIcon,
+  TimerIcon,
   SparkleIcon,
   TrophyIcon,
 } from "@phosphor-icons/react/ssr"
@@ -36,44 +40,106 @@ function initialsOf(alias: string) {
   return (letters || "?").toUpperCase()
 }
 
-function Badges({
-  badges,
-  returns,
-  translator,
-}: Pick<ActiveRewards, "badges" | "returns"> & { translator: Translator }) {
+const badgeTiles = [
+  ["first_return", SparkleIcon], ["trusted_finder", ShieldCheckIcon],
+  ["campus_guardian", MedalIcon], ["speed_finder", TimerIcon],
+  ["night_owl", MoonStarsIcon], ["zone_hero", MapPinIcon], ["owl_of_month", TrophyIcon],
+] as const
+const thanksKeys = ["grateful", "made-day", "campus-kindness"] as const
+
+function OwlMark() {
+  return (
+    <svg width="48" height="48" viewBox="0 0 48 48" fill="none" aria-hidden="true" focusable="false">
+      <path d="M7 8 16 12Q24 9 32 12L41 8V25C41 35 34 42 24 42S7 35 7 25Z" fill="currentColor" />
+      <g fill="var(--pastel, white)"><circle cx="17" cy="23" r="7"/><circle cx="31" cy="23" r="7"/></g>
+      <g fill="currentColor"><circle cx="18" cy="23" r="2.5"/><circle cx="30" cy="23" r="2.5"/></g>
+      <path d="m21 29 3 4 3-4z" fill="var(--pastel, white)" />
+    </svg>
+  )
+}
+
+function LevelCard({ level, points, returns, translator }: {
+  level: NonNullable<ActiveRewards["level"]>; points: number; returns: number; translator: Translator
+}) {
   const { t } = translator
+  const remaining = level.nextAt === null ? 0 : Math.max(0, level.nextAt - returns)
+  const caption = level.nextKey
+    ? t("rewards.quickWins.progressToNext", { count: remaining, level: t(`rewards.quickWins.levels.${level.nextKey}`) })
+    : t("rewards.quickWins.highestLevel")
+  return (
+    <PastelCard tone="lavender" className={styles.levelCard}>
+      <div className={styles.levelTop}>
+        <span className={styles.medal}><OwlMark /></span>
+        <div>
+          <span className={styles.eyebrow}>{t("rewards.quickWins.levelHeading")}</span>
+          <h2>{t(`rewards.quickWins.levels.${level.key}`)}</h2>
+        </div>
+      </div>
+      <p>{caption}</p>
+      {level.nextKey && level.nextAt !== null && (
+        <div className="eq-reward-progress">
+          <progress value={level.progress} max={Math.max(1, remaining + level.progress)} aria-label={caption} />
+        </div>
+      )}
+      <div className={styles.levelBalance}>
+        <span>{t("rewards.quickWins.lifetimePoints")}</span>
+        <strong>{t("rewards.pointsTotal", { count: points })}</strong>
+      </div>
+    </PastelCard>
+  )
+}
+
+function Badges({ badges, translator }: {
+  badges: NonNullable<ActiveRewards["badges"]>; translator: Translator
+}) {
+  const { t, date } = translator
+  const earned = new Map(badges.map(({ key, earnedAt }) => [key, earnedAt]))
   return (
     <section aria-labelledby="rewards-badges">
       <div className="eq-section-title">
-        <h2 id="rewards-badges">{t("rewards.yourBadges")}</h2>
-        <Status tone="blue">{t("rewards.badgesEarned", { earned: badges.filter((badge) => badge.earned).length, total: badges.length })}</Status>
+        <h2 id="rewards-badges">{t("rewards.quickWins.badgesHeading")}</h2>
+        <Status tone="blue">{t("rewards.badgesEarned", { earned: earned.size, total: badgeTiles.length })}</Status>
       </div>
       <ul className={styles.badgeGrid}>
-        {badges.map(({ name, earned, target }, index) => {
-          const first = name === "First Return"
-          const Icon = first ? SparkleIcon : TrophyIcon
+        {badgeTiles.map(([key, Icon], index) => {
+          const at = earned.get(key)
           return (
-            <li key={name}>
-              <PastelCard
-                tone={tones[index % tones.length]}
-                className={earned ? styles.badge : `${styles.badge} ${styles.lockedBadge}`}
-              >
-                <span className={styles.medal}>
-                  <Icon size={30} weight="duotone" aria-hidden />
-                </span>
-                <Status tone={earned ? "green" : "neutral"}>
-                  {earned ? t("rewards.earned") : t("rewards.inProgress")}
+            <li key={key}>
+              <PastelCard tone={tones[index % tones.length]} className={at ? styles.badge : `${styles.badge} ${styles.lockedBadge}`}>
+                <span className={styles.medal}><Icon size={30} weight="duotone" aria-hidden /></span>
+                <Status tone={at ? "green" : "neutral"}>
+                  {at ? t("rewards.earned") : t("rewards.quickWins.locked")}
                 </Status>
-                <h3>{displayValue(translator, name)}</h3>
-                <p>
-                  {t("rewards.badgeProgress", { current: Math.min(returns, target), count: target })}
-                </p>
+                <h3>{t(`rewards.quickWins.badges.${key}.name`)}</h3>
+                {at ? (
+                  <p><time dateTime={at}>{t("rewards.quickWins.earnedOn", { date: date(at, { dateStyle: "medium" }) })}</time></p>
+                ) : <p>{t(`rewards.quickWins.badges.${key}.hint`)}</p>}
               </PastelCard>
             </li>
           )
         })}
       </ul>
     </section>
+  )
+}
+
+function ThanksCard({ thanks, translator }: {
+  thanks: NonNullable<ActiveRewards["thanksReceived"]>; translator: Translator
+}) {
+  const { t } = translator
+  return (
+    <Panel className={styles.heroNote}>
+      <HandHeartIcon aria-hidden size={28} weight="duotone" />
+      <h2>{t("rewards.quickWins.thanksHeading")}</h2>
+      <p>{thanks.count ? t("rewards.quickWins.thanksCount", { count: thanks.count }) : t("rewards.quickWins.thanksEmpty")}</p>
+      {thanks.count > 0 && <ul className={styles.chips}>
+        {thanksKeys.filter((key) => thanks.presets[key] > 0).map((key) => (
+          <li key={key}>{t("rewards.quickWins.thanksChip", {
+            preset: t(`rewards.quickWins.thanksPresets.${key}`), count: thanks.presets[key],
+          })}</li>
+        ))}
+      </ul>}
+    </Panel>
   )
 }
 
@@ -200,7 +266,7 @@ export function RewardsScreen({
   }
   const month = date(rewards.month + "-01T00:00:00Z", { month: "long", year: "numeric" })
   const { campus } = rewards
-  const nextBadge = rewards.badges.find((badge) => !badge.earned)
+  const level = rewards.optedIn ? rewards.level : undefined
   return (
     <>
       <PageHeading
@@ -208,35 +274,27 @@ export function RewardsScreen({
         detail={t("rewards.aLittleRecognitionForHelpingCampusBelongings")}
       />
       <section className={styles.hero} aria-label={t("rewards.myImpact")}>
-        <div className={styles.heroStat}>
-          <StatCard
-            tone="lavender"
-            label={t("rewards.myImpact")}
-            value={t("rewards.pointsTotal", { count: rewards.points })}
-            icon={<HandHeartIcon size={22} weight="duotone" aria-hidden />}
-            caption={
-              nextBadge
-                ? t("rewards.toNextBadge", { count: Math.max(0, nextBadge.target - rewards.returns) })
-                : t("rewards.allBadgesEarned")
-            }
-            progress={
-              nextBadge
-                ? {
-                    value: Math.min(rewards.returns, nextBadge.target),
-                    max: nextBadge.target,
-                    label: t("rewards.nextBadgeLabel", { badge: displayValue(translator, nextBadge.name) }),
-                  }
-                : undefined
-            }
-          />
-        </div>
-        <Panel className={styles.heroNote}>
-          <h3>{t("rewards.verifiedReturns", { count: rewards.returns })}</h3>
-          <p>{t("rewards.youEarn10PointsWhenStaffConfirm")}</p>
-        </Panel>
+        {level ? (
+          <LevelCard level={level} points={rewards.points} returns={rewards.returns} translator={translator} />
+        ) : (
+          <div className={styles.heroStat}>
+            <StatCard tone="lavender" label={t("rewards.myImpact")}
+              value={t("rewards.pointsTotal", { count: rewards.points })}
+              icon={<HandHeartIcon size={22} weight="duotone" aria-hidden />}
+              caption={t("rewards.verifiedReturns", { count: rewards.returns })}
+            />
+          </div>
+        )}
+        {level && rewards.thanksReceived ? (
+          <ThanksCard thanks={rewards.thanksReceived} translator={translator} />
+        ) : (
+          <Panel className={styles.heroNote}>
+            <h3>{t("rewards.verifiedReturns", { count: rewards.returns })}</h3>
+            <p>{t("rewards.youEarn10PointsWhenStaffConfirm")}</p>
+          </Panel>
+        )}
       </section>
-
-      <Badges translator={translator} badges={rewards.badges} returns={rewards.returns} />
+      {level && rewards.badges && <Badges translator={translator} badges={rewards.badges} />}
 
       <section aria-labelledby="community-title">
         <div className="eq-section-title">
@@ -276,6 +334,17 @@ export function RewardsScreen({
               <TrophyIcon size={24} weight="duotone" aria-hidden />
             </span>
             <h3>{t("rewards.campusLeaderboard")}</h3>
+            {level && rewards.owlOfMonth !== undefined && (
+              <div className={styles.spotlight}>
+                <OwlMark />
+                <div>
+                  <h4>{t("rewards.quickWins.owlHeading")}</h4>
+                  <p>{rewards.owlOfMonth
+                    ? t("rewards.quickWins.owlWinner", { alias: rewards.owlOfMonth.alias, count: rewards.owlOfMonth.count })
+                    : t("rewards.quickWins.owlEmpty")}</p>
+                </div>
+              </div>
+            )}
             {rewards.boardVisible ? (
               <>
                 <p>{t("rewards.rankedByMonthlyPointsEqualScoresShare")}</p>
