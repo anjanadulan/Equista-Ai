@@ -119,6 +119,8 @@
     "tryLoadingThePageAgainInA": "මොහොතකින් පිටුව නැවත පැටවීමට උත්සාහ කරන්න. ප් රශ්ණය දිගටම තියෙනවා නම්, ඔබේ පරිශ්‍ර පරිපාලකයා අමතන්න.",
     "backToCampusLostAndFound": "ආපහු පරිශ්‍ර එකට.",
     "validation": {
+      "addFoundMatchingPhoto": "හමු වූ භාණ්ඩයේ ඡායාරූපයක් එක් කරන්න.",
+      "confirmFoundMatchingPhoto": "මෙම ඡායාරූපය ගැළපීම් සෙවීමට භාවිත කළ හැකි බව තහවුරු කරන්න.",
       "chooseAJpegPngOrWebpPhoto": "JPEG, PNG හෝ WebP ඡායාරූපයක් තෝරන්න 4 MiB දක්වා.",
       "reloadTheFormAndTryAgain": "ආකෘතිය පුනරාවර්තනය කරලා නැවත උත්සාහ කරන්න.",
       "chooseLostOrFound": "අතුරුදහන් හෝ සොයාගත් යන්න තෝරන්න.",
@@ -731,6 +733,8 @@
     "sentNote": "ඔබ යැව්වා: {note}"
   },
   "reports": {
+    "foundPhotoFirst": "හමු වූ භාණ්ඩයේ ඡායාරූපයක් එක් කරන්න",
+    "foundPhotoMatchHint": "භාණ්ඩය පමණක් පෙන්වන ඡායාරූපයක් භාවිත කරන්න. Equista එය අස්ථානගත භාණ්ඩවල විස්තර සමඟ සසඳයි. සුරැකීමෙන් පසු විස්තර එක් කළ හැක.",
     "thisReportIsLocked": "මේ වාර්තාව අගුලු දමා තිබෙනවා.",
     "onlyOpenReportsWithoutAnApprovedClaim": "අනුමත ඉල්ලීමක් නැති විවෘත වාර්තා විතරයි සංස්කරණය කරන්න පුළුවන්.",
     "viewReport": "දර්ශන වාර්තාව",
@@ -1170,6 +1174,7 @@
     "greeting": "ඔබව නැවත දැකීම සතුටක්, {name}."
   },
   "labels": {
+    "photoMatchesDescription": "ඡායාරූපය විස්තරයට ගැළපේ",
     "reporter": "වාර්තාකරු",
     "custodian": "භාරකරු",
     "administrator": "පරිපාලක",

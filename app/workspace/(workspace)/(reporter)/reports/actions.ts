@@ -99,7 +99,7 @@ export async function saveReport(
   if (!viewer || (asDesk && viewer.role !== "Custodian"))
     return { ok: false, error: writeErrors.unavailable }
 
-  const parsed = parseReportInput(data)
+  const parsed = parseReportInput(data, new Date(), { photoFirstFound: !asDesk && data.get("photoFirst") === "1" })
   if (!parsed.ok)
     return { ...parsed, error: validationFeedback(translator, parsed.error) }
   const {

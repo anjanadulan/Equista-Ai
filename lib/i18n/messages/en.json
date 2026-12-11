@@ -119,6 +119,8 @@
     "tryLoadingThePageAgainInA": "Try loading the page again in a moment. If the problem continues, contact your campus administrator.",
     "backToCampusLostAndFound": "Back to campus lost and found",
     "validation": {
+      "addFoundMatchingPhoto": "Add a photo of the found item.",
+      "confirmFoundMatchingPhoto": "Confirm this item-only photo can be used for matching.",
       "chooseAJpegPngOrWebpPhoto": "Choose a JPEG, PNG, or WebP photo up to 4 MiB.",
       "reloadTheFormAndTryAgain": "Reload the form and try again.",
       "chooseLostOrFound": "Choose Lost or Found.",
@@ -731,6 +733,8 @@
     "sentNote": "You sent: “{note}”"
   },
   "reports": {
+    "foundPhotoFirst": "Add a photo of the found item",
+    "foundPhotoMatchHint": "Use a photo of the item only. Equista compares it with descriptions in lost reports. You can add details after saving.",
     "thisReportIsLocked": "This report is locked",
     "onlyOpenReportsWithoutAnApprovedClaim": "Only open reports without an approved claim can be edited.",
     "viewReport": "View report",
@@ -1170,6 +1174,7 @@
     "greeting": "Good to see you, {name}."
   },
   "labels": {
+    "photoMatchesDescription": "Photo matches description",
     "reporter": "Reporter",
     "custodian": "Custodian",
     "administrator": "Administrator",

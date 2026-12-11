@@ -39,7 +39,6 @@ export default async function Page({
       categories={categories}
       zones={zones}
       mapZones={zones}
-      photoAutofill
       latestEventAt={toCampusInput(new Date())}
     />
   )

@@ -5,6 +5,7 @@ import { getCampusZones } from "@/components/workspace/campus-map-data"
 import { requireViewer } from "@/lib/auth/viewer"
 import { getReportTaxonomy } from "@/lib/reports/repository"
 import { toCampusInput } from "@/lib/reports/validation"
+import { PHOTO_FIRST_CATEGORY, PHOTO_FIRST_ZONE } from "@/lib/reports/photo-first"
 
 export default async function Page() {
   await requireViewer("/workspace/reports/new", "Reporter")
@@ -17,7 +18,8 @@ export default async function Page() {
       categories={categories}
       zones={zones}
       mapZones={zones}
-      photoAutofill
+      photoFirstEnabled={categories.some(item => item.active && item.id === PHOTO_FIRST_CATEGORY) &&
+        zones.some(item => item.active && item.id === PHOTO_FIRST_ZONE)}
       latestEventAt={toCampusInput(new Date())}
     />
   )

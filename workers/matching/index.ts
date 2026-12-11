@@ -125,7 +125,7 @@ const worker = {
                 () => store.photoEligible(job)
               ),
             attributes: (model, terms) =>
-              extractAttributes(env.OPENAI_API_KEY, model, terms),
+              env.OPENAI_API_KEY ? extractAttributes(env.OPENAI_API_KEY, model, terms) : Promise.resolve(null),
           })
           message.ack()
         } catch {

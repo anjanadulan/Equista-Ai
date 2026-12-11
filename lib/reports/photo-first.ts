@@ -1,0 +1,5 @@
+export const PHOTO_FIRST_CATEGORY = "a5994d55-e296-4bb8-82e4-25ce8aefce10"
+export const PHOTO_FIRST_ZONE = "a5994d55-e296-4bb8-82e4-25ce8aefce11"
+export const PHOTO_FIRST_CATEGORY_SLUG = "photo-first-uncategorized"
+export const PHOTO_FIRST_TITLE = "Found item"
+export const PHOTO_FIRST_SUMMARY = "Photo submitted for matching. No item description or location was provided."

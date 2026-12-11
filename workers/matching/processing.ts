@@ -5,6 +5,7 @@ import {
   type Terms,
 } from "./providers.ts"
 import { matchingEmbeddingInput } from "../../lib/matching/text.ts"
+import { PHOTO_FIRST_CATEGORY_SLUG, PHOTO_FIRST_TITLE, PHOTO_FIRST_SUMMARY } from "../../lib/reports/photo-first.ts"
 
 export type MessageBody = { jobId: string; token: string }
 export type Photo = { key: string; size: number }
@@ -74,7 +75,9 @@ export async function consume(
   if (!job) return
 
   try {
-    if (!job.textCached) {
+    const isPhotoOnly = job.category === PHOTO_FIRST_CATEGORY_SLUG &&
+      job.title === PHOTO_FIRST_TITLE && job.summary === PHOTO_FIRST_SUMMARY
+    if (!job.textCached && !isPhotoOnly) {
       const embedding = await providers.text(
         job.embeddingVersion,
         matchingEmbeddingInput(job.title, job.summary)
@@ -88,7 +91,7 @@ export async function consume(
     }
     if (!job.attributesCached) {
       const terms = approveTerms(job.title, job.summary, job.category)
-      const attributes = await providers.attributes(job.gptModel, terms)
+      const attributes = isPhotoOnly ? null : await providers.attributes(job.gptModel, terms)
       if (!(await store.checkpoint(message, "attributes", attributes))) return
     }
     await store.finish(message)

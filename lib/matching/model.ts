@@ -41,6 +41,7 @@ export type MatchFactors = Partial<
 
 const factorLabels = {
   image: "Photo similarity",
+  photoText: "Photo matches description",
   text: "Description similarity",
   lexical: "Similar wording",
   item: "Same item type",
