@@ -33,7 +33,7 @@ export const readViewer = cache(async (): Promise<ViewerResult> => {
 
   const sql = getDatabase()
   const loadProfile = () => sql`
-    SELECT display_name, role, created_at::text AS member_since
+    SELECT display_name, role, created_at::text AS member_since, deleted_at
     FROM equista.profiles
     WHERE id = ${user.id}
   `
@@ -48,6 +48,7 @@ export const readViewer = cache(async (): Promise<ViewerResult> => {
     profile = current
   }
   if (!profile) throw new Error("Unable to load the current profile.")
+  if (profile.deleted_at) return { status: "ineligible", viewer: null }
 
   return {
     status: "eligible",

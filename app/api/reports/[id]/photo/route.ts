@@ -24,7 +24,7 @@ export async function GET(
   const revision = positiveInteger(query.get("revision"))
   if (!isReportId(id) || !revision) return unavailable()
   const { viewer } = await readViewer()
-  if (viewer?.role !== "Reporter") return unavailable()
+  if (!viewer) return unavailable()
 
   const photo = await getOwnedCurrentPhoto(viewer.id, id, revision)
   if (!photo) return unavailable()

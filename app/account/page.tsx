@@ -4,6 +4,7 @@ import { AuthLayout } from "@/components/auth/auth-layout"
 import { ProfileForm } from "@/components/auth/profile-form"
 import { SignOutButton } from "@/components/auth/sign-out-button"
 import { requireViewer } from "@/lib/auth/viewer"
+import { DeleteAccountForm } from "./delete-account-form"
 
 const dateFormatter = new Intl.DateTimeFormat("en-LK", {
   dateStyle: "long",
@@ -16,11 +17,11 @@ export default async function AccountPage() {
 
   return (
     <AuthLayout>
-      <Link href="/workspace/dashboard" className="demo-back">
+      <Link href="/workspace/dashboard" className="eq-back">
         ← Workspace
       </Link>
       <h1>Your account</h1>
-      <dl className="demo-account-details">
+      <dl className="eq-account-details">
         <div>
           <dt>Campus email</dt>
           <dd>{viewer.email}</dd>
@@ -39,7 +40,11 @@ export default async function AccountPage() {
         </div>
       </dl>
       <ProfileForm name={viewer.name} />
-      <div className="demo-auth-links">
+      <div className="eq-auth-links">
+        <a href="/api/account/export" className="eq-action eq-action-secondary" download>
+          Download my data
+        </a>
+        <DeleteAccountForm />
         <SignOutButton />
       </div>
     </AuthLayout>

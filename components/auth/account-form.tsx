@@ -165,7 +165,7 @@ export function AccountForm({
 
   return (
     <>
-      <Link href="/" className="demo-back">
+      <Link href="/" className="eq-back">
         ← EquistaAI home
       </Link>
       <h1>{heading}</h1>
@@ -174,7 +174,7 @@ export function AccountForm({
           ? "Enter the code sent to your campus email."
           : "Access the campus lost and found workspace."}
       </p>
-      <form className="demo-form" noValidate onSubmit={submit}>
+      <form className="eq-form" noValidate onSubmit={submit}>
         {registration && (
           <Field id="auth-name" label="Name" error={fields.name}>
             <input
@@ -235,12 +235,12 @@ export function AccountForm({
           </Field>
         )}
         {error && (
-          <p className="demo-field-error" role="alert">
+          <p className="eq-field-error" role="alert">
             {error}
           </p>
         )}
         {message && (
-          <p className="demo-auth-feedback" role="status">
+          <p className="eq-auth-feedback" role="status">
             {message}
           </p>
         )}
@@ -248,7 +248,7 @@ export function AccountForm({
           {pending ? "Please wait…" : verification ? "Verify email" : heading}
         </Action>
       </form>
-      <div className="demo-auth-links">
+      <div className="eq-auth-links">
         {verification ? (
           <>
             <Action variant="secondary" disabled={pending} onClick={resend}>

@@ -19,8 +19,8 @@ export async function getCommunityInbox(
     sql`SELECT preset FROM equista.received_return_thanks(${actor})`,
     sql`SELECT w.category_id AS "categoryId", w.zone_id AS "zoneId",
           w.quiet_from AS "quietFrom", w.quiet_to AS "quietTo"
-        FROM equista.campus_watches w JOIN equista.profiles p ON p.id=w.actor_id AND p.role='Reporter'
-        WHERE p.id=${actor}`,
+        FROM equista.campus_watches w
+        WHERE w.actor_id=${actor}`,
     sql`SELECT id,title FROM equista.watch_suggestions(${actor})`,
     getReportTaxonomy(),
   ])

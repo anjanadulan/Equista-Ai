@@ -64,17 +64,20 @@ export async function listClaims(
     limit?: number
   } = {}
 ) {
+  const staff = audience === "Custodian"
   const sql = getDatabase()
   const rows = await sql`
     SELECT claim.id, rev.title, claim.status, claimant.display_name AS "claimantName",
-      claim.created_at AS at
+      claim.created_at AS at,
+      CASE WHEN ${staff} THEN equista.claim_review_conflict(actor.id, claim.id)
+        ELSE false END AS "reviewConflict"
     FROM equista.claims AS claim
-    JOIN equista.profiles AS actor ON actor.id = ${actorId} AND actor.role = ${audience}
+    JOIN equista.profiles AS actor ON actor.id = ${actorId}
     JOIN equista.profiles AS claimant ON claimant.id = claim.claimant_id
     JOIN equista.reports AS found ON found.id = claim.found_report_id
     JOIN equista.report_revisions AS rev
       ON (rev.report_id, rev.revision) = (found.id, found.current_revision)
-    WHERE (actor.role = 'Custodian' OR claim.claimant_id = actor.id)
+    WHERE (CASE WHEN ${staff} THEN actor.role = 'Custodian' ELSE claim.claimant_id = actor.id END)
       AND (${status}::equista.claim_status IS NULL OR claim.status = ${status})
     ORDER BY claim.created_at DESC, claim.id DESC
     LIMIT ${limit + 1} OFFSET ${(page - 1) * limit}
@@ -91,15 +94,16 @@ export async function getClaimDetail(
   audience: ClaimAudience
 ) {
   if (!isReportId(claimId)) return null
+  const staff = audience === "Custodian"
   const sql = getDatabase()
   const [row] = await sql`
     SELECT claim.id, claim.status, claim.created_at AS at, claim.decision_reason AS reason,
       claimant.display_name AS "claimantName", claim.linked_lost_verified AS "linkedLostVerified",
       found.current_revision AS "foundRevision", found.hidden AS "foundHidden", found.status AS "foundStatus",
-      found_rev.title, CASE WHEN actor.role = 'Custodian' THEN found_rev.private_details END AS "foundDetails",
-      (actor.role = 'Custodian' AND actor.id <> claimant.id) AS "canReview",
-      CASE WHEN actor.role = 'Custodian' AND actor.id <> claimant.id
-        THEN equista.claim_can_approve(claim.id) ELSE false END AS "canApprove",
+      found_rev.title, CASE WHEN ${staff} THEN found_rev.private_details END AS "foundDetails",
+      CASE WHEN ${staff} THEN equista.claim_review_conflict(actor.id, claim.id)
+        ELSE false END AS "reviewConflict",
+      CASE WHEN ${staff} THEN equista.claim_can_approve(claim.id) ELSE false END AS "canApprove",
       jsonb_build_object('id', found.id, 'kind', found.kind, 'title', found_rev.title,
         'summary', found_rev.safe_summary, 'categoryId', category.id, 'categoryName', category.name,
         'zoneId', zone.id, 'zoneName', zone.name,
@@ -113,7 +117,7 @@ export async function getClaimDetail(
         FROM equista.handovers AS handover WHERE handover.claim_id = claim.id
       ), '[]'::jsonb) AS handovers
     FROM equista.claims AS claim
-    JOIN equista.profiles AS actor ON actor.id = ${actorId} AND actor.role = ${audience}
+    JOIN equista.profiles AS actor ON actor.id = ${actorId}
     JOIN equista.profiles AS claimant ON claimant.id = claim.claimant_id
     JOIN equista.reports AS found ON found.id = claim.found_report_id
     JOIN equista.report_revisions AS found_rev
@@ -123,7 +127,8 @@ export async function getClaimDetail(
     LEFT JOIN equista.reports AS lost ON lost.id = claim.lost_report_id
     LEFT JOIN equista.report_revisions AS lost_rev
       ON (lost_rev.report_id, lost_rev.revision) = (lost.id, lost.current_revision)
-    WHERE claim.id = ${claimId} AND (actor.role = 'Custodian' OR claim.claimant_id = actor.id)
+    WHERE claim.id = ${claimId}
+      AND (CASE WHEN ${staff} THEN actor.role = 'Custodian' ELSE claim.claimant_id = actor.id END)
   `
   if (!row) return null
 
@@ -132,7 +137,7 @@ export async function getClaimDetail(
   return {
     ...detail,
     evidence,
-    canApprove: detail.canApprove && evidence !== null,
+    canApprove: detail.canApprove && !detail.reviewConflict && evidence !== null,
   }
 }
 
@@ -144,12 +149,13 @@ export async function getHandoverTarget(actorId: string, claimId: string) {
       found.hidden AS "foundHidden", found.status AS "foundStatus"
     FROM equista.claims AS claim
     JOIN equista.profiles AS actor
-      ON actor.id = ${actorId} AND actor.role = 'Custodian' AND actor.id <> claim.claimant_id
+      ON actor.id = ${actorId} AND actor.role = 'Custodian'
     JOIN equista.profiles AS claimant ON claimant.id = claim.claimant_id
     JOIN equista.reports AS found ON found.id = claim.found_report_id
     JOIN equista.report_revisions AS rev
       ON (rev.report_id, rev.revision) = (found.id, found.current_revision)
     WHERE claim.id = ${claimId}
+      AND NOT equista.claim_review_conflict(actor.id, claim.id)
   `
   return (
     (row as
@@ -166,7 +172,7 @@ export async function getReviewCounts(actorId: string) {
       (SELECT count(*)::int FROM equista.claims WHERE status = 'Pending') AS pending,
       (SELECT count(*)::int FROM equista.claims AS claim
         JOIN equista.reports AS found ON found.id = claim.found_report_id
-        WHERE claim.status = 'Approved' AND claim.claimant_id <> ${actorId}
+        WHERE claim.status = 'Approved' AND NOT equista.claim_review_conflict(${actorId}, claim.id)
           AND found.status = 'Open' AND NOT found.hidden) AS approved,
       (SELECT count(*)::int FROM equista.reports WHERE hidden) AS hidden
     WHERE EXISTS (SELECT 1 FROM equista.profiles WHERE id = ${actorId} AND role = 'Custodian')

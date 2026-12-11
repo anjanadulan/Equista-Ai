@@ -1,0 +1,262 @@
+{
+  "version": 1,
+  "name": "example-template-not-real-data",
+  "items": [
+    {
+      "item_group": "ex-t01",
+      "split": "train",
+      "category": "bottles",
+      "lookalike_of": null,
+      "consent_recorded": true,
+      "privacy_checked": true,
+      "views": [
+        {
+          "kind": "Lost",
+          "title": "Blue steel bottle",
+          "summary": "Navy flask left near the reading desks in the library.",
+          "keywords": "navy flask",
+          "zone": "library",
+          "event_at": "2026-11-03T10:15:00+05:30",
+          "author_id": "lost-a01",
+          "photo": null
+        },
+        {
+          "kind": "Found",
+          "title": "Navy travel flask",
+          "summary": "Dark blue insulated steel bottle with a small dent near the base.",
+          "zone": "library",
+          "event_at": "2026-11-03T14:40:00+05:30",
+          "author_id": "found-b07",
+          "photo": null
+        }
+      ]
+    },
+    {
+      "item_group": "ex-t02",
+      "split": "train",
+      "category": "bottles",
+      "lookalike_of": null,
+      "consent_recorded": true,
+      "privacy_checked": true,
+      "views": [
+        {
+          "kind": "Lost",
+          "title": "Plain drink bottle",
+          "summary": "Clear plastic bottle with no label, left by the shelves.",
+          "zone": "library",
+          "event_at": "2026-11-04T09:05:00+05:30",
+          "author_id": "lost-a02",
+          "photo": null
+        }
+      ]
+    },
+    {
+      "item_group": "ex-t03",
+      "split": "train",
+      "category": "bottles",
+      "lookalike_of": "ex-t01",
+      "consent_recorded": true,
+      "privacy_checked": true,
+      "views": [
+        {
+          "kind": "Found",
+          "title": "Dark steel bottle",
+          "summary": "Blue metal flask with a loop cap and a matte finish.",
+          "zone": "library",
+          "event_at": "2026-11-03T16:00:00+05:30",
+          "author_id": "found-b08",
+          "photo": null
+        }
+      ]
+    },
+    {
+      "item_group": "ex-t04",
+      "split": "train",
+      "category": "bottles",
+      "lookalike_of": "ex-t01",
+      "consent_recorded": true,
+      "privacy_checked": true,
+      "views": [
+        {
+          "kind": "Found",
+          "title": "Steel sports bottle",
+          "summary": "Navy insulated bottle with a sticker on the side.",
+          "zone": "canteen",
+          "event_at": "2026-11-05T12:30:00+05:30",
+          "author_id": "found-b09",
+          "photo": null
+        }
+      ]
+    },
+    {
+      "item_group": "ex-v01",
+      "split": "validation",
+      "category": "bottles",
+      "lookalike_of": null,
+      "consent_recorded": true,
+      "privacy_checked": true,
+      "views": [
+        {
+          "kind": "Lost",
+          "title": "Green water bottle",
+          "summary": "Light green plastic bottle with a white lid, lost near the canteen.",
+          "zone": "canteen",
+          "event_at": "2026-11-06T13:10:00+05:30",
+          "author_id": "lost-a03",
+          "photo": null
+        },
+        {
+          "kind": "Found",
+          "title": "Mint reusable bottle",
+          "summary": "Plastic bottle in pale green with a white cap and a strap.",
+          "zone": "canteen",
+          "event_at": "2026-11-06T15:45:00+05:30",
+          "author_id": "found-b10",
+          "photo": null
+        }
+      ]
+    },
+    {
+      "item_group": "ex-v02",
+      "split": "validation",
+      "category": "bottles",
+      "lookalike_of": null,
+      "consent_recorded": true,
+      "privacy_checked": true,
+      "views": [
+        {
+          "kind": "Lost",
+          "title": "Black sports bottle",
+          "summary": "Matte black bottle with a flip top, lost on the courtyard steps.",
+          "zone": "garden",
+          "event_at": "2026-11-07T08:20:00+05:30",
+          "author_id": "lost-a04",
+          "photo": null
+        }
+      ]
+    },
+    {
+      "item_group": "ex-v03",
+      "split": "validation",
+      "category": "bottles",
+      "lookalike_of": "ex-v01",
+      "consent_recorded": true,
+      "privacy_checked": true,
+      "views": [
+        {
+          "kind": "Found",
+          "title": "Pale glass bottle",
+          "summary": "Green bottle with a metal lid and a faded label.",
+          "zone": "canteen",
+          "event_at": "2026-11-06T17:00:00+05:30",
+          "author_id": "found-b11",
+          "photo": null
+        }
+      ]
+    },
+    {
+      "item_group": "ex-v04",
+      "split": "validation",
+      "category": "bottles",
+      "lookalike_of": "ex-v01",
+      "consent_recorded": true,
+      "privacy_checked": true,
+      "views": [
+        {
+          "kind": "Found",
+          "title": "Plastic water bottle",
+          "summary": "Clear bottle with a green band near the top.",
+          "zone": "atrium",
+          "event_at": "2026-11-08T11:00:00+05:30",
+          "author_id": "found-b12",
+          "photo": null
+        }
+      ]
+    },
+    {
+      "item_group": "ex-s01",
+      "split": "test",
+      "category": "bottles",
+      "lookalike_of": null,
+      "consent_recorded": true,
+      "privacy_checked": true,
+      "views": [
+        {
+          "kind": "Lost",
+          "title": "Grey insulated flask",
+          "summary": "Grey metal flask with a black screw cap, left in the lab.",
+          "zone": "lab",
+          "event_at": "2026-11-10T09:40:00+05:30",
+          "author_id": "lost-a05",
+          "photo": null
+        },
+        {
+          "kind": "Found",
+          "title": "Silver thermos",
+          "summary": "Silver steel thermos flask with a dark lid.",
+          "zone": "lab",
+          "event_at": "2026-11-10T13:25:00+05:30",
+          "author_id": "found-b13",
+          "photo": null
+        }
+      ]
+    },
+    {
+      "item_group": "ex-s02",
+      "split": "test",
+      "category": "bottles",
+      "lookalike_of": null,
+      "consent_recorded": true,
+      "privacy_checked": true,
+      "views": [
+        {
+          "kind": "Lost",
+          "title": "Red sport bottle",
+          "summary": "Red plastic bottle with a loop on the cap.",
+          "zone": "atrium",
+          "event_at": "2026-11-11T14:15:00+05:30",
+          "author_id": "lost-a06",
+          "photo": null
+        }
+      ]
+    },
+    {
+      "item_group": "ex-s03",
+      "split": "test",
+      "category": "bottles",
+      "lookalike_of": "ex-s01",
+      "consent_recorded": true,
+      "privacy_checked": true,
+      "views": [
+        {
+          "kind": "Found",
+          "title": "Grey drink flask",
+          "summary": "Metal bottle in dark grey with a black cap.",
+          "zone": "lab",
+          "event_at": "2026-11-10T16:30:00+05:30",
+          "author_id": "found-b14",
+          "photo": null
+        }
+      ]
+    },
+    {
+      "item_group": "ex-s04",
+      "split": "test",
+      "category": "bottles",
+      "lookalike_of": "ex-s01",
+      "consent_recorded": true,
+      "privacy_checked": true,
+      "views": [
+        {
+          "kind": "Found",
+          "title": "Plain silver bottle",
+          "summary": "Steel bottle with a plain body and a dark top.",
+          "zone": "library",
+          "event_at": "2026-11-12T10:50:00+05:30",
+          "author_id": "found-b15",
+          "photo": null
+        }
+      ]
+    }
+  ]
+}

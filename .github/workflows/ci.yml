@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Typecheck, lint, test and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        # Build-only values from docs/equista-staging-runbook.md section 1.
+        # They cannot sign into a campus account. DATABASE_URL is deliberately
+        # not set, so the build never touches a database.
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+          NEON_AUTH_BASE_URL: http://127.0.0.1:9/neon-auth
+        run: |
+          export NEON_AUTH_COOKIE_SECRET="$(openssl rand -base64 32)"
+          npm run build

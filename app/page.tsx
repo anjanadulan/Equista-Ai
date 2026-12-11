@@ -1,19 +1,33 @@
-import { Button } from "@/components/ui/button"
+import type { Metadata } from "next"
+import Link from "next/link"
+import { AuthLayout } from "@/components/auth/auth-layout"
+import { ActionLink } from "@/components/workspace/ui"
+import "./workspace/workspace.css"
+
+export const metadata: Metadata = {
+  title: "EquistaAI | Campus lost and found",
+  description: "Report lost or found items at NIBM, search campus listings, and arrange a verified return.",
+}
 
 export default function Page() {
   return (
-    <div className="flex min-h-svh p-6">
-      <div className="flex max-w-md min-w-0 flex-col gap-4 text-sm leading-loose">
-        <div>
-          <h1 className="font-medium">Project ready!</h1>
-          <p>You may now add components and start building.</p>
-          <p>We&apos;ve already added the button component for you.</p>
-          <Button className="mt-2">Button</Button>
+    <div className="eq-theme">
+      <AuthLayout>
+        <h1>Campus lost and found</h1>
+        <p>
+          Missing something at NIBM? Search campus listings, report an item, or
+          follow a claim through to its handover.
+        </p>
+        <nav className="mt-6 flex flex-wrap gap-3" aria-label="Campus workspace">
+          <ActionLink href="/workspace/search">Search campus items</ActionLink>
+          <ActionLink href="/workspace/reports/new" variant="secondary">Report an item</ActionLink>
+        </nav>
+        <div className="eq-auth-links">
+          <Link href="/workspace">Open my workspace</Link>
+          <Link href="/workspace/register">Create a campus account</Link>
+          <Link href="/account">My account</Link>
         </div>
-        <div className="font-mono text-xs text-muted-foreground">
-          (Press <kbd>d</kbd> to toggle dark mode)
-        </div>
-      </div>
+      </AuthLayout>
     </div>
   )
 }

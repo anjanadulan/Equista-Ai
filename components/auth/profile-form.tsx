@@ -9,7 +9,7 @@ export function ProfileForm({ name }: { name: string }) {
   const [value, setValue] = useState(name)
 
   return (
-    <form className="demo-form" action={action}>
+    <form className="eq-form" action={action}>
       <Field id="profile-name" label="Display name" error={result.error}>
         <input
           {...fieldA11y("profile-name", result.error)}
@@ -22,7 +22,7 @@ export function ProfileForm({ name }: { name: string }) {
         />
       </Field>
       {result.saved && (
-        <p className="demo-auth-feedback" role="status">
+        <p className="eq-auth-feedback" role="status">
           Display name saved.
         </p>
       )}

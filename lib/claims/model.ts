@@ -16,6 +16,7 @@ export type ClaimSummary = {
   title: string
   status: ClaimStatus
   claimantName: string
+  reviewConflict: boolean
   at: string
 }
 
@@ -34,7 +35,6 @@ export type ClaimDetail = ClaimSummary & {
   foundHidden: boolean
   foundStatus: string
   canApprove: boolean
-  canReview: boolean
   linkedLostVerified: boolean
   handovers: {
     id: string
