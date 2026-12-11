@@ -1,0 +1,374 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "bt01",
+      "split": "train",
+      "category": "bottles",
+      "zone": "library",
+      "lost": {
+        "title": "Blue steel bottle",
+        "summary": "Navy flask left near the reading desks.",
+        "keywords": "navy flask"
+      },
+      "found": {
+        "title": "Navy travel flask",
+        "summary": "Dark blue insulated steel bottle."
+      }
+    },
+    {
+      "id": "bt02",
+      "split": "train",
+      "category": "bottles",
+      "zone": "library",
+      "lost": {
+        "title": "Steel sports bottle",
+        "summary": "Cobalt bottle with a loop cap.",
+        "keywords": "cobalt bottle"
+      },
+      "found": {
+        "title": "Cobalt sport bottle",
+        "summary": "Blue flask with a carry loop."
+      }
+    },
+    {
+      "id": "bt03",
+      "split": "train",
+      "category": "bottles",
+      "zone": "library",
+      "lost": {
+        "title": "Blue drink bottle",
+        "summary": "Plain plastic bottle near the shelves.",
+        "keywords": "blue bottle"
+      }
+    },
+    {
+      "id": "bg01",
+      "split": "train",
+      "category": "bags",
+      "zone": "lab",
+      "lost": {
+        "title": "Charcoal backpack",
+        "summary": "Dark canvas bag from a computer lab.",
+        "keywords": "charcoal backpack"
+      },
+      "found": {
+        "title": "Charcoal canvas backpack",
+        "summary": "Soft dark rucksack with a front zipper."
+      }
+    },
+    {
+      "id": "bg02",
+      "split": "train",
+      "category": "bags",
+      "zone": "lab",
+      "lost": {
+        "title": "Grey laptop bag",
+        "summary": "Grey computer sleeve with a shoulder strap.",
+        "keywords": "grey laptop"
+      },
+      "found": {
+        "title": "Grey laptop satchel",
+        "summary": "Fabric computer carry bag with a strap."
+      }
+    },
+    {
+      "id": "bg03",
+      "split": "train",
+      "category": "bags",
+      "zone": "lab",
+      "lost": {
+        "title": "Charcoal laptop case",
+        "summary": "Rigid computer case from a lab.",
+        "keywords": "hard laptop case"
+      }
+    },
+    {
+      "id": "um01",
+      "split": "train",
+      "category": "umbrellas",
+      "zone": "atrium",
+      "lost": {
+        "title": "Yellow folding umbrella",
+        "summary": "Short mustard rain umbrella by the entrance.",
+        "keywords": "mustard umbrella"
+      },
+      "found": {
+        "title": "Mustard pocket umbrella",
+        "summary": "Yellow rain umbrella with a folding frame."
+      }
+    },
+    {
+      "id": "um02",
+      "split": "train",
+      "category": "umbrellas",
+      "zone": "atrium",
+      "lost": {
+        "title": "Yellow long umbrella",
+        "summary": "Full-length yellow canopy with a hook handle.",
+        "keywords": "yellow umbrella"
+      },
+      "found": {
+        "title": "Yellow walking umbrella",
+        "summary": "Bright yellow canopy with a long black shaft."
+      }
+    },
+    {
+      "id": "um03",
+      "split": "train",
+      "category": "umbrellas",
+      "zone": "atrium",
+      "lost": {
+        "title": "Plain yellow umbrella",
+        "summary": "A yellow umbrella disappeared near the entrance.",
+        "keywords": "yellow umbrella"
+      }
+    },
+    {
+      "id": "bt04",
+      "split": "validation",
+      "category": "bottles",
+      "zone": "canteen",
+      "lost": {
+        "title": "Green flask",
+        "summary": "Sage metal bottle by the lunch tables.",
+        "keywords": "sage bottle"
+      },
+      "found": {
+        "title": "Sage green bottle",
+        "summary": "Insulated metal travel flask."
+      }
+    },
+    {
+      "id": "bt05",
+      "split": "validation",
+      "category": "bottles",
+      "zone": "canteen",
+      "lost": {
+        "title": "Mint shaker",
+        "summary": "Pale green sports shaker with a wide lid.",
+        "keywords": "mint shaker"
+      },
+      "found": {
+        "title": "Mint protein shaker",
+        "summary": "Pale green mixing bottle with a wide screw top."
+      }
+    },
+    {
+      "id": "bt06",
+      "split": "validation",
+      "category": "bottles",
+      "zone": "canteen",
+      "lost": {
+        "title": "Green glass bottle",
+        "summary": "Glass drinks bottle with a green sleeve.",
+        "keywords": "glass bottle"
+      }
+    },
+    {
+      "id": "bg04",
+      "split": "validation",
+      "category": "bags",
+      "zone": "garden",
+      "lost": {
+        "title": "Beige tote",
+        "summary": "Cream canvas shopping bag by the courtyard benches.",
+        "keywords": "canvas tote"
+      },
+      "found": {
+        "title": "Cream canvas tote",
+        "summary": "Beige carry bag with two stitched handles."
+      }
+    },
+    {
+      "id": "bg05",
+      "split": "validation",
+      "category": "bags",
+      "zone": "garden",
+      "lost": {
+        "title": "Tan drawstring bag",
+        "summary": "Sand-coloured drawstring sack left outside.",
+        "keywords": "tan drawstring"
+      },
+      "found": {
+        "title": "Tan drawstring pouch",
+        "summary": "Light brown fabric gear bag."
+      }
+    },
+    {
+      "id": "bg06",
+      "split": "validation",
+      "category": "bags",
+      "zone": "garden",
+      "lost": {
+        "title": "Cream fabric bag",
+        "summary": "Natural coloured reusable grocery bag.",
+        "keywords": "cream bag"
+      }
+    },
+    {
+      "id": "um04",
+      "split": "validation",
+      "category": "umbrellas",
+      "zone": "lab",
+      "lost": {
+        "title": "Red pocket umbrella",
+        "summary": "Small burgundy umbrella that folds twice.",
+        "keywords": "burgundy umbrella"
+      },
+      "found": {
+        "title": "Burgundy foldable umbrella",
+        "summary": "Compact red canopy and a short handle."
+      }
+    },
+    {
+      "id": "um05",
+      "split": "validation",
+      "category": "umbrellas",
+      "zone": "lab",
+      "lost": {
+        "title": "Red rain umbrella",
+        "summary": "Long cherry red umbrella with a curved grip.",
+        "keywords": "cherry umbrella"
+      },
+      "found": {
+        "title": "Cherry red umbrella",
+        "summary": "Long canopy with a curved plastic handle."
+      }
+    },
+    {
+      "id": "um06",
+      "split": "validation",
+      "category": "umbrellas",
+      "zone": "lab",
+      "lost": {
+        "title": "Striped rain umbrella",
+        "summary": "Striped white and red canopy.",
+        "keywords": "striped umbrella"
+      }
+    },
+    {
+      "id": "bt07",
+      "split": "test",
+      "category": "bottles",
+      "zone": "atrium",
+      "lost": {
+        "title": "Black insulated bottle",
+        "summary": "Matte dark bottle near the ground-floor seats.",
+        "keywords": "matte black bottle"
+      },
+      "found": {
+        "title": "Matte black flask",
+        "summary": "Black bottle with an insulated steel body."
+      }
+    },
+    {
+      "id": "bt08",
+      "split": "test",
+      "category": "bottles",
+      "zone": "atrium",
+      "lost": {
+        "title": "Dark shaker bottle",
+        "summary": "Black sports cup with a flip-top lid.",
+        "keywords": "black shaker"
+      },
+      "found": {
+        "title": "Black protein shaker",
+        "summary": "Dark plastic drink container with a flip lid."
+      }
+    },
+    {
+      "id": "bt09",
+      "split": "test",
+      "category": "bottles",
+      "zone": "atrium",
+      "lost": {
+        "title": "Black travel bottle",
+        "summary": "Plain black bottle left near the main doors.",
+        "keywords": "black bottle"
+      }
+    },
+    {
+      "id": "bg07",
+      "split": "test",
+      "category": "bags",
+      "zone": "library",
+      "lost": {
+        "title": "Blue book bag",
+        "summary": "Soft navy school backpack from the reading room.",
+        "keywords": "navy school backpack"
+      },
+      "found": {
+        "title": "Navy rucksack",
+        "summary": "Blue school bag made of soft nylon."
+      }
+    },
+    {
+      "id": "bg08",
+      "split": "test",
+      "category": "bags",
+      "zone": "library",
+      "lost": {
+        "title": "Blue laptop backpack",
+        "summary": "Structured navy laptop backpack by the library desks.",
+        "keywords": "navy laptop backpack"
+      },
+      "found": {
+        "title": "Navy laptop backpack",
+        "summary": "Rigid blue bag with a padded computer compartment."
+      }
+    },
+    {
+      "id": "bg09",
+      "split": "test",
+      "category": "bags",
+      "zone": "library",
+      "lost": {
+        "title": "Navy messenger bag",
+        "summary": "Dark blue cross-body book bag.",
+        "keywords": "messenger bag"
+      }
+    },
+    {
+      "id": "um07",
+      "split": "test",
+      "category": "umbrellas",
+      "zone": "canteen",
+      "lost": {
+        "title": "Clear dome umbrella",
+        "summary": "See-through umbrella with a deep bubble canopy.",
+        "keywords": "clear dome umbrella"
+      },
+      "found": {
+        "title": "Clear dome umbrella",
+        "summary": "Transparent bubble canopy with a white handle."
+      }
+    },
+    {
+      "id": "um08",
+      "split": "test",
+      "category": "umbrellas",
+      "zone": "canteen",
+      "lost": {
+        "title": "Clear travel umbrella",
+        "summary": "Small transparent umbrella with a folding shaft.",
+        "keywords": "clear folding umbrella"
+      },
+      "found": {
+        "title": "Clear folding umbrella",
+        "summary": "Transparent travel canopy with a telescoping shaft."
+      }
+    },
+    {
+      "id": "um09",
+      "split": "test",
+      "category": "umbrellas",
+      "zone": "canteen",
+      "lost": {
+        "title": "Transparent umbrella",
+        "summary": "Clear rain cover with a handle, left near lunch tables.",
+        "keywords": "clear umbrella"
+      }
+    }
+  ]
+}

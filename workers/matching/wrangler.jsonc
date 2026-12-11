@@ -1,0 +1,29 @@
+{
+  "$schema": "https://unpkg.com/wrangler@4.169.1/config-schema.json",
+  "name": "equista-matching-dev",
+  "main": "index.ts",
+  "compatibility_date": "2026-11-29",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "triggers": { "crons": ["* * * * *"] },
+  "observability": {
+    "enabled": true,
+    "traces": { "enabled": true }
+  },
+  "queues": {
+    "producers": [
+      { "binding": "MATCHING_QUEUE", "queue": "equista-matching-dev" }
+    ],
+    "consumers": [
+      {
+        "queue": "equista-matching-dev",
+        "max_batch_size": 1,
+        "max_batch_timeout": 5,
+        "max_concurrency": 1,
+        "max_retries": 3,
+        "dead_letter_queue": "equista-matching-dev-dlq"
+      }
+    ]
+  }
+}
