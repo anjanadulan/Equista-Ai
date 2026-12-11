@@ -5,6 +5,7 @@ import { rateLimitMessage } from "@/lib/rate-limit-policy"
 import { revalidatePath } from "next/cache"
 import { requireViewer } from "@/lib/auth/viewer"
 import { formText } from "@/lib/claims/model"
+import { kickMatching } from "@/lib/matching/runner"
 import { consumeRateLimit } from "@/lib/rate-limit"
 import { isReportId, parseCampusTime } from "@/lib/reports/validation"
 import { normalizeTagCode, stripFinderContact } from "@/lib/tags/input"
@@ -43,6 +44,7 @@ export async function submitTagFinding(
   if (finding.result !== "saved" && finding.result !== "duplicate")
     return { error: t("errors.action.thisReportCouldNotBeSaved") }
   if (finding.result === "saved") {
+    kickMatching()
     for (const path of [tagsPath, "/workspace/reports", "/workspace/search", "/workspace/inbox", "/workspace/dashboard"])
       revalidatePath(path)
   }

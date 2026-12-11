@@ -4,7 +4,7 @@ import { cache } from "react"
 import { getDatabase } from "@/lib/db"
 import type { SafeListing } from "@/lib/reports/model"
 import { isReportId } from "@/lib/reports/validation"
-import type { MatchFactors, MatchingState } from "./model"
+import { MAX_SUGGESTIONS, type MatchFactors, type MatchingState } from "./model"
 
 export type MatchSuggestion = {
   id: string
@@ -64,7 +64,7 @@ export async function listReportSuggestions(actor: string, reportId: string) {
           AND verdict = 'confirmed') AS confirmed
     FROM equista.report_suggestions(${actor}, ${reportId}) AS suggestions
     ORDER BY score DESC, listing_id
-    LIMIT 5
+    LIMIT ${MAX_SUGGESTIONS}
   `
   return (rows as SuggestionRow[]).map(suggestion)
 }
@@ -88,6 +88,7 @@ export async function getReportSuggestion(
 }
 
 export async function listDismissedMatches(actor: string, reportId: string) {
+  if (!isReportId(reportId)) return []
   const sql = getDatabase()
   return await sql`
     SELECT pair.id, rev.title
@@ -104,31 +105,6 @@ export async function listDismissedMatches(actor: string, reportId: string) {
 }
 
 export const INBOX_PAGE_SIZE = 24
-
-export type MatchAlert = {
-  id: string
-  candidateId: string
-  reportId: string
-  title: string
-  at: string
-  read: boolean
-}
-
-export async function listMatchAlerts(actor: string, page: number) {
-  const sql = getDatabase()
-  const rows = await sql`
-    SELECT id, candidate_id AS "candidateId", report_id AS "reportId",
-      listing_title AS title, created_at::text AS at, read_at IS NOT NULL AS read
-    FROM equista.active_match_alerts
-    WHERE recipient_id = ${actor}
-    ORDER BY created_at DESC, id DESC
-    LIMIT ${INBOX_PAGE_SIZE + 1} OFFSET ${(page - 1) * INBOX_PAGE_SIZE}
-  `
-  return {
-    alerts: rows.slice(0, INBOX_PAGE_SIZE) as MatchAlert[],
-    hasMore: rows.length > INBOX_PAGE_SIZE,
-  }
-}
 
 export const countUnreadMatchAlerts = cache(async (actor: string) => {
   const sql = getDatabase()
@@ -148,7 +124,7 @@ export async function readMatchAlert(actor: string, id: string) {
     FROM equista.read_match_alert(${actor}, ${id})
   `
   return (
-    (row as Pick<MatchAlert, "reportId" | "candidateId"> | undefined) ?? null
+    (row as { reportId: string; candidateId: string } | undefined) ?? null
   )
 }
 
@@ -186,6 +162,7 @@ export async function readMatchFeedbackMetrics(actorId: string) {
 export type MatchingReviewJob = {
   id: string
   report_id: string
+  report_title: string | null
   revision: number
   model_version: string
   state: MatchingState
@@ -204,11 +181,14 @@ export async function listMatchingJobsForReview(input: {
   const sql = getDatabase()
   return (await sql`
     SELECT job.id, job.report_id, job.revision, job.model_version, job.state,
+      CASE WHEN NOT report.hidden THEN revision.title END AS report_title,
       job.attempt_count, job.last_error, job.updated_at::text,
       (job.state = 'failed' AND report.current_revision = job.revision
         AND report.status = 'Open' AND NOT report.hidden) AS can_replay
     FROM equista.matching_jobs AS job
     JOIN equista.reports AS report ON report.id = job.report_id
+    LEFT JOIN equista.report_revisions AS revision
+      ON revision.report_id = job.report_id AND revision.revision = job.revision
     WHERE job.state = ${state}
     ORDER BY job.updated_at DESC, job.id DESC
     LIMIT ${pageSize + 1} OFFSET ${(page - 1) * pageSize}
