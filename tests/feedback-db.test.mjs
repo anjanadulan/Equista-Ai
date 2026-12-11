@@ -10,7 +10,7 @@ test("feedback upserts, filters its owner's suggestions and inbox, and gates met
   const other = await save(finder, "Found")
   const insertPair = async (id, score) => (await query(`
     INSERT INTO equista.match_candidates
-      (lost_id,lost_revision,found_id,found_revision,clip_version,ranker_version,score,evidence_score,factors)
+      (lost_id,lost_revision,found_id,found_revision,model_version,ranker_version,score,evidence_score,factors)
     VALUES ($1,1,$2,1,$3,'combined-v2',$4,$4,'{}') RETURNING id`, [lost, id, version, score]))[0].id
   const first = await insertPair(found, .9)
   const second = await insertPair(other, .8)

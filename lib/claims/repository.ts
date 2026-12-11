@@ -4,7 +4,7 @@ import { getDatabase } from "@/lib/db"
 import type { ClaimStatus } from "@/lib/workspace/model"
 import { getListing } from "@/lib/reports/repository"
 import { isReportId } from "@/lib/reports/validation"
-import { readClaimEvidence } from "./evidence"
+import { openEvidence } from "./crypto"
 import { WORKFLOW_PAGE_SIZE } from "./model"
 import type { ClaimDetail, ClaimSource, ClaimSummary } from "./model"
 
@@ -31,13 +31,11 @@ export async function getClaimEntry(actorId: string, source: ClaimSource) {
   const [found, lostReports] = await Promise.all([
     getListing(source.foundId),
     sql`
-      SELECT lost.id, rev.title, (rev.event_at AT TIME ZONE 'Asia/Colombo')::date::text AS "eventDate"
-      FROM equista.reports AS lost
-      JOIN equista.report_revisions AS rev
-        ON (rev.report_id, rev.revision) = (lost.id, lost.current_revision)
+      SELECT lost.id, lost.title, (lost.event_at AT TIME ZONE 'Asia/Colombo')::date::text AS "eventDate"
+      FROM equista.current_reports AS lost
       WHERE lost.owner_id = ${actorId} AND lost.kind = 'Lost'
         AND equista.claim_lost_eligible(${actorId}, ${source.foundId}, lost.id)
-      ORDER BY rev.event_at DESC, lost.id
+      ORDER BY lost.event_at DESC, lost.id
     `,
   ])
   if (found?.kind !== "Found") return null
@@ -67,16 +65,14 @@ export async function listClaims(
   const staff = audience === "Custodian"
   const sql = getDatabase()
   const rows = await sql`
-    SELECT claim.id, rev.title, claim.status, claimant.display_name AS "claimantName",
+    SELECT claim.id, found.title, claim.status, claimant.display_name AS "claimantName",
       claim.created_at AS at,
       CASE WHEN ${staff} THEN equista.claim_review_conflict(actor.id, claim.id)
         ELSE false END AS "reviewConflict"
     FROM equista.claims AS claim
     JOIN equista.profiles AS actor ON actor.id = ${actorId}
     JOIN equista.profiles AS claimant ON claimant.id = claim.claimant_id
-    JOIN equista.reports AS found ON found.id = claim.found_report_id
-    JOIN equista.report_revisions AS rev
-      ON (rev.report_id, rev.revision) = (found.id, found.current_revision)
+    JOIN equista.current_reports AS found ON found.id = claim.found_report_id
     WHERE (CASE WHEN ${staff} THEN actor.role = 'Custodian' ELSE claim.claimant_id = actor.id END)
       AND (${status}::equista.claim_status IS NULL OR claim.status = ${status})
     ORDER BY claim.created_at DESC, claim.id DESC
@@ -99,19 +95,19 @@ export async function getClaimDetail(
   const [row] = await sql`
     SELECT claim.id, claim.status, claim.created_at AS at, claim.decision_reason AS reason,
       claimant.display_name AS "claimantName", claim.linked_lost_verified AS "linkedLostVerified",
-      found.current_revision AS "foundRevision", found.hidden AS "foundHidden", found.status AS "foundStatus",
-      found_rev.title, CASE WHEN ${staff} THEN found_rev.private_details END AS "foundDetails",
+      found.revision AS "foundRevision", found.hidden AS "foundHidden", found.status AS "foundStatus",
+      found.title, CASE WHEN ${staff} THEN found.private_details END AS "foundDetails",
       CASE WHEN ${staff} THEN equista.claimant_owns_item_tag(actor.id, claim.id)
         ELSE false END AS "claimantOwnsTag",
       CASE WHEN ${staff} THEN equista.claim_review_conflict(actor.id, claim.id)
         ELSE false END AS "reviewConflict",
       CASE WHEN ${staff} THEN equista.claim_can_approve(claim.id) ELSE false END AS "canApprove",
-      jsonb_build_object('id', found.id, 'kind', found.kind, 'title', found_rev.title,
-        'summary', found_rev.safe_summary, 'categoryId', category.id, 'categoryName', category.name,
-        'zoneId', zone.id, 'zoneName', zone.name,
-        'eventDate', (found_rev.event_at AT TIME ZONE 'Asia/Colombo')::date) AS found,
-      CASE WHEN lost.id IS NOT NULL THEN jsonb_build_object('id', lost.id, 'title', lost_rev.title,
-        'revision', lost.current_revision, 'status', lost.status, 'hidden', lost.hidden) END AS lost,
+      jsonb_build_object('id', found.id, 'kind', found.kind, 'title', found.title,
+        'summary', found.safe_summary, 'categoryId', found.category_id, 'categoryName', found.category_name,
+        'zoneId', found.zone_id, 'zoneName', found.zone_name,
+        'eventDate', (found.event_at AT TIME ZONE 'Asia/Colombo')::date) AS found,
+      CASE WHEN lost.id IS NOT NULL THEN jsonb_build_object('id', lost.id, 'title', lost.title,
+        'revision', lost.revision, 'status', lost.status, 'hidden', lost.hidden) END AS lost,
       COALESCE((
         SELECT jsonb_agg(jsonb_build_object('id', handover.id, 'at', handover.occurred_at,
           'outcome', handover.outcome, 'note', handover.note)
@@ -121,14 +117,8 @@ export async function getClaimDetail(
     FROM equista.claims AS claim
     JOIN equista.profiles AS actor ON actor.id = ${actorId}
     JOIN equista.profiles AS claimant ON claimant.id = claim.claimant_id
-    JOIN equista.reports AS found ON found.id = claim.found_report_id
-    JOIN equista.report_revisions AS found_rev
-      ON (found_rev.report_id, found_rev.revision) = (found.id, found.current_revision)
-    JOIN equista.categories AS category ON category.id = found_rev.category_id
-    JOIN equista.zones AS zone ON zone.id = found_rev.zone_id
-    LEFT JOIN equista.reports AS lost ON lost.id = claim.lost_report_id
-    LEFT JOIN equista.report_revisions AS lost_rev
-      ON (lost_rev.report_id, lost_rev.revision) = (lost.id, lost.current_revision)
+    JOIN equista.current_reports AS found ON found.id = claim.found_report_id
+    LEFT JOIN equista.current_reports AS lost ON lost.id = claim.lost_report_id
     WHERE claim.id = ${claimId}
       AND (CASE WHEN ${staff} THEN actor.role = 'Custodian' ELSE claim.claimant_id = actor.id END)
   `
@@ -147,15 +137,13 @@ export async function getHandoverTarget(actorId: string, claimId: string) {
   if (!isReportId(claimId)) return null
   const sql = getDatabase()
   const [row] = await sql`
-    SELECT claim.id, claim.status, claimant.display_name AS "claimantName", rev.title,
+    SELECT claim.id, claim.status, claimant.display_name AS "claimantName", found.title,
       found.hidden AS "foundHidden", found.status AS "foundStatus"
     FROM equista.claims AS claim
     JOIN equista.profiles AS actor
       ON actor.id = ${actorId} AND actor.role = 'Custodian'
     JOIN equista.profiles AS claimant ON claimant.id = claim.claimant_id
-    JOIN equista.reports AS found ON found.id = claim.found_report_id
-    JOIN equista.report_revisions AS rev
-      ON (rev.report_id, rev.revision) = (found.id, found.current_revision)
+    JOIN equista.current_reports AS found ON found.id = claim.found_report_id
     WHERE claim.id = ${claimId}
       AND NOT equista.claim_review_conflict(actor.id, claim.id)
   `
@@ -187,4 +175,99 @@ export async function getReviewCounts(actorId: string) {
       hidden: 0,
     }
   )
+}
+
+export async function readClaimEvidence(actorId: string, claimId: string) {
+  const sql = getDatabase()
+  const [row] = await sql`
+    SELECT encode(ciphertext, 'hex') AS ciphertext, encode(nonce, 'hex') AS nonce, key_version AS "keyVersion"
+    FROM equista.read_claim_evidence(${actorId}, ${claimId})
+  `
+  if (!row) return null
+  try {
+    return openEvidence(
+      {
+        ciphertext: Buffer.from(row.ciphertext, "hex"),
+        nonce: Buffer.from(row.nonce, "hex"),
+        keyVersion: row.keyVersion,
+      },
+      process.env.CLAIM_EVIDENCE_KEYS
+    )
+  } catch {
+    return null
+  }
+}
+
+export async function runSubmitClaim(input: {
+  actorId: string
+  id: string
+  foundId: string
+  lostId: string | null
+  sourceId: string | null
+  candidateId: string | null
+  evidence: { ciphertext: Buffer; nonce: Buffer; keyVersion: number }
+}) {
+  const sql = getDatabase()
+  const [row] = await sql`
+    SELECT equista.submit_claim(${input.actorId}, ${input.id}, ${input.foundId}, ${input.lostId}, ${input.sourceId}, ${input.candidateId},
+      decode(${input.evidence.ciphertext.toString("hex")}, 'hex'), decode(${input.evidence.nonce.toString("hex")}, 'hex'),
+      ${input.evidence.keyVersion}) AS result
+  `
+  return row.result as string
+}
+
+export async function runWithdrawClaim(actorId: string, id: string) {
+  const sql = getDatabase()
+  const [row] =
+    await sql`SELECT equista.withdraw_claim(${actorId}, ${id}) AS result`
+  return row.result as string
+}
+
+export async function runDecideClaim(input: {
+  actorId: string
+  id: string
+  decision: string
+  reason: string
+  foundRevision: number | null
+  lostRevision: number | null
+  verifyLost: boolean
+  keyHex: string | null
+}) {
+  const sql = getDatabase()
+  const [row] = await sql`
+    SELECT equista.decide_claim(${input.actorId}, ${input.id}, ${input.decision}, ${input.reason},
+      ${input.foundRevision}, ${input.lostRevision},
+      ${input.verifyLost}, decode(${input.keyHex}, 'hex')) AS result
+  `
+  return row.result as string
+}
+
+export async function runRecordHandover(input: {
+  actorId: string
+  id: string
+  attempt: string
+  outcome: string
+  at: string
+  note: string
+  pin: string | null
+  keyHex: string | null
+}) {
+  const sql = getDatabase()
+  const [row] = await sql`
+    SELECT equista.record_handover(${input.actorId}, ${input.id}, ${input.attempt}, ${input.outcome}, ${input.at}, ${input.note},
+      ${input.pin}, decode(${input.keyHex}, 'hex')) AS result
+  `
+  return row.result as string
+}
+
+export async function runRegenerateHandoverCode(
+  actorId: string,
+  id: string,
+  keyHex: string
+) {
+  const sql = getDatabase()
+  const [row] = await sql`
+    SELECT equista.regenerate_handover_code(${actorId}, ${id}, decode(${keyHex}, 'hex')) AS result
+  `
+  return row.result as string
 }

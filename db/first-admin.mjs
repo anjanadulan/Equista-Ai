@@ -23,7 +23,7 @@ export async function bootstrapFirstAdmin(db, requestedEmail) {
     throw new Error("Set EQUISTA_FIRST_ADMIN_EMAIL to an approved NIBM staff mailbox.")
   // Serialize with migration/seed and the existing staff role-change operation.
   await db.query("SELECT pg_advisory_xact_lock(1855627294, 1)")
-  await db.query("SELECT pg_advisory_xact_lock(1855627294, 2)")
+  await db.query("SELECT equista.lock_workflow_now()")
   const active = await db.query(
     `SELECT EXISTS (SELECT 1 FROM equista.profiles WHERE role = 'Administrator')
        OR EXISTS (SELECT 1 FROM equista.audit_events WHERE action = 'role_changed'

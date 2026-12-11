@@ -10,7 +10,7 @@ import {
   hasWorkspaceRole,
   signInFor,
 } from "@/lib/auth/policy"
-import { getDatabase } from "@/lib/db"
+import { findProfile, insertProfile } from "@/lib/account/repository"
 import { isLocale, type Locale } from "@/lib/i18n/locale"
 import type { Account, Role } from "@/lib/workspace/model"
 
@@ -32,21 +32,14 @@ export const readViewer = cache(async (): Promise<ViewerResult> => {
   if (!email || !user.emailVerified)
     return { status: "ineligible", viewer: null }
 
-  const sql = getDatabase()
-  const loadProfile = () => sql`
-    SELECT display_name, role, created_at::text AS member_since, deleted_at, locale
-    FROM equista.profiles
-    WHERE id = ${user.id}
-  `
-  let [profile] = await loadProfile()
+  let profile = await findProfile(user.id)
   if (!profile) {
-    await sql`
-      INSERT INTO equista.profiles (id, display_name, created_at)
-      VALUES (${user.id}, ${displayName(user.name) ?? email.slice(0, 80)}, ${user.createdAt})
-      ON CONFLICT (id) DO NOTHING
-    `
-    const [current] = await loadProfile()
-    profile = current
+    await insertProfile({
+      id: user.id,
+      displayName: displayName(user.name) ?? email.slice(0, 80),
+      createdAt: user.createdAt,
+    })
+    profile = await findProfile(user.id)
   }
   if (!profile) throw new Error("Unable to load the current profile.")
   if (profile.deleted_at) return { status: "ineligible", viewer: null }

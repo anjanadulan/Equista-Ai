@@ -6,7 +6,6 @@ import { rateLimitMessage } from "@/lib/rate-limit-policy"
 import { revalidatePath } from "next/cache"
 
 import { readViewer } from "@/lib/auth/viewer"
-import { getDatabase } from "@/lib/db"
 import { JINA_EMBEDDING_VERSION } from "@/lib/matching/model"
 import { consumeRateLimit } from "@/lib/rate-limit"
 import {
@@ -17,7 +16,13 @@ import {
 import type { Translator } from "@/lib/i18n/messages"
 import type { ReportResult } from "@/lib/reports/model"
 import { normalizeReportPhoto } from "@/lib/reports/photo-image"
-import { getOwnedReport } from "@/lib/reports/repository"
+import {
+  getOwnedReport,
+  saveDeskIntake,
+  saveReportWithMatchingConsent,
+  transitionReport,
+  type ReportSaveRow,
+} from "@/lib/reports/repository"
 import {
   isReportId,
   parseReportInput,
@@ -191,24 +196,44 @@ export async function saveReport(
     }
   }
 
-  let row
+  let row: ReportSaveRow
   try {
-    const sql = getDatabase()
-    ;[row] = asDesk
-      ? await sql`
-      SELECT result, photo_used FROM equista.save_desk_intake(
-        ${viewer.id}, ${id}, ${title}, ${summary}, ${details}, ${categoryId}, ${zoneId}, ${eventAt},
-        ${photoMode}, ${uploaded?.key ?? null}, ${uploaded?.size ?? null},
-        ${photoMatchingApproved}, ${JINA_EMBEDDING_VERSION}, ${location}, ${handedInBy}
-      )
-    `
-      : await sql`
-      SELECT result, photo_used FROM equista.save_report_with_matching_consent(
-        ${viewer.id}, ${id}, ${expectedRevision}, ${kind}, ${title}, ${summary}, ${details},
-        ${categoryId}, ${zoneId}, ${eventAt}, ${photoMode}, ${uploaded?.key ?? null}, ${uploaded?.size ?? null},
-        ${photoMatchingApproved}, ${JINA_EMBEDDING_VERSION}
-      )
-    `
+    row = asDesk
+      ? await saveDeskIntake({
+          actorId: viewer.id,
+          id,
+          title,
+          summary,
+          details,
+          categoryId,
+          zoneId,
+          eventAt,
+          photoMode,
+          photoKey: uploaded?.key ?? null,
+          photoSize: uploaded?.size ?? null,
+          photoMatchingApproved,
+          embeddingVersion: JINA_EMBEDDING_VERSION,
+          // Guarded by isReportId(location) above when asDesk is true.
+          locationId: String(location),
+          handedInBy,
+        })
+      : await saveReportWithMatchingConsent({
+          actorId: viewer.id,
+          id,
+          expectedRevision,
+          kind,
+          title,
+          summary,
+          details,
+          categoryId,
+          zoneId,
+          eventAt,
+          photoMode,
+          photoKey: uploaded?.key ?? null,
+          photoSize: uploaded?.size ?? null,
+          photoMatchingApproved,
+          embeddingVersion: JINA_EMBEDDING_VERSION,
+        })
   } catch (error) {
     if (uploaded && isConfirmedRollback(error))
       await cleanUnusedReportPhoto(uploaded.key)
@@ -260,14 +285,11 @@ export async function changeReportStatus(
       error: { message: rateLimitMessage(limit.retryAfterSeconds, t) },
     }
   try {
-    const sql = getDatabase()
-    const [row] = await sql`
-      SELECT equista.transition_report(${viewer.id}, ${id}, ${expected}, ${status}) AS result
-    `
-    if (row.result !== "saved")
+    const result = await transitionReport(viewer.id, id, expected, status)
+    if (result !== "saved")
       return {
         ok: false,
-        error: writeErrors[row.result] ?? writeErrors.unavailable,
+        error: writeErrors[result] ?? writeErrors.unavailable,
       }
   } catch {
     return {

@@ -1,10 +1,8 @@
 import assert from "node:assert/strict"
 import { randomUUID } from "node:crypto"
-import { readdir, readFile } from "node:fs/promises"
 import test from "node:test"
-import { PGlite } from "@electric-sql/pglite"
-import { vector } from "@electric-sql/pglite-pgvector"
 import { resolveLocale } from "../lib/i18n/locale.ts"
+import { freshDatabase } from "./db-fixture.mjs"
 
 test("profile, cookie, browser languages, then English", () => {
   assert.equal(resolveLocale("si", "en", "ta-LK"), "si")
@@ -18,19 +16,8 @@ test("profile, cookie, browser languages, then English", () => {
 })
 
 test("explicit locale updates only the active actor profile", async (t) => {
-  const db = await PGlite.create({ extensions: { vector } })
+  const db = await freshDatabase()
   t.after(() => db.close())
-  await db.exec(
-    'CREATE SCHEMA neon_auth; CREATE TABLE neon_auth."user" (id uuid PRIMARY KEY, email text, "emailVerified" boolean)'
-  )
-  const migrations = new URL("../db/migrations/", import.meta.url)
-  for (const name of (await readdir(migrations))
-    .filter(
-      (name) => /^00[0-2]\d_.*\.sql$/.test(name) && name <= "0022_locale.sql"
-    )
-    .sort()) {
-    await db.exec(await readFile(new URL(name, migrations), "utf8"))
-  }
   const actor = randomUUID()
   const other = randomUUID()
   await db.query(

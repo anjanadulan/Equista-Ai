@@ -151,13 +151,22 @@ test(
             unitVector(),
           ])
 
-          const rank = () =>
+          // Scoring reads only completed jobs on the current model, so mark each revision complete.
+          const completeJobs = () =>
             db.query(
-              "SELECT * FROM equista.rank_clip($1, $2, 'text') ORDER BY report_id",
-              [lost, model]
+              "UPDATE equista.matching_jobs SET state = 'complete' WHERE report_id = ANY($1::uuid[])",
+              [[lost, found, photoFound]]
             )
+          const rank = async () =>
+            (
+              await db.query(
+                "SELECT peer_id AS report_id, peer_revision AS revision FROM equista.score_matching_pairs($1, false) ORDER BY peer_id",
+                [lost]
+              )
+            ).rows
+          await completeJobs()
           assert.deepEqual(
-            (await rank()).rows.map(({ report_id }) => report_id),
+            (await rank()).map(({ report_id }) => report_id),
             [found, photoFound].sort()
           )
           await db.query(
@@ -169,11 +178,10 @@ test(
             "UPDATE equista.reports SET current_revision = 2 WHERE id = $1",
             [found]
           )
-          assert.equal((await rank()).rowCount, 0)
+          await completeJobs()
+          assert.deepEqual(await rank(), [])
           await db.query(insertVector, [found, 2, "text", model, unitVector()])
-          assert.deepEqual((await rank()).rows, [
-            { report_id: found, revision: 2, similarity: 1 },
-          ])
+          assert.deepEqual(await rank(), [{ report_id: found, revision: 2 }])
 
           await db.query("SELECT set_config('equista.actor_id', $1, true)", [
             claimant,

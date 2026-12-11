@@ -1,22 +1,14 @@
 import assert from "node:assert/strict"
 import { randomUUID } from "node:crypto"
-import { readdir, readFile } from "node:fs/promises"
 import test from "node:test"
-import { PGlite } from "@electric-sql/pglite"
-import { vector } from "@electric-sql/pglite-pgvector"
 import { deskTestKeySql, deskTestPinSql } from "./desk-fixtures.mjs"
+import { freshDatabase } from "./db-fixture.mjs"
 
 test("private community messages and watches never bypass the claim or public listing boundary", async (t) => {
-  const db = await PGlite.create({ extensions: { vector } })
+  const db = await freshDatabase()
   t.after(() => db.close())
   const query = async (sql, args = []) => (await db.query(sql, args)).rows
   const value = async (sql, args) => (await query(sql, args))[0].value
-  const migrations = new URL("../db/migrations/", import.meta.url)
-  await db.exec(
-    'CREATE SCHEMA neon_auth; CREATE TABLE neon_auth."user" (id uuid PRIMARY KEY,email text,"emailVerified" boolean)'
-  )
-  for (const file of (await readdir(migrations)).sort())
-    await db.exec(await readFile(new URL(file, migrations), "utf8"))
   const [owner, finder, other, staff, category, zone, found, claim] =
     Array.from({ length: 8 }, randomUUID)
   await query(

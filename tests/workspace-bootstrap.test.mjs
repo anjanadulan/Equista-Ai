@@ -1,10 +1,8 @@
 import assert from "node:assert/strict"
 import { randomUUID } from "node:crypto"
-import { readdir, readFile } from "node:fs/promises"
 import test from "node:test"
-import { PGlite } from "@electric-sql/pglite"
-import { vector } from "@electric-sql/pglite-pgvector"
 import { bootstrapFirstAdmin, checkFixtureTarget, checkOperatorTarget } from "../db/first-admin.mjs"
+import { freshDatabase } from "./db-fixture.mjs"
 
 test("fixtures require an explicitly disposable target and refuse production", () => {
   const vars = { DATABASE_URL_UNPOOLED: "postgres://test.invalid/isolated", EQUISTA_FIXTURE_DATABASE_HOST: "test.invalid", EQUISTA_ALLOW_FIXTURES: "disposable" }
@@ -15,11 +13,8 @@ test("fixtures require an explicitly disposable target and refuse production", (
 })
 
 test("first administrator requires an existing verified staff profile and cannot add sample data or reopen setup", async (t) => {
-  const db = await PGlite.create({ extensions: { vector } })
+  const db = await freshDatabase()
   t.after(() => db.close())
-  await db.exec('CREATE SCHEMA neon_auth; CREATE TABLE neon_auth."user"(id uuid PRIMARY KEY, email text, "emailVerified" boolean)')
-  const dir = new URL("../db/migrations/", import.meta.url)
-  for (const name of (await readdir(dir)).sort()) await db.exec(await readFile(new URL(name,dir),"utf8"))
   const user = randomUUID()
   const mail = "approved-staff@nibm.lk"
   const run = (email) => db.transaction(tx => bootstrapFirstAdmin(tx, email))

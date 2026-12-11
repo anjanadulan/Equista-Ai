@@ -1,14 +1,12 @@
 import assert from "node:assert/strict"
 import { createHash } from "node:crypto"
-import { readdir, readFile } from "node:fs/promises"
+import { readFile } from "node:fs/promises"
 import { pathToFileURL } from "node:url"
-import { PGlite } from "@electric-sql/pglite"
-import { vector } from "@electric-sql/pglite-pgvector"
 import { JINA_EMBEDDING_VERSION } from "../lib/matching/model.ts"
 import { matchingText } from "../workers/matching/processing.ts"
 import { approveTerms, jinaEmbedding } from "../workers/matching/providers.ts"
+import { freshDatabase } from "../tests/db-fixture.mjs"
 
-const migrations = new URL("../db/migrations/", import.meta.url)
 const actor = "00000000-0000-4000-8000-000000000001"
 const hour = 60 * 60 * 1000
 const date = Date.UTC(2026, 10, 1, 2, 30)
@@ -237,14 +235,11 @@ export async function evaluateRanking(embed) {
   const dataSha256 = digest.digest("hex")
   await inputVectors(smoke, embed, createHash("sha256"))
 
-  const db = await PGlite.create({ extensions: { vector } })
+  const db = await freshDatabase()
   try {
-    for (const name of (await readdir(migrations)).sort()) {
-      await db.exec(await readFile(new URL(name, migrations), "utf8"))
-    }
     const {
       rows: [config],
-    } = await db.query("SELECT equista.matching_clip_version() AS model")
+    } = await db.query("SELECT equista.matching_model_version() AS model")
     assert.equal(config.model, JINA_EMBEDDING_VERSION)
     await db.query(
       "INSERT INTO equista.profiles (id, display_name) VALUES ($1, 'Ranking evaluation')",

@@ -1,25 +1,14 @@
 import assert from "node:assert/strict"
 import { randomUUID } from "node:crypto"
-import { readdir, readFile } from "node:fs/promises"
 import test from "node:test"
-import { PGlite } from "@electric-sql/pglite"
-import { vector } from "@electric-sql/pglite-pgvector"
 import { deskTestKeySql, deskTestPinSql } from "./desk-fixtures.mjs"
-
-const migrations = new URL("../db/migrations/", import.meta.url)
+import { freshDatabase } from "./db-fixture.mjs"
 
 test("Wave 6 claims from search and suggestions, staff actions and return invariants", async (t) => {
-  const db = await PGlite.create({ extensions: { vector } })
+  const db = await freshDatabase()
   t.after(() => db.close())
   const query = async (sql, args = []) => (await db.query(sql, args)).rows
   const result = async (sql, args) => (await query(sql, args))[0].result
-  await db.exec(`
-    CREATE SCHEMA neon_auth;
-    CREATE TABLE neon_auth."user" (id uuid PRIMARY KEY, email text, "emailVerified" boolean);
-  `)
-  for (const name of (await readdir(migrations)).sort())
-    await db.exec(await readFile(new URL(name, migrations), "utf8"))
-
   const [
     claimant,
     finder,
@@ -70,8 +59,8 @@ test("Wave 6 claims from search and suggestions, staff actions and return invari
   await query(
     `
     INSERT INTO equista.match_candidates
-      (id,lost_id,lost_revision,found_id,found_revision,clip_version,ranker_version,score,evidence_score,factors)
-    VALUES ($1,$2,1,$3,1,equista.matching_clip_version(),'combined-v1',0.99,0.99,'{}')
+      (id,lost_id,lost_revision,found_id,found_revision,model_version,ranker_version,score,evidence_score,factors)
+    VALUES ($1,$2,1,$3,1,equista.matching_model_version(),'combined-v1',0.99,0.99,'{}')
   `,
     [candidate, lost, found]
   )

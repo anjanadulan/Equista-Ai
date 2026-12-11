@@ -44,7 +44,7 @@ function jobStore(
         title: row.title,
         summary: row.summary,
         category: row.category,
-        embeddingVersion: row.clip_version,
+        embeddingVersion: row.model_version,
         gptModel: row.gpt_model,
         photo: row.photo_key
           ? { key: row.photo_key, size: row.photo_size }

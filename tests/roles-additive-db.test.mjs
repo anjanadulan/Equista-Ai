@@ -1,27 +1,15 @@
 import assert from "node:assert/strict"
 import { randomUUID } from "node:crypto"
-import { readdir, readFile } from "node:fs/promises"
 import test from "node:test"
-import { PGlite } from "@electric-sql/pglite"
-import { vector } from "@electric-sql/pglite-pgvector"
 import { deskTestKeySql, deskTestPinSql } from "./desk-fixtures.mjs"
-
-const migrations = new URL("../db/migrations/", import.meta.url)
+import { freshDatabase } from "./db-fixture.mjs"
 
 test("staff personal access and independent review", async (t) => {
-  const db = await PGlite.create({ extensions: { vector } })
+  const db = await freshDatabase()
   t.after(() => db.close())
   const rows = async (sql, params = []) => (await db.query(sql, params)).rows
   const value = async (sql, params) =>
     Object.values((await rows(sql, params))[0])[0]
-
-  await db.exec(`
-    CREATE SCHEMA neon_auth;
-    CREATE TABLE neon_auth."user" (id uuid PRIMARY KEY, email text, "emailVerified" boolean);
-  `)
-  for (const file of (await readdir(migrations)).sort()) {
-    await db.exec(await readFile(new URL(file, migrations), "utf8"))
-  }
   async function actor(role) {
     const id = randomUUID()
     await rows(
@@ -124,8 +112,8 @@ test("staff personal access and independent review", async (t) => {
         await rows(
           `
         INSERT INTO equista.match_candidates
-          (id,lost_id,lost_revision,found_id,found_revision,clip_version,ranker_version,score,evidence_score,factors)
-        VALUES ($1,$2,1,$3,1,equista.matching_clip_version(),'combined-v2',0.99,0.99,'{}')`,
+          (id,lost_id,lost_revision,found_id,found_revision,model_version,ranker_version,score,evidence_score,factors)
+        VALUES ($1,$2,1,$3,1,equista.matching_model_version(),'combined-v2',0.99,0.99,'{}')`,
           [candidate, lost, found]
         )
         const alert = await value(
@@ -190,7 +178,7 @@ test("staff personal access and independent review", async (t) => {
   await t.test(
     "only independent custodians receive review alerts and act on a claim",
     async () => {
-      await db.exec("UPDATE equista.reward_policy SET enabled=true")
+      await db.exec("UPDATE equista.settings SET rewards_enabled = true")
       const lost = await report(custodian, "Lost")
       const found = await report(finder, "Found")
       const claim = await submit(custodian, found, lost)

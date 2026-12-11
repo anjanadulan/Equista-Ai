@@ -4,11 +4,11 @@ import { validationMessage } from "@/lib/i18n/feedback"
 import { getTranslator } from "@/lib/i18n/server"
 import { rateLimitMessage } from "@/lib/rate-limit-policy"
 import { requireViewer } from "@/lib/auth/viewer"
-import { getDatabase } from "@/lib/db"
 import { consumeRateLimit } from "@/lib/rate-limit"
 import type { SafeListing } from "@/lib/reports/model"
 import { isReportId } from "@/lib/reports/validation"
 import { embedSearchPhoto, photoSearchFallback } from "./embedding"
+import { searchListingsByPhoto } from "./repository"
 
 type PhotoSearchState = { error?: string; results?: (SafeListing & { band: string })[] }
 
@@ -33,15 +33,13 @@ export async function searchByPhoto(
   if ("error" in embedded) return { error: validationMessage(translator, embedded.error ?? photoSearchFallback) }
 
   try {
-    const sql = getDatabase()
-    const results = await sql`
-      SELECT id, kind, title, safe_summary AS summary, category_id AS "categoryId",
-        category_name AS "categoryName", zone_id AS "zoneId", zone_name AS "zoneName",
-        event_date::text AS "eventDate", similarity_band AS band
-      FROM equista.search_listings_by_photo(${JSON.stringify(embedded.vector)}::public.vector,
-        ${category || null}, ${zone || null})
-    `
-    return { results: results as (SafeListing & { band: string })[] }
+    const results = await searchListingsByPhoto({
+      vector: embedded.vector,
+      // Truthy values were validated as report ids above; empty means "any".
+      categoryId: category ? String(category) : null,
+      zoneId: zone ? String(zone) : null,
+    })
+    return { results }
   } catch {
     return { error: validationMessage(translator, photoSearchFallback) }
   }

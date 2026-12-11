@@ -7,7 +7,14 @@ import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import { readViewer } from "@/lib/auth/viewer"
 import { sealEvidence } from "@/lib/claims/crypto"
-import { readClaimEvidence } from "@/lib/claims/evidence"
+import {
+  readClaimEvidence,
+  runDecideClaim,
+  runRecordHandover,
+  runRegenerateHandoverCode,
+  runSubmitClaim,
+  runWithdrawClaim,
+} from "@/lib/claims/repository"
 import {
   CLAIM_TEXT_LIMIT,
   formText,
@@ -15,7 +22,6 @@ import {
   unavailable,
 } from "@/lib/claims/model"
 import type { WorkflowResult } from "@/lib/claims/model"
-import { getDatabase } from "@/lib/db"
 import { handoverKeyHex } from "@/lib/desk/codes"
 import { consumeRateLimit } from "@/lib/rate-limit"
 import {
@@ -95,13 +101,15 @@ export async function submitClaim(
   }
   let result
   try {
-    const sql = getDatabase()
-    const [row] = await sql`
-      SELECT equista.submit_claim(${viewer.id}, ${id}, ${found}, ${lost}, ${source}, ${candidate},
-        decode(${sealed.ciphertext.toString("hex")}, 'hex'), decode(${sealed.nonce.toString("hex")}, 'hex'),
-        ${sealed.keyVersion}) AS result
-    `
-    result = row.result
+    result = await runSubmitClaim({
+      actorId: viewer.id,
+      id,
+      foundId: found,
+      lostId: lost,
+      sourceId: source,
+      candidateId: candidate,
+      evidence: sealed,
+    })
   } catch {
     return failed(t)
   }
@@ -132,12 +140,10 @@ export async function withdrawClaim(
   const limit = await consumeRateLimit(viewer.id, "claim_withdraw")
   if (!limit.ok) return conflict(rateLimitMessage(limit.retryAfterSeconds, t))
   try {
-    const sql = getDatabase()
-    const [row] =
-      await sql`SELECT equista.withdraw_claim(${viewer.id}, ${id}) AS result`
-    if (row.result === "conflict")
+    const result = await runWithdrawClaim(viewer.id, id)
+    if (result === "conflict")
       return conflict(t("errors.action.onlyPendingClaimsCanBeWithdrawn"))
-    if (row.result !== "saved") return unavailable(t)
+    if (result !== "saved") return unavailable(t)
   } catch {
     return failed(t)
   }
@@ -173,19 +179,23 @@ export async function decideClaim(
       return conflict(
         t("errors.action.ownershipEvidenceIsUnavailableReviewTheClaim")
       )
-    const sql = getDatabase()
-    const [row] = await sql`
-      SELECT equista.decide_claim(${viewer.id}, ${id}, ${decision}, ${reason},
-        ${positiveInteger(data.get("foundRevision"))}, ${positiveInteger(data.get("lostRevision"))},
-        ${data.get("verifyLost") === "on"}, decode(${key}, 'hex')) AS result
-    `
-    if (row.result === "stale")
+    const result = await runDecideClaim({
+      actorId: viewer.id,
+      id,
+      decision,
+      reason,
+      foundRevision: positiveInteger(data.get("foundRevision")),
+      lostRevision: positiveInteger(data.get("lostRevision")),
+      verifyLost: data.get("verifyLost") === "on",
+      keyHex: key,
+    })
+    if (result === "stale")
       return conflict(t("errors.action.aReportChangedReloadTheReviewBefore"))
-    if (row.result === "conflict")
+    if (result === "conflict")
       return conflict(
         t("errors.action.theClaimOrALinkedReportHas")
       )
-    if (row.result !== "saved") return unavailable(t)
+    if (result !== "saved") return unavailable(t)
   } catch {
     return failed(t)
   }
@@ -240,22 +250,27 @@ export async function recordHandover(
   if (!limit.ok) return conflict(rateLimitMessage(limit.retryAfterSeconds, t))
 
   try {
-    const sql = getDatabase()
-    const [row] = await sql`
-      SELECT equista.record_handover(${viewer.id}, ${id}, ${attempt}, ${outcome}, ${at}, ${note},
-        ${pin}, decode(${key}, 'hex')) AS result
-    `
-    if (row.result === "conflict")
+    const result = await runRecordHandover({
+      actorId: viewer.id,
+      id,
+      attempt,
+      outcome,
+      at,
+      note,
+      pin,
+      keyHex: key,
+    })
+    if (result === "conflict")
       return conflict(
         t("errors.action.handoverRequiresAnApprovedClaimAndAn")
       )
-    if (row.result === "pin_wrong")
+    if (result === "pin_wrong")
       return invalidField(t, "pin", t("errors.action.thatPinIsIncorrectCheckTheClaimant"))
-    if (row.result === "pin_locked")
+    if (result === "pin_locked")
       return invalidField(t, "pin", t("errors.action.thisPinIsLockedAfterFiveIncorrect"))
-    if (row.result === "pin_expired" || row.result === "pin_unavailable")
+    if (result === "pin_expired" || result === "pin_unavailable")
       return invalidField(t, "pin", t("errors.action.thereIsNoActivePinRegenerateIt"))
-    if (row.result !== "saved") return unavailable(t)
+    if (result !== "saved") return unavailable(t)
   } catch {
     return failed(t)
   }
@@ -276,11 +291,8 @@ export async function regenerateHandoverCode(
   const limit = await consumeRateLimit(viewer.id, "handover_regenerate")
   if (!limit.ok) return conflict(rateLimitMessage(limit.retryAfterSeconds, t))
   try {
-    const sql = getDatabase()
-    const [row] = await sql`
-      SELECT equista.regenerate_handover_code(${viewer.id}, ${id}, decode(${key}, 'hex')) AS result
-    `
-    if (row.result !== "saved") return unavailable(t)
+    const result = await runRegenerateHandoverCode(viewer.id, id, key)
+    if (result !== "saved") return unavailable(t)
   } catch {
     return failed(t)
   }

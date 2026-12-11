@@ -8,6 +8,7 @@ import { basename, dirname, join, resolve } from "node:path"
 import test from "node:test"
 import { setTimeout as delay } from "node:timers/promises"
 import { deskTestKeySql, deskTestPinSql } from "./desk-fixtures.mjs"
+import { migrationFiles } from "./db-fixture.mjs"
 
 const bin = process.env.EQUISTA_WAVE6_PG_BIN
 const migrations = new URL("../db/migrations/", import.meta.url)
@@ -123,33 +124,14 @@ test(
         applicationName
       )
 
-    // The transaction tests do not use embeddings. The full migration chain and
-    // active suggestion behavior run in wave-six-db.test.mjs with pgvector.
-    for (const name of [
-      "0001_foundations.sql",
-      "0002_workflow.sql",
-      "0004_live_reports.sql",
-    ])
-      await sql(await readFile(new URL(name, migrations), "utf8"))
-    await sql(`
-    CREATE VIEW equista.active_match_candidates AS
-      SELECT NULL::uuid AS id, NULL::uuid AS lost_id, NULL::uuid AS lost_owner, NULL::uuid AS found_id
-      WHERE false;
-  `)
-    await sql(
-      await readFile(new URL("0008_claims_and_staff.sql", migrations), "utf8")
-    )
-
-    // Share the real two-session handover race with the rewards migration.
+    // The race fixture is built from the same migration chain as every other
+    // database. The chain creates pgvector, so EQUISTA_WAVE6_PG_BIN must include it.
     await sql(`
       CREATE SCHEMA neon_auth;
       CREATE TABLE neon_auth."user" (id uuid PRIMARY KEY,email text,"emailVerified" boolean);
     `)
-    await sql(await readFile(new URL("0009_community_rewards.sql", migrations), "utf8"))
-    // The race fixture omits matching and retention infrastructure. The code
-    // migration needs the retention profile marker even in this fixture.
-    await sql("ALTER TABLE equista.profiles ADD COLUMN deleted_at timestamptz;")
-    await sql(await readFile(new URL("0016_custodian_desk.sql", migrations), "utf8"))
+    for (const name of await migrationFiles())
+      await sql(await readFile(new URL(name, migrations), "utf8"))
     const [
       first,
       second,
@@ -169,7 +151,7 @@ test(
       ('${first}','First','Reporter'), ('${second}','Second','Reporter'),
       ('${finder}','Finder','Reporter'), ('${custodian}','Custodian','Custodian');
     INSERT INTO neon_auth."user" SELECT id, id::text || '@student.nibm.lk', true FROM equista.profiles;
-    UPDATE equista.reward_policy SET enabled=true;
+    UPDATE equista.settings SET rewards_enabled = true;
     INSERT INTO equista.categories (id,slug,name) VALUES ('${category}','bags','Bags');
     INSERT INTO equista.zones (id,slug,name) VALUES ('${zone}','lab','Lab');
     BEGIN;

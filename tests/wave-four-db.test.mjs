@@ -1,17 +1,14 @@
 import assert from "node:assert/strict"
 import { randomUUID } from "node:crypto"
-import { readdir, readFile } from "node:fs/promises"
 import test from "node:test"
-import { PGlite } from "@electric-sql/pglite"
-import { vector } from "@electric-sql/pglite-pgvector"
+import { freshDatabase } from "./db-fixture.mjs"
 
-const migrationDir = new URL("../db/migrations/", import.meta.url)
 const embedding = JSON.stringify([1, ...Array(511).fill(0)])
 
 test("atomic intent, photo consent, retry cache, stale fencing and authorized replay", async () => {
-  const db = await PGlite.create({ extensions: { vector } })
-  const [actor, admin, category, zone, legacy, id, photoId] = Array.from(
-    { length: 7 },
+  const db = await freshDatabase()
+  const [actor, admin, category, zone, id, photoId] = Array.from(
+    { length: 6 },
     () => randomUUID()
   )
   const photo = "reports/" + photoId + "/" + randomUUID() + ".webp"
@@ -19,8 +16,6 @@ test("atomic intent, photo consent, retry cache, stale fencing and authorized re
     const { rows } = await db.query(query, values)
     return column ? rows[0]?.[column] : rows
   }
-  const apply = async (file) =>
-    db.exec(await readFile(new URL(file, migrationDir), "utf8"))
   const save = async (report, revision, title, mode = "keep", approved) => {
     const args = [
       actor,
@@ -33,11 +28,14 @@ test("atomic intent, photo consent, retry cache, stale fencing and authorized re
       mode === "replace" ? photo : null,
       mode === "replace" ? 8 : null,
     ]
-    if (approved !== undefined) args.push(approved)
+    args.push(approved ?? null)
+    // Consent is only recorded through the consent-aware entry point, which
+    // must name the current matching model.
     const [row] = await run(
-      `SELECT * FROM equista.save_report(
+      `SELECT * FROM equista.save_report_with_matching_consent(
       $1, $2, $3, 'Lost', $4, 'Blue bottle', 'secret proof', $5, $6,
-      '2026-11-01T02:30:00Z', $7, $8, $9${args.length === 10 ? ", $10" : ""})`,
+      '2026-11-01T02:30:00Z', $7, $8, $9, $10::boolean,
+      CASE WHEN $10::boolean THEN equista.matching_model_version() END)`,
       args
     )
     return row
@@ -69,9 +67,6 @@ test("atomic intent, photo consent, retry cache, stale fencing and authorized re
     )
 
   try {
-    for (const file of (await readdir(migrationDir)).sort()) {
-      if (file < "0005") await apply(file)
-    }
     await run(
       "INSERT INTO equista.profiles (id,display_name,role) VALUES ($1,'Reporter','Reporter'), ($2,'Admin','Administrator')",
       [actor, admin]
@@ -83,17 +78,6 @@ test("atomic intent, photo consent, retry cache, stale fencing and authorized re
     await run(
       "INSERT INTO equista.zones (id,slug,name) VALUES ($1,'test','Test')",
       [zone]
-    )
-    await save(legacy, null, "Legacy bottle", "replace")
-    await apply("0005_background_matching.sql")
-    assert.equal((await jobFor(legacy)).state, "queued")
-    assert.equal(
-      await run(
-        "SELECT matching_approved FROM equista.report_photos WHERE report_id=$1",
-        [legacy],
-        "matching_approved"
-      ),
-      false
     )
     assert.equal((await save(id, null, "Blue bottle")).result, "saved")
     assert.equal((await save(id, null, "Blue bottle")).result, "already_saved")

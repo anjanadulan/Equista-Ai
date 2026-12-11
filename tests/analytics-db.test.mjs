@@ -1,24 +1,13 @@
 import assert from "node:assert/strict"
 import { randomUUID } from "node:crypto"
-import { readdir, readFile } from "node:fs/promises"
 import test from "node:test"
-import { PGlite } from "@electric-sql/pglite"
-import { vector } from "@electric-sql/pglite-pgvector"
-
-const migrations = new URL("../db/migrations/", import.meta.url)
+import { freshDatabase } from "./db-fixture.mjs"
 
 test("analytics summary is admin-only, suppresses small cells and times returns", async (t) => {
-  const db = await PGlite.create({ extensions: { vector } })
+  const db = await freshDatabase()
   t.after(() => db.close())
   const query = async (sql, args = []) => (await db.query(sql, args)).rows
   const result = async (sql, args) => (await query(sql, args))[0].result
-
-  await db.exec(`
-    CREATE SCHEMA neon_auth;
-    CREATE TABLE neon_auth."user" (id uuid PRIMARY KEY, email text, "emailVerified" boolean);
-  `)
-  for (const name of (await readdir(migrations)).sort())
-    await db.exec(await readFile(new URL(name, migrations), "utf8"))
 
   const [claimant, finder, competitor, reviewer, admin, bags, keys, lab, library] =
     Array.from({ length: 9 }, randomUUID)
@@ -94,8 +83,8 @@ test("analytics summary is admin-only, suppresses small cells and times returns"
     await query(
       `
       INSERT INTO equista.match_candidates
-        (id,lost_id,lost_revision,found_id,found_revision,clip_version,ranker_version,score,evidence_score,factors,created_at)
-      VALUES ($1,$2,1,$3,1,equista.matching_clip_version(),'combined-v2',0.99,0.99,'{}', now() - interval '1 day')
+        (id,lost_id,lost_revision,found_id,found_revision,model_version,ranker_version,score,evidence_score,factors,created_at)
+      VALUES ($1,$2,1,$3,1,equista.matching_model_version(),'combined-v2',0.99,0.99,'{}', now() - interval '1 day')
     `,
       [randomUUID(), lost, found]
     )

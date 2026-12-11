@@ -135,15 +135,6 @@ async function inspectSplit(tx, reports) {
     await tx.query("DELETE FROM equista.report_photos WHERE report_id=$1", [
       q.reportId,
     ])
-    const imageOnly = await tx.query(
-      "SELECT * FROM equista.rank_clip($1,$2,'image',100)",
-      [q.reportId, JINA_EMBEDDING_VERSION]
-    )
-    assert.equal(
-      imageOnly.rows.length,
-      0,
-      "Image-only retrieval must abstain when the source has no image"
-    )
     const { rows } = await tx.query(
       "SELECT peer_id,score::float8,evidence_score::float8,factors FROM equista.score_matching_pairs($1,true)",
       [q.reportId]

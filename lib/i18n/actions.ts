@@ -2,7 +2,7 @@
 
 import { cookies } from "next/headers"
 import { readViewer } from "@/lib/auth/viewer"
-import { getDatabase } from "@/lib/db"
+import { setProfileLocale } from "@/lib/account/repository"
 import { isLocale, LOCALE_COOKIE } from "./locale"
 
 export async function setLanguage(data: FormData) {
@@ -11,10 +11,7 @@ export async function setLanguage(data: FormData) {
 
   const { viewer } = await readViewer()
   if (viewer) {
-    const [result] = await getDatabase()`
-      SELECT equista.set_profile_locale(${viewer.id}, ${locale}) AS saved
-    `
-    if (!result?.saved) return
+    if (!(await setProfileLocale(viewer.id, locale))) return
   }
 
   const cookieStore = await cookies()

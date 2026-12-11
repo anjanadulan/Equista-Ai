@@ -1,13 +1,14 @@
 import "server-only"
 
 import { getDatabase } from "@/lib/db"
-import type { TaxonomyItem } from "@/lib/workspace/model"
+import type { ItemKind, TaxonomyItem } from "@/lib/workspace/model"
 
 import { LISTING_PAGE_SIZE } from "./model"
 import type {
   ListingFilters,
   OwnedReport,
   OwnedReportSummary,
+  PhotoMode,
   SafeListing,
 } from "./model"
 import { isReportId } from "./validation"
@@ -29,13 +30,9 @@ export async function listOwnedReports(
 ): Promise<OwnedReportSummary[]> {
   const sql = getDatabase()
   const rows = await sql`
-    SELECT report.id, report.kind, report.status, report.hidden, rev.title,
-      category.name AS "categoryName", zone.name AS "zoneName"
-    FROM equista.reports AS report
-    JOIN equista.report_revisions AS rev
-      ON (rev.report_id, rev.revision) = (report.id, report.current_revision)
-    JOIN equista.categories AS category ON category.id = rev.category_id
-    JOIN equista.zones AS zone ON zone.id = rev.zone_id
+    SELECT report.id, report.kind, report.status, report.hidden, report.title,
+      report.category_name AS "categoryName", report.zone_name AS "zoneName"
+    FROM equista.current_reports AS report
     WHERE report.owner_id = ${ownerId}
     ORDER BY report.created_at DESC, report.id
   `
@@ -49,24 +46,20 @@ export async function getOwnedReport(
   if (!isReportId(id)) return null
   const sql = getDatabase()
   const [row] = await sql`
-    SELECT report.id, report.kind, report.status, report.hidden, rev.title, rev.safe_summary AS summary,
-      category.name AS "categoryName", zone.name AS "zoneName", rev.event_at AS "eventAt",
-      rev.category_id AS "categoryId", rev.zone_id AS "zoneId", rev.revision,
-      rev.private_details AS details, equista.report_has_approved_claim(report.id) AS locked,
+    SELECT report.id, report.kind, report.status, report.hidden, report.title, report.safe_summary AS summary,
+      report.category_name AS "categoryName", report.zone_name AS "zoneName", report.event_at AS "eventAt",
+      report.category_id AS "categoryId", report.zone_id AS "zoneId", report.revision,
+      report.private_details AS details, equista.report_has_approved_claim(report.id) AS locked,
       photo.report_id IS NOT NULL AS "hasPhoto",
-      coalesce(photo.matching_approved AND photo.matching_approval_model = equista.matching_clip_version(), false)
+      coalesce(photo.matching_approval_model = equista.matching_model_version(), false)
         AS "photoMatchingApproved",
       job.state AS "matchingState"
-    FROM equista.reports AS report
-    JOIN equista.report_revisions AS rev
-      ON (rev.report_id, rev.revision) = (report.id, report.current_revision)
-    JOIN equista.categories AS category ON category.id = rev.category_id
-    JOIN equista.zones AS zone ON zone.id = rev.zone_id
+    FROM equista.current_reports AS report
     LEFT JOIN equista.report_photos AS photo
-      ON (photo.report_id, photo.revision) = (report.id, report.current_revision)
+      ON (photo.report_id, photo.revision) = (report.id, report.revision)
     LEFT JOIN equista.matching_jobs AS job
-      ON (job.report_id, job.revision) = (report.id, report.current_revision)
-      AND job.clip_version = equista.matching_clip_version()
+      ON (job.report_id, job.revision) = (report.id, report.revision)
+      AND job.model_version = equista.matching_model_version()
     WHERE report.id = ${id} AND report.owner_id = ${ownerId}
   `
   return row
@@ -148,4 +141,109 @@ export async function ownsReport(ownerId: string, id: string) {
     SELECT EXISTS (SELECT 1 FROM equista.reports WHERE id = ${id} AND owner_id = ${ownerId}) AS owned
   `
   return row.owned === true
+}
+
+export type ReportSaveRow = { result: string; photo_used: boolean | null }
+
+export async function saveDeskIntake(input: {
+  actorId: string
+  id: string
+  title: string
+  summary: string
+  details: string
+  categoryId: string
+  zoneId: string
+  eventAt: string | null
+  photoMode: PhotoMode
+  photoKey: string | null
+  photoSize: number | null
+  photoMatchingApproved: boolean | null
+  embeddingVersion: string
+  locationId: string
+  handedInBy: string
+}): Promise<ReportSaveRow> {
+  const {
+    actorId,
+    id,
+    title,
+    summary,
+    details,
+    categoryId,
+    zoneId,
+    eventAt,
+    photoMode,
+    photoKey,
+    photoSize,
+    photoMatchingApproved,
+    embeddingVersion,
+    locationId,
+    handedInBy,
+  } = input
+  const sql = getDatabase()
+  const [row] = await sql`
+      SELECT result, photo_used FROM equista.save_desk_intake(
+        ${actorId}, ${id}, ${title}, ${summary}, ${details}, ${categoryId}, ${zoneId}, ${eventAt},
+        ${photoMode}, ${photoKey}, ${photoSize},
+        ${photoMatchingApproved}, ${embeddingVersion}, ${locationId}, ${handedInBy}
+      )
+    `
+  return row as ReportSaveRow
+}
+
+export async function saveReportWithMatchingConsent(input: {
+  actorId: string
+  id: string
+  expectedRevision: number | null
+  kind: ItemKind
+  title: string
+  summary: string
+  details: string
+  categoryId: string
+  zoneId: string
+  eventAt: string | null
+  photoMode: PhotoMode
+  photoKey: string | null
+  photoSize: number | null
+  photoMatchingApproved: boolean | null
+  embeddingVersion: string
+}): Promise<ReportSaveRow> {
+  const {
+    actorId,
+    id,
+    expectedRevision,
+    kind,
+    title,
+    summary,
+    details,
+    categoryId,
+    zoneId,
+    eventAt,
+    photoMode,
+    photoKey,
+    photoSize,
+    photoMatchingApproved,
+    embeddingVersion,
+  } = input
+  const sql = getDatabase()
+  const [row] = await sql`
+      SELECT result, photo_used FROM equista.save_report_with_matching_consent(
+        ${actorId}, ${id}, ${expectedRevision}, ${kind}, ${title}, ${summary}, ${details},
+        ${categoryId}, ${zoneId}, ${eventAt}, ${photoMode}, ${photoKey}, ${photoSize},
+        ${photoMatchingApproved}, ${embeddingVersion}
+      )
+    `
+  return row as ReportSaveRow
+}
+
+export async function transitionReport(
+  actorId: string,
+  id: string,
+  revision: number,
+  status: "Closed" | "Cancelled"
+): Promise<string> {
+  const sql = getDatabase()
+  const [row] = await sql`
+      SELECT equista.transition_report(${actorId}, ${id}, ${revision}, ${status}) AS result
+    `
+  return row.result as string
 }

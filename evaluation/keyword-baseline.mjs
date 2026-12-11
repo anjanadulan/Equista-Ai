@@ -152,7 +152,7 @@ async function evaluateSplit(db, split, items, actor) {
 export async function runKeywordBaseline(db) {
   const data = JSON.parse(await readFile(sample, "utf8"))
   validateSample(data)
-  await db.query("SELECT pg_advisory_xact_lock(1855627294, 2)")
+  await db.query("SELECT equista.lock_workflow_now()")
   const {
     rows: [state],
   } = await db.query(

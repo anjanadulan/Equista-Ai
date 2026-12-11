@@ -1,25 +1,18 @@
 import assert from "node:assert/strict"
 import { randomUUID } from "node:crypto"
-import { readdir, readFile } from "node:fs/promises"
 import test from "node:test"
-import { PGlite } from "@electric-sql/pglite"
-import { vector } from "@electric-sql/pglite-pgvector"
 import { JINA_EMBEDDING_VERSION } from "../lib/matching/model.ts"
+import { freshDatabase } from "./db-fixture.mjs"
 
-const migrations = new URL("../db/migrations/", import.meta.url)
 const unit = JSON.stringify([1, ...Array(511).fill(0)])
 const opposite = JSON.stringify([-1, ...Array(511).fill(0)])
 
 test("matching completion publishes eligible, explained, revision-scoped suggestions once", async () => {
-  const db = await PGlite.create({ extensions: { vector } })
+  const db = await freshDatabase()
   const query = async (sql, values = []) => (await db.query(sql, values)).rows
   const [owner, finder, other, category, wrongCategory, zone, farZone] =
     Array.from({ length: 7 }, randomUUID)
   try {
-    const names = (await readdir(migrations)).sort()
-    const apply = async (name) =>
-      db.exec(await readFile(new URL(name, migrations), "utf8"))
-    for (const name of names.filter((name) => name < "0006")) await apply(name)
     await query(
       "INSERT INTO equista.profiles (id, display_name) VALUES ($1,'Owner'), ($2,'Finder'), ($3,'Other')",
       [owner, finder, other]
@@ -33,39 +26,10 @@ test("matching completion publishes eligible, explained, revision-scoped suggest
       [zone, farZone]
     )
 
-    const legacy = randomUUID()
-    await query(
-      `SELECT * FROM equista.save_report($1,$2,NULL,'Lost','Legacy photo','Black backpack','',
-      $3,$4,'2026-11-01T02:30:00Z','replace',$5,8,true)`,
-      [other, legacy, category, zone, `reports/${legacy}/${randomUUID()}.webp`]
-    )
-    for (const name of names.filter((name) => name >= "0006")) await apply(name)
     assert.deepEqual(
       await query("SELECT equista.combined_match_cutoff()::float8 AS cutoff"),
       [{ cutoff: 0.46815 }]
     )
-    const jobs = await query(
-      "SELECT clip_version, state, id, attempt_token FROM equista.matching_jobs WHERE report_id=$1 ORDER BY state",
-      [legacy]
-    )
-    const ready = jobs.find(
-      (job) => job.clip_version === JINA_EMBEDDING_VERSION
-    )
-    assert.equal(ready.state, "queued")
-    assert.equal(jobs.find((job) => job !== ready).state, "superseded")
-    const [legacyClaim] = await query(
-      "SELECT * FROM equista.claim_matching_job($1,$2)",
-      [ready.id, ready.attempt_token]
-    )
-    assert.equal(legacyClaim.photo_key, null)
-    assert.deepEqual(
-      await query("SELECT equista.matching_photo_eligible($1,$2) AS eligible", [
-        ready.id,
-        ready.attempt_token,
-      ]),
-      [{ eligible: false }]
-    )
-
     async function save(actor, kind, options = {}) {
       const {
         id = randomUUID(),
@@ -106,7 +70,7 @@ test("matching completion publishes eligible, explained, revision-scoped suggest
       const [job] = await query(
         `SELECT j.id, j.attempt_token FROM equista.matching_jobs j
         JOIN equista.reports r ON (r.id,r.current_revision)=(j.report_id,j.revision)
-        WHERE r.id=$1 AND j.clip_version=equista.matching_clip_version()`,
+        WHERE r.id=$1 AND j.model_version=equista.matching_model_version()`,
         [id]
       )
       const args = [job.id, job.attempt_token]

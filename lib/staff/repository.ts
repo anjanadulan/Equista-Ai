@@ -38,14 +38,10 @@ export async function listModeration(
     SELECT report.id, report.kind, report.status, report.hidden, report.moderation_reason AS reason,
       report.visibility_revision AS "visibilityRevision",
       (report.owner_id <> ${actorId}) AS "canModerate",
-      rev.title, rev.safe_summary AS summary, category.id AS "categoryId", category.name AS "categoryName",
-      zone.id AS "zoneId", zone.name AS "zoneName",
-      (rev.event_at AT TIME ZONE 'Asia/Colombo')::date::text AS "eventDate"
-    FROM equista.reports AS report
-    JOIN equista.report_revisions AS rev
-      ON (rev.report_id, rev.revision) = (report.id, report.current_revision)
-    JOIN equista.categories AS category ON category.id = rev.category_id
-    JOIN equista.zones AS zone ON zone.id = rev.zone_id
+      report.title, report.safe_summary AS summary, report.category_id AS "categoryId", report.category_name AS "categoryName",
+      report.zone_id AS "zoneId", report.zone_name AS "zoneName",
+      (report.event_at AT TIME ZONE 'Asia/Colombo')::date::text AS "eventDate"
+    FROM equista.current_reports AS report
     WHERE EXISTS (SELECT 1 FROM equista.profiles WHERE id = ${actorId} AND role = 'Custodian')
       AND (${hidden}::boolean IS NULL OR report.hidden = ${hidden})
     ORDER BY report.created_at DESC, report.id DESC
@@ -113,4 +109,69 @@ export async function getAdminCounts(actorId: string) {
       | { staff: number; categories: number; zones: number; audit: number }
       | undefined) ?? { staff: 0, categories: 0, zones: 0, audit: 0 }
   )
+}
+
+export async function runModerateReport(input: {
+  actorId: string
+  id: string
+  hidden: boolean
+  reason: string
+  revision: number
+}) {
+  const sql = getDatabase()
+  const [row] = await sql`
+    SELECT equista.moderate_report(${input.actorId}, ${input.id}, ${input.hidden}, ${input.reason}, ${input.revision}) AS result
+  `
+  return row.result as string
+}
+
+export async function runAssignStaffRole(input: {
+  actorId: string
+  target: string
+  role: string
+  revision: number
+}) {
+  const sql = getDatabase()
+  const [row] =
+    await sql`SELECT equista.assign_staff_role(${input.actorId}, ${input.target}, ${input.role}, ${input.revision}) AS result`
+  return row.result as string
+}
+
+export async function runManageTaxonomy(input: {
+  actorId: string
+  kind: string
+  id: string
+  command: string
+  name: string
+}) {
+  const sql = getDatabase()
+  const [row] = await sql`
+    SELECT equista.manage_taxonomy(${input.actorId}, ${input.kind}, ${input.id}, ${input.command}, ${input.name}) AS result
+  `
+  return row.result as string
+}
+
+export async function setZoneMapShape(
+  actorId: string,
+  zone: string,
+  shape: string | null
+) {
+  const sql = getDatabase()
+  const [row] = await sql`
+    SELECT equista.set_zone_map_shape(${actorId}, ${zone}, ${shape}) AS result
+  `
+  return row.result as string
+}
+
+export async function setZoneNeighbour(
+  actorId: string,
+  zone: string,
+  neighbour: string,
+  adjacent: boolean
+) {
+  const sql = getDatabase()
+  const [row] = await sql`
+    SELECT equista.set_zone_neighbour(${actorId}, ${zone}, ${neighbour}, ${adjacent}) AS result
+  `
+  return row.result as string
 }

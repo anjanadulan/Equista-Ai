@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache"
 import { saveReport } from "@/app/workspace/(workspace)/(reporter)/reports/actions"
 import { readViewer } from "@/lib/auth/viewer"
 import { formText, invalidField, unavailable, type WorkflowResult } from "@/lib/claims/model"
-import { getDatabase } from "@/lib/db"
+import { runManageDeskLocation, runRecordDeskEvent } from "@/lib/desk/repository"
 import { consumeRateLimit } from "@/lib/rate-limit"
 import type { ReportResult } from "@/lib/reports/model"
 import { isReportId } from "@/lib/reports/validation"
@@ -39,11 +39,13 @@ export async function recordDeskEvent(
 
   let result: string
   try {
-    const sql = getDatabase()
-    const [row] = await sql`
-      SELECT equista.record_desk_event(${viewer.id}, ${id}, ${event}, ${location}, ${note}) AS result
-    `
-    result = row.result
+    result = await runRecordDeskEvent({
+      actorId: viewer.id,
+      id,
+      event,
+      location,
+      note,
+    })
   } catch {
     return { error: { message: t("errors.action.theCustodyChangeCouldNotBeConfirmed") } }
   }
@@ -79,12 +81,14 @@ export async function manageDeskLocation(
   const limit = await consumeRateLimit(viewer.id, "desk_custody")
   if (!limit.ok) return { error: { message: rateLimitMessage(limit.retryAfterSeconds, t) } }
   try {
-    const sql = getDatabase()
-    const [row] = await sql`
-      SELECT equista.manage_desk_location(${viewer.id}, ${id}, ${action}, ${name}) AS result
-    `
-    if (row.result === "duplicate") return invalidField(t, "name", t("errors.action.anActiveLocationAlreadyHasThatName"))
-    if (row.result !== "saved") return unavailable(t)
+    const result = await runManageDeskLocation({
+      actorId: viewer.id,
+      id,
+      action,
+      name,
+    })
+    if (result === "duplicate") return invalidField(t, "name", t("errors.action.anActiveLocationAlreadyHasThatName"))
+    if (result !== "saved") return unavailable(t)
   } catch {
     return { error: { message: t("errors.action.theStorageChangeCouldNotBeConfirmed") } }
   }

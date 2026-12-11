@@ -1,13 +1,10 @@
 import assert from "node:assert/strict"
 import { randomUUID } from "node:crypto"
-import { readFile, readdir } from "node:fs/promises"
 import { after, before, test } from "node:test"
-import { PGlite } from "@electric-sql/pglite"
-import { vector } from "@electric-sql/pglite-pgvector"
 
 import { JINA_EMBEDDING_VERSION } from "../lib/matching/model.ts"
+import { freshDatabase } from "./db-fixture.mjs"
 
-const directory = new URL("../db/migrations/", import.meta.url)
 let db
 const [admin, reporter, zoneA, zoneB, category] = Array.from(
   { length: 5 },
@@ -15,13 +12,7 @@ const [admin, reporter, zoneA, zoneB, category] = Array.from(
 )
 
 before(async () => {
-  db = await PGlite.create({ extensions: { vector } })
-  for (const file of (await readdir(directory))
-    .filter((name) => /^\d{4}_.+\.sql$/.test(name))
-    .sort()) {
-    if (file > "0018_reporting_ux.sql") break
-    await db.exec(await readFile(new URL(file, directory), "utf8"))
-  }
+  db = await freshDatabase()
   await db.query(
     "INSERT INTO equista.profiles(id,display_name,role) VALUES ($1,'Admin','Administrator'),($2,'Reporter','Reporter')",
     [admin, reporter]
