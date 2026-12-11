@@ -1,7 +1,7 @@
 import { getTranslator } from "@/lib/i18n/server"
 import type { Metadata } from "next"
 import { TagFindingForm } from "@/components/workspace/tags-forms"
-import { ActionLink, PageHeading, Panel } from "@/components/workspace/ui"
+import { ActionLink, FormHeader, PageHeading, Panel } from "@/components/workspace/ui"
 import { signInFor } from "@/lib/auth/policy"
 import { readViewer } from "@/lib/auth/viewer"
 import { getReportTaxonomy } from "@/lib/reports/repository"
@@ -48,8 +48,7 @@ export default async function ScanTagPage({ params }: { params: Promise<{ code: 
       const { zones } = await getReportTaxonomy()
       content = (
         <>
-          <h2>{tag.label}</h2>
-          <p>{tag.categoryName}</p>
+          <FormHeader title={tag.label} description={tag.categoryName} />
           <TagFindingForm
             action={submitTagFinding.bind(null, code)}
             zones={zones.filter((zone) => zone.active)}
@@ -64,7 +63,7 @@ export default async function ScanTagPage({ params }: { params: Promise<{ code: 
     <div className="eq-theme">
       <main className={styles.scan}>
         <PageHeading title={t("tags.foundATaggedItem")} />
-        <Panel className="eq-detail-panel">{content}</Panel>
+        <Panel className={viewer && code ? "eq-form-panel" : "eq-detail-panel"}>{content}</Panel>
       </main>
     </div>
   )

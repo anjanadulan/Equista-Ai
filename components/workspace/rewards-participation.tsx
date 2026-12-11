@@ -3,6 +3,7 @@
 import { useTranslator } from "@/lib/i18n/client"
 import { useActionState } from "react"
 import { Button } from "@/components/ui/button"
+import styles from "./rewards.module.css"
 
 export type ParticipationResult = { ok: boolean; message: string } | null
 export type ParticipationAction = (
@@ -38,7 +39,7 @@ export function ParticipationForm({
     <form
       action={action}
       aria-label={t("rewards.leaderboardParticipation")}
-      className="eq-private"
+      className={`eq-private ${styles.participation}`}
     >
       <h3>{heading}</h3>
       <p id="board-privacy">

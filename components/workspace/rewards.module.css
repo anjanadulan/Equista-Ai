@@ -1,37 +1,163 @@
-.heroDetail,
-.board p,
-.goal p {
-  font-size: 0.88rem;
-  line-height: 1.5;
+/* Rewards screen: pastel hero, badge cards and leaderboard list.
+   Shared pastel tokens come from globals.css, so dark mode follows them. */
+
+.hero {
+  display: grid;
+  gap: var(--space-5);
+  margin: var(--space-6) 0 var(--space-8);
 }
-.heroDetail {
-  max-width: 37ch;
+@media (min-width: 52rem) {
+  .hero {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    align-items: stretch;
+  }
 }
-.month {
-  color: var(--eq-muted);
-  font-size: 0.84rem;
-  font-weight: 650;
+.heroStat :global(.eq-stat-card) {
+  min-height: 100%;
+  padding: clamp(20px, 3vw, 28px);
+  gap: var(--space-4);
 }
+.heroStat :global(.eq-stat-card-head strong) {
+  font-family: var(--font-heading), system-ui, sans-serif;
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+}
+.heroStat :global(.eq-stat-card-label) {
+  font-size: var(--text-body);
+}
+.heroStat :global(.eq-stat-card-track) {
+  height: 8px;
+  background: color-mix(in srgb, var(--pastel-ink) 18%, transparent);
+}
+.heroStat :global(.eq-stat-card-track::-webkit-progress-value) {
+  border-radius: var(--radius-full);
+}
+.heroStat :global(.eq-stat-card-track::-moz-progress-bar) {
+  border-radius: var(--radius-full);
+}
+.heroStat :global(.eq-stat-card small) {
+  font-size: var(--text-caption);
+}
+.heroNote {
+  display: grid;
+  align-content: center;
+  gap: var(--space-3);
+  padding: clamp(20px, 3vw, 28px);
+  border-radius: var(--radius-3xl);
+  box-shadow: var(--shadow-1);
+}
+.heroNote h3 {
+  font-family: var(--font-heading), system-ui, sans-serif;
+  font-size: var(--text-subtitle);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+.heroNote p {
+  max-width: 40ch;
+  color: var(--muted-foreground);
+  font-size: var(--text-body);
+  line-height: 1.55;
+}
+
+.badgeGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: var(--space-4);
+  margin: var(--space-4) 0 var(--space-8);
+  padding: 0;
+  list-style: none;
+}
+.badgeGrid > li {
+  display: grid;
+  min-width: 0;
+}
+.badge {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  height: 100%;
+  padding: var(--space-5);
+  border-radius: var(--radius-3xl);
+  box-shadow: var(--shadow-1);
+}
+.badge h3 {
+  font-family: var(--font-heading), system-ui, sans-serif;
+  font-size: var(--text-subtitle);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+.badge p {
+  color: color-mix(in srgb, var(--pastel-ink) 84%, transparent);
+  font-size: var(--text-caption);
+}
+.badge :global(.eq-status) {
+  width: fit-content;
+  background: var(--art-paper);
+}
+.medal {
+  display: grid;
+  width: 60px;
+  height: 60px;
+  margin-bottom: var(--space-2);
+  place-items: center;
+  border-radius: var(--radius-full);
+  background: var(--art-paper);
+  color: var(--navy);
+  box-shadow: var(--shadow-1);
+}
+
+/* Locked badges keep their shape but drop to a neutral, greyed-out surface. */
+.badge.lockedBadge {
+  --pastel: var(--muted);
+  --pastel-ink: var(--muted-foreground);
+  border: 1px dashed var(--border);
+  box-shadow: none;
+}
+.lockedBadge .medal {
+  background: var(--card);
+  color: var(--muted-foreground);
+  filter: grayscale(1);
+  opacity: 0.75;
+  box-shadow: none;
+}
+.lockedBadge h3 {
+  color: var(--muted-foreground);
+}
+
 .goal,
 .board {
   min-width: 0;
   align-self: start;
 }
 .goal {
-  background: var(--eq-lime);
+  background: var(--tone-green);
 }
 .goal h3,
 .board > h3 {
-  font-size: 1.32rem;
+  font-size: var(--text-subtitle);
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.025em;
 }
-.goal .total {
-  font-size: 1rem;
+.goal p,
+.board > p {
+  font-size: var(--text-body);
+  line-height: 1.5;
+}
+.month {
+  color: var(--muted-foreground);
+  font-size: var(--text-caption);
+  font-weight: 650;
+}
+.total {
+  font-size: var(--text-body);
 }
 .total strong {
-  font-size: 2.25rem;
+  font-size: var(--text-title);
   letter-spacing: -0.055em;
 }
 .hiddenBoard {
@@ -42,35 +168,94 @@
 .hiddenBoard svg {
   flex: none;
 }
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.86rem;
+
+.ranks {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
 }
-.table th,
-.table td {
-  padding: 0.55rem 0.25rem;
-  text-align: start;
+.rankRow {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-2xl);
+  background: color-mix(in srgb, var(--muted) 45%, transparent);
+}
+.rankPill,
+.rankPillTop {
+  display: inline-grid;
+  min-width: 44px;
+  padding: 4px 10px;
+  place-items: center;
+  border-radius: var(--radius-full);
+  font-size: var(--text-caption);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.rankPill {
+  background: var(--muted);
+  color: var(--foreground);
+}
+.rankPillTop {
+  background: var(--navy);
+  color: #fff;
+}
+.avatar {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: var(--radius-full);
+  background: var(--pastel);
+  color: var(--pastel-ink);
+  font-size: var(--text-micro);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.rankName {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+.rankName strong,
+.rankPoints strong {
   overflow-wrap: anywhere;
+  font-size: var(--text-body);
+  font-weight: 650;
 }
-.table th:last-child,
-.table td:last-child {
+.rankName small,
+.rankPoints small {
+  color: var(--muted-foreground);
+  font-size: var(--text-micro);
+}
+.rankPoints {
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
   text-align: end;
 }
-.table td {
-  font-variant-numeric: tabular-nums;
+
+.participation {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
 }
-.table thead th {
-  color: var(--eq-muted);
-  font-size: 0.74rem;
-  font-weight: 600;
-}
-.table tbody tr {
-  border-top: 1px solid var(--eq-line);
-}
-.table small {
-  display: block;
-  color: var(--eq-muted);
-  font-size: 0.75rem;
-  font-weight: 400;
+
+@media (max-width: 520px) {
+  .rankRow {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "rank avatar points"
+      "name name name";
+  }
+  .rankRow > :nth-child(1) { grid-area: rank; }
+  .rankRow > :nth-child(2) { grid-area: avatar; }
+  .rankRow > :nth-child(3) { grid-area: name; }
+  .rankRow > :nth-child(4) { grid-area: points; }
 }

@@ -1,9 +1,10 @@
 "use client"
 
+import { Input } from "@/components/ui/text-controls"
 import { useTranslator } from "@/lib/i18n/client"
 import { useActionState, useState } from "react"
 import { saveDisplayName } from "@/app/account/actions"
-import { Action, Field, fieldA11y } from "@/components/workspace/ui"
+import { Action, Field, FormActions, FormHeader, fieldA11y } from "@/components/workspace/ui"
 
 export function ProfileForm({ name }: { name: string }) {
   const { t } = useTranslator()
@@ -11,9 +12,10 @@ export function ProfileForm({ name }: { name: string }) {
   const [value, setValue] = useState(name)
 
   return (
-    <form className="eq-form" action={action}>
+    <form className="eq-form eq-auth-form-card" action={action}>
+      <FormHeader title={t("forms.profile")} description={t("forms.profileDescription")} />
       <Field id="profile-name" label={t("auth.displayName")} error={result.error}>
-        <input
+        <Input
           {...fieldA11y("profile-name", result.error)}
           name="name"
           autoComplete="name"
@@ -28,9 +30,11 @@ export function ProfileForm({ name }: { name: string }) {
           {t("auth.displayNameSaved")}
         </p>
       )}
-      <Action type="submit" disabled={pending}>
-        {pending ? t("auth.saving") : t("auth.saveDisplayName")}
-      </Action>
+      <FormActions>
+        <Action type="submit" disabled={pending}>
+          {pending ? t("auth.saving") : t("auth.saveDisplayName")}
+        </Action>
+      </FormActions>
     </form>
   )
 }

@@ -1,6 +1,7 @@
 import { AccountForm } from "@/components/auth/account-form"
-import { AuthLayout } from "@/components/auth/auth-layout"
+import { AuthShell } from "@/components/workspace/public-shell"
 import { workspaceReturnTo } from "@/lib/auth/policy"
+import "../public-pages.css"
 
 export default async function Page({
   searchParams,
@@ -9,8 +10,8 @@ export default async function Page({
 }) {
   const { next } = await searchParams
   return (
-    <AuthLayout>
+    <AuthShell>
       <AccountForm initialMode="register" next={workspaceReturnTo(next)} />
-    </AuthLayout>
+    </AuthShell>
   )
 }

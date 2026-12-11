@@ -16,6 +16,9 @@ import {
   WarningCircleIcon,
 } from "@phosphor-icons/react"
 import {
+  Children,
+  cloneElement,
+  isValidElement,
   useEffect,
   useRef,
   type ButtonHTMLAttributes,
@@ -23,6 +26,68 @@ import {
 } from "react"
 import type { Listing, TaxonomyItem } from "@/lib/workspace/model"
 import type { OwnedReport, SafeListing } from "@/lib/reports/model"
+import { cn } from "@/lib/utils"
+
+export type PastelTone = "lavender" | "orange" | "pink" | "mint"
+
+export function Tag({ children, tone = "lavender", className }: {
+  children: ReactNode
+  tone?: PastelTone
+  className?: string
+}) {
+  return <span className={cn("eq-tag", `eq-pastel-${tone}`, className)}>{children}</span>
+}
+
+export function PastelCard({ children, tone = "lavender", className }: {
+  children: ReactNode
+  tone?: PastelTone
+  className?: string
+}) {
+  return <div className={cn("eq-pastel-card", `eq-pastel-${tone}`, className)}>{children}</div>
+}
+
+export function StatCard({ label, value, icon, caption, tone, href, progress }: {
+  label: string
+  value: ReactNode
+  icon: ReactNode
+  caption: ReactNode
+  tone?: PastelTone
+  href?: string
+  progress?: { value: number; max: number; label: string }
+}) {
+  return (
+    <PastelCard tone={tone} className="eq-stat-card">
+      <div className="eq-stat-card-head">
+        <span className="eq-stat-card-icon" aria-hidden>{icon}</span>
+        <strong>{value}</strong>
+      </div>
+      <div className="eq-stat-card-label">
+        {href ? <Link href={href}>{label}<ArrowRightIcon size={14} aria-hidden /></Link> : label}
+      </div>
+      {progress && progress.max > 0 ? (
+        <progress className="eq-stat-card-track" aria-label={progress.label} value={progress.value} max={progress.max} />
+      ) : <span className="eq-stat-card-track" aria-hidden />}
+      <small>{caption}</small>
+    </PastelCard>
+  )
+}
+
+export function AvatarStack({ people, label, className }: {
+  people: readonly { id: string; name: string; initials: string; tone?: PastelTone }[]
+  label: string
+  className?: string
+}) {
+  return (
+    <ul className={cn("eq-avatar-stack", className)} aria-label={label}>
+      {people.map(({ id, name, initials, tone = "lavender" }) => (
+        <li key={id} className={`eq-avatar eq-pastel-${tone}`} title={name}>
+          <span className="eq-sr-only">{name}</span>
+          <span aria-hidden>{initials}</span>
+        </li>
+      ))}
+    </ul>
+  )
+}
 
 const itemArt: Record<string, { asset: string; tone: string }> = {
   bottles: { asset: "bottle", tone: "blue" },
@@ -152,6 +217,35 @@ export function Panel({
   return <section className={"eq-panel " + className}>{children}</section>
 }
 
+export function FormHeader({ title, description, icon }: {
+  title: string
+  description?: string
+  icon?: ReactNode
+}) {
+  return (
+    <header className="eq-form-header">
+      {icon && <span className="eq-form-header-icon" aria-hidden>{icon}</span>}
+      <div>
+        <h2>{title}</h2>
+        {description && <p>{description}</p>}
+      </div>
+    </header>
+  )
+}
+
+export function FormSection({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="eq-form-section">
+      <h3>{title}</h3>
+      <div className="eq-form-grid">{children}</div>
+    </section>
+  )
+}
+
+export function FormActions({ children }: { children: ReactNode }) {
+  return <div className="eq-form-actions eq-form-footer">{children}</div>
+}
+
 export function Feedback({
   title,
   detail,
@@ -214,14 +308,19 @@ export function FormFeedback({
   const feedback = useRef<HTMLParagraphElement>(null)
   useEffect(() => {
     if (!error || !Object.keys(error.fields ?? {}).length) return
-    feedback.current
+    const firstInvalid = feedback.current
       ?.closest("form")
       ?.querySelector<HTMLElement>('[aria-invalid="true"]')
-      ?.focus()
+    if (firstInvalid instanceof HTMLFieldSetElement) {
+      firstInvalid.querySelector<HTMLInputElement>('input:not(:disabled)')?.focus()
+    } else {
+      firstInvalid?.focus()
+    }
   }, [error])
   if (error)
     return (
       <p ref={feedback} className="eq-form-error" role="alert">
+        <WarningCircleIcon size={18} aria-hidden />
         {error.message}
       </p>
     )
@@ -241,6 +340,8 @@ export function Field({
   error,
   children,
   wide,
+  required,
+  optional,
 }: {
   id: string
   label: string
@@ -248,17 +349,44 @@ export function Field({
   error?: string
   children: ReactNode
   wide?: boolean
+  /** Shows a decorative marker. Pass `required` to the control too, which sets the native and ARIA state. */
+  required?: boolean
+  optional?: boolean
 }) {
+  const { t } = useTranslator()
+  let showRequired = required ?? false
+  const controls = Children.map(children, (child) => {
+    if (
+      !isValidElement<{ id?: string; required?: boolean; "aria-describedby"?: string }>(child) ||
+      child.props.id !== id
+    ) return child
+    showRequired ||= required === undefined && Boolean(child.props.required)
+    const a11y = fieldA11y(id, error, Boolean(hint))
+    const descriptions = new Set(
+      [child.props["aria-describedby"], a11y["aria-describedby"]].filter(Boolean).join(" ").split(/\s+/).filter(Boolean)
+    )
+    return cloneElement(child, {
+      "aria-describedby": [...descriptions].join(" ") || undefined,
+      ...(error ? { "aria-invalid": true } : {}),
+    })
+  })
   return (
     <div className={"eq-field" + (wide ? " eq-field-wide" : "")}>
-      <label htmlFor={id}>{label}</label>
-      {hint && <small id={id + "-hint"}>{hint}</small>}
-      {children}
+      <div className="eq-field-heading">
+        <label htmlFor={id}>
+          {label}
+          {showRequired && <span className="eq-field-required" aria-hidden> *</span>}
+        </label>
+        {optional && !showRequired && <small>{t("forms.optional")}</small>}
+      </div>
+      {controls}
       {error && (
         <small className="eq-field-error" id={id + "-error"}>
+          <WarningCircleIcon size={16} aria-hidden />
           {error}
         </small>
       )}
+      {hint && <small id={id + "-hint"}>{hint}</small>}
     </div>
   )
 }

@@ -1,3 +1,7 @@
+/* Schematic campus map, rethemed with the pastel tokens.
+   Zones get pastel fills and navy outlines; the selected zone gets a lavender highlight.
+   Positions and sizes are unchanged so the hit areas line up with the map shapes. */
+
 .map {
   position: relative;
   container-type: inline-size;
@@ -9,13 +13,14 @@
   display: block;
   width: 100%;
   height: auto;
+  border-radius: var(--radius-2xl);
 }
 
 .shape {
   position: absolute;
   inset: 0;
   border: 0;
-  border-radius: 5px;
+  border-radius: var(--radius-lg);
   background: transparent;
   cursor: pointer;
 }
@@ -24,26 +29,51 @@
 .title,
 .entrance {
   position: absolute;
-  color: #203d38;
+  color: var(--navy);
   font-weight: 650;
 }
 
+/* Each zone gets a pastel fill from a rotating set and a navy outline. */
 .region {
   display: grid;
   place-items: center;
+  border: 1.5px solid color-mix(in srgb, var(--navy) 62%, transparent);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--pastel-mint) 34%, transparent);
   text-align: center;
-  font-size: clamp(8px, 3cqi, 20px);
+  font-size: clamp(var(--text-micro), 3cqi, var(--text-subtitle));
   line-height: 1.25;
   overflow-wrap: anywhere;
 }
+.region:nth-of-type(4n + 1) {
+  background: color-mix(in srgb, var(--pastel-lavender) 40%, transparent);
+}
+.region:nth-of-type(4n + 2) {
+  background: color-mix(in srgb, var(--pastel-orange) 40%, transparent);
+}
+.region:nth-of-type(4n + 3) {
+  background: color-mix(in srgb, var(--pastel-pink) 34%, transparent);
+}
 
+/* Labels sit on a small card chip so they stay readable in both themes. */
+.region span,
+.title,
+.entrance {
+  border-radius: var(--radius-full);
+}
 .region span {
-  padding: 0.1rem;
+  position: relative;
+  z-index: 1;
+  padding: 0.1rem 0.4rem;
+  background: color-mix(in srgb, var(--card) 88%, transparent);
+  pointer-events: none;
 }
 
 .title,
 .entrance {
-  font-size: clamp(8px, 2.5cqi, 16px);
+  padding: 0.1rem 0.4rem;
+  background: color-mix(in srgb, var(--card) 88%, transparent);
+  font-size: clamp(var(--text-micro), 2.5cqi, var(--text-body));
   line-height: 1;
 }
 
@@ -60,12 +90,12 @@
 
 .shape:hover,
 .shape[aria-pressed="true"] {
-  background: rgb(17 84 170 / 16%);
-  box-shadow: inset 0 0 0 3px #174b91;
+  background: color-mix(in srgb, var(--pastel-lavender) 70%, transparent);
+  box-shadow: inset 0 0 0 3px var(--navy);
 }
 
 .shape:focus-visible {
-  outline: 3px solid #174b91;
+  outline: 3px solid var(--ring);
   outline-offset: 2px;
 }
 
@@ -79,6 +109,11 @@
   gap: 0.5rem;
 }
 
+.neighbours button {
+  border-radius: var(--radius-full);
+  background: var(--pastel-lavender);
+  color: var(--pastel-lavender-ink);
+}
 .neighbours button[aria-pressed="true"] {
   border: 2px solid currentColor;
 }

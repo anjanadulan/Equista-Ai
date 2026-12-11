@@ -1,5 +1,18 @@
 {
+  "forms": {
+    "optional": "විකල්ප",
+    "dropPhoto": "ඡායාරූපයක් මෙතැනට අදින්න හෝ ගොනුවක් තෝරන්න",
+    "whenAndWhere": "දිනය, වේලාව සහ ස්ථානය",
+    "description": "විස්තරය",
+    "moveDescription": "නව ගබඩා ස්ථානය තෝරන්න. අවශ්‍ය නම් සටහනක් එක් කරන්න.",
+    "handoverDescription": "භාරදීමේ වේලාව සහ ප්‍රතිඵලය සටහන් කරන්න.",
+    "tagDescription": "ඔබේ භාණ්ඩය හමු වූ විට ඒ ගැන දැනුම් දීමට ටැගයක් සාදන්න.",
+    "profile": "පැතිකඩ",
+    "profileDescription": "ඔබේ කැම්පස් ගිණුමේ පෙන්වන නම යාවත්කාලීන කරන්න."
+  },
   "common": {
+    "loading": "පූරණය වෙමින්…",
+    "saving": "සුරකිමින්…",
     "language": "භාෂාව",
     "unknownDate": "දිනය නොදනී",
     "itemUnavailable": "අයිතමය ලබා ගත නොහැක",
@@ -95,6 +108,9 @@
     "newToEquistaaiCreateAnAccount": "EquistaAI වලට අලුත්ද? ගිණුමක් නිර්මාණය කරන්න"
   },
   "errors": {
+    "pageNotFound": "පිටුව හමු නොවීය",
+    "checkPageAddress": "පිටුවේ ලිපිනය පරීක්ෂා කරන්න හෝ නැති වූ සහ හමු වූ භාණ්ඩ පිටුවට ආපසු යන්න.",
+    "pageUnavailable": "මෙම පිටුව තාවකාලිකව ලබා ගත නොහැක",
     "offlineEquistaai": "ඔෆ්ලයින් EquistaAI",
     "youAreOffline": "අන්තර්ජාල සම්බන්ධතාව නැත",
     "equistaaiNeedsAConnectionToShowReports": "EquistaAIට සම්බන්ධතාවයක් අවශ් යයි වාර්තා, ඉල්ලීම් සහ ඔබේ තැපැල් පෙට්ටිය පෙන්වන්න. ඔබේ තොරතුරු මේ උපාංගයේ ගබඩා වෙලා නෑ. නැවත සම්බන්ධ කර නැවත උත්සාහ කරන්න.",
@@ -233,6 +249,17 @@
     "openMyWorkspace": "මගේ වැඩ අවකාශය විවෘත කරන්න",
     "createACampusAccount": "පරිශ්‍ර ගිණුමක් සාදන්න",
     "myAccount": "මගේ ගිණුම",
+    "getStarted": "ආරම්භ කරන්න",
+    "heroHeadline": "නැති වූ දේ සොයා ගන්න.",
+    "heroLine": "පරිශ්‍ර එකතුවට නැතිවූ හෝ සොයාගත් භාණ්ඩයක් එකතු කරන්න, වාර්තා සොයන්න සහ තහවුරු කළ භාරදීමක් සකසන්න.",
+    "featuresLabel": "ඔබට කළ හැකි දේ",
+    "featureSearchTitle": "වාර්තා සොයන්න",
+    "featureSearchText": "කාණ්ඩය, කලාපය සහ දිනය අනුව නැතිවූ සහ සොයාගත් වාර්තා පරික්ෂා කරන්න.",
+    "featureReportTitle": "මිනිත්තු ගණනකින් වාර්තා කරන්න",
+    "featureReportText": "භාණ්ඩය පොදුවේ විස්තර කරන්න. පෞද්ගලික විස්තර පොදු සාරාංශයෙන් බැහැරව තබන්න.",
+    "featureReturnTitle": "ආරක්ෂිතව ආපසු දෙන්න",
+    "featureReturnText": "පරිශ්‍ර කාර්ය මණ්ඩලය සමග තහවුරු කළ භාරදීමක් සකසා, උදවු කිරීම සඳහා ලකුණු ලබා ගන්න.",
+    "footerTagline": "පරිශ්‍ර භාණ්ඩ ගෙදර යන මාර්ගය සොයා ගැනීමට උදවු කරමු.",
     "campusLostAndFoundReportSearchAnd": "පරිශ්‍ර නැතිවුණු සහ සොයාගත්: වාර්තා, සෙවීම සහ ආපසු ලබා දීම."
   },
   "tags": {
@@ -265,6 +292,8 @@
     "createTag": "ටැගය නිර්මාණය කරන්න",
     "replace": "වෙනුවට",
     "deactivate": "අක් රිය කරන්න",
+    "deactivateThisTag": "මෙම ටැගය අක් රිය කරන්නද?",
+    "deactivateThisTagDescription": "අක් රිය කළ පසු, මෙම ටැගය තවදුරටත් සක්‍රිය නොවන බව පෙන්වනු ඇත.",
     "thankYouThisTaggedItemHasBeen": "ස්තුතියි. මේ ලකුණු කර ඇති අයිතමය සොයා ගැනීමක් වාර්තා වී තිබෙනවා.",
     "viewYourReport": "ඔබගේ වාර්තාව බලන්න",
     "campusZone": "පරිශ්‍ර කලාපය",
@@ -582,6 +611,7 @@
     "handoverRequiresAnOpenVisibleFoundReport": "අත්අඩංගුවට ගැනීම සඳහා විවෘත, පෙනෙන සොයාගත් වාර්තාවක් අවශ් යයි."
   },
   "inbox": {
+    "emptyDetail": "ඔබේ වාර්තා සහ හිමිකම් පිළිබඳ ගැළපීම් සහ යාවත්කාලීන කිරීම් මෙහි දිස්වනු ඇත.",
     "inbox": "ලැබුණු පණිවිඩ",
     "markAllAsRead": "සියල්ල කියවූ ලෙස සලකුණු කරන්න",
     "thatInboxItemIsUnavailable": "ඒ එන පෙට්ටිය අතුරුදහන්.",
@@ -734,6 +764,20 @@
     "backToReport": "වාර්තාවට ආපසු",
     "editReport": "වාර්තාව සංස්කරණය කරන්න",
     "shareEnoughToHelpSomeoneRecognizeThe": "කෙනෙකුට අයිතමය හඳුනාගන්න උදව් කරන්න ප් රමාණවත් තරම් බෙදාගන්න.",
+    "helpHowItWorks": "මෙය ක්‍රියා කරන ආකාරය",
+    "helpStep1Title": "වාර්තා කරන්න",
+    "helpStep1Text": "අයිතමය විස්තර කර, ඡායාරූපයක් ඇත්නම් එක් කරන්න.",
+    "helpStep2Title": "AI ගැලපීම් සොයයි",
+    "helpStep2Text": "කැම්පසය පුරා ඇති වාර්තා සමඟ අපි එය සසඳමු.",
+    "helpStep3Title": "හිමිකම් ඉල්ලා භාර දෙන්න",
+    "helpStep3Text": "ගැලපීම තහවුරු කර, අයිතමය ලබාගන්න හෝ භාර දෙන්න.",
+    "helpTipsTitle": "හොඳ ගැලපීමක් සඳහා ඉඟි",
+    "helpTip1": "අයිතමය පුරාම පැහැදිලි, හොඳ ආලෝකයෙන් යුත් ඡායාරූපයක් භාවිත කරන්න.",
+    "helpTip2": "විශේෂ ලකුණු, අනුක්‍රම අංක හෝ ස්ටිකර් පෞද්ගලික විස්තර තුළ දමන්න.",
+    "helpTip3": "කොහේදී සහ කවදා නැති වුණාද හෝ හමු වුණාද කියා සඳහන් කරන්න.",
+    "helpTip4": "කැම්පස් සිතියමේ ආසන්නතම කලාපය තෝරන්න.",
+    "helpPrivacyTitle": "ඔබේ පෞද්ගලිකත්වය",
+    "helpPrivacyText": "පෞද්ගලික විස්තර පෙන්වන්නේ කාර්ය මණ්ඩලයට සහ සත්‍යාපිත හිමිකරුවන්ට පමණයි.",
     "reportType": "වාර්තා වර්ගය",
     "iLostSomething": "මගේ භාණ්ඩයක් නැති වුණා",
     "iFoundSomething": "මට භාණ්ඩයක් හමු වුණා",
@@ -857,9 +901,16 @@
       "one": "තහවුරු කළ භාරදීම් {count}",
       "other": "තහවුරු කළ භාරදීම් {count}"
     },
-    "returnGoalProgress": "භාරදීම් {current} / {target}"
+    "returnGoalProgress": "භාරදීම් {current} / {target}",
+    "nextBadgeLabel": "ඊළඟ ප්‍රතිලාභය: {badge}",
+    "toNextBadge": {
+      "one": "තවත් තහවුරු කළ භාරදීම් {count}ක්",
+      "other": "තවත් තහවුරු කළ භාරදීම් {count}ක්"
+    },
+    "allBadgesEarned": "සියලු ප්‍රතිලාභ ලබාගෙන ඇත"
   },
   "search": {
+    "resultsOnThisPage": "මෙම පිටුවේ {count}ක්",
     "searchByPhoto": "ඡායාරූපයෙන් සොයන්න",
     "searchAndFilters": "සෙවුම සහ පෙරහන්",
     "close": "සමීපයි",
@@ -997,6 +1048,13 @@
     "precisionMetrics": "නිරවද් යතාව@1 {first} · නිරවද් යතාව@5 {fifth} · තහවුරු කරන ලද {confirmed}"
   },
   "dash": {
+    "foundThisWeek": "මෙම සතියේ {total} න් {count} ක් හමු විය",
+    "thisWeek": "මෙම සතිය",
+    "quickActions": "ඉක්මන් ක්‍රියා",
+    "openReports": "විවෘත වාර්තා",
+    "recentListings": "මෑතකදී හමු වූ අයිතම",
+    "inRecentFinds": "මෑතකදී හමු වූ අයිතම අතර",
+    "checkForMatches": "ගැළපීම් සහ වාර්තා යාවත්කාලීන කිරීම් බලන්න.",
     "pendingClaims": "විභාගයට නොපැමිණෙන හිමිකම්",
     "readyForHandover": "භාරදීමට සූදානම්.",
     "hiddenListings": "සැඟවුණු ලැයිස්තු",
@@ -1150,5 +1208,16 @@
     "securityDesk": "ආරක්ෂක කවුළුව",
     "canteen": "ආපනශාලාව",
     "sportsArea": "ක්‍රීඩා භූමිය"
+  },
+  "toast": {
+    "matchConfirmed": "ගැළපීම තහවුරු කෙරිණි.",
+    "matchDismissed": "ගැළපීම ඉවත් කෙරිණි.",
+    "matchFailed": "ගැළපීම පිළිබඳ ඔබේ ප්‍රතිචාරය සුරැකීමට හැකි නොවීය. නැවත උත්සාහ කරන්න.",
+    "optionRetired": "විකල්පය අක්‍රිය කෙරිණි.",
+    "retireFailed": "මෙම විකල්පය අක්‍රිය කිරීමට හැකි නොවීය. නැවත උත්සාහ කරන්න.",
+    "watchDismissed": "යෝජනාව ඉවත් කෙරිණි.",
+    "watchDismissFailed": "මෙම යෝජනාව ඉවත් කිරීමට හැකි නොවීය. නැවත උත්සාහ කරන්න.",
+    "watchOff": "නිරීක්ෂණ ලැයිස්තුව අක්‍රිය කෙරිණි.",
+    "watchUpdateFailed": "ඔබේ නිරීක්ෂණ ලැයිස්තුව යාවත්කාලීන කිරීමට හැකි නොවීය."
   }
 }

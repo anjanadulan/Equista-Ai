@@ -11,13 +11,16 @@ import {
   type Cell,
 } from "@/lib/analytics/model"
 
-const ink = "#211f25"
-const paper = "#fffefa"
-const muted = "#5c5764"
-const lineColour = { lost: "#b4437a", found: "#2f6fb0", returned: "#3c7a2e" }
-const barColour = "#5b408c"
-const rampStart = [246, 239, 226] as const
-const rampEnd = [91, 64, 140] as const
+// Colours are CSS custom properties from app/globals.css, so light and dark mode both work.
+const ink = "var(--foreground)"
+const pastelInk = "var(--pastel-lavender-ink)"
+const muted = "var(--muted-foreground)"
+const track = "var(--analytics-track)"
+const grid = "var(--analytics-gridline)"
+const tileEdge = "color-mix(in srgb, var(--foreground) 20%, transparent)"
+const lineColour = { lost: "var(--analytics-lost)", found: "var(--analytics-found)", returned: "var(--analytics-returned)" }
+const barColour = "var(--pastel-lavender)"
+const funnelColours = ["var(--pastel-lavender)", "var(--pastel-orange)", "var(--pastel-mint)"]
 
 type Series = "lost" | "found" | "returned"
 
@@ -27,8 +30,7 @@ function niceTop(value: number) {
 
 function ramp(fraction: number) {
   const t = Math.min(1, Math.max(0, fraction))
-  const [r, g, b] = rampStart.map((start, i) => Math.round(start + (rampEnd[i] - start) * t))
-  return `rgb(${r} ${g} ${b})`
+  return `color-mix(in srgb, var(--pastel-lavender) ${Math.round(t * 100)}%, #f7f4ff)`
 }
 
 export function DataTable({
@@ -155,16 +157,16 @@ export async function TrendChart({ rows }: { rows: AnalyticsSummary["trend"] }) 
               const value = (yMax / 4) * step
               return (
                 <g key={step}>
-                  <line x1={left} x2={width - right} y1={y(value)} y2={y(value)} stroke="#e5e0d7" />
-                  <text x={left - 8} y={y(value) + 4} textAnchor="end" fontSize="12" fill={muted}>
-                    {value}
+                  <line x1={left} x2={width - right} y1={y(value)} y2={y(value)} style={{ stroke: grid }} />
+                  <text x={left - 8} y={y(value) + 4} textAnchor="end" fontSize="12" style={{ fill: muted }}>
+                    {number(value)}
                   </text>
                 </g>
               )
             })}
             {rows.map((row, index) =>
               index % labelEvery === 0 ? (
-                <text key={row.week} x={x(index)} y={height - 22} textAnchor="middle" fontSize="11" fill={muted}>
+                <text key={row.week} className="eq-analytics-date-label" x={x(index)} y={height - 22} textAnchor="middle" fontSize="12" style={{ fill: muted }}>
                   {weekLabel(row.week)}
                 </text>
               ) : null
@@ -176,6 +178,8 @@ export async function TrendChart({ rows }: { rows: AnalyticsSummary["trend"] }) 
                   fill="none"
                   stroke={lineColour[key]}
                   strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
                   strokeDasharray={dash[key]}
                   points={run.map((point) => `${x(point.index)},${y(point.value)}`).join(" ")}
                 />
@@ -203,15 +207,15 @@ export async function TrendChart({ rows }: { rows: AnalyticsSummary["trend"] }) 
           </svg>
           <ul className="eq-analytics-legend" aria-label={t("analytics.legend")}>
             <li>
-              <svg width="26" height="10" aria-hidden><line x1="0" y1="5" x2="26" y2="5" stroke={lineColour.lost} strokeWidth="2.5" /><circle cx="13" cy="5" r="4" fill={lineColour.lost} /></svg>
+              <svg width="26" height="10" aria-hidden><line x1="0" y1="5" x2="26" y2="5" strokeWidth="2.5" style={{ stroke: lineColour.lost }} /><circle cx="13" cy="5" r="4" style={{ fill: lineColour.lost }} /></svg>
               {t("analytics.lost")}
             </li>
             <li>
-              <svg width="26" height="10" aria-hidden><line x1="0" y1="5" x2="26" y2="5" stroke={lineColour.found} strokeWidth="2.5" strokeDasharray="6 4" /><rect x="9" y="1" width="8" height="8" fill={lineColour.found} /></svg>
+              <svg width="26" height="10" aria-hidden><line x1="0" y1="5" x2="26" y2="5" strokeWidth="2.5" strokeDasharray="6 4" style={{ stroke: lineColour.found }} /><rect x="9" y="1" width="8" height="8" style={{ fill: lineColour.found }} /></svg>
               {t("analytics.found")}
             </li>
             <li>
-              <svg width="26" height="10" aria-hidden><line x1="0" y1="5" x2="26" y2="5" stroke={lineColour.returned} strokeWidth="2.5" strokeDasharray="2 3" /><polygon points="13,0 18,9 8,9" fill={lineColour.returned} /></svg>
+              <svg width="26" height="10" aria-hidden><line x1="0" y1="5" x2="26" y2="5" strokeWidth="2.5" strokeDasharray="2 3" style={{ stroke: lineColour.returned }} /><polygon points="13,0 18,9 8,9" style={{ fill: lineColour.returned }} /></svg>
               {t("analytics.returned")}
             </li>
           </ul>
@@ -255,18 +259,18 @@ export async function CategoryBars({ rows }: { rows: AnalyticsSummary["categorie
         <desc id="category-chart-desc">{t("analytics.totalReportsPerCategoryWithLostAnd")}</desc>
         {rows.map((row, index) => {
           const top = index * rowHeight
-          const barWidth = row.total === null ? 0 : Math.max(3, (row.total / max) * width)
+          const barWidth = row.total === null ? 0 : (row.total / max) * width
           return (
             <g key={row.name}>
-              <text x="0" y={top + 14} fontSize="13" fontWeight="600" fill={ink}>
+              <text x="0" y={top + 14} fontSize="13" fontWeight="600" style={{ fill: ink }}>
                 {row.name}
               </text>
-              <text x={width} y={top + 14} textAnchor="end" fontSize="13" fill={ink}>
+              <text x={width} y={top + 14} textAnchor="end" fontSize="13" style={{ fill: ink }}>
                 {formatCell(row.total)}
               </text>
-              <rect x="0" y={top + 22} width={width} height="16" rx="8" fill="#ede9e4" />
-              {row.total !== null && <rect x="0" y={top + 22} width={barWidth} height="16" rx="8" fill={barColour} />}
-              <text x="0" y={top + 52} fontSize="11" fill={muted}>
+              <rect x="0" y={top + 22} width={width} height="16" rx="8" style={{ fill: track }} />
+              {row.total !== null && <rect x="0" y={top + 22} width={barWidth} height="16" rx="8" style={{ fill: barColour }} />}
+              <text x="0" y={top + 52} fontSize="12" style={{ fill: muted }}>
                 {t("analytics.lostFoundValues", { lost: formatCell(row.lost), found: formatCell(row.found) })}
               </text>
             </g>
@@ -308,8 +312,8 @@ export async function ZoneHeatGrid({ zones }: { zones: AnalyticsSummary["zones"]
         <desc id="zone-heat-desc">{t("analytics.heatGridOfLostReportsPerCampus")}</desc>
         <defs>
           <pattern id="zone-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <rect width="8" height="8" fill="#ede9e4" />
-            <line x1="0" y1="0" x2="0" y2="8" stroke={muted} strokeWidth="3" />
+            <rect width="8" height="8" style={{ fill: track }} />
+            <line x1="0" y1="0" x2="0" y2="8" strokeWidth="3" style={{ stroke: muted }} />
           </pattern>
         </defs>
         {zones.map((zone, index) => {
@@ -320,14 +324,14 @@ export async function ZoneHeatGrid({ zones }: { zones: AnalyticsSummary["zones"]
           const count = zone.lost
           const fraction = count === null ? 0 : count / max
           const fill = count === null ? "url(#zone-hatch)" : ramp(fraction)
-          const textFill = count !== null && fraction > 0.45 ? paper : ink
+          const textFill = count === null ? ink : pastelInk
           return (
             <g key={zone.name}>
-              <rect x={x0} y={y0} width={tileW} height={tileH} rx="10" fill={fill} stroke="#33253633" />
-              <text x={x0 + 8} y={y0 + 20} fontSize="12" fontWeight="600" fill={textFill}>
+              <rect x={x0} y={y0} width={tileW} height={tileH} rx="10" style={{ fill: fill, stroke: tileEdge }} />
+              <text x={x0 + 8} y={y0 + 20} fontSize="12" fontWeight="600" style={{ fill: textFill }}>
                 {zone.name}
               </text>
-              <text x={x0 + 8} y={y0 + 50} fontSize="20" fontWeight="700" fill={textFill}>
+              <text x={x0 + 8} y={y0 + 50} fontSize="20" fontWeight="700" style={{ fill: textFill }}>
                 {formatCell(count)}
               </text>
             </g>
@@ -379,17 +383,17 @@ export async function FunnelChart({ funnel }: { funnel: AnalyticsSummary["funnel
         <desc id="funnel-chart-desc">{t("analytics.submittedApprovedAndHandedOverClaimsIn")}</desc>
         {stages.map((stage, index) => {
           const top = index * rowHeight
-          const barWidth = stage.value === null ? 0 : Math.max(3, (stage.value / max) * width)
+          const barWidth = stage.value === null ? 0 : (stage.value / max) * width
           return (
             <g key={stage.label}>
-              <text x="0" y={top + 14} fontSize="13" fontWeight="600" fill={ink}>
+              <text x="0" y={top + 14} fontSize="13" fontWeight="600" style={{ fill: ink }}>
                 {stage.label}
               </text>
-              <text x={width} y={top + 14} textAnchor="end" fontSize="13" fill={ink}>
+              <text x={width} y={top + 14} textAnchor="end" fontSize="13" style={{ fill: ink }}>
                 {formatCell(stage.value)}
               </text>
-              <rect x="0" y={top + 22} width={width} height="18" rx="9" fill="#ede9e4" />
-              {stage.value !== null && <rect x="0" y={top + 22} width={barWidth} height="18" rx="9" fill={barColour} />}
+              <rect x="0" y={top + 22} width={width} height="18" rx="9" style={{ fill: track }} />
+              {stage.value !== null && <rect x="0" y={top + 22} width={barWidth} height="18" rx="9" style={{ fill: funnelColours[index] }} />}
             </g>
           )
         })}

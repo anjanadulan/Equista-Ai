@@ -31,6 +31,7 @@ async function fixture(dir) {
   for (const component of [
     "choice-field",
     "confirm-action",
+    "elevated",
     "search-filters",
   ]) {
     const source = await readFile(
@@ -38,7 +39,9 @@ async function fixture(dir) {
       "utf8"
     )
     const js = ts.transpileModule(
-      source.replace("./workspace-controls.module.css", "./styles.js"),
+      source
+        .replace("./workspace-controls.module.css", "./styles.js")
+        .replace('"./elevated"', '"./elevated.js"'),
       {
         compilerOptions: {
           jsx: ts.JsxEmit.ReactJSX,
@@ -80,6 +83,7 @@ async function fixture(dir) {
       </ConfirmForm>
       <SearchFilters activeCount={1}><form id="search"><label htmlFor="scope">Scope</label><ChoiceField id="scope" name="scope" options={choices}/></form></SearchFilters>
       <PreviewLabels />
+      <span className="eq-spinner" aria-hidden="true" />
       </TranslationProvider>;
     }
     createRoot(document.querySelector("main")).render(<Fixture />);
@@ -140,11 +144,12 @@ async function fixture(dir) {
       compiler.close((err) => (err ? rej(err) : res()))
     )
   }
+  const globalCss = await readFile(join(checkout, "app/globals.css"), "utf8")
   const workspaceCss = await readFile(join(checkout, "app/workspace/workspace.css"), "utf8")
   await writeFile(
     join(dir, "index.html"),
     '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Private synthetic fixture</title><style>' +
-      css + workspaceCss +
+      globalCss + css + workspaceCss +
       '</style><main class="eq-theme"></main><script src="fixture.js"></script></html>'
   )
 }
@@ -266,16 +271,21 @@ test(
       await run("document.querySelector('#kind').focus()")
       await key("ArrowDown", "ArrowDown", 40)
       await until("!!document.querySelector('[role=listbox]')")
+      assert.equal(
+        await run("document.querySelector('[role=listbox]').closest('[data-elevation]').dataset.elevation"),
+        "2"
+      )
       await key("End", "End", 35)
       await key("Enter", "Enter", 13)
       await until("new FormData(document.forms[0]).get('kind')==='found'")
-      await run(
-        "document.querySelector('#zone').focus();document.querySelector('#zone').select()"
-      )
+      await run("document.querySelector('#zone').focus()")
+      await key("Enter", "Enter", 13)
+      await until("document.activeElement.matches('input[role=combobox]')")
       await cdp("Input.insertText", { text: "Zone 11" })
       await until(
         "[...document.querySelectorAll('[role=option]')].some(el=>el.textContent.includes('Zone 11'))"
       )
+      assert.equal(await run("document.querySelector('[role=option] mark')?.textContent"), "Zone 11")
       await key("ArrowDown", "ArrowDown", 40)
       await key("Enter", "Enter", 13)
       await until("new FormData(document.forms[0]).get('zone')==='zone-11'")
@@ -289,6 +299,10 @@ test(
       )
       await key("Enter", "Enter", 13)
       await until("document.activeElement.textContent==='Go back'")
+      assert.equal(
+        await run("document.querySelector('[role=alertdialog]').dataset.elevation"),
+        "4"
+      )
       await key("Escape", "Escape", 27)
       await until(
         "document.activeElement.id==='reject' && !document.querySelector('[role=alertdialog]')"
@@ -341,6 +355,13 @@ test(
             .every(el => el.scrollWidth <= el.clientWidth && el.getBoundingClientRect().right <= innerWidth)
         `), true, `${locale} labels fit at 390 CSS pixels`)
       }
+      await cdp("Emulation.setEmulatedMedia", {
+        features: [{ name: "prefers-reduced-motion", value: "reduce" }],
+      })
+      assert.equal(
+        await run("getComputedStyle(document.querySelector('.eq-spinner')).animationName"),
+        "none"
+      )
       const closed = once(child, "exit")
       await send("Browser.close").catch(() => {})
       await closed

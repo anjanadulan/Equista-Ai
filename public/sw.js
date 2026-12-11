@@ -60,15 +60,26 @@ async function cacheFirst(request) {
   return response;
 }
 
+async function precacheOffline() {
+  const cache = await caches.open(STATIC_CACHE);
+  await Promise.all(PRECACHE_URLS.map((url) => cache.add(url).catch(() => undefined)));
+  const page = await cache.match("/offline");
+  if (!page) return;
+
+  // Preload this route's styles and hydration scripts before the first offline navigation.
+  const html = await page.text();
+  const assets = new Set();
+  for (const [, path] of html.matchAll(/\b(?:src|href)="(\/_next\/static\/[^"]+)"/g)) {
+    const url = new URL(path, self.location.origin);
+    if (url.origin === self.location.origin && isUnder(url.pathname, "/_next/static/")) {
+      assets.add(url.href);
+    }
+  }
+  await Promise.all([...assets].map((url) => cache.add(url).catch(() => undefined)));
+}
+
 self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches
-      .open(STATIC_CACHE)
-      .then((cache) =>
-        Promise.all(PRECACHE_URLS.map((url) => cache.add(url).catch(() => undefined)))
-      )
-      .then(() => self.skipWaiting())
-  );
+  event.waitUntil(precacheOffline().then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (event) => {

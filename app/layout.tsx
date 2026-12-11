@@ -1,14 +1,14 @@
 import {
-  Geist_Mono,
-  IBM_Plex_Sans,
   Noto_Sans_Sinhala,
   Noto_Sans_Tamil,
-  Source_Sans_3,
+  Poppins,
 } from "next/font/google"
 import type { Metadata, Viewport } from "next"
 
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
+import { MotionProvider } from "@/components/ui/motion-provider"
+import { ToastProvider } from "@/components/ui/toast"
 import { RegisterServiceWorker } from "@/components/pwa/register-sw"
 import { TranslationProvider } from "@/lib/i18n/client"
 import { getLocale } from "@/lib/i18n/server"
@@ -21,19 +21,19 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#201e24",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#cbc5f4" },
+    { media: "(prefers-color-scheme: dark)", color: "#15132a" },
+  ],
   width: "device-width",
   initialScale: 1,
 }
 
-const sourceSans3Heading = Source_Sans_3({
+const poppins = Poppins({
   subsets: ["latin"],
-  variable: "--font-source-heading",
-})
-
-const ibmPlexSans = IBM_Plex_Sans({
-  subsets: ["latin"],
-  variable: "--font-ibm-sans",
+  weight: ["400", "500", "600"],
+  variable: "--font-poppins",
+  display: "swap",
 })
 
 const sinhala = Noto_Sans_Sinhala({
@@ -45,11 +45,6 @@ const tamil = Noto_Sans_Tamil({
   subsets: ["tamil"],
   variable: "--font-tamil",
   preload: false,
-})
-
-const fontMono = Geist_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
 })
 
 export default async function RootLayout({
@@ -64,16 +59,18 @@ export default async function RootLayout({
       suppressHydrationWarning
       className={cn(
         "font-sans antialiased",
-        fontMono.variable,
-        ibmPlexSans.variable,
-        sourceSans3Heading.variable,
+        poppins.variable,
         sinhala.variable,
         tamil.variable
       )}
     >
       <body>
         <TranslationProvider locale={locale}>
-          <ThemeProvider>{children}</ThemeProvider>
+          <ThemeProvider>
+            <MotionProvider>
+              <ToastProvider>{children}</ToastProvider>
+            </MotionProvider>
+          </ThemeProvider>
         </TranslationProvider>
         <RegisterServiceWorker />
       </body>

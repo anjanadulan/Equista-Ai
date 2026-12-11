@@ -42,7 +42,12 @@ function hour(form: FormData, key: string) {
       ? Number(raw)
       : false
 }
-export async function saveWatch(form: FormData) {
+function finishWatch(status: "saved" | "off" | "invalid", returnResult: boolean) {
+  if (returnResult) return status
+  redirect(inbox + "?watch=" + status + "#campus-watch")
+}
+
+export async function saveWatch(form: FormData, returnResult = false) {
   const actor = await requireViewer(inbox, "Reporter")
   const category = topic(form, "category"),
     zone = topic(form, "zone")
@@ -56,28 +61,27 @@ export async function saveWatch(form: FormData) {
     (from === null) !== (to === null) ||
     (from !== null && from === to)
   )
-    redirect(inbox + "?watch=invalid#campus-watch")
+    return finishWatch("invalid", returnResult)
   const limit = await consumeRateLimit(actor.id, "watch_save")
-  if (!limit.ok) redirect(inbox + "?watch=invalid#campus-watch")
+  if (!limit.ok) return finishWatch("invalid", returnResult)
   const saved = await saveCampusWatch(actor.id, category, zone, from, to)
-  if (!saved) redirect(inbox + "?watch=invalid#campus-watch")
+  if (!saved) return finishWatch("invalid", returnResult)
   revalidatePath(inbox)
-  redirect(
-    inbox + (category || zone ? "?watch=saved" : "?watch=off") + "#campus-watch"
-  )
+  return finishWatch(category || zone ? "saved" : "off", returnResult)
 }
-export async function stopWatch() {
+export async function stopWatch(returnResult = false) {
   const actor = await requireViewer(inbox, "Reporter")
   const limit = await consumeRateLimit(actor.id, "watch_save")
-  if (!limit.ok) redirect(inbox + "?watch=invalid#campus-watch")
-  await clearCampusWatch(actor.id)
+  if (!limit.ok) return finishWatch("invalid", returnResult)
+  const cleared = await clearCampusWatch(actor.id)
+  if (returnResult && !cleared) return "invalid"
   revalidatePath(inbox)
-  redirect(inbox + "?watch=off#campus-watch")
+  return finishWatch("off", returnResult)
 }
-export async function dismissWatch(id: string) {
+export async function dismissWatch(id: string, returnResult = false) {
   const actor = await requireViewer(inbox, "Reporter")
-  if (isReportId(id))
-    await dismissWatchSuggestion(actor.id, id)
+  const dismissed = isReportId(id) && await dismissWatchSuggestion(actor.id, id)
   revalidatePath(inbox)
+  if (returnResult) return dismissed
   redirect(inbox + "#campus-watch")
 }

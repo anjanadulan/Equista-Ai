@@ -23,7 +23,7 @@ test("sw.js only opens same-origin targets from notifications", () => {
   assert.match(click, /new URL\(client\.url\)\.origin === self\.location\.origin/)
 })
 
-function harness() {
+function harness(offlineHtml = "offline page") {
   const listeners = {}
   const cacheStores = new Map()
   const opened = []
@@ -43,7 +43,10 @@ function harness() {
       return {
         match: async (request) => store.get(keyOf(request)),
         put: async (request, response) => store.set(keyOf(request), response),
-        add: async (url) => store.set(keyOf(url), { ok: true, status: 200, type: "basic", headers: new Headers(), body: "offline page" }),
+        add: async (url) => {
+          const body = url === "/offline" ? offlineHtml : url
+          store.set(keyOf(url), { ok: true, status: 200, type: "basic", headers: new Headers(), body, text: async () => body })
+        },
       }
     },
     keys: async () => [...cacheStores.keys()],
@@ -80,6 +83,11 @@ function harness() {
     setFetch(fn) {
       fetchImpl = fn
     },
+    async install() {
+      let pending
+      listeners.install({ waitUntil: (promise) => { pending = promise } })
+      await pending
+    },
     async dispatchFetch(url, mode = "no-cors", method = "GET") {
       let pending
       const event = {
@@ -111,7 +119,7 @@ test("private paths are fetched over the network and never touch a cache", async
 
 test("a failed private navigation falls back to the offline page without caching the private URL", async () => {
   const sw = harness()
-  await sw.listeners.install({ waitUntil: (promise) => promise })
+  await sw.install()
   sw.setFetch(async () => {
     throw new Error("offline")
   })
@@ -119,6 +127,20 @@ test("a failed private navigation falls back to the offline page without caching
   assert.equal(response.body, "offline page")
   for (const store of sw.cacheStores.values()) {
     assert.ok(![...store.keys()].some((key) => key.includes("/workspace")))
+  }
+})
+
+test("the offline page's styles and reload script are precached before their first request", async () => {
+  const css = "/_next/static/chunks/offline.css"
+  const script = "/_next/static/chunks/offline.js"
+  const sw = harness(`<link href="${css}" rel="stylesheet"><script src="${script}"></script><a href="/workspace">Workspace</a><script src="/_next/static/../../account"></script>`)
+  await sw.install()
+  sw.setFetch(async () => { throw new Error("offline") })
+  assert.equal((await sw.dispatchFetch(css)).body, ORIGIN + css)
+  assert.equal((await sw.dispatchFetch(script)).body, ORIGIN + script)
+  for (const store of sw.cacheStores.values()) {
+    assert.equal(store.has(ORIGIN + "/workspace"), false)
+    assert.equal(store.has(ORIGIN + "/account"), false)
   }
 })
 

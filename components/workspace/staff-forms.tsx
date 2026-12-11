@@ -14,7 +14,8 @@ import type { StaffAccount } from "@/lib/staff/repository"
 import { Input } from "@/components/ui/text-controls"
 import { ChoiceField } from "@/components/ui/choice-field"
 import { ConfirmForm } from "@/components/ui/confirm-action"
-import { Action, Field, fieldA11y, FormFeedback } from "./ui"
+import { useToast } from "@/components/ui/toast"
+import { Action, Field, fieldA11y, FormActions, FormFeedback, FormHeader } from "./ui"
 
 export function ModerationForm({
   id,
@@ -43,7 +44,7 @@ export function ModerationForm({
       </Action>
       {open && (
         <ConfirmForm
-          className="eq-form eq-inline-form"
+          className="eq-form eq-form-panel eq-inline-panel"
           action={action}
           confirmation={{
             title: hidden ? t("admin.restoreThisListing") : t("admin.hideThisListing"),
@@ -54,6 +55,7 @@ export function ModerationForm({
             destructive: !hidden,
           }}
         >
+          <FormHeader title={label} description={hidden ? t("admin.thisListingWillBeVisibleInCampus") : t("admin.thisListingWillBeRemovedFromCampus")} />
           <input type="hidden" name="id" value={id} />
           <input type="hidden" name="revision" value={revision} />
           <input
@@ -71,10 +73,10 @@ export function ModerationForm({
               required
             />
           </Field>
-          <Action type="submit" disabled={pending}>
-            {pending ? t("admin.saving") : label}
-          </Action>
           <FormFeedback error={result.error ?? null} complete={result.saved} />
+          <FormActions><Action type="submit" disabled={pending}>
+            {pending ? t("admin.saving") : label}
+          </Action></FormActions>
         </ConfirmForm>
       )}
     </div>
@@ -198,8 +200,18 @@ export function TaxonomyItemForms({
   item: TaxonomyItem
 }) {
   const { t } = useTranslator()
+  const toast = useToast()
   const [renaming, setRenaming] = useState(false)
-  const [result, action, pending] = useActionState(manageTaxonomy, {})
+  const [result, action, pending] = useActionState(async (state: WorkflowResult, data: FormData) => {
+    try {
+      const result = await manageTaxonomy(state, data)
+      if (result.saved) toast({ message: "toast.optionRetired" })
+      return result
+    } catch {
+      toast({ message: "toast.retireFailed", tone: "error" })
+      return {}
+    }
+  }, {})
   if (renaming) {
     return (
       <TaxonomyNameForm
@@ -212,7 +224,7 @@ export function TaxonomyItemForms({
   }
   return (
     <div className="eq-tags">
-      <Action variant="secondary" onClick={() => setRenaming(true)}>
+      <Action variant="secondary" disabled={pending} onClick={() => setRenaming(true)}>
         {t("admin.rename")}
       </Action>
       {item.active && (

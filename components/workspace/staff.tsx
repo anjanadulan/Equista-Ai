@@ -1,12 +1,13 @@
 import { displayValue } from "@/lib/i18n/labels"
 import type { MessageKey, Translator } from "@/lib/i18n/messages"
 import { getTranslator } from "@/lib/i18n/server"
+import { MotionList } from "@/components/ui/motion-list"
 import {
   BookOpenIcon,
+  EnvelopeSimpleIcon,
   MapPinIcon,
   PlusIcon,
   TagIcon,
-  UserCircleIcon,
 } from "@phosphor-icons/react/dist/ssr"
 import type { Taxonomy, TaxonomyItem } from "@/lib/workspace/model"
 import type {
@@ -21,8 +22,10 @@ import {
   TaxonomyItemForms,
   TaxonomyNameForm,
 } from "./staff-forms"
-import { Action, Feedback, ItemArt, PageHeading, Panel, Status } from "./ui"
+import { Action, AvatarStack, Feedback, ItemArt, PageHeading, Panel, Status, Tag } from "./ui"
+import { personInitials } from "./operations"
 import { WorkflowFilters, WorkflowPagination } from "./workflow-list"
+import "./operations.css"
 
 export async function ModerationScreen({
   reports,
@@ -52,51 +55,47 @@ export async function ModerationScreen({
           { value: "hidden", label: t("admin.hidden") },
         ]}
       />
-      {reports.length ? (
-        <div className="eq-list">
-          {reports.map((report) => (
-            <Panel key={report.id} className="eq-moderation-card">
-              <div className="eq-row">
-                <span className="eq-mini-art">
-                  <ItemArt listing={report} />
-                </span>
-                <div className="eq-row-text">
-                  <h2>{report.title}</h2>
-                  <p>{report.summary}</p>
-                  <small>
-                    {report.categoryName} · {report.zoneName} ·{" "}
-                    {report.eventDate}
-                  </small>
-                </div>
-                <div className="eq-tags">
-                  <Status>{report.status}</Status>
-                  <Status>{report.hidden ? t("admin.hidden") : t("admin.visible")}</Status>
-                </div>
+      <MotionList empty={<Feedback title={t("admin.noListingsInThisView")} />}>
+        {reports.map((report) => (
+          <Panel key={report.id} className="eq-moderation-card">
+            <div className="eq-row">
+              <span className="eq-mini-art">
+                <ItemArt listing={report} />
+              </span>
+              <div className="eq-row-text">
+                <h2>{report.title}</h2>
+                <p>{report.summary}</p>
+                <small>
+                  {report.categoryName} · {report.zoneName} ·{" "}
+                  {report.eventDate}
+                </small>
               </div>
-              {report.reason && (
-                <p className="eq-moderation-reason">{report.reason}</p>
-              )}
-              {report.canModerate ? (
-                <ModerationForm
-                  key={report.visibilityRevision}
-                  id={report.id}
-                  hidden={report.hidden}
-                  revision={report.visibilityRevision}
-                />
-              ) : (
-                <div className="eq-form-actions">
-                  <Action variant={report.hidden ? "secondary" : "danger"} disabled>
-                    {report.hidden ? t("admin.restoreListing") : t("admin.hideListing")}
-                  </Action>
-                  <p className="eq-helper">{t("admin.needsAnotherCustodian")}</p>
-                </div>
-              )}
-            </Panel>
-          ))}
-        </div>
-      ) : (
-        <Feedback title={t("admin.noListingsInThisView")} />
-      )}
+              <div className="eq-tags">
+                <Status>{report.status}</Status>
+                <Status>{report.hidden ? t("admin.hidden") : t("admin.visible")}</Status>
+              </div>
+            </div>
+            {report.reason && (
+              <p className="eq-moderation-reason">{report.reason}</p>
+            )}
+            {report.canModerate ? (
+              <ModerationForm
+                key={report.visibilityRevision}
+                id={report.id}
+                hidden={report.hidden}
+                revision={report.visibilityRevision}
+              />
+            ) : (
+              <div className="eq-form-actions">
+                <Action variant={report.hidden ? "secondary" : "danger"} disabled>
+                  {report.hidden ? t("admin.restoreListing") : t("admin.hideListing")}
+                </Action>
+                <p className="eq-helper">{t("admin.needsAnotherCustodian")}</p>
+              </div>
+            )}
+          </Panel>
+        ))}
+      </MotionList>
       <WorkflowPagination
         path={path}
         filter={filter}
@@ -118,50 +117,48 @@ export async function StaffScreen({
   page: number
   hasMore: boolean
 }) {
-  const { t } = await getTranslator()
+  const translator = await getTranslator()
+  const { t } = translator
   return (
     <>
       <PageHeading
         title={t("admin.staffRoles")}
         detail={t("admin.assignVerifiedCampusAccountsToReviewClaims")}
       />
-      {accounts.length ? (
-        <div className="eq-list">
-          {accounts.map((account) => (
-            <Panel key={account.id} className="eq-management-card">
-              <div className="eq-row">
-                <span
-                  className={
-                    "eq-row-icon tone-" +
-                    (account.role === "Administrator"
-                      ? "blue"
-                      : account.role === "Custodian"
-                        ? "green"
-                        : "pink")
-                  }
-                >
-                  <UserCircleIcon size={24} weight="duotone" aria-hidden />
-                </span>
-                <span className="eq-row-text">
-                  <strong>{account.name}</strong>
-                  <small>{account.email}</small>
-                </span>
-                <Status>{account.role}</Status>
-                {account.id === currentId ? (
-                  <span className="eq-helper">{t("admin.currentAccount")}</span>
-                ) : (
-                  <StaffRoleForm key={account.roleRevision} account={account} />
-                )}
+      <MotionList
+        className="eq-operations-list"
+        empty={
+          <Feedback
+            title={t("admin.noCampusAccountsOnThisPage")}
+            detail={t("admin.verifiedAccountsAppearAfterTheirFirstSign")}
+          />
+        }
+      >
+        {accounts.map((account) => (
+          <Panel key={account.id} className="eq-operations-card eq-operations-staff">
+            <div className="eq-operations-card-main">
+              <AvatarStack
+                className="eq-operations-staff-avatar"
+                label={account.name}
+                people={[{ id: account.id, name: account.name, initials: personInitials(account.name) }]}
+              />
+              <div className="eq-operations-copy">
+                <div className="eq-tags">
+                  <Tag tone={account.role === "Administrator" ? "pink" : account.role === "Custodian" ? "mint" : "lavender"}>{displayValue(translator, account.role)}</Tag>
+                  {account.id === currentId && <Tag tone="orange">{t("admin.currentAccount")}</Tag>}
+                </div>
+                <h2>{account.name}</h2>
+                <span className="eq-operations-meta"><EnvelopeSimpleIcon size={16} aria-hidden />{account.email}</span>
               </div>
-            </Panel>
-          ))}
-        </div>
-      ) : (
-        <Feedback
-          title={t("admin.noCampusAccountsOnThisPage")}
-          detail={t("admin.verifiedAccountsAppearAfterTheirFirstSign")}
-        />
-      )}
+            </div>
+            {account.id !== currentId && (
+              <div className="eq-operations-staff-form">
+                <StaffRoleForm key={account.roleRevision} account={account} />
+              </div>
+            )}
+          </Panel>
+        ))}
+      </MotionList>
       <WorkflowPagination
         path="/workspace/admin/staff"
         page={page}
@@ -268,6 +265,11 @@ const outcomeLabels: Partial<Record<string, MessageKey>> = {
   to_hidden: "admin.outcomeLabels.to_hidden",
 }
 
+/** Audit subjects are lower-case record types such as "claim"; the label map uses capitals. */
+function capitalize(value: string) {
+  return value.charAt(0).toUpperCase() + value.slice(1)
+}
+
 export function auditAction({ t }: Translator, action: string) {
   const key = actionTitles[action]
   return key ? t(key) : action
@@ -290,59 +292,49 @@ export async function AuditScreen({
         title={t("admin.auditHistory")}
         detail={t("admin.reviewChangesToCampusSettingsReportsClaims")}
       />
-      {events.length ? (
-        <div className="eq-list">
-          {events.map((event) => (
-            <Panel key={event.id} className="eq-management-card">
-              <div className="eq-row">
-                <span className="eq-row-icon tone-blue">
-                  <BookOpenIcon size={21} aria-hidden />
-                </span>
-                <span className="eq-row-text">
-                  <strong>{auditAction(translator, event.action)}</strong>
-                  <small>
-                    {event.actor ?? t("admin.system")} ·{" "}
-                    <time dateTime={new Date(event.at).toISOString()}>
-                      {date(event.at, { dateStyle: "medium", timeStyle: "short" })}
-                    </time>
-                  </small>
-                </span>
+      <MotionList empty={<Feedback title={t("admin.noAuditEventsOnThisPage")} />}>
+        {events.map((event) => (
+          <Panel key={event.id} className="eq-management-card">
+            <div className="eq-row">
+              <span className="eq-row-icon tone-blue">
+                <BookOpenIcon size={21} aria-hidden />
+              </span>
+              <span className="eq-row-text">
+                <strong>{auditAction(translator, event.action)}</strong>
+                <small>
+                  {event.actor ?? t("admin.system")} ·{" "}
+                  <time dateTime={new Date(event.at).toISOString()}>
+                    {date(event.at, { dateStyle: "medium", timeStyle: "short" })}
+                  </time>
+                </small>
+              </span>
+            </div>
+            <dl className="eq-facts eq-audit-facts">
+              <div>
+                <dt>{t("admin.record")}</dt>
+                <dd>{displayValue(translator, capitalize(event.subject))}</dd>
               </div>
-              <dl className="eq-facts eq-audit-facts">
-                <div>
-                  <dt>{t("admin.record")}</dt>
+              {Object.entries(event.outcome)
+                .filter(([key]) => !key.endsWith("_id"))
+                .map(([key, value]) => (
+                <div key={key}>
+                  <dt>{outcomeLabels[key] ? t(outcomeLabels[key]) : key}</dt>
                   <dd>
-                    {event.subject} · {event.subjectId}
+                    {typeof value === "boolean"
+                      ? value
+                        ? t("admin.yes")
+                        : t("admin.no")
+                      : typeof value === "number" ? number(value)
+                        : typeof value === "string" && ["kind", "status", "outcome", "from", "to"].includes(key)
+                          ? displayValue(translator, value)
+                          : value}
                   </dd>
                 </div>
-                {event.actorId && (
-                  <div>
-                    <dt>{t("admin.actorId")}</dt>
-                    <dd>{event.actorId}</dd>
-                  </div>
-                )}
-                {Object.entries(event.outcome).map(([key, value]) => (
-                  <div key={key}>
-                    <dt>{outcomeLabels[key] ? t(outcomeLabels[key]) : key}</dt>
-                    <dd>
-                      {typeof value === "boolean"
-                        ? value
-                          ? t("admin.yes")
-                          : t("admin.no")
-                        : typeof value === "number" ? number(value)
-                          : typeof value === "string" && ["kind", "status", "outcome"].includes(key)
-                            ? displayValue(translator, value)
-                            : value}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </Panel>
-          ))}
-        </div>
-      ) : (
-        <Feedback title={t("admin.noAuditEventsOnThisPage")} />
-      )}
+              ))}
+            </dl>
+          </Panel>
+        ))}
+      </MotionList>
       <WorkflowPagination
         path="/workspace/admin/audit"
         page={page}

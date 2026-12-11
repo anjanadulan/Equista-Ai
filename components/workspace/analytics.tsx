@@ -1,6 +1,8 @@
 import { getTranslator } from "@/lib/i18n/server"
 import Link from "next/link"
-import { DownloadSimpleIcon } from "@phosphor-icons/react/dist/ssr"
+import { SearchChoice } from "@/components/ui/choice-field"
+import { Input } from "@/components/ui/text-controls"
+import { ArchiveIcon, DownloadSimpleIcon, HandshakeIcon, MagnifyingGlassIcon, StackIcon, TimerIcon } from "@phosphor-icons/react/dist/ssr"
 import {
   SMALL_CELL_LABEL,
   type AnalyticsSummary,
@@ -9,7 +11,7 @@ import {
 import { ANALYTICS_TIME_ZONE, rangeQuery, type AnalyticsRange } from "@/lib/analytics/range"
 import { PrintReportButton } from "./analytics-print"
 import { CategoryBars, FunnelChart, TrendChart, ZoneHeatGrid } from "./charts"
-import { PageHeading, Panel } from "./ui"
+import { Action, PageHeading, Panel, StatCard } from "./ui"
 import "./analytics.css"
 
 const presets = [
@@ -18,18 +20,6 @@ const presets = [
   { value: "all", label: "analytics.allTime" as const },
   { value: "custom", label: "analytics.customDates" as const },
 ] as const
-
-function Tile({ value, label, detail, tone }: { value: string; label: string; detail: string; tone: string }) {
-  return (
-    <div className={"eq-stat tone-" + tone}>
-      <span>
-        <strong>{value}</strong>
-        <small>{label}</small>
-        <small className="eq-analytics-tile-detail">{detail}</small>
-      </span>
-    </div>
-  )
-}
 
 export async function AnalyticsScreen({
   summary,
@@ -55,7 +45,7 @@ export async function AnalyticsScreen({
     matching.returnsAfterSuggestion === null ? SMALL_CELL_LABEL : formatPercent(matching.share)
 
   return (
-    <>
+    <div className="eq-analytics">
       <PageHeading
         title={t("analytics.analytics")}
         detail={t("analytics.campusActivityInAggregateReportsReturnsClaims")}
@@ -70,28 +60,23 @@ export async function AnalyticsScreen({
         }
       />
 
-      <form className="eq-analytics-range" method="get" action="/workspace/admin/analytics">
-        <div className="eq-analytics-field">
+      <form className="eq-analytics-range eq-filter-toolbar" method="get" action="/workspace/admin/analytics">
+        <div className="eq-field">
           <label htmlFor="analytics-range">{t("analytics.dateRange")}</label>
-          <select id="analytics-range" name="range" defaultValue={range.preset}>
-            {presets.map((preset) => (
-              <option key={preset.value} value={preset.value}>
-                {t(preset.label)}
-              </option>
-            ))}
-          </select>
+          <SearchChoice id="analytics-range" name="range" defaultValue={range.preset}
+            options={presets.map(({ value, label }) => ({ value, label: t(label) }))} />
         </div>
-        <div className="eq-analytics-field">
+        <div className="eq-field">
           <label htmlFor="analytics-from">{t("analytics.fromCustomOnly")}</label>
-          <input id="analytics-from" name="from" type="date" defaultValue={range.from} />
+          <Input id="analytics-from" name="from" type="date" defaultValue={range.from} />
         </div>
-        <div className="eq-analytics-field">
+        <div className="eq-field">
           <label htmlFor="analytics-to">{t("analytics.toCustomOnly")}</label>
-          <input id="analytics-to" name="to" type="date" defaultValue={range.to} />
+          <Input id="analytics-to" name="to" type="date" defaultValue={range.to} />
         </div>
-        <button className="eq-action eq-action-primary" type="submit">
+        <Action type="submit">
           {t("analytics.showReport")}
-        </button>
+        </Action>
         <p className="eq-helper eq-analytics-range-note">
           {t("analytics.rangeGeneration", {
             range: t(presets.find((preset) => preset.value === range.preset)?.label ?? "analytics.customDates"),
@@ -103,29 +88,32 @@ export async function AnalyticsScreen({
         </p>
       </form>
 
-      <section className="eq-stat-grid eq-analytics-kpis" aria-label={t("analytics.headlineNumbers")}>
-        <Tile value={formatCell(totals.reports)} label={t("analytics.reportsCreated")} detail={t("analytics.lostLostFoundFound", { lost: totals.lost, found: totals.found })} tone="yellow" />
-        <Tile value={formatCell(totals.lost)} label={t("analytics.lostReports")} detail={t("analytics.createdInRange")} tone="pink" />
-        <Tile value={formatCell(totals.found)} label={t("analytics.foundReports")} detail={t("analytics.createdInRange")} tone="blue" />
-        <Tile
+      <section className="eq-analytics-kpis" aria-label={t("analytics.headlineNumbers")}>
+        <StatCard value={formatCell(totals.reports)} label={t("analytics.reportsCreated")} caption={t("analytics.lostLostFoundFound", { lost: number(totals.lost), found: number(totals.found) })} tone="lavender" icon={<StackIcon size={22} weight="duotone" />} />
+        <StatCard value={formatCell(totals.lost)} label={t("analytics.lostReports")} caption={t("analytics.createdInRange")} tone="orange" icon={<MagnifyingGlassIcon size={22} weight="duotone" />} />
+        <StatCard value={formatCell(totals.found)} label={t("analytics.foundReports")} caption={t("analytics.createdInRange")} tone="pink" icon={<ArchiveIcon size={22} weight="duotone" />} />
+        <StatCard
           value={formatCell(totals.returned)}
           label={t("analytics.returned")}
-          detail={t("analytics.returnRateValue1", { value1: formatPercent(totals.returnRate) })}
-          tone="green"
-        />
-        <Tile
-          value={formatHours(totals.medianHours)}
-          label={t("analytics.medianToReturn")}
-          detail={totals.medianHours === null ? t("analytics.needsThreeReturns") : t("analytics.foundReportToHandover")}
-          tone="yellow"
-        />
-        <Tile
-          value={formatHours(totals.p90Hours)}
-          label={t("analytics.90thPercentile")}
-          detail={totals.p90Hours === null ? t("analytics.needsThreeReturns") : t("analytics.slowestTenth")}
-          tone="pink"
+          caption={t("analytics.returnRateValue1", { value1: formatPercent(totals.returnRate) })}
+          tone="mint"
+          icon={<HandshakeIcon size={22} weight="duotone" />}
         />
       </section>
+      <Panel className="eq-analytics-timing">
+        <dl>
+          <div>
+            <dt><TimerIcon size={18} weight="duotone" aria-hidden />{t("analytics.medianToReturn")}</dt>
+            <dd>{formatHours(totals.medianHours)}</dd>
+            <dd className="eq-helper">{totals.medianHours === null ? t("analytics.needsThreeReturns") : t("analytics.foundReportToHandover")}</dd>
+          </div>
+          <div>
+            <dt><TimerIcon size={18} weight="duotone" aria-hidden />{t("analytics.90thPercentile")}</dt>
+            <dd>{formatHours(totals.p90Hours)}</dd>
+            <dd className="eq-helper">{totals.p90Hours === null ? t("analytics.needsThreeReturns") : t("analytics.slowestTenth")}</dd>
+          </div>
+        </dl>
+      </Panel>
 
       <div className="eq-analytics-grid">
         <Panel className="eq-analytics-panel">
@@ -180,6 +168,6 @@ export async function AnalyticsScreen({
         {t("analytics.definitionsAndThePrivacyRuleAreIn")}{" "} <code>docs/analytics.md</code>.{" "}
         <Link href="/workspace/dashboard">{t("analytics.backToDashboard")}</Link>
       </p>
-    </>
+    </div>
   )
 }

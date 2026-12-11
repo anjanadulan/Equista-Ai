@@ -1,5 +1,18 @@
 {
+  "forms": {
+    "optional": "Optional",
+    "dropPhoto": "Drag a photo here or browse files",
+    "whenAndWhere": "When and where",
+    "description": "Description",
+    "moveDescription": "Choose the new storage location and add a note if needed.",
+    "handoverDescription": "Record the time and outcome of the handover.",
+    "tagDescription": "Create a tag so a finder can report your belonging.",
+    "profile": "Profile",
+    "profileDescription": "Update the name shown on your campus account."
+  },
   "common": {
+    "loading": "Loading…",
+    "saving": "Saving…",
     "language": "Language",
     "unknownDate": "Unknown date",
     "itemUnavailable": "Item unavailable",
@@ -95,6 +108,9 @@
     "newToEquistaaiCreateAnAccount": "New to EquistaAI? Create an account"
   },
   "errors": {
+    "pageNotFound": "Page not found",
+    "checkPageAddress": "Check the page address or return to campus lost and found.",
+    "pageUnavailable": "This page is temporarily unavailable",
     "offlineEquistaai": "Offline | EquistaAI",
     "youAreOffline": "You are offline",
     "equistaaiNeedsAConnectionToShowReports": "EquistaAI needs a connection to show reports, claims and your inbox. Your information is not stored on this device. Reconnect, then try again.",
@@ -233,6 +249,17 @@
     "openMyWorkspace": "Open my workspace",
     "createACampusAccount": "Create a campus account",
     "myAccount": "My account",
+    "getStarted": "Get started",
+    "heroHeadline": "Find what’s missing.",
+    "heroLine": "Add a lost or found item to the campus collection, search listings and arrange a verified return.",
+    "featuresLabel": "What you can do",
+    "featureSearchTitle": "Search listings",
+    "featureSearchText": "Browse lost and found reports by category, zone and date.",
+    "featureReportTitle": "Report in minutes",
+    "featureReportText": "Describe the item in general terms. Keep private details out of the public summary.",
+    "featureReturnTitle": "Return it safely",
+    "featureReturnText": "Arrange a verified handover with campus staff and earn points for helping.",
+    "footerTagline": "Helping campus belongings find their way home.",
     "campusLostAndFoundReportSearchAnd": "Campus lost and found: report, search and return items."
   },
   "tags": {
@@ -265,6 +292,8 @@
     "createTag": "Create tag",
     "replace": "Replace",
     "deactivate": "Deactivate",
+    "deactivateThisTag": "Deactivate this tag?",
+    "deactivateThisTagDescription": "Once deactivated, this tag will show that it is no longer active.",
     "thankYouThisTaggedItemHasBeen": "Thank you. This tagged item has been reported found.",
     "viewYourReport": "View your report",
     "campusZone": "Campus zone",
@@ -582,6 +611,7 @@
     "handoverRequiresAnOpenVisibleFoundReport": "Handover requires an open, visible found report."
   },
   "inbox": {
+    "emptyDetail": "Matches and updates about your reports and claims will appear here.",
     "inbox": "Inbox",
     "markAllAsRead": "Mark all as read",
     "thatInboxItemIsUnavailable": "That inbox item is unavailable.",
@@ -734,6 +764,20 @@
     "backToReport": "Back to report",
     "editReport": "Edit report",
     "shareEnoughToHelpSomeoneRecognizeThe": "Share enough to help someone recognize the item.",
+    "helpHowItWorks": "How it works",
+    "helpStep1Title": "Report it",
+    "helpStep1Text": "Describe the item and add a photo if you have one.",
+    "helpStep2Title": "AI finds matches",
+    "helpStep2Text": "We compare it with reports from across campus.",
+    "helpStep3Title": "Claim and hand over",
+    "helpStep3Text": "Confirm the match, then collect or hand over the item.",
+    "helpTipsTitle": "Tips for a good match",
+    "helpTip1": "Use a clear, well-lit photo of the whole item.",
+    "helpTip2": "Put distinctive marks, serial numbers or stickers in private details.",
+    "helpTip3": "Say where and when you lost or found it.",
+    "helpTip4": "Pick the closest zone on the campus map.",
+    "helpPrivacyTitle": "Your privacy",
+    "helpPrivacyText": "Private details are only shown to staff and verified owners.",
     "reportType": "Report type",
     "iLostSomething": "I lost something",
     "iFoundSomething": "I found something",
@@ -857,9 +901,16 @@
       "one": "{count} verified return",
       "other": "{count} verified returns"
     },
-    "returnGoalProgress": "{current} / {target} returns"
+    "returnGoalProgress": "{current} / {target} returns",
+    "nextBadgeLabel": "Next badge: {badge}",
+    "toNextBadge": {
+      "one": "{count} more verified return to go",
+      "other": "{count} more verified returns to go"
+    },
+    "allBadgesEarned": "All badges earned"
   },
   "search": {
+    "resultsOnThisPage": "{count} on this page",
     "searchByPhoto": "Search by photo",
     "searchAndFilters": "Search and filters",
     "close": "Close",
@@ -997,6 +1048,13 @@
     "precisionMetrics": "Precision@1 {first} · Precision@5 {fifth} · Confirmed {confirmed}"
   },
   "dash": {
+    "foundThisWeek": "{count} of {total} found this week",
+    "thisWeek": "This week",
+    "quickActions": "Quick actions",
+    "openReports": "Open reports",
+    "recentListings": "Latest found listings",
+    "inRecentFinds": "In recent finds",
+    "checkForMatches": "Check for matches and report updates.",
     "pendingClaims": "Pending claims",
     "readyForHandover": "Ready for handover",
     "hiddenListings": "Hidden listings",
@@ -1150,5 +1208,16 @@
     "securityDesk": "Security desk",
     "canteen": "Canteen",
     "sportsArea": "Sports area"
+  },
+  "toast": {
+    "matchConfirmed": "Match confirmed.",
+    "matchDismissed": "Match dismissed.",
+    "matchFailed": "Could not save your match feedback. Try again.",
+    "optionRetired": "Option retired.",
+    "retireFailed": "Could not retire this option. Try again.",
+    "watchDismissed": "Suggestion dismissed.",
+    "watchDismissFailed": "Could not dismiss this suggestion. Try again.",
+    "watchOff": "Watchlist turned off.",
+    "watchUpdateFailed": "Could not update your watchlist."
   }
 }

@@ -16,7 +16,7 @@ import type { HandoverOutcome } from "@/lib/workspace/model"
 import { Input, Textarea } from "@/components/ui/text-controls"
 import { ChoiceField } from "@/components/ui/choice-field"
 import { ConfirmForm } from "@/components/ui/confirm-action"
-import { Action, Field, fieldA11y, FormFeedback, Panel } from "./ui"
+import { Action, Field, fieldA11y, FormActions, FormFeedback, FormHeader, Panel } from "./ui"
 
 export function NewClaimForm({
   id,
@@ -38,6 +38,7 @@ export function NewClaimForm({
   const errors = result.error?.fields
   return (
     <Panel className="eq-form-panel">
+      <FormHeader title={t("claims.privateOwnershipEvidence")} description={t("claims.describeADetailOnlyTheOwnerWould")} />
       <form className="eq-form" action={action}>
         <input type="hidden" name="id" value={id} />
         <input type="hidden" name="foundId" value={source.foundId} />
@@ -85,9 +86,11 @@ export function NewClaimForm({
           />
         </Field>
         <FormFeedback error={result.error ?? null} />
-        <Action type="submit" disabled={pending}>
-          {pending ? t("claims.submitting") : t("claims.submitPrivateClaim")}
-        </Action>
+        <FormActions>
+          <Action type="submit" disabled={pending}>
+            {pending ? t("claims.submitting") : t("claims.submitPrivateClaim")}
+          </Action>
+        </FormActions>
       </form>
     </Panel>
   )
@@ -109,9 +112,11 @@ export function WithdrawClaimForm({ id }: { id: string }) {
     >
       <input type="hidden" name="id" value={id} />
       <FormFeedback error={result.error ?? null} complete={result.saved} />
-      <Action type="submit" variant="danger" disabled={pending}>
-        {pending ? t("claims.withdrawing") : t("claims.withdrawClaim")}
-      </Action>
+      <FormActions>
+        <Action type="submit" variant="danger" disabled={pending}>
+          {pending ? t("claims.withdrawing") : t("claims.withdrawClaim")}
+        </Action>
+      </FormActions>
     </ConfirmForm>
   )
 }
@@ -136,7 +141,7 @@ export function ClaimDecisionForm({
   const error = result.error?.fields?.reason
   return (
     <Panel className="eq-form-panel">
-      <h2>{approved ? t("claims.revokeApproval") : t("claims.recordADecision")}</h2>
+      <FormHeader title={approved ? t("claims.revokeApproval") : t("claims.recordADecision")} description={t("claims.theClaimantCanReadThisReasonKeep")} />
       <ConfirmForm
         className="eq-form"
         action={action}
@@ -199,7 +204,7 @@ export function ClaimDecisionForm({
           complete={result.saved}
           message={t("claims.decisionRecorded")}
         />
-        <div className="eq-form-actions">
+        <FormActions>
           {!approved && (
             <Action
               type="submit"
@@ -219,7 +224,7 @@ export function ClaimDecisionForm({
           >
             {approved ? t("claims.revokeAndReject") : t("claims.rejectClaim")}
           </Action>
-        </div>
+        </FormActions>
       </ConfirmForm>
     </Panel>
   )
@@ -246,7 +251,7 @@ export function HandoverForm({
   const errors = result.error?.fields
   return (
     <Panel className="eq-form-panel">
-      <h2>{t("claims.handoverOutcome")}</h2>
+      <FormHeader title={t("claims.handoverOutcome")} description={t("forms.handoverDescription")} />
       <ConfirmForm
         className="eq-form eq-form-grid"
         action={action}
@@ -327,11 +332,11 @@ export function HandoverForm({
         <div className="eq-field-wide">
           <FormFeedback error={result.error ?? null} />
         </div>
-        <div className="eq-form-actions eq-field-wide">
+        <FormActions>
           <Action type="submit" disabled={pending}>
             {pending ? t("claims.recording") : t("claims.saveHandover")}
           </Action>
-        </div>
+        </FormActions>
       </ConfirmForm>
     </Panel>
   )
@@ -342,7 +347,7 @@ export function RegenerateHandoverCodeForm({ id }: { id: string }) {
   const [result, action, pending] = useActionState(regenerateHandoverCode, {})
   return (
     <Panel className="eq-form-panel">
-      <h2>{t("claims.replaceTheHandoverCode")}</h2>
+      <FormHeader title={t("claims.replaceTheHandoverCode")} description={t("claims.theCurrentPinAndQrCodeExpire")} />
       <ConfirmForm className="eq-form" action={action} confirmation={{
         title: t("claims.generateANewHandoverCode"),
         description: t("claims.theCurrentPinAndQrCodeExpire"),
@@ -351,7 +356,9 @@ export function RegenerateHandoverCodeForm({ id }: { id: string }) {
         <input type="hidden" name="id" value={id} />
         <FormFeedback error={result.error ?? null} complete={result.saved}
           message={t("claims.newCodeGeneratedAskTheClaimantTo")} />
-        <Action type="submit" variant="secondary" disabled={pending}>{t("claims.generateNewCode")}</Action>
+        <FormActions>
+          <Action type="submit" disabled={pending}>{t("claims.generateNewCode")}</Action>
+        </FormActions>
       </ConfirmForm>
     </Panel>
   )
