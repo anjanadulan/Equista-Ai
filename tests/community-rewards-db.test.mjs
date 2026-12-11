@@ -4,6 +4,7 @@ import test from "node:test"
 import { readFile } from "node:fs/promises"
 import { deskTestKeySql, deskTestPinSql } from "./desk-fixtures.mjs"
 import { freshDatabase } from "./db-fixture.mjs"
+import { adminRewardListQuery, adminRewardSummaryQuery, adminRewardDecisionQuery } from "../lib/rewards/admin-queries.ts"
 
 test("verified-return recognition: transaction, identity, review, privacy and local-month boundaries", async (t) => {
   const db = await freshDatabase()
@@ -38,7 +39,7 @@ test("verified-return recognition: transaction, identity, review, privacy and lo
   const participate = (id, on) =>
     value("SELECT equista.set_reward_participation($1,$2)", [id, on])
   const review = (id, h, d) =>
-    value("SELECT equista.review_reward($1,$2,$3)", [id, h, d])
+    value(id === admin ? adminRewardDecisionQuery : "SELECT equista.review_reward($1,$2,$3)", [id, h, d])
   const latest = () => value("SELECT count(*)::int FROM equista.reward_ledger")
   const makeClaim = async (finder, approver = staff) => {
     const report = randomUUID(),
@@ -141,6 +142,18 @@ test("verified-return recognition: transaction, identity, review, privacy and lo
   assert.equal(await complete(claim, randomUUID()), "saved")
   assert.equal(await latest(), 1)
   assert.deepEqual((await impact(owner)).history, [])
+  assert.deepEqual(await query(adminRewardSummaryQuery,[admin]),[{enabled:true,active:1,disputed:0,reversed:0}])
+  assert.deepEqual(await query(adminRewardListQuery,[owner,null,26,0]),[])
+  assert.deepEqual(await query(adminRewardSummaryQuery,[staff]),[])
+  const listing=await query(adminRewardListQuery,[admin,"active",26,0])
+  assert.equal(listing.length,1)
+  assert.deepEqual(Object.keys(listing[0]).sort(),["at","canReview","id","points","status","title"])
+  assert.equal(listing[0].id,key)
+  assert.equal(listing[0].canReview,true)
+  assert.equal(await value(adminRewardDecisionQuery,[owner,key,"dispute"]),"unavailable")
+  assert.equal(await value(adminRewardDecisionQuery,[staff,key,"dispute"]),"unavailable")
+  assert.equal(await value(adminRewardDecisionQuery,[admin,key,"reverse"]),"conflict")
+  assert.equal(await latest(),1,"unauthorized or invalid review decisions do not create point credits")
   assert.equal(await participate(finders[0], true),true)
   assert.ok((await impact(finders[0])).badges.some(b => b.key === "first_return"))
   const noEmail = await actor("Reporter", false)
@@ -244,7 +257,9 @@ test("verified-return recognition: transaction, identity, review, privacy and lo
   assert.equal(await review(admin, key, "restore"), "saved")
   assert.equal((await impact(finders[0])).points, 50)
   assert.equal(await review(admin, key, "dispute"), "saved")
+  assert.ok((await query(adminRewardListQuery,[admin,"disputed",26,0])).some(row=>row.id===key))
   assert.equal(await review(admin, key, "reverse"), "saved")
+  assert.ok((await query(adminRewardListQuery,[admin,"reversed",26,0])).some(row=>row.id===key))
   assert.equal(await review(admin, key, "reverse"), "saved")
   assert.equal(await review(admin, key, "restore"), "conflict")
   const reversed = await impact(finders[0])
