@@ -4,6 +4,7 @@ import { readdir, readFile } from "node:fs/promises"
 import test from "node:test"
 import { PGlite } from "@electric-sql/pglite"
 import { vector } from "@electric-sql/pglite-pgvector"
+import { deskTestKeySql, deskTestPinSql } from "./desk-fixtures.mjs"
 
 const migrations = new URL("../db/migrations/", import.meta.url)
 
@@ -73,7 +74,7 @@ test("verified-return recognition: transaction, identity, review, privacy and lo
       ])
     assert.equal(
       await value(
-        "SELECT equista.decide_claim($1,$2,'approve','Verified',1,NULL,false)",
+        `SELECT equista.decide_claim($1,$2,'approve','Verified',1,NULL,false,${deskTestKeySql})`,
         [approver, claim]
       ),
       approver === finder ? "unavailable" : "saved"
@@ -86,6 +87,7 @@ test("verified-return recognition: transaction, identity, review, privacy and lo
           "UPDATE equista.claims SET status='Approved', decision_reason='Verified' WHERE id=$1",
           [claim]
         )
+        await tx.query(`SELECT equista.issue_handover_code($1,${deskTestKeySql})`, [claim])
       })
       await query("UPDATE equista.profiles SET role='Reporter' WHERE id=$1", [
         finder,
@@ -101,7 +103,8 @@ test("verified-return recognition: transaction, identity, review, privacy and lo
     outcome = "Completed"
   ) =>
     value(
-      "SELECT equista.record_handover($1,$2,$3,$4,coalesce($5::timestamptz,now()),'staff confirmation')",
+      `SELECT equista.record_handover($1,$2,$3,$4,coalesce($5::timestamptz,now()),'staff confirmation',
+        ${deskTestPinSql("$2")},${deskTestKeySql})`,
       [custodian, claim, attempt, outcome, date]
     )
   const give = async (finder, date = null) => {

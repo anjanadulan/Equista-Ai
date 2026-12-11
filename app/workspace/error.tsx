@@ -1,17 +1,19 @@
 "use client"
 
+import { useTranslator } from "@/lib/i18n/client"
 import { Feedback } from "@/components/workspace/ui"
 
 export default function WorkspaceError({ retry }: { retry: () => void }) {
+  const { t } = useTranslator()
   return (
     <main className="eq-centered">
       <Feedback
         tone="error"
-        title="The workspace is temporarily unavailable"
-        detail="Try loading the page again in a moment. If the problem continues, contact your campus administrator."
-        action={{ label: "Try again", onClick: retry }}
+        title={t("errors.theWorkspaceIsTemporarilyUnavailable")}
+        detail={t("errors.tryLoadingThePageAgainInA")}
+        action={{ label: t("errors.tryAgain"), onClick: retry }}
         href="/"
-        linkLabel="Back to campus lost and found"
+        linkLabel={t("errors.backToCampusLostAndFound")}
       />
     </main>
   )

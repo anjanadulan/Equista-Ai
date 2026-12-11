@@ -1,0 +1,7 @@
+.scan {
+  box-sizing: border-box;
+  min-height: 100dvh;
+  max-width: 42rem;
+  margin-inline: auto;
+  padding: clamp(1rem, 4vw, 3rem);
+}

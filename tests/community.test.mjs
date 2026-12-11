@@ -4,6 +4,7 @@ import { readdir, readFile } from "node:fs/promises"
 import test from "node:test"
 import { PGlite } from "@electric-sql/pglite"
 import { vector } from "@electric-sql/pglite-pgvector"
+import { deskTestKeySql, deskTestPinSql } from "./desk-fixtures.mjs"
 
 test("private community messages and watches never bypass the claim or public listing boundary", async (t) => {
   const db = await PGlite.create({ extensions: { vector } })
@@ -117,7 +118,7 @@ test("private community messages and watches never bypass the claim or public li
       )
       assert.equal(await send(owner, "grateful"), false)
       await query(
-        "SELECT equista.decide_claim($1,$2,'approve','Verified',1,NULL,false)",
+        `SELECT equista.decide_claim($1,$2,'approve','Verified',1,NULL,false,${deskTestKeySql})`,
         [staff, claim]
       )
       assert.equal(await send(owner, "grateful"), false)
@@ -127,7 +128,7 @@ test("private community messages and watches never bypass the claim or public li
       )
       assert.equal(await send(owner, "grateful"), false)
       await query(
-        "SELECT equista.record_handover($1,$2,$3,'Completed',now(),NULL)",
+        `SELECT equista.record_handover($1,$2,$3,'Completed',now(),NULL,${deskTestPinSql("$2")},${deskTestKeySql})`,
         [staff, claim, randomUUID()]
       )
       for (const actor of [finder, other, staff])

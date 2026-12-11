@@ -1,3 +1,4 @@
+import { getTranslator } from "@/lib/i18n/server"
 import Link from "next/link"
 import {
   ArrowRightIcon,
@@ -9,7 +10,7 @@ import {
 import type { SafeListing } from "@/lib/reports/model"
 import { ActionLink, Feedback, ItemCard, Mascot, PageHeading } from "./ui"
 
-export function ReporterDashboard({
+export async function ReporterDashboard({
   name,
   openCount,
   gallery,
@@ -18,23 +19,23 @@ export function ReporterDashboard({
   openCount: number
   gallery: SafeListing[]
 }) {
+  const { t, number } = await getTranslator()
   return (
     <>
       <PageHeading
-        title={"Good to see you, " + name.split(" ")[0] + "."}
-        detail="Search campus reports and manage your lost and found items."
+        title={t("dash.greeting", { name: name.split(" ")[0] })}
+        detail={t("dash.searchCampusReportsAndManageYourLost")}
       />
-      <section className="eq-dashboard-top" aria-label="Workspace overview">
+      <section className="eq-dashboard-top" aria-label={t("dash.workspaceOverview")}>
         <div className="eq-hero tone-yellow">
           <div className="eq-hero-content">
             <div className="eq-hero-label">
-              <CompassIcon weight="fill" size={18} aria-hidden /> Campus lost
-              &amp; found
+              <CompassIcon weight="fill" size={18} aria-hidden /> {" "}{t("dash.campusLostFound")}
             </div>
-            <h2>Find what’s missing.</h2>
-            <p>Add a lost or found item to the campus collection.</p>
+            <h2>{t("dash.findWhatSMissing")}</h2>
+            <p>{t("dash.addALostOrFoundItemTo")}</p>
             <ActionLink href="/workspace/reports/new">
-              <PlusIcon size={17} aria-hidden /> Report an item
+              <PlusIcon size={17} aria-hidden /> {" "}{t("dash.reportAnItem")}
             </ActionLink>
           </div>
           <div className="eq-hero-orbit" aria-hidden />
@@ -44,21 +45,21 @@ export function ReporterDashboard({
           <span className="eq-tile-icon">
             <StackIcon size={25} weight="duotone" aria-hidden />
           </span>
-          <h2>My reports</h2>
+          <h2>{t("dash.myReports")}</h2>
           <div className="eq-big-count">
-            {openCount}
-            <small>open</small>
+            {number(openCount)}
+            <small>{t("dash.open")}</small>
           </div>
           <Link className="eq-text-link" href="/workspace/reports">
-            View reports <ArrowRightIcon size={16} aria-hidden />
+            {t("dash.viewReports")}{" "} <ArrowRightIcon size={16} aria-hidden />
           </Link>
         </div>
       </section>
       <section>
         <div className="eq-section-title">
-          <h2>Recently found</h2>
+          <h2>{t("dash.recentlyFound")}</h2>
           <Link className="eq-text-link" href="/workspace/search?kind=Found">
-            Explore all <ArrowRightIcon size={15} aria-hidden />
+            {t("dash.exploreAll")}{" "} <ArrowRightIcon size={15} aria-hidden />
           </Link>
         </div>
         {gallery.length > 0 ? (
@@ -73,8 +74,8 @@ export function ReporterDashboard({
           </div>
         ) : (
           <Feedback
-            title="No items found yet"
-            detail="New found items will appear here."
+            title={t("dash.noItemsFoundYet")}
+            detail={t("dash.newFoundItemsWillAppearHere")}
           />
         )}
       </section>

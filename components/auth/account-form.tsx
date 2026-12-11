@@ -1,5 +1,6 @@
 "use client"
 
+import { useTranslator } from "@/lib/i18n/client"
 import { isAuthApiError } from "@neon/auth/next"
 import Link from "next/link"
 import { useState, type FormEvent } from "react"
@@ -10,7 +11,6 @@ import { campusEmail, displayName } from "@/lib/auth/policy"
 
 type Mode = "sign-in" | "register"
 type FormMode = Mode | "verify"
-const campusHint = "Use your @student.nibm.lk or @nibm.lk email."
 
 export function AccountForm({
   initialMode,
@@ -19,6 +19,8 @@ export function AccountForm({
   initialMode: Mode
   next: string
 }) {
+  const { locale, t } = useTranslator()
+  const campusHint = t("auth.useYourStudentNibmLkOrNibm")
   const [mode, setMode] = useState<FormMode>(initialMode)
   const [email, setEmail] = useState("")
   const [message, setMessage] = useState("")
@@ -29,10 +31,10 @@ export function AccountForm({
   const verification = mode === "verify"
   const suffix = "?" + new URLSearchParams({ next })
   const heading = verification
-    ? "Verify your email"
+    ? t("auth.verifyYourEmail")
     : registration
-      ? "Create your account"
-      : "Sign in"
+      ? t("auth.createYourAccount")
+      : t("auth.signIn")
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -44,19 +46,19 @@ export function AccountForm({
     const code = String(data.get("code") ?? "").trim()
     const errors: Record<string, string> = {}
 
-    if (!normalizedEmail) errors.email = "Enter a valid campus email."
-    if (registration && !name) errors.name = "Enter a name up to 80 characters."
+    if (!normalizedEmail) errors.email = t("account.enterAValidCampusEmail")
+    if (registration && !name) errors.name = t("account.enterANameUpTo80Characters")
     if (
       !verification &&
       (!password ||
         (registration && (password.length < 8 || password.length > 128)))
     ) {
       errors.password = registration
-        ? "The password must contain 8 to 128 characters."
-        : "Enter your password."
+        ? t("account.thePasswordMustContain8To128")
+        : t("account.enterYourPassword")
     }
     if (verification && !/^\d{6}$/.test(code))
-      errors.code = "Enter the six-digit code."
+      errors.code = t("account.enterTheSixDigitCode")
     setFields(errors)
     setError("")
     setMessage("")
@@ -76,12 +78,12 @@ export function AccountForm({
         })
         if (error) {
           setFields({
-            code: "The code is invalid or expired. Try again or request a new code.",
+            code: t("auth.theCodeIsInvalidOrExpiredTry"),
           })
           return
         }
         setMode("sign-in")
-        setMessage("Email verified. Sign in to continue.")
+        setMessage(t("account.emailVerifiedSignInToContinue"))
         return
       }
 
@@ -93,7 +95,7 @@ export function AccountForm({
         })
         if (result.error) {
           setError(
-            result.error.message ?? "Account creation failed. Try again."
+            (locale === "en" ? result.error.message : undefined) ?? t("account.accountCreationFailedTryAgain")
           )
           return
         }
@@ -120,15 +122,15 @@ export function AccountForm({
           result.error.code === "email_not_confirmed"
         ) {
           setMode("verify")
-          setMessage("Request a code to verify your email.")
+          setMessage(t("account.requestACodeToVerifyYourEmail"))
         } else {
-          setError(result.error.message ?? "Sign-in failed. Try again.")
+          setError((locale === "en" ? result.error.message : undefined) ?? t("account.signInFailedTryAgain"))
         }
         return
       }
       window.location.assign(next)
     } catch {
-      setError("Unable to connect. Try again.")
+      setError(t("account.unableToConnectTryAgain"))
     } finally {
       setPending(false)
     }
@@ -151,13 +153,13 @@ export function AccountForm({
       })
       if (result.error) {
         setError(
-          "Unable to send a code. Check the email address and try again."
+          t("account.unableToSendACodeCheckThe")
         )
         return
       }
-      setMessage("Code requested. Check your inbox.")
+      setMessage(t("account.codeRequestedCheckYourInbox"))
     } catch {
-      setError("Unable to connect. Try again.")
+      setError(t("account.unableToConnectTryAgain"))
     } finally {
       setPending(false)
     }
@@ -166,17 +168,17 @@ export function AccountForm({
   return (
     <>
       <Link href="/" className="eq-back">
-        ← EquistaAI home
+        {t("account.equistaaiHome")}
       </Link>
       <h1>{heading}</h1>
       <p>
         {verification
-          ? "Enter the code sent to your campus email."
-          : "Access the campus lost and found workspace."}
+          ? t("account.enterTheCodeSentToYourCampus")
+          : t("account.accessTheCampusLostAndFoundWorkspace")}
       </p>
       <form className="eq-form" noValidate onSubmit={submit}>
         {registration && (
-          <Field id="auth-name" label="Name" error={fields.name}>
+          <Field id="auth-name" label={t("account.name")} error={fields.name}>
             <input
               {...fieldA11y("auth-name", fields.name)}
               name="name"
@@ -188,7 +190,7 @@ export function AccountForm({
         )}
         <Field
           id="auth-email"
-          label="Campus email"
+          label={t("account.campusEmail")}
           hint={campusHint}
           error={fields.email}
         >
@@ -205,7 +207,7 @@ export function AccountForm({
           />
         </Field>
         {verification ? (
-          <Field id="auth-code" label="Verification code" error={fields.code}>
+          <Field id="auth-code" label={t("account.verificationCode")} error={fields.code}>
             <input
               {...fieldA11y("auth-code", fields.code)}
               name="code"
@@ -218,8 +220,8 @@ export function AccountForm({
         ) : (
           <Field
             id="auth-password"
-            label="Password"
-            hint={registration ? "Use 8 to 128 characters." : undefined}
+            label={t("account.password")}
+            hint={registration ? t("account.use8To128Characters") : undefined}
             error={fields.password}
           >
             <input
@@ -245,14 +247,14 @@ export function AccountForm({
           </p>
         )}
         <Action type="submit" disabled={pending}>
-          {pending ? "Please wait…" : verification ? "Verify email" : heading}
+          {pending ? t("account.pleaseWait") : verification ? t("account.verifyEmail") : heading}
         </Action>
       </form>
       <div className="eq-auth-links">
         {verification ? (
           <>
             <Action variant="secondary" disabled={pending} onClick={resend}>
-              Send a new code
+              {t("account.sendANewCode")}
             </Action>
             <Action
               variant="plain"
@@ -264,7 +266,7 @@ export function AccountForm({
                 setMessage("")
               }}
             >
-              Back to sign-in
+              {t("account.backToSignIn")}
             </Action>
           </>
         ) : (
@@ -272,8 +274,8 @@ export function AccountForm({
             href={(registration ? "/workspace/sign-in" : "/workspace/register") + suffix}
           >
             {registration
-              ? "Already registered? Sign in"
-              : "New to EquistaAI? Create an account"}
+              ? t("account.alreadyRegisteredSignIn")
+              : t("account.newToEquistaaiCreateAnAccount")}
           </Link>
         )}
       </div>

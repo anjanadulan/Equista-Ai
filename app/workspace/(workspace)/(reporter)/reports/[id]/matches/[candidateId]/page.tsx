@@ -1,4 +1,7 @@
+import { displayValue } from "@/lib/i18n/labels"
+import { getTranslator } from "@/lib/i18n/server"
 import Link from "next/link"
+import { MatchFeedback } from "@/components/workspace/report-matches"
 import { notFound } from "next/navigation"
 import {
   ActionLink,
@@ -22,6 +25,8 @@ export default async function Page({
 }: {
   params: Promise<{ id: string; candidateId: string }>
 }) {
+  const translator = await getTranslator()
+  const { t } = translator
   const { id, candidateId } = await params
   const viewer = await requireViewer(
     reportMatchHref(encodeURIComponent(id), encodeURIComponent(candidateId)),
@@ -36,25 +41,26 @@ export default async function Page({
   return (
     <>
       <Link href={"/workspace/reports/" + id} className="eq-back">
-        My report
+        {t("matches.myReport")}
       </Link>
       <PageHeading
-        title="Match details"
+        title={t("matches.matchDetails")}
         action={
           canClaim && (
-            <ActionLink href={claimHref(source)}>Start claim</ActionLink>
+            <ActionLink href={claimHref(source)}>{t("matches.startClaim")}</ActionLink>
           )
         }
       />
       <ItemDetails listing={match.listing} />
+      <MatchFeedback reportId={id} match={match} />
       <Panel className="eq-detail-panel">
         <div className="eq-section-title">
-          <h2>Ranking factors</h2>
+          <h2>{t("matches.rankingFactors")}</h2>
           <Status>{matchConfidence(match.score)}</Status>
         </div>
         <ul className="eq-facts">
           {strongestMatchFactors(match.factors).map(({ factor, label }) => (
-            <li key={factor}>{label}</li>
+            <li key={factor}>{displayValue(translator, label)}</li>
           ))}
         </ul>
       </Panel>

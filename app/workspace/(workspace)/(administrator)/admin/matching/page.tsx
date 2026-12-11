@@ -1,3 +1,6 @@
+import { displayValue } from "@/lib/i18n/labels"
+import type { MessageKey } from "@/lib/i18n/messages"
+import { getTranslator } from "@/lib/i18n/server"
 import { requireViewer } from "@/lib/auth/viewer"
 import { getDatabase } from "@/lib/db"
 import {
@@ -18,27 +21,22 @@ import { replayMatchingJob } from "./actions"
 
 const path = "/workspace/admin/matching"
 const pageSize = 25
-const errorLabels: Record<string, string> = {
-  enqueue_failed: "Queue delivery unavailable",
-  lease_expired: "Processing stopped before completion",
-  clip_config: "CLIP request rejected or configuration missing",
-  clip_unavailable: "CLIP unavailable",
-  clip_response: "Invalid CLIP result",
-  jina_config: "Jina request rejected or configuration missing",
-  jina_unavailable: "Jina unavailable",
-  jina_response: "Invalid Jina result",
-  blob_config: "Private photo storage configuration rejected",
-  blob_unavailable: "Private photo storage unavailable",
-  photo_invalid: "Approved photo missing or invalid",
-  gpt_config: "GPT request rejected or configuration missing",
-  gpt_unavailable: "GPT unavailable",
-  gpt_response: "Invalid GPT result",
+const errorLabels: Partial<Record<string, MessageKey>> = {
+  enqueue_failed: "admin.matchingErrors.enqueue_failed",
+  lease_expired: "admin.matchingErrors.lease_expired",
+  clip_config: "admin.matchingErrors.clip_config",
+  clip_unavailable: "admin.matchingErrors.clip_unavailable",
+  clip_response: "admin.matchingErrors.clip_response",
+  jina_config: "admin.matchingErrors.jina_config",
+  jina_unavailable: "admin.matchingErrors.jina_unavailable",
+  jina_response: "admin.matchingErrors.jina_response",
+  blob_config: "admin.matchingErrors.blob_config",
+  blob_unavailable: "admin.matchingErrors.blob_unavailable",
+  photo_invalid: "admin.matchingErrors.photo_invalid",
+  gpt_config: "admin.matchingErrors.gpt_config",
+  gpt_unavailable: "admin.matchingErrors.gpt_unavailable",
+  gpt_response: "admin.matchingErrors.gpt_response",
 }
-const dateFormat = new Intl.DateTimeFormat("en-LK", {
-  timeZone: "Asia/Colombo",
-  dateStyle: "medium",
-  timeStyle: "short",
-})
 
 type ReviewJob = {
   id: string
@@ -61,7 +59,9 @@ export default async function Page({
     replay?: string | string[]
   }>
 }) {
-  await requireViewer(path, "Administrator")
+  const translator = await getTranslator()
+  const { t, number, date } = translator
+  const viewer = await requireViewer(path, "Administrator")
   const params = await searchParams
   const state = isMatchingState(params.state) ? params.state : "failed"
   const page =
@@ -69,6 +69,8 @@ export default async function Page({
       ? Number(params.page)
       : 1
   const sql = getDatabase()
+  const metrics = await sql`SELECT * FROM equista.read_match_feedback_metrics(${viewer.id})`
+  const percent = (value: unknown) => value == null ? "—" : number(Number(value), { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 })
   const jobs = (await sql`
     SELECT job.id, job.report_id, job.revision, job.clip_version, job.state,
       job.attempt_count, job.last_error, job.updated_at::text,
@@ -84,40 +86,54 @@ export default async function Page({
 
   return (
     <>
+      <Panel>
+        <h2>{t("admin.matchFeedbackQuality")}</h2>
+        {metrics.length ? (
+          <ul>
+            {metrics.map((row) => (
+              <li key={row.ranker_version + row.band}>
+                <strong>{row.ranker_version} · {displayValue(translator, row.band)}</strong>
+                <p>{t("analytics.precisionMetrics", { first: percent(row.precision_at_1), fifth: percent(row.precision_at_5), confirmed: percent(row.confirmed_rate) })}</p>
+                <p>{t("admin.feedbackCounts", { suggestions: Number(row.suggestions), claims: Number(row.claims), handovers: Number(row.handovers) })}</p>
+              </li>
+            ))}
+          </ul>
+        ) : <p>{t("admin.noMatchFeedbackYet")}</p>}
+      </Panel>
       <PageHeading
-        title="Matching jobs"
-        detail="Review background processing and replay failed jobs."
+        title={t("admin.matchingJobs")}
+        detail={t("admin.reviewBackgroundProcessingAndReplayFailedJobs")}
       />
       {params.replay === "queued" && (
         <p className="eq-form-success" role="status">
-          Job queued for replay.
+          {t("admin.jobQueuedForReplay")}
         </p>
       )}
       {params.replay === "unavailable" && (
         <p className="eq-form-error" role="alert">
-          This job is no longer eligible for replay.
+          {t("admin.thisJobIsNoLongerEligibleFor")}
         </p>
       )}
       {params.replay === "error" && (
         <p className="eq-form-error" role="alert">
-          Replay could not be confirmed. Check the job before retrying.
+          {t("admin.replayCouldNotBeConfirmedCheckThe")}
         </p>
       )}
-      <nav className="eq-form-actions" aria-label="Filter matching jobs">
+      <nav className="eq-form-actions" aria-label={t("admin.filterMatchingJobs")}>
         {matchingStates.map((value) => (
           <ActionLink
             key={value}
             href={path + "?state=" + value}
             variant={state === value ? "secondary" : "plain"}
           >
-            {matchingLabels[value]}
+            {displayValue(translator, matchingLabels[value])}
           </ActionLink>
         ))}
       </nav>
       {jobs.length === 0 ? (
         <Feedback
-          title="No jobs in this view"
-          detail="Change the filter or check again later."
+          title={t("admin.noJobsInThisView")}
+          detail={t("admin.changeTheFilterOrCheckAgainLater")}
         />
       ) : (
         <Panel>
@@ -125,18 +141,17 @@ export default async function Page({
             {jobs.slice(0, pageSize).map((job) => (
               <li className="eq-row" key={job.id}>
                 <div className="eq-row-text">
-                  <strong>Report {job.report_id}</strong>
+                  <strong>{t("admin.report")}{" "} {job.report_id}</strong>
                   <small>
-                    Revision {job.revision} · {job.clip_version}
+                    {t("admin.revisionNumber", { number: job.revision })} · {job.clip_version}
                   </small>
                   <small>
-                    {job.attempt_count}{" "}
-                    {job.attempt_count === 1 ? "attempt" : "attempts"} ·{" "}
-                    {dateFormat.format(new Date(job.updated_at))}
+                    {t("admin.attemptCount", { count: job.attempt_count })} ·{" "}
+                    {date(job.updated_at, { dateStyle: "medium", timeStyle: "short" })}
                   </small>
                   {job.last_error && (
                     <small>
-                      {errorLabels[job.last_error] ?? "Processing error"}
+                      {t(errorLabels[job.last_error] ?? "admin.processingError")}
                     </small>
                   )}
                 </div>
@@ -145,7 +160,7 @@ export default async function Page({
                   <form action={replayMatchingJob}>
                     <input type="hidden" name="jobId" value={job.id} />
                     <Action type="submit" variant="secondary">
-                      Replay
+                      {t("admin.replay")}
                     </Action>
                   </form>
                 )}
@@ -155,15 +170,15 @@ export default async function Page({
         </Panel>
       )}
       {(page > 1 || jobs.length > pageSize) && (
-        <nav className="eq-form-actions" aria-label="Matching job pages">
+        <nav className="eq-form-actions" aria-label={t("admin.matchingJobPages")}>
           {page > 1 && (
             <ActionLink href={href(page - 1)} variant="secondary">
-              Previous
+              {t("admin.previous")}
             </ActionLink>
           )}
           {jobs.length > pageSize && (
             <ActionLink href={href(page + 1)} variant="secondary">
-              Next
+              {t("admin.next")}
             </ActionLink>
           )}
         </nav>

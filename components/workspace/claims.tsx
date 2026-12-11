@@ -1,3 +1,5 @@
+import { displayValue } from "@/lib/i18n/labels"
+import { getTranslator } from "@/lib/i18n/server"
 import Link from "next/link"
 import { dateText } from "@/lib/workspace/dates"
 import {
@@ -24,13 +26,14 @@ export function claimStatusFilter(raw: string | string[] | undefined) {
   return CLAIM_STATUSES.find((status) => status === raw) ?? null
 }
 
-export function ClaimRow({
+export async function ClaimRow({
   claim,
   staff = false,
 }: {
   claim: ClaimSummary
   staff?: boolean
 }) {
+  const { t, locale } = await getTranslator()
   return (
     <Link
       className="eq-row eq-row-link"
@@ -44,7 +47,7 @@ export function ClaimRow({
         <strong>{claim.title}</strong>
         <small>
           {staff && claim.claimantName + " · "}
-          {dateText(claim.at, false, "Asia/Colombo")}
+          {dateText(claim.at, false, "Asia/Colombo", locale)}
         </small>
       </span>
       <span className="eq-tags">
@@ -52,14 +55,14 @@ export function ClaimRow({
         {staff &&
           claim.reviewConflict &&
           (claim.status === "Pending" || claim.status === "Approved") && (
-            <Status>Needs another custodian</Status>
+            <Status>{t("claims.needsAnotherCustodian")}</Status>
           )}
       </span>
     </Link>
   )
 }
 
-export function ClaimsScreen({
+export async function ClaimsScreen({
   claims,
   status,
   page,
@@ -72,23 +75,25 @@ export function ClaimsScreen({
   hasMore: boolean
   staff?: boolean
 }) {
+  const translator = await getTranslator()
+  const { t } = translator
   const path = staff ? "/workspace/review" : "/workspace/claims"
   return (
     <>
       <PageHeading
-        title={staff ? "Review queue" : "My claims"}
+        title={staff ? t("claims.reviewQueue") : t("claims.myClaims")}
         detail={
           staff
-            ? "Review ownership evidence and record verified handovers."
-            : "Follow ownership decisions and handover updates."
+            ? t("claims.reviewOwnershipEvidenceAndRecordVerifiedHandovers")
+            : t("claims.followOwnershipDecisionsAndHandoverUpdates")
         }
       />
       <WorkflowFilters
         path={path}
         active={status}
         items={[
-          { value: null, label: "All claims" },
-          ...CLAIM_STATUSES.map((value) => ({ value, label: value })),
+          { value: null, label: t("claims.allClaims") },
+          ...CLAIM_STATUSES.map((value) => ({ value, label: displayValue(translator, value) })),
         ]}
       />
       {claims.length ? (
@@ -99,14 +104,14 @@ export function ClaimsScreen({
         </div>
       ) : (
         <Feedback
-          title="No claims in this view"
+          title={t("claims.noClaimsInThisView")}
           detail={
             staff
-              ? "New claims will appear in the queue."
-              : "Start a claim from a found item or possible match."
+              ? t("claims.newClaimsWillAppearInTheQueue")
+              : t("claims.startAClaimFromAFoundItem")
           }
           href={staff ? undefined : "/workspace/search?kind=Found"}
-          linkLabel="Find items"
+          linkLabel={t("claims.findItems")}
         />
       )}
       <WorkflowPagination
@@ -119,7 +124,7 @@ export function ClaimsScreen({
   )
 }
 
-export function ClaimScreen({
+export async function ClaimScreen({
   claim,
   staff = false,
   submitted = false,
@@ -128,6 +133,7 @@ export function ClaimScreen({
   staff?: boolean
   submitted?: boolean
 }) {
+  const { t, locale } = await getTranslator()
   const approved = claim.status === "Approved"
   const pending = claim.status === "Pending"
   return (
@@ -137,42 +143,42 @@ export function ClaimScreen({
         href={staff ? "/workspace/review" : "/workspace/claims"}
       >
         <ArrowLeftIcon size={16} aria-hidden />{" "}
-        {staff ? "Review queue" : "My claims"}
+        {staff ? t("claims.reviewQueue") : t("claims.myClaims")}
       </Link>
       <PageHeading
-        title={staff ? "Review ownership claim" : "Claim details"}
+        title={staff ? t("claims.reviewOwnershipClaim") : t("claims.claimDetails")}
         action={<Status>{claim.status}</Status>}
       />
       {submitted && (
         <p role="status" className="eq-form-success">
-          Claim submitted for private review.
+          {t("claims.claimSubmittedForPrivateReview")}
         </p>
       )}
       <ItemDetails listing={claim.found} />
       <div className="eq-detail-columns">
         <Panel className="eq-detail-panel">
           <h2>
-            <LockSimpleIcon size={22} aria-hidden /> Private ownership evidence
+            <LockSimpleIcon size={22} aria-hidden /> {" "}{t("claims.privateOwnershipEvidence")}
           </h2>
           {claim.evidence === null ? (
-            <p className="eq-helper">Evidence is currently unavailable.</p>
+            <p className="eq-helper">{t("claims.evidenceIsCurrentlyUnavailable")}</p>
           ) : (
             <p className="eq-private-text">{claim.evidence}</p>
           )}
           <dl className="eq-facts">
             {staff && (
               <div>
-                <dt>Claimant</dt>
+                <dt>{t("claims.claimant")}</dt>
                 <dd>{claim.claimantName}</dd>
               </div>
             )}
             <div>
-              <dt>Submitted</dt>
-              <dd>{dateText(claim.at, true, "Asia/Colombo")}</dd>
+              <dt>{t("claims.submitted")}</dt>
+              <dd>{dateText(claim.at, true, "Asia/Colombo", locale)}</dd>
             </div>
             {claim.lost && (
               <div>
-                <dt>Linked lost report</dt>
+                <dt>{t("claims.linkedLostReport")}</dt>
                 <dd>
                   {staff &&
                   claim.lost.status === "Open" &&
@@ -189,23 +195,23 @@ export function ClaimScreen({
                   {staff &&
                     " · " +
                       claim.lost.status +
-                      (claim.lost.hidden ? " · Hidden" : "")}
+                      (claim.lost.hidden ? t("claims.hidden") : "")}
                 </dd>
               </div>
             )}
             {staff && (
               <div>
-                <dt>Found report</dt>
+                <dt>{t("claims.foundReport")}</dt>
                 <dd>
                   {claim.foundStatus}
-                  {claim.foundHidden && " · Hidden"}
+                  {claim.foundHidden && t("claims.hidden")}
                 </dd>
               </div>
             )}
           </dl>
           {staff && claim.foundDetails && (
             <div className="eq-private">
-              <h3>Finder’s private report details</h3>
+              <h3>{t("claims.finderSPrivateReportDetails")}</h3>
               <p className="eq-private-text">{claim.foundDetails}</p>
             </div>
           )}
@@ -213,41 +219,44 @@ export function ClaimScreen({
         <Panel className="eq-detail-panel">
           <h2>
             <IdentificationCardIcon size={23} weight="duotone" aria-hidden />{" "}
-            Review and handover
+            {t("claims.reviewAndHandover")}
           </h2>
+          {staff && claim.claimantOwnsTag && (
+            <p className="eq-helper">{t("claims.claimantOwnsTheScannedTagForThis")}</p>
+          )}
           {claim.reason && (
             <div className="eq-private">
-              <h3>Decision reason</h3>
+              <h3>{t("claims.decisionReason")}</h3>
               <p className="eq-private-text">{claim.reason}</p>
             </div>
           )}
           {staff && claim.reviewConflict && (pending || approved) && (
             <>
-              <p className="eq-helper">Needs another custodian</p>
+              <p className="eq-helper">{t("claims.needsAnotherCustodian")}</p>
               <div className="eq-form-actions">
                 <Action disabled>
-                  {pending ? "Approve claim" : "Record handover"}
+                  {pending ? t("claims.approveClaim") : t("claims.recordHandover")}
                 </Action>
                 <Action variant="danger" disabled>
-                  {pending ? "Reject claim" : "Revoke and reject"}
+                  {pending ? t("claims.rejectClaim") : t("claims.revokeAndReject")}
                 </Action>
               </div>
             </>
           )}
           {pending && (
             <p className="eq-helper">
-              A custodian verifies the claim before releasing the item.
+              {t("claims.aCustodianVerifiesTheClaimBeforeReleasing")}
             </p>
           )}
           {approved && (
             <p className="eq-helper">
-              Ownership approved. A custodian can record the return.
+              {t("claims.ownershipApprovedACustodianCanRecordThe")}
             </p>
           )}
           {claim.linkedLostVerified &&
             (approved || claim.status === "Handed over") && (
               <p className="eq-helper">
-                The custodian verified the linked lost report.
+                {t("claims.theCustodianVerifiedTheLinkedLostReport")}
               </p>
             )}
           {claim.handovers.length > 0 && (
@@ -256,7 +265,7 @@ export function ClaimScreen({
                 <li key={attempt.id}>
                   <Status>{attempt.outcome}</Status>{" "}
                   <time dateTime={attempt.at}>
-                    {dateText(attempt.at, true, "Asia/Colombo")}
+                    {dateText(attempt.at, true, "Asia/Colombo", locale)}
                   </time>
                   {attempt.note && <p>{attempt.note}</p>}
                 </li>
@@ -268,11 +277,11 @@ export function ClaimScreen({
             approved &&
             (claim.foundStatus === "Open" && !claim.foundHidden ? (
               <ActionLink href={"/workspace/review/" + claim.id + "/handover"}>
-                Record handover
+                {t("claims.recordHandover")}
               </ActionLink>
             ) : (
               <p className="eq-helper">
-                Handover requires an open, visible found report.
+                {t("claims.handoverRequiresAnOpenVisibleFoundReport")}
               </p>
             ))}
           {!staff && pending && <WithdrawClaimForm id={claim.id} />}

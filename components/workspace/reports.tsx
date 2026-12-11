@@ -1,5 +1,8 @@
 "use client"
 
+import { displayValue } from "@/lib/i18n/labels"
+import { validationMessage } from "@/lib/i18n/feedback"
+import { useTranslator } from "@/lib/i18n/client"
 import { Input, Textarea } from "@/components/ui/text-controls"
 import { ChoiceField } from "@/components/ui/choice-field"
 import { ConfirmAction } from "@/components/ui/confirm-action"
@@ -20,6 +23,13 @@ import {
   changeReportStatus,
   saveReport,
 } from "@/app/workspace/(workspace)/(reporter)/reports/actions"
+import { recordAutofillOutcome, suggestReportDetails } from "@/lib/autofill/actions"
+import {
+  autofillSaveOutcome,
+  discardAutofill,
+  mergeAutofill,
+  type AppliedSuggestion,
+} from "@/lib/autofill/model"
 import type { ItemKind, TaxonomyItem } from "@/lib/workspace/model"
 import { JINA_EMBEDDING_VERSION, matchingLabels } from "@/lib/matching/model"
 import { PHOTO_TYPES } from "@/lib/reports/model"
@@ -29,6 +39,8 @@ import type {
   ReportError,
 } from "@/lib/reports/model"
 import { photoInputError, toCampusInput } from "@/lib/reports/validation"
+import type { CampusZone } from "./campus-map-data"
+import { CampusMap, type MapChoice } from "./campus-map"
 import {
   Action,
   ActionLink,
@@ -44,22 +56,24 @@ import {
 } from "./ui"
 
 export function ReportsScreen({ reports }: { reports: OwnedReportSummary[] }) {
+  const translator = useTranslator()
+  const { t } = translator
   const [kind, setKind] = useState("")
   const filtered = reports.filter((report) => !kind || report.kind === kind)
 
   return (
     <>
       <PageHeading
-        title="My reports"
-        detail="Track the lost and found items you reported."
+        title={t("reports.myReports")}
+        detail={t("reports.trackTheLostAndFoundItemsYou")}
         action={
           <ActionLink href="/workspace/reports/new">
-            <PlusIcon size={17} aria-hidden /> Report an item
+            <PlusIcon size={17} aria-hidden /> {" "}{t("reports.reportAnItem")}
           </ActionLink>
         }
       />
       {reports.length > 0 && (
-        <div className="eq-segmented" aria-label="Filter by report type">
+        <div className="eq-segmented" aria-label={t("reports.filterByReportType")}>
           {["", "Lost", "Found"].map((value) => (
             <button
               type="button"
@@ -67,7 +81,7 @@ export function ReportsScreen({ reports }: { reports: OwnedReportSummary[] }) {
               aria-pressed={kind === value}
               onClick={() => setKind(value)}
             >
-              {value || "All reports"}
+              {value ? displayValue(translator, value) : t("reports.allReports")}
             </button>
           ))}
         </div>
@@ -76,12 +90,12 @@ export function ReportsScreen({ reports }: { reports: OwnedReportSummary[] }) {
         <Feedback
           title={
             kind
-              ? "No " + kind.toLowerCase() + " reports"
-              : "You haven’t reported any items"
+              ? kind === "Lost" ? t("reports.noLostReports") : t("reports.noFoundReports")
+              : t("reports.youHavenTReportedAnyItems")
           }
-          detail="Your lost and found reports will appear here."
+          detail={t("reports.yourLostAndFoundReportsWillAppear")}
           href="/workspace/reports/new"
-          linkLabel="Create a report"
+          linkLabel={t("reports.createAReport")}
         />
       ) : (
         <div className="eq-list">
@@ -104,7 +118,7 @@ export function ReportsScreen({ reports }: { reports: OwnedReportSummary[] }) {
               <span className="eq-tags">
                 <Status>{report.kind}</Status>
                 <Status>{report.status}</Status>
-                {report.hidden && <Status>Hidden</Status>}
+                {report.hidden && <Status>{t("reports.hidden")}</Status>}
               </span>
             </RowLink>
           ))}
@@ -114,9 +128,9 @@ export function ReportsScreen({ reports }: { reports: OwnedReportSummary[] }) {
   )
 }
 
-function taxonomyOptions(items: TaxonomyItem[], previous: string | undefined, label: string) {
+function taxonomyOptions(items: TaxonomyItem[], previous: string | undefined, label: string, retired: string) {
   return [{ value: "", label }, ...items.filter((item) => item.active || item.id === previous)
-    .map((item) => ({ value: item.id, label: item.name + (item.active ? "" : " (retired)") }))]
+    .map((item) => ({ value: item.id, label: item.name + (item.active ? "" : retired) }))]
 }
 
 function PrivatePhoto({
@@ -126,6 +140,8 @@ function PrivatePhoto({
   report: OwnedReport
   small?: boolean
 }) {
+  const translator = useTranslator()
+  const { t } = translator
   const [attempt, setAttempt] = useState(0)
   const [failed, setFailed] = useState(false)
   const src =
@@ -139,7 +155,7 @@ function PrivatePhoto({
   if (failed) {
     return (
       <div className="eq-photo-preview">
-        <span role="status">Couldn’t load the private photo.</span>
+        <span role="status">{t("reports.couldnTLoadThePrivatePhoto")}</span>
         <Action
           variant="plain"
           onClick={() => {
@@ -147,7 +163,7 @@ function PrivatePhoto({
             setAttempt(attempt + 1)
           }}
         >
-          Retry photo
+          {t("reports.retryPhoto")}
         </Action>
       </div>
     )
@@ -155,7 +171,7 @@ function PrivatePhoto({
   return (
     <Image
       src={src}
-      alt="Private report photo"
+      alt={t("reports.privateReportPhoto")}
       width={small ? 96 : 320}
       height={small ? 74 : 240}
       className={small ? undefined : "eq-private-image"}
@@ -172,17 +188,38 @@ export function ReportFormScreen({
   categories,
   zones,
   latestEventAt,
+  mapZones,
+  photoAutofill = false,
 }: {
   id: string
   report?: OwnedReport
   categories: TaxonomyItem[]
   zones: TaxonomyItem[]
   latestEventAt: string
+  mapZones?: CampusZone[]
+  photoAutofill?: boolean
 }) {
+  const translator = useTranslator()
+  const { t } = translator
   const router = useRouter()
   const submitting = useRef(false)
+  const suggesting = useRef(false)
+  const form = useRef<HTMLFormElement>(null)
   const photoInput = useRef<HTMLInputElement>(null)
+  const cameraInput = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
+  const [suggestionBusy, setSuggestionBusy] = useState(false)
+  const [suggestionMessage, setSuggestionMessage] = useState("")
+  const [suggestion, setSuggestion] = useState<{
+    applied: AppliedSuggestion
+    receipt: string | null
+  }>()
+  const [publicFields, setPublicFields] = useState({
+    title: report?.title ?? "",
+    categoryId: report?.categoryId ?? "",
+    summary: report?.summary ?? "",
+  })
+  const [zoneId, setZoneId] = useState(report?.zoneId ?? "")
   const [error, setError] = useState<ReportError | null>(null)
   const [kind, setKind] = useState<ItemKind>(report?.kind ?? "Lost")
   const [file, setFile] = useState<File>()
@@ -197,6 +234,15 @@ export function ReportFormScreen({
   const errors = error?.fields ?? {}
   const photoError = fileError || errors.photo
   const back = report ? "/workspace/reports/" + report.id : "/workspace/reports"
+  const mapChoices: MapChoice[] = (mapZones ?? [])
+    .filter((zone) => zone.active || zone.id === report?.zoneId)
+    .sort((a, b) => Number(b.id === zoneId) - Number(a.id === zoneId) ||
+      Number(b.active) - Number(a.active))
+    .flatMap((zone) => zone.mapShapeId ? [{
+      shapeId: zone.mapShapeId,
+      value: zone.id,
+      label: zone.name + (zone.active ? "" : t("reports.retired")),
+    }] : [])
 
   useEffect(() => {
     if (preview) return () => URL.revokeObjectURL(preview)
@@ -204,9 +250,10 @@ export function ReportFormScreen({
 
   function chooseFile(chosen?: File) {
     setError(null)
+    setSuggestionMessage("")
     setApproveNewPhoto(false)
     const validationError = chosen && photoInputError(chosen)
-    setFileError(validationError ?? "")
+    setFileError(validationError ? validationMessage(translator, validationError) : "")
     if (validationError && photoInput.current) photoInput.current.value = ""
     setFile(validationError ? undefined : chosen)
     setPreview(chosen && !validationError ? URL.createObjectURL(chosen) : "")
@@ -217,17 +264,70 @@ export function ReportFormScreen({
     setRemoved(removeExisting)
     chooseFile()
     if (photoInput.current) photoInput.current.value = ""
+    if (cameraInput.current) cameraInput.current.value = ""
+  }
+
+  async function suggestDetails() {
+    if (!file || suggesting.current || submitting.current || suggestion) return
+    suggesting.current = true
+    setSuggestionBusy(true)
+    setSuggestionMessage("")
+    const request = new FormData()
+    request.set("photo", file, "item-photo")
+    request.set("itemOnlyConsent", "yes")
+    try {
+      const result = await suggestReportDetails(request)
+      if (!result.ok) {
+        setSuggestionMessage(result.message)
+        return
+      }
+      if (!form.current) return
+      const now = new FormData(form.current)
+      const canSelectCategory = categories.some(
+        (category) => category.active && category.id === result.suggestion.categoryId
+      )
+      const { fields, applied } = mergeAutofill({
+        title: String(now.get("title") ?? ""),
+        summary: String(now.get("summary") ?? ""),
+        categoryId: String(now.get("categoryId") ?? ""),
+      }, {
+        ...result.suggestion,
+        categoryId: canSelectCategory ? result.suggestion.categoryId : "",
+      })
+      if (!Object.keys(applied).length) {
+        if (result.receipt) await recordAutofillOutcome(result.receipt, "rejected").catch(() => {})
+        setSuggestionMessage(t("reports.thereAreNoEmptyFieldsToFill"))
+        return
+      }
+      setPublicFields(fields)
+      setSuggestion({ applied, receipt: result.receipt })
+    } catch {
+      setSuggestionMessage(t("reports.photoSuggestionsAreUnavailableRightNowYou"))
+    } finally {
+      suggesting.current = false
+      setSuggestionBusy(false)
+    }
+  }
+
+  function rejectSuggestion() {
+    if (!suggestion) return
+    setPublicFields((current) => discardAutofill(current, suggestion.applied))
+    setSuggestion(undefined)
+    setSuggestionMessage(t("reports.suggestionDismissed"))
+    if (suggestion.receipt)
+      void recordAutofillOutcome(suggestion.receipt, "rejected").catch(() => {})
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (submitting.current) return
+    if (submitting.current || suggesting.current) return
     if (fileError) {
       photoInput.current?.focus()
       return
     }
     const data = new FormData(event.currentTarget)
     data.set("kind", kind)
+    if (file) data.set("photo", file)
     if (removed) data.set("removePhoto", "1")
     submitting.current = true
     setBusy(true)
@@ -237,6 +337,14 @@ export function ReportFormScreen({
       const result = await saveReport(data)
       if (result.ok) {
         saved = true
+        if (suggestion?.receipt && !result.alreadySaved) {
+          const outcome = autofillSaveOutcome({
+            title: String(data.get("title") ?? ""),
+            summary: String(data.get("summary") ?? ""),
+            categoryId: String(data.get("categoryId") ?? ""),
+          }, suggestion.applied)
+          await recordAutofillOutcome(suggestion.receipt, outcome).catch(() => {})
+        }
         router.replace(
           "/workspace/reports/" +
             result.id +
@@ -247,7 +355,7 @@ export function ReportFormScreen({
       }
     } catch {
       setError({
-        message: "Unable to save. Check your connection and try again.",
+        message: t("reports.unableToSaveCheckYourConnectionAnd"),
       })
     } finally {
       if (!saved) {
@@ -257,18 +365,155 @@ export function ReportFormScreen({
     }
   }
 
+  const photoField = (
+    <Field
+      id="report-photo"
+      label={t("reports.privatePhotoOptional")}
+      hint={t("reports.jpegPngOrWebpUpTo4")}
+      error={photoError}
+      wide
+    >
+      <input
+        {...fieldA11y("report-photo", photoError, true)}
+        ref={photoInput}
+        className={controlStyles.file}
+        name="photo"
+        type="file"
+        accept={PHOTO_TYPES.join(",")}
+        disabled={busy || suggestionBusy}
+        onChange={(event) => chooseFile(event.currentTarget.files?.[0])}
+      />
+      {photoAutofill && (
+        <>
+          <input
+            ref={cameraInput}
+            type="file"
+            accept={PHOTO_TYPES.join(",")}
+            capture="environment"
+            hidden
+            disabled={busy || suggestionBusy}
+            onChange={(event) => {
+              const chosen = event.currentTarget.files?.[0]
+              event.currentTarget.value = ""
+              if (!chosen) return
+              if (photoInput.current) photoInput.current.value = ""
+              chooseFile(chosen)
+            }}
+          />
+          <Action
+            variant="secondary"
+            disabled={busy || suggestionBusy}
+            onClick={() => cameraInput.current?.click()}
+          >
+            <CameraIcon size={18} aria-hidden /> {" "}{t("reports.takePhoto")}
+          </Action>
+        </>
+      )}
+      {file && (
+        <div className="eq-photo-preview">
+          {preview && (
+            <Image
+              src={preview}
+              alt={t("reports.newPrivatePhotoPreview")}
+              width={96}
+              height={74}
+              unoptimized
+            />
+          )}
+          <span>
+            <CameraIcon size={18} aria-hidden /> {file.name}
+          </span>
+          <Action
+            variant="plain"
+            disabled={busy || suggestionBusy}
+            onClick={() => clearPhoto(false)}
+          >
+            {t("reports.discardNewPhoto")}
+          </Action>
+        </div>
+      )}
+      {!file && report?.hasPhoto && !removed && (
+        <div className="eq-photo-preview">
+          <PrivatePhoto report={report} small />
+          <Action
+            variant="plain"
+            disabled={busy}
+            onClick={() => clearPhoto(true)}
+          >
+            {t("reports.removePhoto")}
+          </Action>
+        </div>
+      )}
+      {!file && report?.hasPhoto && removed && (
+        <Action
+          variant="plain"
+          disabled={busy}
+          onClick={() => clearPhoto(false)}
+        >
+          {t("reports.keepExistingPhoto")}
+        </Action>
+      )}
+      {(file || (report?.hasPhoto && !removed)) && (
+        <label className="eq-photo-approval">
+          <input type="hidden" name="photoApprovalPresent" value="1" />
+          <input
+            type="checkbox"
+            name="photoApproval"
+            value={JINA_EMBEDDING_VERSION}
+            checked={file ? approveNewPhoto : approveRetainedPhoto}
+            disabled={busy}
+            onChange={(event) => {
+              if (file) setApproveNewPhoto(event.currentTarget.checked)
+              else setApproveRetainedPhoto(event.currentTarget.checked)
+            }}
+          />
+          <span>
+            {t("reports.thisPhotoShowsOnlyTheItemI")}
+          </span>
+        </label>
+      )}
+      {photoAutofill && file && !suggestion && (
+        <>
+          <small>
+            {t("reports.onlySendItemPhotosBySelectingSuggest")}
+          </small>
+          <Action
+            variant="secondary"
+            disabled={busy || suggestionBusy || Object.values(publicFields).every((value) => value.trim())}
+            onClick={suggestDetails}
+          >
+            {suggestionBusy ? t("reports.suggestingDetails") : t("reports.suggestDetails")}
+          </Action>
+        </>
+      )}
+      {photoAutofill && (
+        <div role="status" aria-live="polite">
+          {suggestion ? (
+            <p>{t("reports.suggestedByAiPleaseCheck")}</p>
+          ) : suggestionMessage ? <p>{suggestionMessage}</p> : null}
+        </div>
+      )}
+      {suggestion && (
+        <Action variant="plain" disabled={busy} onClick={rejectSuggestion}>
+          {t("reports.dismissSuggestion")}
+        </Action>
+      )}
+    </Field>
+  )
+
   return (
     <>
       <Link className="eq-back" href={back}>
         <ArrowLeftIcon size={16} aria-hidden />{" "}
-        {report ? "Back to report" : "My reports"}
+        {report ? t("reports.backToReport") : t("reports.myReports")}
       </Link>
       <PageHeading
-        title={report ? "Edit report" : "Report an item"}
-        detail="Share enough to help someone recognize the item."
+        title={report ? t("reports.editReport") : t("reports.reportAnItem")}
+        detail={t("reports.shareEnoughToHelpSomeoneRecognizeThe")}
       />
       <Panel className="eq-form-panel">
         <form
+          ref={form}
           className="eq-form eq-form-grid"
           method="post"
           encType="multipart/form-data"
@@ -280,7 +525,7 @@ export function ReportFormScreen({
             <input type="hidden" name="revision" value={report.revision} />
           )}
           <fieldset className="eq-field-wide eq-kind-choice">
-            <legend>Report type</legend>
+            <legend>{t("reports.reportType")}</legend>
             {(["Lost", "Found"] as const).map((value) => (
               <label
                 className={"tone-" + (value === "Lost" ? "pink" : "green")}
@@ -294,49 +539,60 @@ export function ReportFormScreen({
                   disabled={Boolean(report) || busy}
                   onChange={() => setKind(value)}
                 />
-                {value === "Lost" ? "I lost something" : "I found something"}
+                {value === "Lost" ? t("reports.iLostSomething") : t("reports.iFoundSomething")}
               </label>
             ))}
             {errors.kind && (
               <small className="eq-form-error">{errors.kind}</small>
             )}
           </fieldset>
-          <Field id="report-title" label="Item name" error={errors.title} wide>
+          {photoAutofill && photoField}
+          <Field id="report-title" label={t("reports.itemName")} error={errors.title} wide>
             <Input
               {...fieldA11y("report-title", errors.title)}
               name="title"
-              defaultValue={report?.title}
-              placeholder="Blue water bottle"
+              value={publicFields.title}
+              onChange={(event) => setPublicFields({ ...publicFields, title: event.currentTarget.value })}
+              placeholder={t("reports.blueWaterBottle")}
               required
               maxLength={90}
             />
           </Field>
           <Field
             id="report-category"
-            label="Category"
+            label={t("reports.category")}
             error={errors.categoryId}
           >
             <ChoiceField
               {...fieldA11y("report-category", errors.categoryId)} name="categoryId"
-              defaultValue={report?.categoryId ?? ""} required
-              options={taxonomyOptions(categories, report?.categoryId, "Choose a category")}
+              value={publicFields.categoryId}
+              onValueChange={(categoryId) => setPublicFields({ ...publicFields, categoryId })}
+              required
+              options={taxonomyOptions(categories, report?.categoryId, t("reports.chooseACategory"), t("reports.retired"))}
             />
           </Field>
           <Field
             id="report-zone"
-            label="Approximate campus zone"
+            label={t("reports.approximateCampusZone")}
             error={errors.zoneId}
           >
             <ChoiceField
               {...fieldA11y("report-zone", errors.zoneId)} name="zoneId"
-              defaultValue={report?.zoneId ?? ""} required
-              options={taxonomyOptions(zones, report?.zoneId, "Choose a zone")}
+              value={zoneId}
+              onValueChange={setZoneId}
+              required
+              options={taxonomyOptions(zones, report?.zoneId, t("reports.chooseAZone"), t("reports.retired"))}
             />
           </Field>
+          {mapChoices.length > 0 && (
+            <div className="eq-field-wide">
+              <CampusMap choices={mapChoices} value={zoneId} onChange={setZoneId} disabled={busy} />
+            </div>
+          )}
           <Field
             id="report-date"
-            label="When did it happen?"
-            hint="Use Sri Lanka time."
+            label={t("reports.whenDidItHappen")}
+            hint={t("reports.useSriLankaTime")}
             error={errors.eventAt}
             wide
           >
@@ -351,15 +607,16 @@ export function ReportFormScreen({
           </Field>
           <Field
             id="report-summary"
-            label="Public summary"
-            hint="Describe the item in general terms. Keep names, contact details, and identifying marks out of the item name and summary."
+            label={t("reports.publicSummary")}
+            hint={t("reports.describeTheItemInGeneralTermsKeep")}
             error={errors.summary}
             wide
           >
             <Textarea
               {...fieldA11y("report-summary", errors.summary, true)}
               name="summary"
-              defaultValue={report?.summary}
+              value={publicFields.summary}
+              onChange={(event) => setPublicFields({ ...publicFields, summary: event.currentTarget.value })}
               maxLength={240}
               rows={3}
               required
@@ -367,8 +624,8 @@ export function ReportFormScreen({
           </Field>
           <Field
             id="report-details"
-            label="Private details (optional)"
-            hint="Add identifying marks that could help verify a claim."
+            label={t("reports.privateDetailsOptional")}
+            hint={t("reports.addIdentifyingMarksThatCouldHelpVerify")}
             error={errors.details}
             wide
           >
@@ -380,97 +637,17 @@ export function ReportFormScreen({
               rows={3}
             />
           </Field>
-          <Field
-            id="report-photo"
-            label="Private photo (optional)"
-            hint="JPEG, PNG, or WebP up to 4 MiB and 20 megapixels."
-            error={photoError}
-            wide
-          >
-            <input
-              {...fieldA11y("report-photo", photoError, true)}
-              ref={photoInput}
-              className={controlStyles.file}
-              name="photo"
-              type="file"
-              accept={PHOTO_TYPES.join(",")}
-              disabled={busy}
-              onChange={(event) => chooseFile(event.currentTarget.files?.[0])}
-            />
-            {file && (
-              <div className="eq-photo-preview">
-                {preview && (
-                  <Image
-                    src={preview}
-                    alt="New private photo preview"
-                    width={96}
-                    height={74}
-                    unoptimized
-                  />
-                )}
-                <span>
-                  <CameraIcon size={18} aria-hidden /> {file.name}
-                </span>
-                <Action
-                  variant="plain"
-                  disabled={busy}
-                  onClick={() => clearPhoto(false)}
-                >
-                  Discard new photo
-                </Action>
-              </div>
-            )}
-            {!file && report?.hasPhoto && !removed && (
-              <div className="eq-photo-preview">
-                <PrivatePhoto report={report} small />
-                <Action
-                  variant="plain"
-                  disabled={busy}
-                  onClick={() => clearPhoto(true)}
-                >
-                  Remove photo
-                </Action>
-              </div>
-            )}
-            {!file && report?.hasPhoto && removed && (
-              <Action
-                variant="plain"
-                disabled={busy}
-                onClick={() => clearPhoto(false)}
-              >
-                Keep existing photo
-              </Action>
-            )}
-            {(file || (report?.hasPhoto && !removed)) && (
-              <label className="eq-photo-approval">
-                <input type="hidden" name="photoApprovalPresent" value="1" />
-                <input
-                  type="checkbox"
-                  name="photoApproval"
-                  value={JINA_EMBEDDING_VERSION}
-                  checked={file ? approveNewPhoto : approveRetainedPhoto}
-                  disabled={busy}
-                  onChange={(event) => {
-                    if (file) setApproveNewPhoto(event.currentTarget.checked)
-                    else setApproveRetainedPhoto(event.currentTarget.checked)
-                  }}
-                />
-                <span>
-                  This photo shows only the item. I agree to send it to Jina AI for matching.
-                </span>
-              </label>
-            )}
-          </Field>
+          {!photoAutofill && photoField}
           <div className="eq-field-wide">
             <FormFeedback error={error} />
           </div>
           <div className="eq-form-actions eq-field-wide">
-            <Action type="submit" disabled={busy}>
-              {busy ? "Saving…" : report ? "Save changes" : "Publish report"}
+            <Action type="submit" disabled={busy || suggestionBusy}>
+              {busy ? t("reports.saving") : report ? t("reports.saveChanges") : t("reports.publishReport")}
               <ArrowRightIcon size={17} aria-hidden />
             </Action>
             <ActionLink href={back} variant="plain">
-              Back
+              {t("reports.back")}
             </ActionLink>
           </div>
         </form>
@@ -486,6 +663,8 @@ export function ReportScreen({
   report: OwnedReport
   notice?: "saved" | "existing"
 }) {
+  const translator = useTranslator()
+  const { t } = translator
   const router = useRouter()
   const submitting = useRef(false)
   const [busy, setBusy] = useState(false)
@@ -516,7 +695,7 @@ export function ReportScreen({
       }
     } catch {
       setError({
-        message: "Unable to change the report status. Reload and try again.",
+        message: t("reports.unableToChangeTheReportStatusReload"),
       })
     } finally {
       submitting.current = false
@@ -527,17 +706,17 @@ export function ReportScreen({
   return (
     <>
       <Link className="eq-back" href="/workspace/reports">
-        <ArrowLeftIcon size={16} aria-hidden /> My reports
+        <ArrowLeftIcon size={16} aria-hidden /> {" "}{t("reports.myReports")}
       </Link>
       <PageHeading
-        title="Report details"
+        title={t("reports.reportDetails")}
         action={
           editable && (
             <ActionLink
               href={"/workspace/reports/" + report.id + "/edit"}
               variant="secondary"
             >
-              Edit report
+              {t("reports.editReport")}
             </ActionLink>
           )
         }
@@ -545,32 +724,32 @@ export function ReportScreen({
       {notice && !complete && (
         <p className="eq-form-success" role="status">
           {notice === "existing"
-            ? "This report was already saved. Review the saved details below."
-            : "Report saved."}
+            ? t("reports.thisReportWasAlreadySavedReviewThe")
+            : t("reports.reportSaved")}
         </p>
       )}
       <ItemDetails listing={report} />
       <Panel className="eq-detail-panel">
         <div className="eq-section-title">
-          <h2>Report status</h2>
+          <h2>{t("reports.reportStatus")}</h2>
           <div className="eq-tags">
             <Status>{report.status}</Status>
-            {report.hidden && <Status>Hidden</Status>}
+            {report.hidden && <Status>{t("reports.hidden")}</Status>}
           </div>
         </div>
         {matchingState && (
           <p className="eq-helper">
-            AI processing <Status>{matchingLabels[matchingState]}</Status>
+            {t("reports.aiProcessing")}{" "} <Status>{displayValue(translator, matchingLabels[matchingState])}</Status>
           </p>
         )}
         {report.locked && (
           <p className="eq-helper">
-            An approved claim is under review. Report changes are paused.
+            {t("reports.anApprovedClaimIsUnderReviewReport")}
           </p>
         )}
         {(report.details || report.hasPhoto) && (
           <div className="eq-private">
-            <h3>Private report details</h3>
+            <h3>{t("reports.privateReportDetails")}</h3>
             {report.details && <p>{report.details}</p>}
             {report.hasPhoto && (
               <PrivatePhoto key={report.revision} report={report} />
@@ -580,15 +759,15 @@ export function ReportScreen({
         <FormFeedback
           error={error}
           complete={complete}
-          message="Report status updated."
+          message={t("reports.reportStatusUpdated")}
         />
         {editable && !complete && (
           <div className="eq-form-actions">
             {(["Closed", "Cancelled"] as const).map((status) => (
               <ConfirmAction key={status} className={"eq-action eq-action-" + (status === "Closed" ? "secondary" : "danger")} disabled={busy}
-                confirmation={{ title: status === "Closed" ? "Close this report?" : "Cancel this report?", description: "It will leave campus search and stop receiving new match suggestions.", confirmLabel: status === "Closed" ? "Close report" : "Cancel report", destructive: status === "Cancelled" }}
+                confirmation={{ title: status === "Closed" ? t("reports.closeThisReport") : t("reports.cancelThisReport"), description: t("reports.itWillLeaveCampusSearchAndStop"), confirmLabel: status === "Closed" ? t("reports.closeReport") : t("reports.cancelReport"), destructive: status === "Cancelled" }}
                 onConfirm={() => void changeStatus(status)}>
-                {status === "Closed" ? "Close report" : "Cancel report"}
+                {status === "Closed" ? t("reports.closeReport") : t("reports.cancelReport")}
               </ConfirmAction>
             ))}
           </div>

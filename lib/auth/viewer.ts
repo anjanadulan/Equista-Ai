@@ -11,9 +11,10 @@ import {
   signInFor,
 } from "@/lib/auth/policy"
 import { getDatabase } from "@/lib/db"
+import { isLocale, type Locale } from "@/lib/i18n/locale"
 import type { Account, Role } from "@/lib/workspace/model"
 
-export type Viewer = Account & { memberSince: string }
+export type Viewer = Account & { memberSince: string; locale: Locale | null }
 
 type ViewerResult =
   | { status: "signed-out" | "ineligible"; viewer: null }
@@ -33,7 +34,7 @@ export const readViewer = cache(async (): Promise<ViewerResult> => {
 
   const sql = getDatabase()
   const loadProfile = () => sql`
-    SELECT display_name, role, created_at::text AS member_since, deleted_at
+    SELECT display_name, role, created_at::text AS member_since, deleted_at, locale
     FROM equista.profiles
     WHERE id = ${user.id}
   `
@@ -58,6 +59,7 @@ export const readViewer = cache(async (): Promise<ViewerResult> => {
       name: profile.display_name,
       role: profile.role,
       memberSince: profile.member_since,
+      locale: isLocale(profile.locale) ? profile.locale : null,
     },
   }
 })

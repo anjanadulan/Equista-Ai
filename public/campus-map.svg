@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" role="img" aria-labelledby="title">
+  <title id="title">Schematic NIBM campus map</title>
+  <rect width="640" height="440" rx="20" fill="#eaf2ec"/>
+  <path d="M0 388h640v52H0z" fill="#d4dde2"/>
+  <path d="M302 388V46M40 231h568" stroke="#fcfdfb" stroke-width="28"/>
+  <path d="M0 414h640" stroke="#849399" stroke-width="2" stroke-dasharray="12 10"/>
+  <path d="M302 383v-35" stroke="#2b554c" stroke-width="3"/>
+  <path d="m295 356 7-9 7 9" fill="none" stroke="#2b554c" stroke-width="3"/>
+  <g stroke="#3c6255" stroke-width="2">
+    <rect id="library" x="36" y="55" width="239" height="68" rx="10" fill="#c9dcf2"/>
+    <rect id="lecture-a" x="36" y="139" width="239" height="66" rx="10" fill="#dcd2ee"/>
+    <rect id="auditorium" x="330" y="55" width="274" height="68" rx="10" fill="#fee2bc"/>
+    <rect id="lecture-b" x="330" y="139" width="274" height="66" rx="10" fill="#dcd2ee"/>
+    <rect id="car-park" x="36" y="257" width="130" height="111" rx="10" fill="#e0e5e9"/>
+    <rect id="security" x="176" y="293" width="99" height="75" rx="10" fill="#f0d1d2"/>
+    <rect id="canteen" x="330" y="257" width="123" height="111" rx="10" fill="#fee2bc"/>
+    <rect id="sports" x="464" y="257" width="140" height="111" rx="10" fill="#c5e6c5"/>
+  </g>
+</svg>

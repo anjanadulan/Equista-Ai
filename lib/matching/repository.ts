@@ -10,11 +10,13 @@ export type MatchSuggestion = {
   id: string
   reportRevision: number
   score: number
+  confirmed: boolean
   factors: MatchFactors
   listing: SafeListing
 }
 
 type SuggestionRow = {
+  confirmed: boolean
   candidate_id: string
   report_revision: number
   score: number
@@ -35,6 +37,7 @@ function suggestion(row: SuggestionRow): MatchSuggestion {
     id: row.candidate_id,
     reportRevision: row.report_revision,
     score: row.score,
+    confirmed: row.confirmed,
     factors: row.factors,
     listing: {
       id: row.listing_id,
@@ -55,8 +58,11 @@ export async function listReportSuggestions(actor: string, reportId: string) {
   const sql = getDatabase()
   const rows = await sql`
     SELECT candidate_id, report_revision, score::float8, factors, listing_id, kind,
-      title, summary, category_id, category_name, zone_id, zone_name, event_date::text
-    FROM equista.report_suggestions(${actor}, ${reportId})
+      title, summary, category_id, category_name, zone_id, zone_name, event_date::text,
+      EXISTS (SELECT 1 FROM equista.match_feedback
+        WHERE candidate_id = suggestions.candidate_id AND actor_id = ${actor}
+          AND verdict = 'confirmed') AS confirmed
+    FROM equista.report_suggestions(${actor}, ${reportId}) AS suggestions
     ORDER BY score DESC, listing_id
     LIMIT 5
   `
@@ -72,10 +78,29 @@ export async function getReportSuggestion(
   const sql = getDatabase()
   const [row] = await sql`
     SELECT candidate_id, report_revision, score::float8, factors, listing_id, kind,
-      title, summary, category_id, category_name, zone_id, zone_name, event_date::text
-    FROM equista.report_suggestions(${actor}, ${reportId}, ${id})
+      title, summary, category_id, category_name, zone_id, zone_name, event_date::text,
+      EXISTS (SELECT 1 FROM equista.match_feedback
+        WHERE candidate_id = suggestions.candidate_id AND actor_id = ${actor}
+          AND verdict = 'confirmed') AS confirmed
+    FROM equista.report_suggestions(${actor}, ${reportId}, ${id}) AS suggestions
   `
   return row ? suggestion(row as SuggestionRow) : null
+}
+
+export async function listDismissedMatches(actor: string, reportId: string) {
+  const sql = getDatabase()
+  return await sql`
+    SELECT pair.id, rev.title
+    FROM equista.match_feedback AS feedback
+    JOIN equista.active_match_candidates AS pair ON pair.id = feedback.candidate_id
+    JOIN equista.report_revisions AS rev ON (rev.report_id, rev.revision) =
+      (CASE WHEN pair.lost_id = ${reportId}::uuid THEN pair.found_id ELSE pair.lost_id END,
+       CASE WHEN pair.lost_id = ${reportId}::uuid THEN pair.found_revision ELSE pair.lost_revision END)
+    WHERE feedback.actor_id = ${actor} AND feedback.verdict = 'rejected'
+      AND ((pair.lost_id = ${reportId} AND pair.lost_owner = ${actor})
+        OR (pair.found_id = ${reportId} AND pair.found_owner = ${actor}))
+    ORDER BY feedback.created_at DESC, pair.id
+  ` as { id: string; title: string }[]
 }
 
 export const INBOX_PAGE_SIZE = 24

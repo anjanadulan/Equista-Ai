@@ -1,17 +1,20 @@
 "use server"
 
+import { validationFeedback, validationMessage } from "@/lib/i18n/feedback"
+import { getTranslator } from "@/lib/i18n/server"
+import { rateLimitMessage } from "@/lib/rate-limit-policy"
 import { revalidatePath } from "next/cache"
 
 import { readViewer } from "@/lib/auth/viewer"
 import { getDatabase } from "@/lib/db"
 import { JINA_EMBEDDING_VERSION } from "@/lib/matching/model"
 import { consumeRateLimit } from "@/lib/rate-limit"
-import { rateLimitMessage } from "@/lib/rate-limit-policy"
 import {
   cleanUnusedReportPhoto,
   photoSigningSecret,
   uploadReportPhoto,
 } from "@/lib/reports/blob"
+import type { Translator } from "@/lib/i18n/messages"
 import type { ReportResult } from "@/lib/reports/model"
 import { normalizeReportPhoto } from "@/lib/reports/photo-image"
 import { getOwnedReport } from "@/lib/reports/repository"
@@ -21,30 +24,37 @@ import {
   positiveInteger,
 } from "@/lib/reports/validation"
 
-const writeErrors: Record<
-  string,
-  Extract<ReportResult, { ok: false }>["error"]
-> = {
-  unavailable: { message: "This report is unavailable." },
-  locked: {
-    message: "Only open reports without an approved claim can be changed.",
-  },
-  stale: {
-    message:
-      "This report changed in another session. Reload before trying again.",
-  },
-  kind: {
-    message: "The report type cannot be changed after creation.",
-    fields: { kind: "Keep the original report type." },
-  },
-  category: {
-    message: "Check the highlighted field and try again.",
-    fields: { categoryId: "Choose an available category." },
-  },
-  zone: {
-    message: "Check the highlighted field and try again.",
-    fields: { zoneId: "Choose an available campus zone." },
-  },
+function reportWriteErrors(
+  t: Translator["t"]
+): Record<string, Extract<ReportResult, { ok: false }>["error"]> {
+  return {
+    unavailable: { message: t("errors.validation.thisReportIsUnavailable") },
+    locked: {
+      message: t("errors.validation.onlyOpenReportsWithoutAnApprovedClaim"),
+    },
+    stale: {
+      message: t("errors.validation.thisReportChangedInAnotherSessionReload"),
+    },
+    kind: {
+      message: t("errors.validation.theReportTypeCannotBeChangedAfter"),
+      fields: { kind: t("errors.validation.keepTheOriginalReportType") },
+    },
+    category: {
+      message: t("errors.validation.checkTheHighlightedFieldAndTryAgain"),
+      fields: { categoryId: t("errors.validation.chooseAnAvailableCategory") },
+    },
+    zone: {
+      message: t("errors.validation.checkTheHighlightedFieldAndTryAgain"),
+      fields: { zoneId: t("errors.validation.chooseAnAvailableCampusZone") },
+    },
+    desk_location: {
+      message: t("errors.validation.chooseAnActiveDeskStorageLocation"),
+    },
+    desk_custody: {
+      message: t("errors.validation.thisItemIsHeldByCampusStaff"),
+    },
+    handed_in_by: { message: t("errors.validation.enterAHanderNameOrRoleUp") },
+  }
 }
 
 function refreshReports(id: string) {
@@ -73,13 +83,20 @@ function isConfirmedRollback(error: unknown) {
   )
 }
 
-export async function saveReport(data: FormData): Promise<ReportResult> {
+export async function saveReport(
+  data: FormData,
+  asDesk = false
+): Promise<ReportResult> {
+  const translator = await getTranslator()
+  const { t } = translator
+  const writeErrors = reportWriteErrors(t)
   const { viewer } = await readViewer()
-  if (!viewer)
+  if (!viewer || (asDesk && viewer.role !== "Custodian"))
     return { ok: false, error: writeErrors.unavailable }
 
   const parsed = parseReportInput(data)
-  if (!parsed.ok) return parsed
+  if (!parsed.ok)
+    return { ...parsed, error: validationFeedback(translator, parsed.error) }
   const {
     id,
     expectedRevision,
@@ -94,6 +111,17 @@ export async function saveReport(data: FormData): Promise<ReportResult> {
     photoMatchingApproved,
     file,
   } = parsed.value
+  const location = data.get("locationId")
+  const handerInput = data.get("handedInBy")
+  const handedInBy = typeof handerInput === "string" ? handerInput.trim() : ""
+  if (asDesk) {
+    if (kind !== "Found" || expectedRevision !== null)
+      return { ok: false, error: writeErrors.unavailable }
+    if (!isReportId(location))
+      return { ok: false, error: writeErrors.desk_location }
+    if (handedInBy.length > 160 || handedInBy.includes("\u0000"))
+      return { ok: false, error: writeErrors.handed_in_by }
+  }
   const limit = await consumeRateLimit(
     viewer.id,
     expectedRevision === null ? "report_create" : "report_update"
@@ -101,7 +129,7 @@ export async function saveReport(data: FormData): Promise<ReportResult> {
   if (!limit.ok)
     return {
       ok: false,
-      error: { message: rateLimitMessage(limit.retryAfterSeconds) },
+      error: { message: rateLimitMessage(limit.retryAfterSeconds, t) },
     }
   let uploaded: Awaited<ReturnType<typeof uploadReportPhoto>> | undefined
 
@@ -110,7 +138,7 @@ export async function saveReport(data: FormData): Promise<ReportResult> {
     if (!photo.ok)
       return {
         ok: false,
-        error: { message: rateLimitMessage(photo.retryAfterSeconds) },
+        error: { message: rateLimitMessage(photo.retryAfterSeconds, t) },
       }
     if (expectedRevision !== null) {
       const current = await getOwnedReport(viewer.id, id)
@@ -124,10 +152,9 @@ export async function saveReport(data: FormData): Promise<ReportResult> {
       return {
         ok: false,
         error: {
-          message: "Private photo storage is unavailable.",
+          message: t("errors.action.privatePhotoStorageIsUnavailable"),
           fields: {
-            photo:
-              "Remove the new photo to save without it, or try again later.",
+            photo: t("errors.action.removeTheNewPhotoToSaveWithout"),
           },
         },
       }
@@ -139,12 +166,12 @@ export async function saveReport(data: FormData): Promise<ReportResult> {
       return {
         ok: false,
         error: {
-          message: "Check the photo and try again.",
+          message: t("errors.action.checkThePhotoAndTryAgain"),
           fields: {
             photo:
               error instanceof Error
-                ? error.message
-                : "Choose a different image.",
+                ? validationMessage(translator, error.message)
+                : t("errors.action.chooseADifferentImage"),
           },
         },
       }
@@ -155,9 +182,9 @@ export async function saveReport(data: FormData): Promise<ReportResult> {
       return {
         ok: false,
         error: {
-          message: "The photo could not be uploaded.",
+          message: t("errors.action.thePhotoCouldNotBeUploaded"),
           fields: {
-            photo: "Try again, or remove the new photo to save without it.",
+            photo: t("errors.action.tryAgainOrRemoveTheNewPhoto"),
           },
         },
       }
@@ -167,7 +194,15 @@ export async function saveReport(data: FormData): Promise<ReportResult> {
   let row
   try {
     const sql = getDatabase()
-    ;[row] = await sql`
+    ;[row] = asDesk
+      ? await sql`
+      SELECT result, photo_used FROM equista.save_desk_intake(
+        ${viewer.id}, ${id}, ${title}, ${summary}, ${details}, ${categoryId}, ${zoneId}, ${eventAt},
+        ${photoMode}, ${uploaded?.key ?? null}, ${uploaded?.size ?? null},
+        ${photoMatchingApproved}, ${JINA_EMBEDDING_VERSION}, ${location}, ${handedInBy}
+      )
+    `
+      : await sql`
       SELECT result, photo_used FROM equista.save_report_with_matching_consent(
         ${viewer.id}, ${id}, ${expectedRevision}, ${kind}, ${title}, ${summary}, ${details},
         ${categoryId}, ${zoneId}, ${eventAt}, ${photoMode}, ${uploaded?.key ?? null}, ${uploaded?.size ?? null},
@@ -180,8 +215,9 @@ export async function saveReport(data: FormData): Promise<ReportResult> {
     return {
       ok: false,
       error: {
-        message:
-          "The save could not be confirmed. Check My Reports before retrying.",
+        message: asDesk
+          ? t("errors.action.theSaveCouldNotBeConfirmedCheck")
+          : t("errors.action.theSaveCouldNotBeConfirmedCheck2"),
       },
     }
   }
@@ -204,6 +240,9 @@ export async function changeReportStatus(
   revision: string,
   status: "Closed" | "Cancelled"
 ): Promise<ReportResult> {
+  const translator = await getTranslator()
+  const { t } = translator
+  const writeErrors = reportWriteErrors(t)
   const { viewer } = await readViewer()
   const expected = positiveInteger(revision)
   if (
@@ -218,7 +257,7 @@ export async function changeReportStatus(
   if (!limit.ok)
     return {
       ok: false,
-      error: { message: rateLimitMessage(limit.retryAfterSeconds) },
+      error: { message: rateLimitMessage(limit.retryAfterSeconds, t) },
     }
   try {
     const sql = getDatabase()
@@ -234,8 +273,7 @@ export async function changeReportStatus(
     return {
       ok: false,
       error: {
-        message:
-          "The status change could not be confirmed. Reload before retrying.",
+        message: t("errors.action.theStatusChangeCouldNotBeConfirmed"),
       },
     }
   }

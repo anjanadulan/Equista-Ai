@@ -1,10 +1,12 @@
 "use client"
 
+import { useTranslator } from "@/lib/i18n/client"
 import { useState } from "react"
 import { Action } from "@/components/workspace/ui"
 import { authClient } from "@/lib/auth/client"
 
 export function SignOutButton() {
+  const { t } = useTranslator()
   const [pending, setPending] = useState(false)
   const [failed, setFailed] = useState(false)
 
@@ -28,11 +30,11 @@ export function SignOutButton() {
   return (
     <div className="eq-sign-out">
       <Action variant="secondary" disabled={pending} onClick={handleSignOut}>
-        {pending ? "Signing out…" : "Sign out"}
+        {pending ? t("auth.signingOut") : t("auth.signOut")}
       </Action>
       {failed && (
         <p className="eq-field-error" role="alert">
-          Sign-out failed. Try again.
+          {t("auth.signOutFailedTryAgain")}
         </p>
       )}
     </div>

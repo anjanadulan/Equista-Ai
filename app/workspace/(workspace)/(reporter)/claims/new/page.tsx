@@ -1,3 +1,4 @@
+import { getTranslator } from "@/lib/i18n/server"
 import { randomUUID } from "node:crypto"
 import Link from "next/link"
 import { NewClaimForm } from "@/components/workspace/claim-forms"
@@ -14,6 +15,7 @@ export default async function Page({
     candidate?: string | string[]
   }>
 }) {
+  const { t } = await getTranslator()
   const { item, report, candidate } = await searchParams
   const query = new URLSearchParams()
   if (typeof item === "string") query.set("item", item)
@@ -37,20 +39,20 @@ export default async function Page({
     return (
       <Feedback
         tone="error"
-        title="Item unavailable for claims"
-        detail="Open an eligible found item or a current suggestion."
+        title={t("claims.itemUnavailableForClaims")}
+        detail={t("claims.openAnEligibleFoundItemOrA")}
         href="/workspace/search?kind=Found"
-        linkLabel="Explore found items"
+        linkLabel={t("claims.exploreFoundItems")}
       />
     )
   return (
     <>
       <Link href="/workspace/claims" className="eq-back">
-        My claims
+        {t("claims.myClaims")}
       </Link>
       <PageHeading
-        title="Start an ownership claim"
-        detail="Give the custodian a detail only the owner is likely to know."
+        title={t("claims.startAnOwnershipClaim")}
+        detail={t("claims.giveTheCustodianADetailOnlyThe")}
       />
       <ItemDetails listing={entry.found} />
       <NewClaimForm

@@ -1,0 +1,187 @@
+/* Analytics page. Uses the eq- design tokens from workspace.css and only adds layout for this page. */
+
+.eq-analytics-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.eq-analytics-actions .eq-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+}
+
+.eq-analytics-range {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin: 20px 0;
+  padding: 14px;
+  border: 1px solid var(--eq-line);
+  border-radius: 17px;
+  background: var(--eq-paper);
+}
+.eq-analytics-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.eq-analytics-field label {
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+.eq-analytics-field select,
+.eq-analytics-field input {
+  min-height: 44px;
+  min-width: 0;
+  border: 1px solid var(--eq-line);
+  border-radius: 12px;
+  padding: 8px 10px;
+  background: var(--eq-canvas);
+  color: var(--eq-ink);
+  font: inherit;
+}
+.eq-analytics-range .eq-action {
+  min-height: 44px;
+}
+.eq-analytics-range-note {
+  flex-basis: 100%;
+}
+
+.eq-analytics-kpis {
+  margin-bottom: 18px;
+}
+.eq-analytics-tile-detail {
+  color: var(--eq-muted);
+}
+
+.eq-analytics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.eq-analytics-panel {
+  padding: 18px;
+}
+.eq-analytics-panel > * + * {
+  margin-top: 14px;
+}
+.eq-analytics-heading {
+  font-family: var(--font-heading), system-ui, sans-serif;
+  font-size: 1.05rem;
+}
+
+.eq-analytics-figure {
+  margin: 0;
+  min-width: 0;
+}
+.eq-analytics-figure-title h2 {
+  font-family: var(--font-heading), system-ui, sans-serif;
+  font-size: 1.05rem;
+}
+.eq-analytics-figure-title p {
+  margin-top: 4px;
+}
+.eq-analytics-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 720px;
+  overflow: visible;
+}
+.eq-analytics-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.eq-analytics-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.eq-analytics-legend svg {
+  flex: none;
+}
+.eq-analytics-scale {
+  margin-top: 8px;
+}
+
+.eq-analytics-dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 12px;
+  margin: 0;
+  font-size: 0.92rem;
+}
+.eq-analytics-dl dt {
+  color: var(--eq-muted);
+}
+.eq-analytics-dl dd {
+  margin: 0;
+  font-weight: 700;
+  text-align: right;
+}
+
+.eq-analytics-footnote {
+  margin-top: 18px;
+}
+
+@media (max-width: 880px) {
+  .eq-analytics-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 620px) {
+  .eq-analytics-range {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .eq-analytics-range .eq-action {
+    width: 100%;
+  }
+  .eq-analytics-panel {
+    padding: 14px;
+  }
+}
+
+@media print {
+  .eq-skip,
+  .eq-sidebar,
+  .eq-topbar,
+  .eq-mobile-top,
+  .eq-analytics-range,
+  .eq-analytics-actions,
+  .eq-analytics-footnote {
+    display: none !important;
+  }
+  .eq-workspace,
+  .eq-workspace-content {
+    display: block !important;
+  }
+  .eq-theme {
+    background: #fff;
+  }
+  .eq-analytics-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .eq-panel,
+  .eq-analytics-panel,
+  .eq-stat {
+    break-inside: avoid;
+    box-shadow: none;
+    background: #fff !important;
+    border-color: #999;
+  }
+  .eq-analytics-svg {
+    max-width: 100%;
+  }
+}

@@ -1,3 +1,4 @@
+import { getTranslator } from "@/lib/i18n/server"
 import { Input } from "@/components/ui/text-controls"
 import { ChoiceField } from "@/components/ui/choice-field"
 import { SearchFilters } from "@/components/ui/search-filters"
@@ -32,7 +33,7 @@ function searchHref(filters: ListingFilters, page: number) {
   return "/workspace/search" + (query.size ? "?" + query : "")
 }
 
-export function SearchScreen({
+export async function SearchScreen({
   listings,
   hasMore,
   filters,
@@ -45,17 +46,18 @@ export function SearchScreen({
   categories: TaxonomyItem[]
   zones: TaxonomyItem[]
 }) {
+  const { t } = await getTranslator()
   const isFiltered = Boolean(
     filters.q || filters.kind || filters.category || filters.zone
   )
   return (
     <>
       <PageHeading
-        title="Explore items"
-        detail="Browse lost and found reports across campus."
+        title={t("search.exploreItems")}
+        detail={t("search.browseLostAndFoundReportsAcrossCampus")}
         action={
           <ActionLink href="/workspace/reports/new">
-            <PlusIcon size={17} aria-hidden /> Report an item
+            <PlusIcon size={17} aria-hidden /> {" "}{t("search.reportAnItem")}
           </ActionLink>
         }
       />
@@ -69,38 +71,38 @@ export function SearchScreen({
         >
           <form action="/workspace/search" method="get">
             <div className="eq-filters">
-              <Field id="item-search" label="Keyword">
+              <Field id="item-search" label={t("search.keyword")}>
                 <div className="eq-search-field">
                   <MagnifyingGlassIcon size={20} aria-hidden />
                   <Input
                     id="item-search"
                     name="q"
                     type="search"
-                    placeholder="Try blue bottle"
+                    placeholder={t("search.tryBlueBottle")}
                     defaultValue={filters.q}
                     maxLength={MAX_KEYWORD_LENGTH}
                   />
                 </div>
               </Field>
-              <Field id="item-type" label="Report type">
+              <Field id="item-type" label={t("search.reportType")}>
                 <ChoiceField
                   id="item-type"
                   name="kind"
                   defaultValue={filters.kind}
                   options={[
-                    { value: "", label: "All types" },
-                    { value: "Lost", label: "Lost" },
-                    { value: "Found", label: "Found" },
+                    { value: "", label: t("search.allTypes") },
+                    { value: "Lost", label: t("search.lost") },
+                    { value: "Found", label: t("search.found") },
                   ]}
                 />
               </Field>
-              <Field id="item-category" label="Category">
+              <Field id="item-category" label={t("search.category")}>
                 <ChoiceField
                   id="item-category"
                   name="category"
                   defaultValue={filters.category}
                   options={[
-                    { value: "", label: "All categories" },
+                    { value: "", label: t("search.allCategories") },
                     ...categories.map((item) => ({
                       value: item.id,
                       label: item.name,
@@ -108,13 +110,13 @@ export function SearchScreen({
                   ]}
                 />
               </Field>
-              <Field id="item-zone" label="Campus zone">
+              <Field id="item-zone" label={t("search.campusZone")}>
                 <ChoiceField
                   id="item-zone"
                   name="zone"
                   defaultValue={filters.zone}
                   options={[
-                    { value: "", label: "All zones" },
+                    { value: "", label: t("search.allZones") },
                     ...zones.map((item) => ({
                       value: item.id,
                       label: item.name,
@@ -124,10 +126,10 @@ export function SearchScreen({
               </Field>
             </div>
             <div className="eq-form-actions">
-              <Action type="submit">Search</Action>
+              <Action type="submit">{t("search.search")}</Action>
               {(isFiltered || filters.invalid) && (
                 <ActionLink href="/workspace/search" variant="plain">
-                  Clear filters
+                  {t("search.clearFilters")}
                 </ActionLink>
               )}
             </div>
@@ -136,13 +138,13 @@ export function SearchScreen({
       </Panel>
       <section aria-labelledby="search-results-title">
         <div className="eq-section-title">
-          <h2 id="search-results-title">Search results</h2>
+          <h2 id="search-results-title">{t("search.searchResults")}</h2>
         </div>
         {filters.invalid ? (
           <Feedback
             tone="error"
-            title="Check your search filters"
-            detail="Choose valid filters and use up to 120 characters for the keyword."
+            title={t("search.checkYourSearchFilters")}
+            detail={t("search.chooseValidFiltersAndUseUpTo")}
           />
         ) : listings.length ? (
           <div className="eq-gallery">
@@ -156,24 +158,24 @@ export function SearchScreen({
           </div>
         ) : (
           <Feedback
-            title="No items found"
+            title={t("search.noItemsFound")}
             detail={
               filters.page > 1
-                ? "This page has no results."
+                ? t("search.thisPageHasNoResults")
                 : isFiltered
-                  ? "Try a different keyword or clear the filters."
-                  : "New campus reports will appear here."
+                  ? t("search.tryADifferentKeywordOrClearThe")
+                  : t("search.newCampusReportsWillAppearHere")
             }
           />
         )}
         {!filters.invalid && (hasMore || filters.page > 1) && (
-          <nav className="eq-form-actions" aria-label="Search result pages">
+          <nav className="eq-form-actions" aria-label={t("search.searchResultPages")}>
             {filters.page > 1 && (
               <ActionLink
                 variant="secondary"
                 href={searchHref(filters, filters.page - 1)}
               >
-                Previous page
+                {t("search.previousPage")}
               </ActionLink>
             )}
             {hasMore && (
@@ -181,7 +183,7 @@ export function SearchScreen({
                 variant="secondary"
                 href={searchHref(filters, filters.page + 1)}
               >
-                Next page
+                {t("search.nextPage")}
               </ActionLink>
             )}
           </nav>
@@ -191,7 +193,7 @@ export function SearchScreen({
   )
 }
 
-export function ListingScreen({
+export async function ListingScreen({
   listing,
   owned,
   startClaimHref,
@@ -200,23 +202,24 @@ export function ListingScreen({
   owned: boolean
   startClaimHref?: string
 }) {
+  const { t } = await getTranslator()
   return (
     <>
       <Link className="eq-back" href="/workspace/search">
-        <ArrowLeftIcon size={16} aria-hidden /> Explore items
+        <ArrowLeftIcon size={16} aria-hidden /> {" "}{t("search.exploreItems")}
       </Link>
       <PageHeading
-        title="Item details"
+        title={t("search.itemDetails")}
         action={
           startClaimHref ? (
-            <ActionLink href={startClaimHref}>Start claim</ActionLink>
+            <ActionLink href={startClaimHref}>{t("search.startClaim")}</ActionLink>
           ) : (
             owned && (
               <ActionLink
                 href={"/workspace/reports/" + listing.id}
                 variant="secondary"
               >
-                Open my report
+                {t("search.openMyReport")}
               </ActionLink>
             )
           )

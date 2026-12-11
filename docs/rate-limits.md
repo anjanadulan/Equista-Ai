@@ -16,6 +16,7 @@ and a count.
 | `watch_save` | 20 per hour | Saving or stopping a campus watch (`saveWatch`, `stopWatch`) |
 | `staff_decision` | 120 per hour | Claim decisions, handovers, moderation, role changes and taxonomy edits |
 | `data_export` | 3 per hour | Reserved. No export action exists yet. |
+| `analytics_export` | 20 per hour | Administrator analytics CSV export |
 
 The policy map is in `lib/rate-limit-policy.ts`. The database-backed check is `consumeRateLimit`
 in `lib/rate-limit.ts`.

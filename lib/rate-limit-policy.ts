@@ -1,12 +1,15 @@
 // Pure policy data and messages. Kept free of `server-only` so tests can import it directly.
 // The database-backed limiter lives in lib/rate-limit.ts.
 
+import type { Translator } from "./i18n/messages.ts"
+
 export type RateLimitRule = { limit: number; seconds: number }
 
 export const RATE_LIMIT_POLICIES = {
   report_create: [{ limit: 10, seconds: 3600 }],
   report_update: [{ limit: 30, seconds: 3600 }],
   photo_upload: [{ limit: 20, seconds: 3600 }],
+  photo_search: [{ limit: 10, seconds: 3600 }],
   claim_submit: [
     { limit: 5, seconds: 3600 },
     { limit: 15, seconds: 86400 },
@@ -16,6 +19,12 @@ export const RATE_LIMIT_POLICIES = {
   watch_save: [{ limit: 20, seconds: 3600 }],
   // Generous on purpose: staff decisions must not be blocked during a busy review.
   staff_decision: [{ limit: 120, seconds: 3600 }],
+  report_autofill: [{ limit: 15, seconds: 3600 }],
+  tag_create: [{ limit: 20, seconds: 86400 }],
+  tag_found_report: [{ limit: 10, seconds: 3600 }],
+  desk_custody: [{ limit: 120, seconds: 3600 }],
+  handover_regenerate: [{ limit: 15, seconds: 3600 }],
+  analytics_export: [{ limit: 20, seconds: 3600 }],
   data_export: [{ limit: 3, seconds: 3600 }],
 } satisfies Record<string, readonly RateLimitRule[]>
 
@@ -32,7 +41,8 @@ export function retryAfterSeconds(seconds: number, nowMs: number) {
   return Math.max(1, seconds - elapsed)
 }
 
-export function rateLimitMessage(retryAfter: number) {
+export function rateLimitMessage(retryAfter: number, t?: Translator["t"]) {
   const minutes = Math.max(1, Math.ceil(retryAfter / 60))
+  if (t) return t("errors.rateLimited", { count: minutes })
   return `You've done that a lot recently. Try again in ${minutes} ${minutes === 1 ? "minute" : "minutes"}.`
 }

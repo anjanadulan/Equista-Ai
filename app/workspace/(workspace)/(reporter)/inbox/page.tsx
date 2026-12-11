@@ -1,3 +1,5 @@
+import { inboxCopy } from "@/lib/i18n/notifications"
+import { getTranslator } from "@/lib/i18n/server"
 import Link from "next/link"
 import {
   BellIcon,
@@ -16,18 +18,12 @@ import {
   Status,
 } from "@/components/workspace/ui"
 import { requireViewer } from "@/lib/auth/viewer"
-import { thanksPresets } from "@/lib/community/model"
 import { getCommunityInbox } from "@/lib/community/repository"
 import { countUnreadInbox, listInbox } from "@/lib/notifications/repository"
 import { positiveInteger } from "@/lib/reports/validation"
 import { markAllInboxRead, markInboxRead } from "./actions"
 
 const inbox = "/workspace/inbox"
-const alertDate = new Intl.DateTimeFormat("en-LK", {
-  dateStyle: "medium",
-  timeStyle: "short",
-  timeZone: "Asia/Colombo",
-})
 
 function inboxIcon(kind: string) {
   if (kind === "match") return MagnifyingGlassIcon
@@ -48,6 +44,8 @@ export default async function Page({
     unavailable?: string | string[]
   }>
 }) {
+  const translator = await getTranslator()
+  const { t, date } = translator
   const { page: rawPage, unavailable, watch } = await searchParams
   const page = positiveInteger(rawPage) ?? 1
   const pageHref = (target: number) =>
@@ -64,14 +62,14 @@ export default async function Page({
   return (
     <>
       <PageHeading
-        title="Inbox"
+        title={t("inbox.inbox")}
         action={
           <div className="eq-form-actions">
-            <Status tone="pink">{unread + " unread alerts"}</Status>
+            <Status tone="pink">{t("inbox.unreadAlertCount", { count: unread })}</Status>
             {(entries.length > 0 || page > 1) && (
               <form action={markAllInboxRead}>
                 <Action type="submit" variant="secondary">
-                  Mark all as read
+                  {t("inbox.markAllAsRead")}
                 </Action>
               </form>
             )}
@@ -80,7 +78,7 @@ export default async function Page({
       />
       {unavailable === "1" && (
         <p className="eq-form-error" role="status">
-          That inbox item is unavailable.
+          {t("inbox.thatInboxItemIsUnavailable")}
         </p>
       )}
       {entries.length ? (
@@ -88,6 +86,7 @@ export default async function Page({
           {entries.map((entry) => {
             const Icon = inboxIcon(entry.kind)
             const at = new Date(entry.at)
+            const copy = inboxCopy(translator, entry)
             return (
               <Panel
                 className="eq-row eq-inbox-row"
@@ -101,17 +100,17 @@ export default async function Page({
                   <Icon size={21} weight="duotone" aria-hidden />
                 </span>
                 <div className="eq-row-text">
-                  <strong>{entry.title}</strong>
+                  <strong>{copy.title}</strong>
                   <p>
-                    {entry.preset ? thanksPresets[entry.preset] : entry.body}
+                    {copy.body}
                   </p>
                   <small>
                     <time dateTime={at.toISOString()}>
-                      {alertDate.format(at)}
+                      {date(at, { dateStyle: "medium", timeStyle: "short" })}
                     </time>
                   </small>
                 </div>
-                <Status>{entry.read ? "Read" : "Unread"}</Status>
+                <Status>{entry.read ? t("inbox.read") : t("inbox.unread")}</Status>
                 <div className="eq-form-actions">
                   {entry.href && (
                     <form
@@ -123,7 +122,7 @@ export default async function Page({
                       )}
                     >
                       <Action type="submit" variant="secondary">
-                        {entry.source === "match" ? "Open suggestion" : "Open"}
+                        {entry.source === "match" ? t("inbox.openSuggestion") : t("inbox.open")}
                       </Action>
                     </form>
                   )}
@@ -137,7 +136,7 @@ export default async function Page({
                       )}
                     >
                       <Action type="submit" variant="plain">
-                        Mark as read
+                        {t("inbox.markAsRead")}
                       </Action>
                     </form>
                   )}
@@ -148,17 +147,17 @@ export default async function Page({
         </div>
       ) : (
         <Feedback
-          title={page === 1 ? "Your inbox is empty" : "No items on this page"}
+          title={page === 1 ? t("inbox.yourInboxIsEmpty") : t("inbox.noItemsOnThisPage")}
         />
       )}
       {(page > 1 || hasMore) && (
-        <nav className="eq-form-actions" aria-label="Inbox pages">
+        <nav className="eq-form-actions" aria-label={t("inbox.inboxPages")}>
           {page > 1 && (
             <Link
               className="eq-action eq-action-secondary"
               href={pageHref(page - 1)}
             >
-              Previous
+              {t("inbox.previous")}
             </Link>
           )}
           {hasMore && (
@@ -166,7 +165,7 @@ export default async function Page({
               className="eq-action eq-action-secondary"
               href={pageHref(page + 1)}
             >
-              Next
+              {t("inbox.next")}
             </Link>
           )}
         </nav>

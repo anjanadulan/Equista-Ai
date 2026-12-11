@@ -1,5 +1,6 @@
 import { createHash, timingSafeEqual } from "node:crypto"
 import { deliverNotificationEmails } from "@/lib/notifications/email"
+import { deliverNotificationPushes } from "@/lib/notifications/push-delivery"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -20,7 +21,10 @@ export async function GET(request: Request) {
   }
 
   try {
-    return Response.json(await deliverNotificationEmails())
+    // Push runs independently: its failures are reported as push.error and never
+    // change the email result.
+    const push = await deliverNotificationPushes().catch(() => ({ error: true }))
+    return Response.json({ ...(await deliverNotificationEmails()), push })
   } catch {
     return Response.json(
       { error: "Notification delivery unavailable" },

@@ -1,6 +1,8 @@
+import { getTranslator } from "@/lib/i18n/server"
 import { notFound } from "next/navigation"
 
 import { ReportFormScreen } from "@/components/workspace/reports"
+import { getCampusZones } from "@/components/workspace/campus-map-data"
 import { Feedback } from "@/components/workspace/ui"
 import { requireViewer } from "@/lib/auth/viewer"
 import { getOwnedReport, getReportTaxonomy } from "@/lib/reports/repository"
@@ -11,6 +13,7 @@ export default async function Page({
 }: {
   params: Promise<{ id: string }>
 }) {
+  const { t } = await getTranslator()
   const { id } = await params
   const path = "/workspace/reports/" + encodeURIComponent(id)
   const viewer = await requireViewer(path + "/edit", "Reporter")
@@ -20,20 +23,23 @@ export default async function Page({
     return (
       <Feedback
         tone="error"
-        title="This report is locked"
-        detail="Only open reports without an approved claim can be edited."
+        title={t("reports.thisReportIsLocked")}
+        detail={t("reports.onlyOpenReportsWithoutAnApprovedClaim")}
         href={path}
-        linkLabel="View report"
+        linkLabel={t("reports.viewReport")}
       />
     )
   }
-  const taxonomy = await getReportTaxonomy()
+  const [{ categories }, zones] = await Promise.all([getReportTaxonomy(), getCampusZones()])
   return (
     <ReportFormScreen
       key={id + ":" + report.revision}
       id={id}
       report={report}
-      {...taxonomy}
+      categories={categories}
+      zones={zones}
+      mapZones={zones}
+      photoAutofill
       latestEventAt={toCampusInput(new Date())}
     />
   )

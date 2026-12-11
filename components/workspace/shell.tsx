@@ -1,10 +1,14 @@
 "use client"
 
+import { useTranslator } from "@/lib/i18n/client"
+import { displayValue } from "@/lib/i18n/labels"
+import type { MessageKey } from "@/lib/i18n/messages"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import {
   BellIcon,
   BookOpenIcon,
+  ChartBarIcon,
   ClipboardTextIcon,
   CompassIcon,
   GiftIcon,
@@ -27,47 +31,52 @@ import type { Account } from "@/lib/workspace/model"
 import { Action, Feedback, Mascot } from "./ui"
 
 const dashboard = {
-  label: "Dashboard",
+  label: "nav.dashboard" as const,
   href: "/workspace/dashboard",
   icon: HouseSimpleIcon,
 }
 
 const explore = {
-  label: "Explore items",
+  label: "nav.exploreItems" as const,
   href: "/workspace/search",
   icon: CompassIcon,
 }
 
-const inboxLink = { label: "Inbox", href: "/workspace/inbox", icon: BellIcon }
+const inboxLink = { label: "nav.inbox" as const, href: "/workspace/inbox", icon: BellIcon }
 
 const personalLinks = [
   explore,
-  { label: "My reports", href: "/workspace/reports", icon: StackIcon },
-  { label: "My claims", href: "/workspace/claims", icon: IdentificationCardIcon },
+  { label: "nav.myReports" as const, href: "/workspace/reports", icon: StackIcon },
+  { label: "nav.myTags" as const, href: "/workspace/tags", icon: TagIcon },
+  { label: "nav.myClaims" as const, href: "/workspace/claims", icon: IdentificationCardIcon },
   inboxLink,
-  { label: "Rewards", href: "/workspace/rewards", icon: GiftIcon },
+  { label: "nav.rewards" as const, href: "/workspace/rewards", icon: GiftIcon },
 ]
 
 const navigation = {
   Reporter: [dashboard],
   Custodian: [
     dashboard,
-    { label: "Review queue", href: "/workspace/review", icon: ClipboardTextIcon },
-    { label: "Moderation", href: "/workspace/moderation", icon: ShieldCheckIcon },
+    { label: "nav.reviewQueue" as const, href: "/workspace/review", icon: ClipboardTextIcon },
+    { label: "nav.desk" as const, href: "/workspace/desk", icon: StackIcon },
+    { label: "nav.moderation" as const, href: "/workspace/moderation", icon: ShieldCheckIcon },
   ],
   Administrator: [
     dashboard,
-    { label: "Staff roles", href: "/workspace/admin/staff", icon: UserListIcon },
-    { label: "Categories", href: "/workspace/admin/categories", icon: TagIcon },
-    { label: "Campus zones", href: "/workspace/admin/zones", icon: MapPinIcon },
-    { label: "Matching jobs", href: "/workspace/admin/matching", icon: StackIcon },
-    { label: "Audit trail", href: "/workspace/admin/audit", icon: BookOpenIcon },
+    { label: "nav.staffRoles" as const, href: "/workspace/admin/staff", icon: UserListIcon },
+    { label: "nav.categories" as const, href: "/workspace/admin/categories", icon: TagIcon },
+    { label: "nav.campusZones" as const, href: "/workspace/admin/zones", icon: MapPinIcon },
+    { label: "nav.deskStorage" as const, href: "/workspace/desk/locations", icon: StackIcon },
+    { label: "nav.matchingJobs" as const, href: "/workspace/admin/matching", icon: StackIcon },
+    { label: "nav.auditTrail" as const, href: "/workspace/admin/audit", icon: BookOpenIcon },
+    { label: "nav.analytics" as const, href: "/workspace/admin/analytics", icon: ChartBarIcon },
   ],
 }
 
 export function Brand() {
+  const { t } = useTranslator()
   return (
-    <Link href="/workspace" className="eq-brand" aria-label="EquistaAI workspace">
+    <Link href="/workspace" className="eq-brand" aria-label={t("nav.equistaaiWorkspace")}>
       <span className="eq-brand-mark">
         <SparkleIcon size={21} weight="fill" aria-hidden />
       </span>
@@ -82,9 +91,10 @@ function NavLinks({
   links,
   close,
 }: {
-  links: typeof personalLinks
+  links: { label: MessageKey; href: string; icon: typeof HouseSimpleIcon }[]
   close?: () => void
 }) {
+  const { t } = useTranslator()
   const pathname = usePathname()
   return links.map(({ label, href, icon: Icon }) => {
     const active = pathname === href || pathname.startsWith(href + "/")
@@ -97,7 +107,7 @@ function NavLinks({
         aria-current={active ? "page" : undefined}
       >
         <Icon size={20} weight={active ? "fill" : "regular"} aria-hidden />
-        {label}
+        {t(label)}
       </Link>
     )
   })
@@ -107,11 +117,15 @@ export function WorkspaceShell({
   account,
   children,
   unread,
+  languageSwitcher,
 }: {
   account: Pick<Account, "name" | "role">
   children: ReactNode
   unread: number
+  languageSwitcher: ReactNode
 }) {
+  const translator = useTranslator()
+  const { t, number } = translator
   const pathname = usePathname()
   const [mobileOpen, setMobileOpen] = useState(false)
   const links = navigation[account.role]
@@ -127,21 +141,21 @@ export function WorkspaceShell({
   return (
     <div className="eq-workspace">
       <a href="#eq-main" className="eq-skip">
-        Skip to content
+        {t("nav.skipToContent")}
       </a>
       <aside className="eq-sidebar">
         <Brand />
-        <nav aria-label="Workspace navigation">
+        <nav aria-label={t("nav.workspaceNavigation")}>
           <NavLinks links={links} />
           {account.role !== "Reporter" && (
-            <span className="eq-nav-section">My items</span>
+            <span className="eq-nav-section">{t("nav.myItems")}</span>
           )}
           <NavLinks links={personalLinks} />
         </nav>
         <div className="eq-sidebar-bottom">
           <div className="eq-sidebar-pip">
             <Mascot />
-            <span>Pip’s campus desk</span>
+            <span>{t("nav.pipSCampusDesk")}</span>
           </div>
           <div className="eq-sidebar-profile">
             <span className="eq-avatar" aria-hidden>
@@ -149,7 +163,7 @@ export function WorkspaceShell({
             </span>
             <span>
               <strong>{account.name}</strong>
-              <small>{account.role}</small>
+              <small>{displayValue(translator, account.role)}</small>
             </span>
           </div>
         </div>
@@ -159,14 +173,14 @@ export function WorkspaceShell({
           <div className="eq-topbar-left">
             <div className="eq-crumb">
               <SquaresFourIcon weight="duotone" size={20} aria-hidden />{" "}
-              <span>Campus desk</span>
+              <span>{t("nav.campusDesk")}</span>
               <span aria-hidden>/</span>
-              <strong>{current?.label ?? account.role}</strong>
+              <strong>{current ? t(current.label) : displayValue(translator, account.role)}</strong>
             </div>
             <div className="eq-mobile-top">
               <Action
                 variant="plain"
-                aria-label={mobileOpen ? "Close navigation" : "Open navigation"}
+                aria-label={mobileOpen ? t("nav.closeNavigation") : t("nav.openNavigation")}
                 aria-expanded={mobileOpen}
                 aria-controls="eq-mobile-nav"
                 onClick={() => setMobileOpen(!mobileOpen)}
@@ -180,7 +194,7 @@ export function WorkspaceShell({
             <Link
               href="/account"
               className="eq-icon-link eq-account-link"
-              aria-label="My account"
+              aria-label={t("nav.myAccount")}
             >
               <UserCircleIcon size={22} aria-hidden />
             </Link>
@@ -190,7 +204,7 @@ export function WorkspaceShell({
             <Link
               className="eq-icon-link"
               href="/workspace/search"
-              aria-label="Search items"
+              aria-label={t("nav.searchItems")}
             >
               <MagnifyingGlassIcon size={20} aria-hidden />
             </Link>
@@ -198,7 +212,7 @@ export function WorkspaceShell({
               className="eq-icon-link"
               href="/workspace/inbox"
               prefetch={false}
-              aria-label={unread ? "Inbox, " + unread + " unread" : "Inbox"}
+              aria-label={unread ? t("nav.inboxUnread", { count: unread }) : t("nav.inbox")}
             >
               <BellIcon size={20} aria-hidden />
               {unread > 0 && (
@@ -213,7 +227,7 @@ export function WorkspaceShell({
                     minHeight: 17,
                   }}
                 >
-                  {unread > 99 ? "99+" : unread}
+                  {unread > 99 ? number(99) + "+" : number(unread)}
                 </span>
               )}
             </Link>
@@ -226,17 +240,18 @@ export function WorkspaceShell({
           <nav
             id="eq-mobile-nav"
             className="eq-mobile-nav"
-            aria-label="Workspace navigation"
+            aria-label={t("nav.workspaceNavigation")}
           >
             <NavLinks links={links} close={() => setMobileOpen(false)} />
             {account.role !== "Reporter" && (
-              <span className="eq-nav-section">My items</span>
+              <span className="eq-nav-section">{t("nav.myItems")}</span>
             )}
             <NavLinks links={personalLinks} close={() => setMobileOpen(false)} />
             <SignOutButton />
           </nav>
         )}
         <main className="eq-main" id="eq-main" tabIndex={-1}>
+          <div className="eq-workspace-language">{languageSwitcher}</div>
           {children}
         </main>
       </div>
@@ -245,13 +260,14 @@ export function WorkspaceShell({
 }
 
 export function MissingPage() {
+  const { t } = useTranslator()
   return (
     <Feedback
       tone="error"
-      title="Page unavailable"
-      detail="Check the link or return to your dashboard."
+      title={t("nav.pageUnavailable")}
+      detail={t("nav.checkTheLinkOrReturnToYour")}
       href="/workspace/dashboard"
-      linkLabel="Back to dashboard"
+      linkLabel={t("nav.backToDashboard")}
     />
   )
 }

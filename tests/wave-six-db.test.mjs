@@ -4,6 +4,7 @@ import { readdir, readFile } from "node:fs/promises"
 import test from "node:test"
 import { PGlite } from "@electric-sql/pglite"
 import { vector } from "@electric-sql/pglite-pgvector"
+import { deskTestKeySql, deskTestPinSql } from "./desk-fixtures.mjs"
 
 const migrations = new URL("../db/migrations/", import.meta.url)
 
@@ -97,7 +98,7 @@ test("Wave 6 claims from search and suggestions, staff actions and return invari
     verify = false
   ) =>
     result(
-      "SELECT equista.decide_claim($1,$2,$3,'Decision text',$4,$5,$6) AS result",
+      `SELECT equista.decide_claim($1,$2,$3,'Decision text',$4,$5,$6,${deskTestKeySql}) AS result`,
       [actor, id, decision, foundRevision, lostRevision, verify]
     )
   const moderate = (actor, id, hidden, revision = 1) =>
@@ -107,7 +108,7 @@ test("Wave 6 claims from search and suggestions, staff actions and return invari
     )
   const handover = (actor, id, attempt, outcome) =>
     result(
-      "SELECT equista.record_handover($1,$2,$3,$4,now(),'Handover text') AS result",
+      `SELECT equista.record_handover($1,$2,$3,$4,now(),'Handover text',${deskTestPinSql("$2")},${deskTestKeySql}) AS result`,
       [actor, id, attempt, outcome]
     )
   const state = async (id) =>
