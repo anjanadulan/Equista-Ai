@@ -13,7 +13,7 @@ import {
   strongestMatchFactors,
   type MatchingState,
 } from "@/lib/matching/model"
-import type { MatchSuggestion } from "@/lib/matching/repository"
+import { matchPhoto, type MatchSuggestion } from "@/lib/matching/repository"
 import { MatchFeedbackForm } from "./match-feedback"
 import { MatchingLive } from "./matching-live"
 import { Feedback, ItemArt, Tag } from "./ui"
@@ -108,7 +108,9 @@ export async function ReportMatches({
                   href={reportMatchHref(reportId, match.id)}
                   prefetch={false}
                 >
-                  <div className={card.thumb}><ItemArt listing={listing} /></div>
+                  <div className={card.thumb}>
+                    <ItemArt listing={listing} photo={matchPhoto(match)} />
+                  </div>
                   <div className={card.body}>
                     <div className={card.tags}>
                       <Tag tone={listing.kind === "Lost" ? "pink" : "mint"}>

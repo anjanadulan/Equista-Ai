@@ -18,6 +18,7 @@ import {
   isValidElement,
   useEffect,
   useRef,
+  useState,
   type ButtonHTMLAttributes,
   type ReactNode,
 } from "react"
@@ -438,13 +439,27 @@ function listingDate(listing: DisplayListing, withTime: boolean, locale: Locale)
   }
 }
 
+/** A report photo the viewer may see: their own, or one from a report they are matched with. */
+export type ReportPhoto = { reportId: string; revision: number }
+
 export function ItemArt({
   listing,
   large = false,
+  photo,
 }: {
   listing: DisplayListing
   large?: boolean
+  photo?: ReportPhoto | null
 }) {
+  const { t } = useTranslator()
+  const [failedPhoto, setFailedPhoto] = useState<string | null>(null)
+  const photoSrc = photo
+    ? "/api/reports/" +
+      encodeURIComponent(photo.reportId) +
+      "/photo?revision=" +
+      photo.revision
+    : null
+  const showPhoto = photoSrc && photoSrc !== failedPhoto
   const key =
     "categoryName" in listing
       ? listing.categoryName.toLowerCase()
@@ -455,21 +470,36 @@ export function ItemArt({
       className={
         "eq-item-art tone-" +
         (art?.tone ?? "blue") +
-        (large ? " eq-item-art-large" : "")
+        (large ? " eq-item-art-large" : "") +
+        (showPhoto ? " eq-item-photo" : "")
       }
     >
-      <div className="eq-art-orbit" aria-hidden />
-      <div className="eq-art-orbit eq-art-orbit-small" aria-hidden />
-      {art ? (
+      {showPhoto ? (
         <Image
-          src={"/art/" + art.asset + ".webp"}
-          alt=""
-          width={300}
-          height={300}
+          src={photoSrc}
+          alt={large ? t("reports.privateReportPhoto") : ""}
+          width={large ? 640 : 176}
+          height={large ? 480 : 176}
+          referrerPolicy="no-referrer"
+          onError={() => setFailedPhoto(photoSrc)}
           unoptimized
         />
       ) : (
-        <CompassIcon size={58} weight="duotone" aria-hidden />
+        <>
+          <div className="eq-art-orbit" aria-hidden />
+          <div className="eq-art-orbit eq-art-orbit-small" aria-hidden />
+          {art ? (
+            <Image
+              src={"/art/" + art.asset + ".webp"}
+              alt=""
+              width={300}
+              height={300}
+              unoptimized
+            />
+          ) : (
+            <CompassIcon size={58} weight="duotone" aria-hidden />
+          )}
+        </>
       )}
     </div>
   )
@@ -479,10 +509,12 @@ export function ItemDetails({
   listing,
   categories = [],
   zones = [],
+  photo,
 }: {
   listing: DisplayListing
   categories?: TaxonomyItem[]
   zones?: TaxonomyItem[]
+  photo?: ReportPhoto | null
 }) {
   const { locale, t } = useTranslator()
   listing = localizePhotoOnly(listing, t)
@@ -490,7 +522,7 @@ export function ItemDetails({
   const date = listingDate(listing, true, locale)
   return (
     <Panel className="eq-item-details">
-      <ItemArt listing={listing} large />
+      <ItemArt listing={listing} photo={photo} large />
       <div className="eq-detail-copy">
         <div className="eq-tags">
           <Status>{listing.kind}</Status>

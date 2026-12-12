@@ -35,8 +35,8 @@ export async function listOwnedReports(
 ): Promise<OwnedReportListItem[]> {
   const sql = getDatabase()
   const rows = await sql`
-    SELECT report.id, report.kind, report.status, report.hidden, report.title,
-      report.safe_summary AS summary,
+    SELECT report.id, report.revision, report.kind, report.status, report.hidden,
+      report.title, report.safe_summary AS summary,
       report.category_name AS "categoryName", report.zone_name AS "zoneName",
       report.category_id AS "categoryId",
       report.event_at AS "eventAt", report.created_at AS "createdAt",

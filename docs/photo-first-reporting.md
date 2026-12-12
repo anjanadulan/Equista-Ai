@@ -1,7 +1,7 @@
 
 # Photo-first reporting
 - **Lost:** the owner writes the title, description, category, location and time. A private photo is optional; the form does not offer any OpenAI suggestions.
-- **Found:** a photo and explicit approval to use it for matching are enough. Do not upload faces, ID cards, contact details or unrelated personal information. The image stays private in Equista and is sent for embedding only after approval. The place is not inferred. The timestamp is the submission time, and the finder can add details later.
+- **Found:** a photo and explicit approval to use it for matching are enough. Do not upload faces, ID cards, contact details or unrelated personal information. The image stays private in Equista: only the finder and the owners of Lost reports it matches can see it. It is sent for embedding only after approval. The place is not inferred. The timestamp is the submission time, and the finder can add details later.
 - **Matching:** the worker compares the Found image embedding with the owner's Lost description embedding in Jina's shared vector space. Placeholder text is not embedded. The existing text/category ranker remains in place for standard reports. This is the existing Jina Omni model, not the historical CLIP service. The cross-modal path excludes same-owner pairs, out-of-window reports, hidden/closed revisions and photos without current consent. A match is a suggestion, not ownership verification.
 - **Validation:** four synthetic item photos ranked their own descriptions first in a real provider comparison (pairs .626–.665, unrelated .348–.489); the provisional threshold is .58. This is a smoke check, not a campus-wide accuracy estimate.
 

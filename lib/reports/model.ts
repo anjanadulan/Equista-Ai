@@ -58,6 +58,7 @@ export type OwnedReportSummary = {
 }
 
 export type OwnedReportListItem = OwnedReportSummary & {
+  revision: number
   summary: string
   eventAt: string
   createdAt: string

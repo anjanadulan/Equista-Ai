@@ -913,6 +913,22 @@
   object-fit: contain;
   filter: drop-shadow(var(--shadow-2));
 }
+/* A real photo fills the art box: cropped in thumbnails, whole in large views. */
+.eq-item-art.eq-item-photo {
+  background: var(--muted);
+}
+.eq-item-art.eq-item-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: cover;
+  filter: none;
+}
+.eq-item-art-large.eq-item-photo img {
+  object-fit: contain;
+}
 
 .eq-panel {
   min-width: 0;
