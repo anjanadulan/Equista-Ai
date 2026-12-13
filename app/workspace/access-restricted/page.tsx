@@ -1,10 +1,12 @@
-import { getTranslator } from "@/lib/i18n/server"
+import { getTranslator, titled } from "@/lib/i18n/server"
 import { SignOutButton } from "@/components/auth/sign-out-button"
 import { ActionLink } from "@/components/workspace/ui"
 import { SystemCard } from "@/components/workspace/system-card"
 import { readViewer } from "@/lib/auth/viewer"
 import { LockKeyIcon } from "@phosphor-icons/react/ssr"
 import "../public-pages.css"
+
+export const generateMetadata = titled("auth.accessRestricted")
 
 export default async function Page() {
   const { t } = await getTranslator()

@@ -1,8 +1,10 @@
 import assert from "node:assert/strict"
 import { randomUUID } from "node:crypto"
 import test from "node:test"
+import { readFile } from "node:fs/promises"
 import { deskTestKeySql, deskTestPinSql } from "./desk-fixtures.mjs"
 import { freshDatabase } from "./db-fixture.mjs"
+import { adminRewardListQuery, adminRewardSummaryQuery, adminRewardDecisionQuery } from "../lib/rewards/admin-queries.ts"
 
 test("verified-return recognition: transaction, identity, review, privacy and local-month boundaries", async (t) => {
   const db = await freshDatabase()
@@ -37,7 +39,7 @@ test("verified-return recognition: transaction, identity, review, privacy and lo
   const participate = (id, on) =>
     value("SELECT equista.set_reward_participation($1,$2)", [id, on])
   const review = (id, h, d) =>
-    value("SELECT equista.review_reward($1,$2,$3)", [id, h, d])
+    value(id === admin ? adminRewardDecisionQuery : "SELECT equista.review_reward($1,$2,$3)", [id, h, d])
   const latest = () => value("SELECT count(*)::int FROM equista.reward_ledger")
   const makeClaim = async (finder, approver = staff) => {
     const report = randomUUID(),
@@ -114,6 +116,7 @@ test("verified-return recognition: transaction, identity, review, privacy and lo
   assert.deepEqual(initial.history, [])
   assert.equal(initial.optedIn, false)
   assert.equal(initial.alias, null)
+  assert.ok(!("level" in initial) && !("badges" in initial) && !("thanks_received" in initial) && !("owl_of_month" in initial))
   assert.equal((await impact(admin)).points, 0)
   assert.deepEqual(await impact(randomUUID()), { enabled: false })
   assert.equal(await participate(staff, true), true)
@@ -139,10 +142,20 @@ test("verified-return recognition: transaction, identity, review, privacy and lo
   assert.equal(await complete(claim, randomUUID()), "saved")
   assert.equal(await latest(), 1)
   assert.deepEqual((await impact(owner)).history, [])
-  assert.deepEqual(
-    (await impact(finders[0])).badges.map((b) => b.earned),
-    [true, false]
-  )
+  assert.deepEqual(await query(adminRewardSummaryQuery,[admin]),[{enabled:true,active:1,disputed:0,reversed:0}])
+  assert.deepEqual(await query(adminRewardListQuery,[owner,null,26,0]),[])
+  assert.deepEqual(await query(adminRewardSummaryQuery,[staff]),[])
+  const listing=await query(adminRewardListQuery,[admin,"active",26,0])
+  assert.equal(listing.length,1)
+  assert.deepEqual(Object.keys(listing[0]).sort(),["at","canReview","id","points","status","title"])
+  assert.equal(listing[0].id,key)
+  assert.equal(listing[0].canReview,true)
+  assert.equal(await value(adminRewardDecisionQuery,[owner,key,"dispute"]),"unavailable")
+  assert.equal(await value(adminRewardDecisionQuery,[staff,key,"dispute"]),"unavailable")
+  assert.equal(await value(adminRewardDecisionQuery,[admin,key,"reverse"]),"conflict")
+  assert.equal(await latest(),1,"unauthorized or invalid review decisions do not create point credits")
+  assert.equal(await participate(finders[0], true),true)
+  assert.ok((await impact(finders[0])).badges.some(b => b.key === "first_return"))
   const noEmail = await actor("Reporter", false)
   await give(noEmail)
   assert.equal(await latest(), 1)
@@ -186,10 +199,8 @@ test("verified-return recognition: transaction, identity, review, privacy and lo
   )
   await give(finders[0])
   await give(finders[0])
-  assert.deepEqual(
-    (await impact(finders[0])).badges.map((b) => b.earned),
-    [true, true]
-  )
+  assert.equal((await impact(finders[0])).level.key,"guardian")
+  assert.ok((await impact(finders[0])).badges.some(b=> b.key === "trusted_finder"))
   for (const finder of finders.slice(1)) await give(finder)
   for (const finder of finders.slice(0, 4))
     assert.equal(await participate(finder, true), true)
@@ -241,14 +252,14 @@ test("verified-return recognition: transaction, identity, review, privacy and lo
   assert.equal(held.points, 40)
   assert.equal(held.campus.returns, 7)
   assert.equal(held.history.filter((x) => x.status === "disputed").length, 1)
-  assert.deepEqual(
-    held.badges.map((b) => b.earned),
-    [true, false]
-  )
+  assert.equal(held.level.key,"scout")
+  assert.ok(!held.badges.some(b=> b.key === "trusted_finder"))
   assert.equal(await review(admin, key, "restore"), "saved")
   assert.equal((await impact(finders[0])).points, 50)
   assert.equal(await review(admin, key, "dispute"), "saved")
+  assert.ok((await query(adminRewardListQuery,[admin,"disputed",26,0])).some(row=>row.id===key))
   assert.equal(await review(admin, key, "reverse"), "saved")
+  assert.ok((await query(adminRewardListQuery,[admin,"reversed",26,0])).some(row=>row.id===key))
   assert.equal(await review(admin, key, "reverse"), "saved")
   assert.equal(await review(admin, key, "restore"), "conflict")
   const reversed = await impact(finders[0])
@@ -264,6 +275,83 @@ test("verified-return recognition: transaction, identity, review, privacy and lo
     ),
     4
   )
+
+  // An active return disappears from all derived lifetime recognition immediately on review.
+  assert.equal(reversed.level.key, "scout")
+  assert.ok(!reversed.badges.some(b => b.key === "trusted_finder"))
+  assert.deepEqual(reversed.thanks_received, { count: 0, presets: {grateful:0,"made-day":0,"campus-kindness":0} })
+  const level = n => value("SELECT equista.reward_level($1)", [n])
+  for (const [n, key, next_key, progress, next_at] of [
+    [0,"owlet","scout",0,2],[1,"owlet","scout",1,2],[2,"scout","guardian",0,5],
+    [4,"scout","guardian",2,5],[5,"guardian","legend",0,15],[14,"guardian","legend",9,15],
+    [15,"legend",null,0,null],[25,"legend",null,0,null],
+  ]) assert.deepEqual(await level(n), {key,next_key,progress,next_at})
+
+  // Exercise the two time badges with controlled report and physical handover times.
+  // Dates are in the past so backdated physical returns and DB insertion time differ.
+  for (const [clock, elapsed, speed, night] of [
+    ["19:59:59.999999","24 hours 1 microsecond",false,false],
+    ["20:00:00","24 hours",true,true],["05:59:59.999999","0 seconds",true,true],
+    ["06:00:00","-1 second",false,false],
+  ]) {
+    const finder = await actor()
+    await participate(finder,true)
+    const testClaim = await makeClaim(finder)
+    const dt = "2020-02-05T"+clock+"+05:30"
+    await query("UPDATE equista.reports SET created_at=$2::timestamptz-$3::interval WHERE id=(SELECT found_report_id FROM equista.claims WHERE id=$1)", [testClaim,dt,elapsed])
+    assert.equal(await complete(testClaim,randomUUID(),dt),"saved")
+    const badges = (await impact(finder)).badges
+    assert.equal(badges.some(b=>b.key==="speed_finder"),speed,dt)
+    assert.equal(badges.some(b=>b.key==="night_owl"),night,dt)
+    for (const b of badges) assert.ok(Number.isFinite(Date.parse(b.earned_at)))
+    assert.equal(await review(admin, await value("SELECT id FROM equista.handovers WHERE claim_id=$1",[testClaim]), "dispute"),"saved")
+    assert.deepEqual((await impact(finder)).badges,[])
+  }
+
+  // Five leaderboard aliases in a closed Colombo month; equal counts award exactly the
+  // first alias in the leaderboard's existing sort order, no UUID, sender or item exposed.
+  await participate(finders[4], true)
+  for (const finder of finders.slice(1)) await give(finder, before)
+  const contenders = await Promise.all(finders.map(async finder=>({finder,alias:(await impact(finder)).alias})))
+  const [expected, ...others] = contenders.sort((a,b)=>a.alias < b.alias ? -1 : 1)
+  assert.deepEqual((await impact(owner)).owl_of_month,{alias:expected.alias,count:1})
+  assert.ok((await impact(expected.finder)).badges.some(b=>b.key==="owl_of_month"))
+  for (const {finder} of others) assert.ok(!(await impact(finder)).badges.some(b=>b.key==="owl_of_month"))
+  assert.equal(await participate(expected.finder,false),true)
+  for (const name of ["level","badges","thanks_received","owl_of_month"]) {
+    assert.ok(!(name in await impact(expected.finder)),name)
+  }
+  assert.deepEqual(await value("SELECT equista.reward_badges($1)",[expected.finder]),[])
+  assert.equal((await impact(owner)).owl_of_month,null,"removed opt-in takes the historical cohort below five")
+
+  const privateFinder=await actor()
+  await participate(privateFinder,true)
+  const fk=await give(privateFinder)
+  assert.equal(await value("SELECT equista.send_return_thanks($1,claim_id,'made-day') FROM equista.handovers WHERE id=$2",[owner,fk]),true)
+  assert.deepEqual((await impact(privateFinder)).thanks_received,{count:1,presets:{grateful:0,"made-day":1,"campus-kindness":0}})
+  assert.equal(await review(admin,fk,"dispute"),"saved")
+  assert.equal((await impact(privateFinder)).thanks_received.count,0)
+  assert.equal(await review(admin,fk,"restore"),"saved")
+  assert.equal((await impact(privateFinder)).thanks_received.count,1)
+
+
+  // A current zone lead is recomputed, not stored. Once 25 active credits dwindle
+  // to 24 the lifetime Campus Guardian badge disappears without a cleanup job.
+  const zoneChampion = await actor()
+  await participate(zoneChampion, true)
+  const medals = async id => (await impact(id)).badges.map(b=>b.key)
+  assert.ok(!(await medals(zoneChampion)).includes("zone_hero"))
+  let lastCredit
+  for (let i=0;i<24;i++) lastCredit=await give(zoneChampion)
+  assert.ok((await medals(zoneChampion)).includes("zone_hero"))
+  assert.ok(!(await medals(zoneChampion)).includes("campus_guardian"))
+  lastCredit=await give(zoneChampion)
+  assert.ok((await medals(zoneChampion)).includes("campus_guardian"))
+  assert.equal(await review(admin,lastCredit,"dispute"),"saved")
+  assert.equal(await review(admin,lastCredit,"reverse"),"saved")
+  assert.ok(!(await medals(zoneChampion)).includes("campus_guardian"))
+  assert.ok(!(await medals(privateFinder)).includes("zone_hero"))
+
   await assert.rejects(
     db.exec("UPDATE equista.reward_ledger SET points=points"),
     /append-only/
@@ -272,4 +360,29 @@ test("verified-return recognition: transaction, identity, review, privacy and lo
     db.exec("DELETE FROM equista.reward_ledger"),
     /append-only/
   )
+})
+
+test("upgrading an existing dashboard grantee preserves invoker access without new public privileges", async (t) => {
+  const db = await freshDatabase()
+  t.after(()=>db.close())
+  await db.exec(`
+    CREATE ROLE rewards_test_app;
+    GRANT USAGE ON SCHEMA equista,neon_auth TO rewards_test_app;
+    GRANT SELECT ON ALL TABLES IN SCHEMA equista,neon_auth TO rewards_test_app;
+    GRANT EXECUTE ON FUNCTION equista.reward_member(uuid,equista.account_role),equista.reward_dashboard(uuid) TO rewards_test_app;
+  `)
+  const sql=await readFile(new URL("../db/migrations/0012_rewards_recognition.sql",import.meta.url),"utf8")
+  await db.exec(sql)
+  const id=randomUUID()
+  await db.query("INSERT INTO equista.profiles(id,display_name) VALUES($1,'Test Finder')",[id])
+  await db.query('INSERT INTO neon_auth."user" VALUES ($1,$2,true)',[id,id+"@student.nibm.lk"])
+  await db.exec("UPDATE equista.settings SET rewards_enabled=true")
+  await db.query("SELECT equista.set_reward_participation($1,true)",[id])
+  await db.exec("SET ROLE rewards_test_app")
+  const dashboard=(await db.query("SELECT equista.reward_dashboard($1) AS data",[id])).rows[0].data
+  assert.equal(dashboard.level.key,"owlet")
+  assert.deepEqual(dashboard.badges,[])
+  assert.equal(dashboard.owl_of_month,null)
+  await db.exec("RESET ROLE; CREATE ROLE rewards_test_public; GRANT USAGE ON SCHEMA equista TO rewards_test_public; SET ROLE rewards_test_public;")
+  await assert.rejects(db.query("SELECT equista.reward_badges($1)",[id]),/permission denied/)
 })

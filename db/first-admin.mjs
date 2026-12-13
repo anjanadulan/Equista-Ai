@@ -19,8 +19,8 @@ export function checkFixtureTarget(env) {
 
 export async function bootstrapFirstAdmin(db, requestedEmail) {
   const email = campusEmail(requestedEmail)
-  if (!email || !email.endsWith("@nibm.lk"))
-    throw new Error("Set EQUISTA_FIRST_ADMIN_EMAIL to an approved NIBM staff mailbox.")
+  if (!email)
+    throw new Error("Set EQUISTA_FIRST_ADMIN_EMAIL to an approved NIBM campus mailbox.")
   // Serialize with migration/seed and the existing staff role-change operation.
   await db.query("SELECT pg_advisory_xact_lock(1855627294, 1)")
   await db.query("SELECT equista.lock_workflow_now()")

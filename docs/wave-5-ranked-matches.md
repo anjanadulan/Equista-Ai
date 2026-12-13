@@ -2,7 +2,7 @@
 
 The current ranker is **combined-v2**. It blends scrubbed public title and summary embeddings, approved item photos, keyword overlap, stored GPT attributes, location, and chronology. Reporters see confidence bands and explanations drawn from stored factors. [Wave 7 records its validation settings and held-out results](wave-7-evaluation-results.md).
 
-Migration `0011_hybrid_matching.sql` changes the cache identifier to `jina-embeddings-v5-omni-nano:text-matching:512:v2`, supersedes old jobs, and queues new jobs for open, visible current revisions. Jina still uses the same 512-dimensional symmetric task and photo bytes. The migration carries forward Jina photo consent and current cached image vectors. Text vectors are generated again from public listing fields after pattern-based removal of contact information and ID-like tokens. GPT still receives only approved vocabulary. Existing v1 pairs become visible again if v2 qualifies them, with the same IDs and alert read state. Older CLIP consent stays attached to CLIP.
+Migration `0006_matching.sql` changes the cache identifier to `jina-embeddings-v5-omni-nano:text-matching:512:v2`, supersedes old jobs, and queues new jobs for open, visible current revisions. Jina still uses the same 512-dimensional symmetric task and photo bytes. The migration carries forward Jina photo consent and current cached image vectors. Text vectors are generated again from public listing fields after pattern-based removal of contact information and ID-like tokens. GPT still receives only approved vocabulary. Existing v1 pairs become visible again if v2 qualifies them, with the same IDs and alert read state. Older CLIP consent stays attached to CLIP.
 
 A cross-category suggestion can open the claim form. The optional linked lost report still follows the claim workflow's same-category rule.
 
@@ -31,4 +31,4 @@ The live validation run froze the evidence cutoff at **0.988999** for `combined-
 2. Open an alert from one inbox and mark it read explicitly from the other. Check unread counts and reload to confirm persistence. Replay or reprocess the same revision pair. Each recipient should still have one alert.
 3. Edit or close one report and refresh the other account. The old suggestion and alert should disappear, and the old deep link should be unavailable. For hide and restore, the same eligible revision can reappear with its existing read state.
 
-`npm run test:wave5` uses isolated PostgreSQL and mocked provider calls. `npm run test:wave4` covers retry and recovery behavior.
+`node --test tests/wave-five*.test.mjs` uses isolated PostgreSQL and mocked provider calls. `node --test tests/wave-four*.test.mjs` covers retry and recovery behavior.

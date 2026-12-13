@@ -30,7 +30,11 @@ export default async function Page({
       />
     )
   }
-  const [{ categories }, zones] = await Promise.all([getReportTaxonomy(), getCampusZones()])
+  // The form needs the photo-only rows: it detects photo-first support and keeps an edited report's values.
+  const [{ categories }, zones] = await Promise.all([
+    getReportTaxonomy({ includeSystem: true }),
+    getCampusZones({ includeSystem: true }),
+  ])
   return (
     <ReportFormScreen
       key={id + ":" + report.revision}
@@ -39,7 +43,6 @@ export default async function Page({
       categories={categories}
       zones={zones}
       mapZones={zones}
-      photoAutofill
       latestEventAt={toCampusInput(new Date())}
     />
   )

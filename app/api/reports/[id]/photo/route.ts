@@ -1,4 +1,5 @@
 import { readViewer } from "@/lib/auth/viewer"
+import { getMatchedCurrentPhoto } from "@/lib/matching/repository"
 import { getReportPhoto, photoSigningSecret } from "@/lib/reports/blob"
 import { issuePhotoGrant, verifyPhotoGrant } from "@/lib/reports/photo-grant"
 import { getOwnedCurrentPhoto } from "@/lib/reports/repository"
@@ -26,7 +27,9 @@ export async function GET(
   const { viewer } = await readViewer()
   if (!viewer) return unavailable()
 
-  const photo = await getOwnedCurrentPhoto(viewer.id, id, revision)
+  const photo =
+    (await getOwnedCurrentPhoto(viewer.id, id, revision)) ??
+    (await getMatchedCurrentPhoto(viewer.id, id, revision))
   if (!photo) return unavailable()
   const secret = photoSigningSecret()
   if (!secret) return unavailable(503)

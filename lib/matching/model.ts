@@ -27,6 +27,8 @@ export const JINA_EMBEDDING_DIMENSIONS = 512
 export const JINA_EMBEDDING_VERSION =
   "jina-embeddings-v5-omni-nano:text-matching:512:v2"
 
+/** A report shows at most this many suggestions, and its counts never promise more. */
+export const MAX_SUGGESTIONS = 5
 export const STRONG_MATCH_THRESHOLD = 0.649771
 
 export function matchConfidence(score: number) {
@@ -41,6 +43,7 @@ export type MatchFactors = Partial<
 
 const factorLabels = {
   image: "Photo similarity",
+  photoText: "Photo matches description",
   text: "Description similarity",
   lexical: "Similar wording",
   item: "Same item type",

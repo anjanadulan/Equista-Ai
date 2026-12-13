@@ -151,7 +151,7 @@
 .month {
   color: var(--muted-foreground);
   font-size: var(--text-caption);
-  font-weight: 650;
+  font-weight: 600;
 }
 .total {
   font-size: var(--text-body);
@@ -226,7 +226,7 @@
 .rankPoints strong {
   overflow-wrap: anywhere;
   font-size: var(--text-body);
-  font-weight: 650;
+  font-weight: 600;
 }
 .rankName small,
 .rankPoints small {
@@ -259,3 +259,25 @@
   .rankRow > :nth-child(3) { grid-area: name; }
   .rankRow > :nth-child(4) { grid-area: points; }
 }
+
+.levelCard {
+  display: grid;
+  align-content: center;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: clamp(20px, 3vw, 28px);
+  border-radius: var(--radius-3xl);
+  overflow-wrap: anywhere;
+}
+.levelTop, .levelBalance, .spotlight, .chips { display: flex; align-items: center; gap: var(--space-3); }
+.levelTop .medal { flex: none; margin: 0; }
+.levelTop h2 { margin: 0; font-family: var(--font-heading), system-ui, sans-serif; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.1; }
+.eyebrow, .levelBalance { font-size: var(--text-caption); }
+.levelBalance { justify-content: space-between; flex-wrap: wrap; border-top: 1px solid currentColor; padding-top: var(--space-3); }
+.levelBalance strong { font-size: var(--text-body); }
+.heroNote h2, .spotlight h4 { margin: 0; font-size: var(--text-subtitle); line-height: 1.2; }
+.chips { list-style: none; margin: 0; padding: 0; flex-wrap: wrap; gap: var(--space-2); }
+.chips li { padding: 4px 10px; border-radius: var(--radius-full); background: var(--tone-green); color: var(--foreground); font-size: var(--text-caption); overflow-wrap: anywhere; }
+.spotlight { align-items: flex-start; padding: var(--space-4); border-radius: var(--radius-2xl); background: var(--tone-blue); color: var(--foreground); overflow-wrap: anywhere; }
+.spotlight svg { flex: none; width: 32px; height: 32px; }
+.spotlight p { margin: var(--space-1) 0 0; }

@@ -1,3 +1,4 @@
+import { PHOTO_FIRST_CATEGORY, PHOTO_FIRST_ZONE, PHOTO_FIRST_TITLE, PHOTO_FIRST_SUMMARY } from "./photo-first.ts"
 import { JINA_EMBEDDING_VERSION } from "../matching/model.ts"
 import { MAX_KEYWORD_LENGTH, MAX_PHOTO_BYTES, PHOTO_TYPES } from "./model.ts"
 import type {
@@ -71,7 +72,7 @@ export function photoInputError(file: File) {
   }
 }
 
-export function parseReportInput(data: FormData, now = new Date()) {
+export function parseReportInput(data: FormData, now = new Date(), { photoFirstFound = false } = {}) {
   const read = (key: string) => {
     const value = data.get(key)
     return typeof value === "string" ? value.trim() : ""
@@ -80,12 +81,13 @@ export function parseReportInput(data: FormData, now = new Date()) {
   const revision = read("revision")
   const expectedRevision = revision ? positiveInteger(revision) : null
   const kind = read("kind")
-  const title = read("title")
-  const summary = read("summary")
-  const details = read("details")
-  const categoryId = read("categoryId")
-  const zoneId = read("zoneId")
-  const eventAt = parseCampusTime(read("eventAt"), now)
+  const photoFirst = photoFirstFound && kind === "Found" && !revision
+  const title = photoFirst ? PHOTO_FIRST_TITLE : read("title")
+  const summary = photoFirst ? PHOTO_FIRST_SUMMARY : read("summary")
+  const details = photoFirst ? "" : read("details")
+  const categoryId = photoFirst ? PHOTO_FIRST_CATEGORY : read("categoryId")
+  const zoneId = photoFirst ? PHOTO_FIRST_ZONE : read("zoneId")
+  const eventAt = photoFirst ? now.toISOString() : parseCampusTime(read("eventAt"), now)
   const upload = data.get("photo")
   const file =
     upload instanceof File && (upload.name || upload.size) ? upload : undefined
@@ -119,13 +121,19 @@ export function parseReportInput(data: FormData, now = new Date()) {
   if (details.length > 1200) fields.details = "Use up to 1,200 characters."
   else if (details.includes("\0"))
     fields.details = "Remove the invalid character from the private details."
-  if (!isReportId(categoryId)) fields.categoryId = "Choose a category."
+  if (!isReportId(categoryId) || (kind === "Lost" && categoryId === PHOTO_FIRST_CATEGORY))
+    fields.categoryId = "Choose a category."
   if (!isReportId(zoneId)) fields.zoneId = "Choose a campus zone."
   if (!eventAt)
     fields.eventAt = "Enter a valid campus date and time in the past."
   if (file) {
     const error = photoInputError(file)
     if (error) fields.photo = error
+  }
+
+  if (photoFirst && !fields.photo) {
+    if (!file) fields.photo = "Add a photo of the found item."
+    else if (!photoMatchingApproved) fields.photo = "Confirm this item-only photo can be used for matching."
   }
 
   if (

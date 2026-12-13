@@ -1,7 +1,7 @@
 # Rate limits
 
 Sensitive actions are limited per signed-in account with fixed windows. The counters live in
-`equista.rate_limit_buckets` (migration `0013_rate_limits.sql`) and are checked by
+`equista.rate_limit_buckets` (migration `0010_platform.sql`) and are checked by
 `equista.consume_rate_limit`. Each row holds only the actor id, the action key, the window start
 and a count.
 

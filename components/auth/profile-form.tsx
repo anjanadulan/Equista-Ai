@@ -6,13 +6,13 @@ import { useActionState, useState } from "react"
 import { saveDisplayName } from "@/app/account/actions"
 import { Action, Field, FormActions, FormHeader, fieldA11y } from "@/components/workspace/ui"
 
-export function ProfileForm({ name }: { name: string }) {
+export function ProfileForm({ name, className = "eq-auth-form-card" }: { name: string; className?: string }) {
   const { t } = useTranslator()
   const [result, action, pending] = useActionState(saveDisplayName, {})
   const [value, setValue] = useState(name)
 
   return (
-    <form className="eq-form eq-auth-form-card" action={action}>
+    <form className={"eq-form " + className} action={action}>
       <FormHeader title={t("forms.profile")} description={t("forms.profileDescription")} />
       <Field id="profile-name" label={t("auth.displayName")} error={result.error}>
         <Input

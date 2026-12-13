@@ -42,7 +42,8 @@ export async function saveTag(_: TagActionState, data: FormData): Promise<TagAct
   let saved
   try {
     saved = await registerTag(actor.id, operation === "replace" ? { replaces: id } : { label, categoryId, note })
-  } catch {
+  } catch (error) {
+    console.error("Tag save failed", error)
     return { error: t("errors.action.theTagCouldNotBeSavedCheck") }
   }
   if (saved.result === "category") return { error: t("errors.action.chooseAnAvailableCategory") }

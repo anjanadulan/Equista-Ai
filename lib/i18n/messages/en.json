@@ -59,10 +59,9 @@
     "skipToContent": "Skip to content",
     "workspaceNavigation": "Workspace navigation",
     "myItems": "My items",
-    "pipSCampusDesk": "Pip’s campus desk",
-    "campusDesk": "Campus desk",
     "closeNavigation": "Close navigation",
     "openNavigation": "Open navigation",
+    "toggleTheme": "Toggle dark mode",
     "myAccount": "My account",
     "searchItems": "Search items",
     "pageUnavailable": "Page unavailable",
@@ -70,11 +69,17 @@
     "backToDashboard": "Back to dashboard"
   },
   "account": {
+    "verifiedCampusEmail": "Verified campus email",
+    "dataAndPrivacy": "Data and privacy",
+    "exportDescription": "Download a copy of your EquistaAI account data.",
+    "languageDescription": "Choose the language used in your workspace.",
+    "notificationDescription": "Manage notifications for this browser.",
+    "currentSession": "Current session",
+    "sessionDescription": "Sign out of EquistaAI on this browser.",
     "deleteYourAccount": "Delete your account?",
     "yourProfileWillBeAnonymisedAndYour": "Your profile will be anonymised and your open reports cancelled. Audit, handover and reward records will be kept.",
     "deleteAccount": "Delete account",
     "deletingAccount": "Deleting account…",
-    "workspace": "← Workspace",
     "yourAccount": "Your account",
     "campusEmail": "Campus email",
     "role": "Role",
@@ -111,7 +116,7 @@
     "pageNotFound": "Page not found",
     "checkPageAddress": "Check the page address or return to campus lost and found.",
     "pageUnavailable": "This page is temporarily unavailable",
-    "offlineEquistaai": "Offline | EquistaAI",
+    "offlineEquistaai": "Offline · EquistaAI",
     "youAreOffline": "You are offline",
     "equistaaiNeedsAConnectionToShowReports": "EquistaAI needs a connection to show reports, claims and your inbox. Your information is not stored on this device. Reconnect, then try again.",
     "tryAgain": "Try again",
@@ -119,6 +124,8 @@
     "tryLoadingThePageAgainInA": "Try loading the page again in a moment. If the problem continues, contact your campus administrator.",
     "backToCampusLostAndFound": "Back to campus lost and found",
     "validation": {
+      "addFoundMatchingPhoto": "Add a photo of the found item.",
+      "confirmFoundMatchingPhoto": "Confirm this item-only photo can be used for matching.",
       "chooseAJpegPngOrWebpPhoto": "Choose a JPEG, PNG, or WebP photo up to 4 MiB.",
       "reloadTheFormAndTryAgain": "Reload the form and try again.",
       "chooseLostOrFound": "Choose Lost or Found.",
@@ -150,7 +157,7 @@
       "chooseAnAvailableCampusZone": "Choose an available campus zone.",
       "chooseAnActiveDeskStorageLocation": "Choose an active desk storage location.",
       "thisItemIsHeldByCampusStaff": "This item is held by campus staff. Record its outcome from Desk or the handover page.",
-      "enterAHanderNameOrRoleUp": "Enter a hander name or role up to 160 characters.",
+      "enterAHanderNameOrRoleUp": "Enter the handler’s name or role, up to 160 characters.",
       "couldnTSaveTheChangeTryAgain": "Couldn’t save the change. Try again.",
       "photoSuggestionsAreUnavailableRightNowYou": "Photo suggestions are unavailable right now. You can still fill in the report."
     },
@@ -225,8 +232,6 @@
       "thisAccountSRoleChangedReloadBefore": "This account’s role changed. Reload before assigning a role.",
       "enterANameUpTo45Characters": "Enter a name up to 45 characters.",
       "thatNameAlreadyExists": "That name already exists.",
-      "retakeThePhotoWithOnlyTheItem": "Retake the photo with only the item in view. Keep faces, identity cards, documents and screens with personal information out of the photo.",
-      "chooseAValidStillJpegPngOr": "Choose a valid still JPEG, PNG or WebP photo up to 4 MiB and 20 megapixels, or enter details yourself.",
       "chooseAPhotoFirst": "Choose a photo first.",
       "chooseAValidCategoryAndCampusZone": "Choose a valid category and campus zone."
     },
@@ -239,13 +244,10 @@
     "analyticsExportUnavailable": "Analytics export unavailable. Try again later."
   },
   "home": {
-    "equistaaiCampusLostAndFound": "EquistaAI | Campus lost and found",
+    "equistaaiCampusLostAndFound": "EquistaAI · Campus lost and found",
     "reportLostOrFoundItemsAtNibm": "Report lost or found items at NIBM, search campus listings, and arrange a verified return.",
-    "campusLostAndFound": "Campus lost and found",
-    "missingSomethingAtNibmSearchCampusListings": "Missing something at NIBM? Search campus listings, report an item, or follow a claim through to its handover.",
     "campusWorkspace": "Campus workspace",
     "searchCampusItems": "Search campus items",
-    "reportAnItem": "Report an item",
     "openMyWorkspace": "Open my workspace",
     "createACampusAccount": "Create a campus account",
     "myAccount": "My account",
@@ -310,6 +312,9 @@
     "printSheet": "Print sheet"
   },
   "admin": {
+    "matchingJobItemUnavailable": "Report unavailable",
+    "matchingJobDetails": "Technical details",
+    "matchingJobModel": "Matching model",
     "matchFeedbackQuality": "Match feedback quality",
     "noMatchFeedbackYet": "No match feedback yet.",
     "matchingJobs": "Matching jobs",
@@ -379,7 +384,6 @@
     "reviewChangesToCampusSettingsReportsClaims": "Review changes to campus settings, reports, claims, and handovers.",
     "system": "System",
     "record": "Record",
-    "actorId": "Actor ID",
     "yes": "Yes",
     "no": "No",
     "noAuditEventsOnThisPage": "No audit events on this page",
@@ -428,7 +432,22 @@
       "role_changed": "Staff role changed",
       "taxonomy_create": "Option created",
       "taxonomy_rename": "Option renamed",
-      "taxonomy_retire": "Option retired"
+      "taxonomy_retire": "Option retired",
+      "account_deleted": "Account deleted",
+      "desk_item_moved": "Desk item moved",
+      "desk_item_disposed": "Desk item disposed of",
+      "desk_item_donated": "Desk item donated",
+      "handover_code_regenerated": "Handover code regenerated",
+      "zone_adjacency_changed": "Neighbouring zones changed",
+      "zone_map_shape_changed": "Zone map area changed"
+    },
+    "subjectTitles": {
+      "claim": "Claim",
+      "report": "Report",
+      "profile": "Account",
+      "handover": "Handover",
+      "zone": "Campus zone",
+      "category": "Category"
     },
     "outcomeLabels": {
       "active": "Active",
@@ -488,7 +507,7 @@
     "enterANameOrRoleCustodiansCan": "Enter a name or role. Custodians can see this field.",
     "itemPhotoOptional": "Item photo (optional)",
     "jpegPngOrWebpUpTo4": "JPEG, PNG, or WebP up to 4 MiB.",
-    "allowThePhotoToBeSentTo": "Allow the photo to be sent to the matching service. Use a photo of the item alone.",
+    "allowThePhotoToBeSentTo": "Allow the photo to be sent to the matching service and shown to people whose reports it matches. Use a photo of the item alone.",
     "logging": "Logging…",
     "moveItem": "Move item",
     "newLocation": "New location",
@@ -648,7 +667,7 @@
     "noNewWatchlistSuggestionsRightNow": "No new watchlist suggestions right now.",
     "changeWatchlist": "Change watchlist",
     "setUpAWatchlist": "Set up a watchlist",
-    "changingTopicsStartsAFreshWatchAdd": "Changing topics starts a fresh watch. Add quiet hours if you’d like a break. All times use Asia/Colombo.",
+    "changingTopicsStartsAFreshWatchAdd": "Changing topics starts a fresh watch. Add quiet hours if you’d like a break. All times are Sri Lanka time.",
     "watchCategory": "Watch category",
     "noCategory": "No category",
     "watchZone": "Watch zone",
@@ -731,6 +750,8 @@
     "sentNote": "You sent: “{note}”"
   },
   "reports": {
+    "foundPhotoFirst": "Add a photo of the found item",
+    "foundPhotoMatchHint": "Use a photo of the item only. EquistaAI compares it with descriptions in lost reports. You can add details after saving.",
     "thisReportIsLocked": "This report is locked",
     "onlyOpenReportsWithoutAnApprovedClaim": "Only open reports without an approved claim can be edited.",
     "viewReport": "View report",
@@ -748,19 +769,13 @@
     "retryPhoto": "Retry photo",
     "privateReportPhoto": "Private report photo",
     "unableToSaveCheckYourConnectionAnd": "Unable to save. Check your connection and try again.",
-    "privatePhotoOptional": "Private photo (optional)",
     "jpegPngOrWebpUpTo4": "JPEG, PNG, or WebP up to 4 MiB and 20 megapixels.",
     "takePhoto": "Take photo",
     "newPrivatePhotoPreview": "New private photo preview",
     "discardNewPhoto": "Discard new photo",
     "removePhoto": "Remove photo",
     "keepExistingPhoto": "Keep existing photo",
-    "thisPhotoShowsOnlyTheItemI": "This photo shows only the item. I agree to send it to Jina AI for matching.",
-    "onlySendItemPhotosBySelectingSuggest": "Only send item photos. By selecting Suggest details, you agree to send this photo to OpenAI.",
-    "suggestingDetails": "Suggesting details…",
-    "suggestDetails": "Suggest details",
-    "suggestedByAiPleaseCheck": "Suggested by AI, please check.",
-    "dismissSuggestion": "Dismiss suggestion",
+    "thisPhotoShowsOnlyTheItemI": "This photo shows only the item. I agree to send it to Jina AI for matching and to show it to people whose reports it matches.",
     "backToReport": "Back to report",
     "editReport": "Edit report",
     "shareEnoughToHelpSomeoneRecognizeThe": "Share enough to help someone recognize the item.",
@@ -799,23 +814,61 @@
     "reportDetails": "Report details",
     "thisReportWasAlreadySavedReviewThe": "This report was already saved. Review the saved details below.",
     "reportSaved": "Report saved.",
-    "reportStatus": "Report status",
-    "aiProcessing": "AI processing",
     "anApprovedClaimIsUnderReviewReport": "An approved claim is under review. Report changes are paused.",
     "privateReportDetails": "Private report details",
     "reportStatusUpdated": "Report status updated.",
     "closeThisReport": "Close this report?",
     "cancelThisReport": "Cancel this report?",
-    "itWillLeaveCampusSearchAndStop": "It will leave campus search and stop receiving new match suggestions.",
     "closeReport": "Close report",
     "cancelReport": "Cancel report",
-    "thereAreNoEmptyFieldsToFill": "There are no empty fields to fill.",
-    "photoSuggestionsAreUnavailableRightNowYou": "Photo suggestions are unavailable right now. You can still fill in the report.",
-    "suggestionDismissed": "Suggestion dismissed.",
     "chooseACategory": "Choose a category",
     "chooseAZone": "Choose a zone",
     "noLostReports": "No lost reports",
-    "noFoundReports": "No found reports"
+    "noFoundReports": "No found reports",
+    "progressTitle": "Progress",
+    "progressReported": "Reported",
+    "progressMatching": "Matching",
+    "progressClaim": "Claim check",
+    "progressResolved": "Resolved",
+    "stateDone": "Done",
+    "stateInProgress": "In progress",
+    "stateNeedsReview": "Needs review",
+    "statePaused": "Paused",
+    "stateWaiting": "Waiting",
+    "stateNotRunning": "Not running",
+    "stateCancelled": "Cancelled",
+    "privateNote": "Only you can see this. It is never shown on the public listing.",
+    "noPrivateDetails": "No private details were added to this report.",
+    "noPrivatePhoto": "No private photo was shared with this report.",
+    "photoMatchingAgreed": "You agreed to photo matching for this report.",
+    "photoMatchingNotAgreed": "Photo matching is not approved for this report.",
+    "dashboardOpenReports": "Open reports",
+    "dashboardLost": "Lost",
+    "dashboardFound": "Found",
+    "dashboardWithMatches": "With matches",
+    "captionOpenReports": "Still waiting to be resolved",
+    "captionLostReports": "Items you reported as lost",
+    "captionFoundReports": "Items you reported as found",
+    "captionWithMatches": "Open reports with suggestions",
+    "searchMyReports": "Search your reports",
+    "searchMyReportsPlaceholder": "Search by title, description, category or zone",
+    "filterByStatus": "Filter by status",
+    "allStatuses": "All statuses",
+    "resolved": "Resolved",
+    "noMatchingReports": "No reports match these filters",
+    "noMatchingReportsDetail": "Try another type, status, or search term.",
+    "clearFilters": "Clear filters",
+    "showingReports": "Showing {count} of {total} reports",
+    "onePossibleMatch": "1 possible match",
+    "possibleMatchesCount": "{count} possible matches",
+    "findingMatches": "Finding matches…",
+    "matchingNeedsReview": "Matching needs review",
+    "photoOnlyTitle": "Found item · photo only",
+    "photoOnlySummary": "The finder shared a private photo instead of a description. Matching compares it with lost reports.",
+    "photoOnlyCategory": "Uncategorised",
+    "photoOnlyZone": "Location not given",
+    "closeReportDetail": "Use this when the item is back with its owner. The report leaves campus search and matching stops.",
+    "cancelReportDetail": "Use this if you no longer need the report. It leaves campus search and matching stops."
   },
   "matches": {
     "myReport": "My report",
@@ -827,15 +880,131 @@
     "reasonOptional": "Reason (optional)",
     "notMyItem": "Not my item",
     "possibleMatches": "Possible matches",
-    "matchingIsInProgressRefreshAfterProcessing": "Matching is in progress. Refresh after processing to check for suggestions.",
     "noSuggestionsYet": "No suggestions yet.",
     "dismissedMatches": "Dismissed matches",
     "differentItem": "Different item",
     "wrongColour": "Wrong colour",
     "wrongPlace": "Wrong place",
-    "other": "Other"
+    "other": "Other",
+    "possibleMatchesCount": "Possible matches ({count})",
+    "topMatch": "Top match",
+    "findingMatches": "Finding matches…",
+    "stageReading": "Reading your report",
+    "stageComparing": "Comparing with campus items",
+    "stageRanking": "Ranking matches",
+    "matchingComplete": {
+      "one": "Matching complete — {count} possible match",
+      "other": "Matching complete — {count} possible matches"
+    },
+    "noMatchesYetWillNotify": "No matches yet — we'll notify you when something similar is reported",
+    "matchingFailed": "Matching hit a problem. Campus staff can review and retry it.",
+    "matchingStillRunning": "Still matching. Refresh in a moment to check for suggestions.",
+    "dismissMatch": "Dismiss match",
+    "keepMatch": "Keep it"
+  },
+  "rewardAdmin": {
+    "title": "Reward management",
+    "description": "Review verified-return credits and resolve disputes. Points and badges follow the ledger.",
+    "program": "Campus rewards",
+    "policy": "10 points per verified return. Staff can review credits but cannot edit balances or opt users in.",
+    "enabled": "Enabled",
+    "paused": "Paused",
+    "all": "All credits",
+    "empty": "No reward credits in this view",
+    "emptyDetail": "Credits appear after a qualifying handover. Try another filter if you’re reviewing older credits.",
+    "unlistedItem": "Listing unavailable",
+    "creditRef": "Handover reference: {reference}",
+    "originalCredit": "Original credit: {points} points",
+    "final": "This credit was permanently reversed.",
+    "independent": "Another administrator must review this return because you were involved.",
+    "unavailable": "This reward decision isn’t available.",
+    "conflict": "The credit changed. Refresh and review its current status.",
+    "saveFailed": "Could not save the decision. Try again.",
+    "saved": "Reward decision saved.",
+    "audit": "Reward credit reviewed",
+    "status": {
+      "active": "Active",
+      "disputed": "Disputed",
+      "reversed": "Reversed"
+    },
+    "decision": {
+      "dispute": "Dispute credit",
+      "restore": "Restore credit",
+      "reverse": "Reverse credit"
+    },
+    "confirm": {
+      "dispute": "Pause this credit. It won’t count for points, badges, or rankings while under review.",
+      "restore": "Restore this credit to its original month and count it again.",
+      "reverse": "Permanently reverse this credit. The original record stays in the audit history."
+    }
   },
   "rewards": {
+    "quickWins": {
+      "levelHeading": "Your level",
+      "levels": {
+        "owlet": "Owlet",
+        "scout": "Scout",
+        "guardian": "Guardian",
+        "legend": "Legend"
+      },
+      "progressToNext": {
+        "one": "{count} more return to reach {level}",
+        "other": "{count} more returns to reach {level}"
+      },
+      "highestLevel": "You’ve reached the highest level.",
+      "lifetimePoints": "Lifetime points",
+      "badgesHeading": "Return badges",
+      "badges": {
+        "first_return": {
+          "name": "First Return",
+          "hint": "Return one found item to its owner."
+        },
+        "trusted_finder": {
+          "name": "Trusted Finder",
+          "hint": "Return 5 found items to their owners."
+        },
+        "campus_guardian": {
+          "name": "Campus Guardian",
+          "hint": "Return 25 found items to their owners."
+        },
+        "speed_finder": {
+          "name": "Speed Finder",
+          "hint": "Complete a handover within 24 hours of filing the found report."
+        },
+        "night_owl": {
+          "name": "Night Owl",
+          "hint": "Complete a handover from 8 pm to before 6 am, Sri Lanka time."
+        },
+        "zone_hero": {
+          "name": "Zone Hero",
+          "hint": "Lead a campus zone in verified returns this month."
+        },
+        "owl_of_month": {
+          "name": "Owl of the Month",
+          "hint": "Finish first on a past monthly leaderboard."
+        }
+      },
+      "earnedOn": "Earned {date}",
+      "locked": "Not earned yet",
+      "thanksHeading": "Thanks received",
+      "thanksEmpty": "No thank-you notes yet.",
+      "thanksCount": {
+        "one": "{count} thank-you note received",
+        "other": "{count} thank-you notes received"
+      },
+      "thanksChip": "{preset} ×{count}",
+      "thanksPresets": {
+        "grateful": "Grateful",
+        "made-day": "Made my day",
+        "campus-kindness": "Campus kindness"
+      },
+      "owlHeading": "Owl of the Month",
+      "owlWinner": {
+        "one": "{alias} · {count} return",
+        "other": "{alias} · {count} returns"
+      },
+      "owlEmpty": "No winner to show for last month."
+    },
     "weCouldnTLoadYourRewards": "We couldn't load your rewards",
     "tryAgainToSeeYourPointsAnd": "Try again to see your points and current leaderboard setting.",
     "tryAgain": "Try again",
@@ -843,10 +1012,8 @@
     "leaderboardParticipation": "Leaderboard participation",
     "rankingsAreNotVisibleIfYouJoined": "Rankings are not visible. If you joined before, you can clear your participation now so your alias won't return when rewards reopen.",
     "joinToShareAGeneratedAliasBadge": "Join to share a generated alias, badge and monthly points with campus members. Your name is never listed.",
-    "saving": "Saving...",
-    "yourBadges": "Your badges",
+    "saving": "Saving…",
     "earned": "Earned",
-    "inProgress": "In progress",
     "recentPointsActivity": "Recent points activity",
     "onlyYou": "Only you",
     "yourFirstReturnStartsHere": "Your first return starts here",
@@ -876,7 +1043,6 @@
     "campusLeaderboard": "Campus leaderboard",
     "rankedByMonthlyPointsEqualScoresShare": "Ranked by monthly points. Equal scores share a rank.",
     "rank": "Rank",
-    "campusAlias": "Campus alias",
     "points2": "Points",
     "rankingsStayHiddenUntilAtLeastFive": "Rankings stay hidden until at least five finders with points this month have opted in.",
     "leaderboardPrivacy": "Leaderboard privacy",
@@ -885,10 +1051,6 @@
     "clearMyParticipation": "Clear my participation",
     "leaveTheBoard": "Leave the board",
     "joinWithAnAlias": "Join with an alias",
-    "badgeProgress": {
-      "one": "{current} of {count} verified return",
-      "other": "{current} of {count} verified returns"
-    },
     "badgesEarned": "{earned} of {total} earned",
     "leaderboardMonth": "Campus leaderboard for {month}",
     "pointChange": "{points} points",
@@ -901,13 +1063,7 @@
       "one": "{count} verified return",
       "other": "{count} verified returns"
     },
-    "returnGoalProgress": "{current} / {target} returns",
-    "nextBadgeLabel": "Next badge: {badge}",
-    "toNextBadge": {
-      "one": "{count} more verified return to go",
-      "other": "{count} more verified returns to go"
-    },
-    "allBadgesEarned": "All badges earned"
+    "returnGoalProgress": "{current} / {target} returns"
   },
   "search": {
     "resultsOnThisPage": "{count} on this page",
@@ -1010,7 +1166,8 @@
     "openForOver30Days": "Open for over 30 days",
     "pendingClaims": "Pending claims",
     "snapshotAsOfNowThisDoesNot": "Snapshot as of now. This does not depend on the date range.",
-    "definitionsAndThePrivacyRuleAreIn": "Definitions and the privacy rule are in",
+    "privacyFootnote": "Counts below three are hidden so that no one can be identified.",
+    "sriLanka": "Sri Lanka",
     "backToDashboard": "Back to dashboard",
     "weeklyTrend": "Weekly trend",
     "lostFoundAndReturnedByWeekMonday": "Lost, found and returned by week (Monday start, Colombo time)",
@@ -1062,11 +1219,7 @@
     "activeCategories": "Active categories",
     "campusZones": "Campus zones",
     "myReports": "My reports",
-    "reviewOwnershipClaimsAndHelpBelongingsGet": "Review ownership claims and help belongings get back to their owners.",
-    "manageAccessAndKeepYourCampusDirectory": "Manage access and keep your campus directory up to date.",
     "workspaceOverview": "Workspace overview",
-    "custodianWorkspace": "Custodian workspace",
-    "administration": "Administration",
     "helpAReturnHappen": "Help a return happen.",
     "keepCampusOrganized": "Keep campus organized.",
     "checkEvidenceAndMoveVerifiedClaimsTo": "Check evidence and move verified claims to handover.",
@@ -1074,12 +1227,7 @@
     "openReviewQueue": "Open review queue",
     "manageStaffRoles": "Manage staff roles",
     "handoverDesk": "Handover desk",
-    "campusActivity": "Campus activity",
-    "ready": "ready",
-    "events": "events",
     "approvedClaimsReadyForAVerifiedRelease": "Approved claims ready for a verified release.",
-    "reviewChangesToReportsClaimsAndCampus": "Review changes to reports, claims, and campus settings.",
-    "viewClaims": "View claims",
     "viewAuditTrail": "View audit trail",
     "latestClaims": "Latest claims",
     "viewQueue": "View queue",
@@ -1091,19 +1239,27 @@
     "noRecordedEvents": "No recorded events",
     "staffAndWorkflowChangesWillAppearHere": "Staff and workflow changes will appear here.",
     "searchCampusReportsAndManageYourLost": "Search campus reports and manage your lost and found items.",
-    "campusLostFound": "Campus lost & found",
     "findWhatSMissing": "Find what’s missing.",
     "addALostOrFoundItemTo": "Add a lost or found item to the campus collection.",
     "reportAnItem": "Report an item",
-    "open": "open",
-    "viewReports": "View reports",
     "recentlyFound": "Recently found",
     "exploreAll": "Explore all",
     "noItemsFoundYet": "No items found yet",
     "newFoundItemsWillAppearHere": "New found items will appear here.",
-    "greeting": "Good to see you, {name}."
+    "greeting": "Good to see you, {name}.",
+    "captionPending": "Waiting for a staff decision",
+    "captionApproved": "Approved and waiting at the desk",
+    "captionHidden": "Hidden from campus search",
+    "captionStaff": "Accounts in the directory",
+    "captionCategories": "Offered when reporting",
+    "captionZones": "Places people can choose",
+    "auditEventCount": {
+      "one": "{count} event",
+      "other": "{count} events"
+    }
   },
   "labels": {
+    "photoMatchesDescription": "Photo matches description",
     "reporter": "Reporter",
     "custodian": "Custodian",
     "administrator": "Administrator",

@@ -7,6 +7,7 @@ import { revalidatePath } from "next/cache"
 
 import { readViewer } from "@/lib/auth/viewer"
 import { JINA_EMBEDDING_VERSION } from "@/lib/matching/model"
+import { kickMatching } from "@/lib/matching/runner"
 import { consumeRateLimit } from "@/lib/rate-limit"
 import {
   cleanUnusedReportPhoto,
@@ -99,7 +100,7 @@ export async function saveReport(
   if (!viewer || (asDesk && viewer.role !== "Custodian"))
     return { ok: false, error: writeErrors.unavailable }
 
-  const parsed = parseReportInput(data)
+  const parsed = parseReportInput(data, new Date(), { photoFirstFound: !asDesk && data.get("photoFirst") === "1" })
   if (!parsed.ok)
     return { ...parsed, error: validationFeedback(translator, parsed.error) }
   const {
@@ -257,6 +258,7 @@ export async function saveReport(
     }
 
   refreshReports(id)
+  kickMatching()
   return { ok: true, id }
 }
 

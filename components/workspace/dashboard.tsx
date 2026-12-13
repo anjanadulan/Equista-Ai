@@ -42,10 +42,11 @@ export async function StaffDashboard({ data }: { data: DashboardData }) {
   const translator = await getTranslator()
   const { t, locale, number } = translator
   const custodian = data.role === "Custodian"
-  const features: { label: string; count: number; icon: typeof TagIcon; tone: PastelTone; href: string }[] = custodian
+  const features: { label: string; caption: string; count: number; icon: typeof TagIcon; tone: PastelTone; href: string }[] = custodian
     ? [
         {
           label: t("dash.pendingClaims"),
+          caption: t("dash.captionPending"),
           count: data.counts.pending,
           icon: ClipboardTextIcon,
           tone: "lavender",
@@ -53,22 +54,25 @@ export async function StaffDashboard({ data }: { data: DashboardData }) {
         },
         {
           label: t("dash.readyForHandover"),
+          caption: t("dash.captionApproved"),
           count: data.counts.approved,
           icon: CheckCircleIcon,
           tone: "orange",
-          href: "/workspace/review",
+          href: "/workspace/review?filter=Approved",
         },
         {
           label: t("dash.hiddenListings"),
+          caption: t("dash.captionHidden"),
           count: data.counts.hidden,
           icon: ShieldCheckIcon,
           tone: "pink",
-          href: "/workspace/moderation",
+          href: "/workspace/moderation?filter=hidden",
         },
       ]
     : [
         {
           label: t("dash.campusAccounts"),
+          caption: t("dash.captionStaff"),
           count: data.counts.staff,
           icon: UserListIcon,
           tone: "lavender",
@@ -76,6 +80,7 @@ export async function StaffDashboard({ data }: { data: DashboardData }) {
         },
         {
           label: t("dash.activeCategories"),
+          caption: t("dash.captionCategories"),
           count: data.counts.categories,
           icon: TagIcon,
           tone: "orange",
@@ -83,6 +88,7 @@ export async function StaffDashboard({ data }: { data: DashboardData }) {
         },
         {
           label: t("dash.campusZones"),
+          caption: t("dash.captionZones"),
           count: data.counts.zones,
           icon: MapPinIcon,
           tone: "pink",
@@ -107,7 +113,7 @@ export async function StaffDashboard({ data }: { data: DashboardData }) {
           }
         />
       }
-      stats={features.map(({ label, count, icon: Icon, tone, href }) => (
+      stats={features.map(({ label, caption, count, icon: Icon, tone, href }) => (
         <StatCard
           key={href + label}
           label={label}
@@ -115,7 +121,7 @@ export async function StaffDashboard({ data }: { data: DashboardData }) {
           icon={<Icon size={23} weight="duotone" />}
           tone={tone}
           href={href}
-          caption={custodian ? t("dash.custodianWorkspace") : t("dash.administration")}
+          caption={caption}
         />
       ))}
       content={
@@ -124,7 +130,7 @@ export async function StaffDashboard({ data }: { data: DashboardData }) {
           <div className="eq-dashboard-shortcuts">
             <DashboardShortcut
               title={custodian ? t("dash.handoverDesk") : t("dash.viewAuditTrail")}
-              detail={custodian ? t("dash.approvedClaimsReadyForAVerifiedRelease") : number(data.counts.audit) + " " + t("dash.events")}
+              detail={custodian ? t("dash.approvedClaimsReadyForAVerifiedRelease") : t("dash.auditEventCount", { count: data.counts.audit })}
               href={custodian ? "/workspace/desk" : "/workspace/admin/audit"}
               tone="lavender"
               icon={custodian ? <PackageIcon size={65} weight="duotone" /> : <ClockCounterClockwiseIcon size={65} weight="duotone" />}

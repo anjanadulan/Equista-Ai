@@ -7,36 +7,64 @@ import { LISTING_PAGE_SIZE } from "./model"
 import type {
   ListingFilters,
   OwnedReport,
-  OwnedReportSummary,
+  OwnedReportListItem,
   PhotoMode,
   SafeListing,
 } from "./model"
+import { MAX_SUGGESTIONS } from "@/lib/matching/model"
+import { SYSTEM_TAXONOMY_IDS } from "./photo-first"
 import { isReportId } from "./validation"
 
-export async function getReportTaxonomy() {
+/** Categories and zones. The built-in photo-only rows are left out unless `includeSystem` is set. */
+export async function getReportTaxonomy({ includeSystem = false } = {}) {
   const sql = getDatabase()
   const [categories, zones] = await Promise.all([
     sql`SELECT id, name, retired_at IS NULL AS active FROM equista.categories ORDER BY name, id`,
     sql`SELECT id, name, retired_at IS NULL AS active FROM equista.zones ORDER BY name, id`,
   ])
+  const visible = (rows: TaxonomyItem[]) =>
+    includeSystem ? rows : rows.filter((row) => !SYSTEM_TAXONOMY_IDS.has(row.id))
   return {
-    categories: categories as TaxonomyItem[],
-    zones: zones as TaxonomyItem[],
+    categories: visible(categories as TaxonomyItem[]),
+    zones: visible(zones as TaxonomyItem[]),
   }
 }
 
 export async function listOwnedReports(
   ownerId: string
-): Promise<OwnedReportSummary[]> {
+): Promise<OwnedReportListItem[]> {
   const sql = getDatabase()
   const rows = await sql`
-    SELECT report.id, report.kind, report.status, report.hidden, report.title,
-      report.category_name AS "categoryName", report.zone_name AS "zoneName"
+    SELECT report.id, report.revision, report.kind, report.status, report.hidden,
+      report.title, report.safe_summary AS summary,
+      report.category_name AS "categoryName", report.zone_name AS "zoneName",
+      report.category_id AS "categoryId",
+      report.event_at AS "eventAt", report.created_at AS "createdAt",
+      EXISTS (
+        SELECT 1 FROM equista.report_photos AS photo
+        WHERE (photo.report_id, photo.revision) = (report.id, report.revision)
+      ) AS "hasPhoto",
+      job.state AS "matchingState",
+      CASE
+        WHEN report.status = 'Open' AND NOT report.hidden THEN (
+          SELECT least(count(*), ${MAX_SUGGESTIONS})::integer
+          FROM equista.report_suggestions(${ownerId}, report.id) AS suggestion
+          WHERE suggestion.report_revision = report.revision
+        )
+        ELSE 0
+      END AS "matchCount"
     FROM equista.current_reports AS report
+    LEFT JOIN equista.matching_jobs AS job
+      ON (job.report_id, job.revision) = (report.id, report.revision)
+      AND job.model_version = equista.matching_model_version()
     WHERE report.owner_id = ${ownerId}
     ORDER BY report.created_at DESC, report.id
   `
-  return rows as OwnedReportSummary[]
+  return rows.map((row) => ({
+    ...row,
+    eventAt: new Date(row.eventAt).toISOString(),
+    createdAt: new Date(row.createdAt).toISOString(),
+  })) as OwnedReportListItem[]
 }
 
 export async function getOwnedReport(

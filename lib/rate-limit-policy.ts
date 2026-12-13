@@ -19,7 +19,6 @@ export const RATE_LIMIT_POLICIES = {
   watch_save: [{ limit: 20, seconds: 3600 }],
   // Generous on purpose: staff decisions must not be blocked during a busy review.
   staff_decision: [{ limit: 120, seconds: 3600 }],
-  report_autofill: [{ limit: 15, seconds: 3600 }],
   tag_create: [{ limit: 20, seconds: 86400 }],
   tag_found_report: [{ limit: 10, seconds: 3600 }],
   desk_custody: [{ limit: 120, seconds: 3600 }],

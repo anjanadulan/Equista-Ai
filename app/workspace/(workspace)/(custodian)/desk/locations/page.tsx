@@ -1,4 +1,4 @@
-import { getTranslator } from "@/lib/i18n/server"
+import { getTranslator, titled } from "@/lib/i18n/server"
 import { randomUUID } from "node:crypto"
 import Link from "next/link"
 import { redirect } from "next/navigation"
@@ -6,6 +6,8 @@ import { DeskLocationForm } from "@/components/workspace/desk-forms"
 import { PageHeading, Panel } from "@/components/workspace/ui"
 import { requireViewer } from "@/lib/auth/viewer"
 import { listDeskLocations } from "@/lib/desk/repository"
+
+export const generateMetadata = titled("nav.deskStorage")
 
 export default async function Page() {
   const { t } = await getTranslator()

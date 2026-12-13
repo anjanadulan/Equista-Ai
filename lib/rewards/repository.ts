@@ -2,7 +2,7 @@ import "server-only"
 
 import { requireViewer } from "@/lib/auth/viewer"
 import { getDatabase } from "@/lib/db"
-import type { RewardsDashboard } from "./model"
+import { parseRewardsDashboard, type RewardsDashboard } from "./model"
 
 const route = "/workspace/rewards"
 
@@ -12,7 +12,7 @@ export async function getRewardsDashboard(): Promise<RewardsDashboard> {
   const [row] =
     await sql`SELECT equista.reward_dashboard(${viewer.id}) AS dashboard`
   if (!row?.dashboard) throw new Error("Unable to load rewards.")
-  return row.dashboard as RewardsDashboard
+  return parseRewardsDashboard(row.dashboard)
 }
 
 export async function setLeaderboardParticipation(

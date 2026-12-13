@@ -15,7 +15,7 @@ import { submitTagFinding } from "./actions"
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getTranslator()
   return {
-  title: t("tags.foundATaggedItemNibmEquistaai"),
+  title: { absolute: t("tags.foundATaggedItemNibmEquistaai") },
   robots: { index: false, follow: false },
   referrer: "no-referrer",
 }

@@ -4,7 +4,7 @@ Campus members register a belonging in **My tags**. The label appears on the sig
 
 ## Configuration
 
-Apply migration `0021_item_tags.sql` with the normal migration runner. Set `APP_ORIGIN` to the canonical HTTPS origin before creating tags. Development also accepts loopback HTTP origins. The scan URL must fit the encoder's 106-byte limit. Keep the original hostname reachable for as long as its stickers remain in use.
+Apply migration `0007_custody.sql` with the normal migration runner. Set `APP_ORIGIN` to the canonical HTTPS origin before creating tags. Development also accepts loopback HTTP origins. The scan URL must fit the encoder's 106-byte limit. Keep the original hostname reachable for as long as its stickers remain in use.
 
 Set server-only `TAG_CODE_SECRET` to a stable, randomly generated 32-byte base64url key. Generate it with `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"` and store the result in the deployment's secret store. Keep a protected backup.
 

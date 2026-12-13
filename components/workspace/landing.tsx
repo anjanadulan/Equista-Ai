@@ -5,6 +5,13 @@ import { ActionLink, PastelCard } from "@/components/workspace/ui"
 import { CampusBackpackArt } from "@/components/workspace/public-art"
 import { PublicBrand } from "@/components/workspace/public-shell"
 import { LanguageSwitcher } from "@/components/language-switcher"
+import { readViewer } from "@/lib/auth/viewer"
+
+/** The landing page renders for everyone; a signed-in visitor gets links into their workspace. */
+async function signedIn() {
+  const session = await readViewer().catch(() => null)
+  return Boolean(session?.viewer)
+}
 
 export async function LandingHeader() {
   const { t } = await getTranslator()
@@ -17,19 +24,28 @@ export async function LandingHeader() {
 }
 
 export async function LandingHero() {
-  const { t } = await getTranslator()
+  const [{ t }, member] = await Promise.all([getTranslator(), signedIn()])
   return (
     <section className="eq-public-hero" aria-labelledby="landing-title">
       <div className="eq-public-hero-copy">
         <h1 id="landing-title">{t("home.heroHeadline")}</h1>
         <p>{t("home.heroLine")}</p>
         <nav className="eq-public-actions" aria-label={t("home.campusWorkspace")}>
-          <ActionLink href="/workspace/sign-in" className="eq-public-pill-navy">
-            {t("home.getStarted")}
-          </ActionLink>
-          <ActionLink href="/workspace/search" variant="secondary" className="eq-public-pill-white">
-            {t("home.searchCampusItems")}
-          </ActionLink>
+          {member ? (
+            <>
+              <ActionLink href="/workspace">{t("home.openMyWorkspace")}</ActionLink>
+              <ActionLink href="/workspace/search" variant="secondary">
+                {t("home.searchCampusItems")}
+              </ActionLink>
+            </>
+          ) : (
+            <>
+              <ActionLink href="/workspace/register">{t("home.getStarted")}</ActionLink>
+              <ActionLink href="/workspace/sign-in" variant="secondary">
+                {t("auth.signIn")}
+              </ActionLink>
+            </>
+          )}
         </nav>
       </div>
       <CampusBackpackArt className="eq-public-hero-art" />
@@ -60,7 +76,7 @@ export async function LandingFeatures() {
     },
   ]
   return (
-    <section className="eq-public-features" aria-label={t("home.featuresLabel")}>
+    <section aria-label={t("home.featuresLabel")}>
       <ul className="eq-public-feature-grid">
         {features.map(({ tone, icon, title, text }) => (
           <li key={tone}>
@@ -77,7 +93,7 @@ export async function LandingFeatures() {
 }
 
 export async function LandingFooter() {
-  const { t } = await getTranslator()
+  const [{ t }, member] = await Promise.all([getTranslator(), signedIn()])
   return (
     <footer className="eq-public-footer">
       <div className="eq-public-footer-brand">
@@ -85,9 +101,17 @@ export async function LandingFooter() {
         <p>{t("home.footerTagline")}</p>
       </div>
       <nav aria-label={t("home.campusWorkspace")}>
-        <Link href="/workspace">{t("home.openMyWorkspace")}</Link>
-        <Link href="/workspace/register">{t("home.createACampusAccount")}</Link>
-        <Link href="/account">{t("home.myAccount")}</Link>
+        {member ? (
+          <>
+            <Link href="/workspace">{t("home.openMyWorkspace")}</Link>
+            <Link href="/account">{t("home.myAccount")}</Link>
+          </>
+        ) : (
+          <>
+            <Link href="/workspace/sign-in">{t("auth.signIn")}</Link>
+            <Link href="/workspace/register">{t("home.createACampusAccount")}</Link>
+          </>
+        )}
       </nav>
     </footer>
   )

@@ -1,6 +1,6 @@
 # Custodian desk
 
-Migration `0016_custodian_desk.sql` adds front-desk intake, storage, custody history, and collection codes. Custodians can log and manage items under **Workspace → Desk**. Custodians and administrators can add, rename, or retire storage locations. Add an active location before the first intake.
+Migration `0007_custody.sql` adds front-desk intake, storage, custody history, and collection codes. Custodians can log and manage items under **Workspace → Desk**. Custodians and administrators can add, rename, or retire storage locations. Add an active location before the first intake.
 
 ## Intake and custody
 
