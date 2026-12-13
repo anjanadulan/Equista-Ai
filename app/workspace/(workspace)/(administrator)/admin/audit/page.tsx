@@ -1,7 +1,10 @@
+import { titled } from "@/lib/i18n/server"
 import { AuditScreen } from "@/components/workspace/staff"
 import { selectedPage, workflowHref } from "@/components/workspace/workflow-list"
 import { requireViewer } from "@/lib/auth/viewer"
 import { listAuditEvents } from "@/lib/staff/repository"
+
+export const generateMetadata = titled("nav.auditTrail")
 
 export default async function Page({
   searchParams,

@@ -1,7 +1,10 @@
+import { titled } from "@/lib/i18n/server"
 import { claimStatusFilter, ClaimsScreen } from "@/components/workspace/claims"
 import { selectedPage, workflowHref } from "@/components/workspace/workflow-list"
 import { requireViewer } from "@/lib/auth/viewer"
 import { listClaims } from "@/lib/claims/repository"
+
+export const generateMetadata = titled("nav.myClaims")
 
 export default async function Page({
   searchParams,

@@ -1,0 +1,209 @@
+/* Live matching banner. */
+
+.banner {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  overflow: hidden;
+  margin-block-end: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-2xl);
+  background: color-mix(in srgb, var(--pastel-lavender) 22%, var(--card));
+  box-shadow: var(--shadow-1);
+  font-size: var(--text-caption);
+}
+
+.done {
+  background: color-mix(in srgb, var(--pastel-mint) 30%, var(--card));
+}
+
+.failed {
+  background: color-mix(in srgb, var(--pastel-orange) 28%, var(--card));
+}
+
+.icon {
+  flex: none;
+  margin-block-start: 1px;
+}
+
+.copy {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  flex: 1;
+  margin: 0;
+}
+
+.title {
+  margin: 0;
+  font-weight: 600;
+}
+
+.spinner {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-block-start: 2px;
+  border: 2.5px solid color-mix(in srgb, var(--pastel-lavender) 55%, transparent);
+  border-top-color: var(--foreground);
+  border-radius: 50%;
+  animation: spin 900ms linear infinite;
+}
+
+.stages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted-foreground);
+}
+
+.stage {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: color 300ms ease;
+}
+
+.stage::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--muted-foreground);
+  opacity: 0.4;
+}
+
+.stage[data-state="done"] {
+  color: var(--foreground);
+}
+
+.stage[data-state="done"]::before {
+  background: var(--pastel-mint);
+  opacity: 1;
+}
+
+.stage[data-state="current"] {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.stage[data-state="current"]::before {
+  background: var(--pastel-lavender);
+  opacity: 1;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+.bar {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--pastel-lavender),
+    var(--pastel-mint),
+    transparent
+  );
+  background-size: 200% 100%;
+  animation: sweep 1.8s linear infinite;
+}
+
+/* Match cards: skeletons, highlight, and richer details. */
+
+.skeletonCard {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: var(--space-3);
+  align-items: center;
+  grid-template-columns: auto 1fr;
+}
+
+.skeletonThumb,
+.skeletonLine {
+  border-radius: var(--radius-full);
+  background: linear-gradient(
+    90deg,
+    var(--muted) 0%,
+    color-mix(in srgb, var(--card) 70%, var(--muted)) 50%,
+    var(--muted) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+.skeletonThumb {
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: var(--radius-xl);
+}
+
+.skeletonText {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.skeletonLine {
+  height: 0.75rem;
+}
+
+.skeletonLine[data-wide] {
+  width: 70%;
+}
+
+.skeletonLine[data-short] {
+  width: 40%;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulse {
+  50% {
+    transform: scale(1.35);
+  }
+}
+
+@keyframes sweep {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner,
+  .stage::before,
+  .bar,
+  .skeletonThumb,
+  .skeletonLine {
+    animation: none;
+  }
+
+  .bar {
+    display: none;
+  }
+
+  .stage {
+    transition: none;
+  }
+}

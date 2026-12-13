@@ -168,9 +168,8 @@ function driver(child) {
       const call = pending.get(msg.id)
       if (call) {
         pending.delete(msg.id)
-        msg.error
-          ? call.reject(Error(msg.error.message))
-          : call.resolve(msg.result)
+        if (msg.error) call.reject(Error(msg.error.message))
+        else call.resolve(msg.result)
       }
     }
   })

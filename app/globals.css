@@ -1,6 +1,4 @@
 @import "tailwindcss";
-@import "tw-animate-css";
-@import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -231,11 +229,11 @@
   box-shadow: var(--shadow-4);
 }
 
-:where(button, [role="button"], input[type="submit"], input[type="button"], summary, .eq-action, .eq-icon-link, .eq-back, .eq-notice-link, .eq-row-link, .eq-item-card, .eq-nav-link, .eq-segmented a, [data-slot="button"]) {
+:where(button, [role="button"], input[type="submit"], input[type="button"], summary, .eq-action, .eq-icon-link, .eq-back, .eq-row-link, .eq-item-card, .eq-nav-link, .eq-segmented a) {
   transition: scale var(--motion-fast) var(--motion-ease);
 }
 
-:where(button, [role="button"], input[type="submit"], input[type="button"], summary, .eq-action, .eq-icon-link, .eq-back, .eq-notice-link, .eq-row-link, .eq-item-card, .eq-nav-link, .eq-segmented a, [data-slot="button"]):not(:disabled, [aria-disabled="true"]):active {
+:where(button, [role="button"], input[type="submit"], input[type="button"], summary, .eq-action, .eq-icon-link, .eq-back, .eq-row-link, .eq-item-card, .eq-nav-link, .eq-segmented a):not(:disabled, [aria-disabled="true"]):active {
   scale: 0.97;
   transition-duration: var(--motion-fast-exit);
 }
@@ -299,7 +297,7 @@
   to { opacity: 1; translate: none; }
 }
 
-:is(.eq-form-success, .eq-form-error, .eq-auth-feedback, .eq-preview-note, .eq-notice-link) {
+:is(.eq-form-success, .eq-form-error, .eq-auth-feedback) {
   animation: notice-enter var(--motion-moderate) var(--motion-ease) both;
 }
 

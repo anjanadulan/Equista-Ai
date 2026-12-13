@@ -2,7 +2,6 @@
 
 import { useTranslator } from "@/lib/i18n/client"
 import { useActionState } from "react"
-import { Button } from "@/components/ui/button"
 import styles from "./rewards.module.css"
 
 export type ParticipationResult = { ok: boolean; message: string } | null
@@ -58,19 +57,14 @@ export function ParticipationForm({
         name="participation"
         value={leaving ? "leave" : "join"}
       />
-      <Button
+      <button
         type="submit"
-        variant={leaving ? "outline" : "default"}
-        size="lg"
-        className={
-          "eq-action w-fit " +
-          (leaving ? "eq-action-secondary" : "eq-action-primary")
-        }
+        className={"eq-action " + (leaving ? "eq-action-secondary" : "eq-action-primary")}
         aria-describedby="board-privacy"
         disabled={pending}
       >
         {pending ? t("rewards.saving") : button}
-      </Button>
+      </button>
       <span
         role="status"
         aria-live="polite"

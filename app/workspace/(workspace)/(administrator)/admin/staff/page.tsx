@@ -1,7 +1,10 @@
+import { titled } from "@/lib/i18n/server"
 import { StaffScreen } from "@/components/workspace/staff"
 import { selectedPage, workflowHref } from "@/components/workspace/workflow-list"
 import { requireViewer } from "@/lib/auth/viewer"
 import { listStaffAccounts } from "@/lib/staff/repository"
+
+export const generateMetadata = titled("nav.staffRoles")
 
 export default async function Page({
   searchParams,

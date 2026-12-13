@@ -5,9 +5,6 @@
 .eq-public {
   min-height: 100svh;
   background:
-    radial-gradient(circle at 43% 23px, var(--art-pink) 0 5px, transparent 6px),
-    radial-gradient(circle at 97% 78%, var(--card) 0 6px, transparent 7px),
-    radial-gradient(circle at 3% calc(100% - 25px), var(--navy) 0 4px, transparent 5px),
     linear-gradient(142deg, color-mix(in srgb, var(--canvas) 64%, var(--background)), var(--background) 85%);
 }
 
@@ -173,7 +170,7 @@
 .eq-public .eq-public-footer nav a {
   padding-block: 6px;
   font-size: var(--text-caption);
-  font-weight: 650;
+  font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -211,7 +208,7 @@
 .eq-public .eq-public-auth-copy {
   display: grid;
   gap: var(--space-2);
-  max-width: 18ch;
+  max-width: 26rem;
 }
 .eq-public .eq-public-auth-copy small {
   color: color-mix(in srgb, var(--navy) 80%, transparent);
@@ -262,6 +259,25 @@
   border: 0;
   border-radius: 0;
   box-shadow: none;
+}
+/* An auth card is one short task: a plain heading and a full-width primary action. */
+.eq-public .eq-public-auth-card .eq-form-header {
+  padding: 0;
+  background: none;
+}
+.eq-public .eq-public-auth-card .eq-form-header h1 {
+  font-size: var(--text-title);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+.eq-public .eq-public-auth-card .eq-form-footer {
+  padding-block-start: var(--space-2);
+  border: 0;
+}
+.eq-public .eq-public-auth-card .eq-form-footer > .eq-action-primary,
+.eq-public .eq-public-auth-card .eq-form-footer > [type="submit"] {
+  flex: 1 1 auto;
+  width: 100%;
 }
 
 /* System pages */

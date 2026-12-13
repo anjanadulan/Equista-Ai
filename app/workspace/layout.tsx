@@ -6,7 +6,7 @@ import "./workspace.css"
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getTranslator()
   return {
-    title: t("nav.equistaaiCampusLostFound"),
+    title: { absolute: t("nav.equistaaiCampusLostFound"), template: "%s · EquistaAI" },
     description: t("nav.equistaaiCampusAccountsAndTheLostAnd"),
   }
 }

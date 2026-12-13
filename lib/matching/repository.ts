@@ -4,7 +4,7 @@ import { cache } from "react"
 import { getDatabase } from "@/lib/db"
 import type { SafeListing } from "@/lib/reports/model"
 import { isReportId } from "@/lib/reports/validation"
-import type { MatchFactors, MatchingState } from "./model"
+import { MAX_SUGGESTIONS, type MatchFactors, type MatchingState } from "./model"
 
 export type MatchSuggestion = {
   id: string
@@ -13,6 +13,8 @@ export type MatchSuggestion = {
   confirmed: boolean
   factors: MatchFactors
   listing: SafeListing
+  /** Revision of the matched report's photo, when its owner approved photo matching. */
+  listingPhotoRevision: number | null
 }
 
 type SuggestionRow = {
@@ -30,6 +32,7 @@ type SuggestionRow = {
   zone_id: string
   zone_name: string
   event_date: string
+  listing_photo_revision: number | null
 }
 
 function suggestion(row: SuggestionRow): MatchSuggestion {
@@ -50,23 +53,54 @@ function suggestion(row: SuggestionRow): MatchSuggestion {
       zoneName: row.zone_name,
       eventDate: row.event_date,
     },
+    listingPhotoRevision: row.listing_photo_revision,
   }
 }
 
-export async function listReportSuggestions(actor: string, reportId: string) {
-  if (!isReportId(reportId)) return []
+/** The matched report's photo, in the shape ItemArt and ItemDetails accept. */
+export function matchPhoto(match: MatchSuggestion) {
+  return match.listingPhotoRevision === null
+    ? null
+    : { reportId: match.listing.id, revision: match.listingPhotoRevision }
+}
+
+/**
+ * Only the two reporters of an active match may see each other's photo, and only
+ * while the photo's owner approves it for matching. getMatchedCurrentPhoto applies
+ * the same rule when the photo is requested.
+ */
+async function querySuggestions(
+  actor: string,
+  reportId: string,
+  candidateId: string | null
+) {
   const sql = getDatabase()
   const rows = await sql`
     SELECT candidate_id, report_revision, score::float8, factors, listing_id, kind,
       title, summary, category_id, category_name, zone_id, zone_name, event_date::text,
       EXISTS (SELECT 1 FROM equista.match_feedback
         WHERE candidate_id = suggestions.candidate_id AND actor_id = ${actor}
-          AND verdict = 'confirmed') AS confirmed
-    FROM equista.report_suggestions(${actor}, ${reportId}) AS suggestions
+          AND verdict = 'confirmed') AS confirmed,
+      (SELECT photo.revision
+        FROM equista.reports AS listing
+        JOIN equista.profiles AS owner ON owner.id = listing.owner_id AND owner.deleted_at IS NULL
+        JOIN equista.report_photos AS photo
+          ON (photo.report_id, photo.revision) = (listing.id, listing.current_revision)
+        WHERE listing.id = suggestions.listing_id
+          AND photo.matching_approval_model = equista.matching_model_version()
+          AND NOT EXISTS (SELECT 1 FROM equista.purged_photos AS purged
+            WHERE purged.object_key = photo.object_key)
+      ) AS listing_photo_revision
+    FROM equista.report_suggestions(${actor}, ${reportId}, ${candidateId}) AS suggestions
     ORDER BY score DESC, listing_id
-    LIMIT 5
+    LIMIT ${MAX_SUGGESTIONS}
   `
   return (rows as SuggestionRow[]).map(suggestion)
+}
+
+export async function listReportSuggestions(actor: string, reportId: string) {
+  if (!isReportId(reportId)) return []
+  return await querySuggestions(actor, reportId, null)
 }
 
 export async function getReportSuggestion(
@@ -75,19 +109,41 @@ export async function getReportSuggestion(
   id: string
 ) {
   if (!isReportId(reportId) || !isReportId(id)) return null
+  const [match] = await querySuggestions(actor, reportId, id)
+  return match ?? null
+}
+
+/** The current photo of a report the viewer is matched with, if they may see it. */
+export async function getMatchedCurrentPhoto(
+  viewer: string,
+  reportId: string,
+  revision: number
+) {
   const sql = getDatabase()
   const [row] = await sql`
-    SELECT candidate_id, report_revision, score::float8, factors, listing_id, kind,
-      title, summary, category_id, category_name, zone_id, zone_name, event_date::text,
-      EXISTS (SELECT 1 FROM equista.match_feedback
-        WHERE candidate_id = suggestions.candidate_id AND actor_id = ${actor}
-          AND verdict = 'confirmed') AS confirmed
-    FROM equista.report_suggestions(${actor}, ${reportId}, ${id}) AS suggestions
+    SELECT photo.object_key AS "objectKey", photo.content_type AS "contentType"
+    FROM equista.report_photos AS photo
+    JOIN equista.reports AS report ON report.id = photo.report_id
+    JOIN equista.profiles AS owner ON owner.id = report.owner_id AND owner.deleted_at IS NULL
+    JOIN equista.active_match_candidates AS pair
+      ON (pair.found_id = photo.report_id AND pair.found_revision = photo.revision
+          AND pair.lost_owner = ${viewer})
+      OR (pair.lost_id = photo.report_id AND pair.lost_revision = photo.revision
+          AND pair.found_owner = ${viewer})
+    WHERE photo.report_id = ${reportId} AND photo.revision = ${revision}
+      AND photo.matching_approval_model = equista.matching_model_version()
+      AND NOT EXISTS (SELECT 1 FROM equista.purged_photos AS purged
+        WHERE purged.object_key = photo.object_key)
+      AND NOT EXISTS (SELECT 1 FROM equista.match_feedback AS feedback
+        WHERE feedback.candidate_id = pair.id AND feedback.actor_id = ${viewer}
+          AND feedback.verdict = 'rejected')
+    LIMIT 1
   `
-  return row ? suggestion(row as SuggestionRow) : null
+  return row as { objectKey: string; contentType: string } | undefined
 }
 
 export async function listDismissedMatches(actor: string, reportId: string) {
+  if (!isReportId(reportId)) return []
   const sql = getDatabase()
   return await sql`
     SELECT pair.id, rev.title
@@ -104,31 +160,6 @@ export async function listDismissedMatches(actor: string, reportId: string) {
 }
 
 export const INBOX_PAGE_SIZE = 24
-
-export type MatchAlert = {
-  id: string
-  candidateId: string
-  reportId: string
-  title: string
-  at: string
-  read: boolean
-}
-
-export async function listMatchAlerts(actor: string, page: number) {
-  const sql = getDatabase()
-  const rows = await sql`
-    SELECT id, candidate_id AS "candidateId", report_id AS "reportId",
-      listing_title AS title, created_at::text AS at, read_at IS NOT NULL AS read
-    FROM equista.active_match_alerts
-    WHERE recipient_id = ${actor}
-    ORDER BY created_at DESC, id DESC
-    LIMIT ${INBOX_PAGE_SIZE + 1} OFFSET ${(page - 1) * INBOX_PAGE_SIZE}
-  `
-  return {
-    alerts: rows.slice(0, INBOX_PAGE_SIZE) as MatchAlert[],
-    hasMore: rows.length > INBOX_PAGE_SIZE,
-  }
-}
 
 export const countUnreadMatchAlerts = cache(async (actor: string) => {
   const sql = getDatabase()
@@ -148,7 +179,7 @@ export async function readMatchAlert(actor: string, id: string) {
     FROM equista.read_match_alert(${actor}, ${id})
   `
   return (
-    (row as Pick<MatchAlert, "reportId" | "candidateId"> | undefined) ?? null
+    (row as { reportId: string; candidateId: string } | undefined) ?? null
   )
 }
 
@@ -186,6 +217,7 @@ export async function readMatchFeedbackMetrics(actorId: string) {
 export type MatchingReviewJob = {
   id: string
   report_id: string
+  report_title: string | null
   revision: number
   model_version: string
   state: MatchingState
@@ -204,11 +236,14 @@ export async function listMatchingJobsForReview(input: {
   const sql = getDatabase()
   return (await sql`
     SELECT job.id, job.report_id, job.revision, job.model_version, job.state,
+      CASE WHEN NOT report.hidden THEN revision.title END AS report_title,
       job.attempt_count, job.last_error, job.updated_at::text,
       (job.state = 'failed' AND report.current_revision = job.revision
         AND report.status = 'Open' AND NOT report.hidden) AS can_replay
     FROM equista.matching_jobs AS job
     JOIN equista.reports AS report ON report.id = job.report_id
+    LEFT JOIN equista.report_revisions AS revision
+      ON revision.report_id = job.report_id AND revision.revision = job.revision
     WHERE job.state = ${state}
     ORDER BY job.updated_at DESC, job.id DESC
     LIMIT ${pageSize + 1} OFFSET ${(page - 1) * pageSize}

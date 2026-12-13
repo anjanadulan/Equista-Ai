@@ -24,7 +24,6 @@ test("policy map matches the agreed limits", () => {
     watch_save: ["20/3600s"],
     staff_decision: ["120/3600s"],
     photo_search: ["10/3600s"],
-    report_autofill: ["15/3600s"],
     tag_create: ["20/86400s"],
     tag_found_report: ["10/3600s"],
     desk_custody: ["120/3600s"],

@@ -8,7 +8,7 @@ import {
   type AnalyticsSummary,
   type Cell,
 } from "@/lib/analytics/model"
-import { ANALYTICS_TIME_ZONE, rangeQuery, type AnalyticsRange } from "@/lib/analytics/range"
+import { rangeQuery, type AnalyticsRange } from "@/lib/analytics/range"
 import { PrintReportButton } from "./analytics-print"
 import { CategoryBars, FunnelChart, TrendChart, ZoneHeatGrid } from "./charts"
 import { Action, PageHeading, Panel, StatCard } from "./ui"
@@ -82,7 +82,7 @@ export async function AnalyticsScreen({
             range: t(presets.find((preset) => preset.value === range.preset)?.label ?? "analytics.customDates"),
             from: formatDay(range.from),
             to: formatDay(range.to),
-            zone: ANALYTICS_TIME_ZONE,
+            zone: t("analytics.sriLanka"),
             date: date(summary.generatedAt, { dateStyle: "medium", timeStyle: "short" }),
           })}
         </p>
@@ -90,13 +90,13 @@ export async function AnalyticsScreen({
 
       <section className="eq-analytics-kpis" aria-label={t("analytics.headlineNumbers")}>
         <StatCard value={formatCell(totals.reports)} label={t("analytics.reportsCreated")} caption={t("analytics.lostLostFoundFound", { lost: number(totals.lost), found: number(totals.found) })} tone="lavender" icon={<StackIcon size={22} weight="duotone" />} />
-        <StatCard value={formatCell(totals.lost)} label={t("analytics.lostReports")} caption={t("analytics.createdInRange")} tone="orange" icon={<MagnifyingGlassIcon size={22} weight="duotone" />} />
-        <StatCard value={formatCell(totals.found)} label={t("analytics.foundReports")} caption={t("analytics.createdInRange")} tone="pink" icon={<ArchiveIcon size={22} weight="duotone" />} />
+        <StatCard value={formatCell(totals.lost)} label={t("analytics.lostReports")} caption={t("analytics.createdInRange")} tone="pink" icon={<MagnifyingGlassIcon size={22} weight="duotone" />} />
+        <StatCard value={formatCell(totals.found)} label={t("analytics.foundReports")} caption={t("analytics.createdInRange")} tone="mint" icon={<ArchiveIcon size={22} weight="duotone" />} />
         <StatCard
           value={formatCell(totals.returned)}
           label={t("analytics.returned")}
           caption={t("analytics.returnRateValue1", { value1: formatPercent(totals.returnRate) })}
-          tone="mint"
+          tone="orange"
           icon={<HandshakeIcon size={22} weight="duotone" />}
         />
       </section>
@@ -165,7 +165,7 @@ export async function AnalyticsScreen({
       </div>
 
       <p className="eq-helper eq-analytics-footnote">
-        {t("analytics.definitionsAndThePrivacyRuleAreIn")}{" "} <code>docs/analytics.md</code>.{" "}
+        {t("analytics.privacyFootnote")}{" "}
         <Link href="/workspace/dashboard">{t("analytics.backToDashboard")}</Link>
       </p>
     </div>

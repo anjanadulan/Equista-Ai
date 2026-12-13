@@ -14,6 +14,7 @@ import { getTranslator } from "@/lib/i18n/server"
 import type { SafeListing } from "@/lib/reports/model"
 import { campusWeek, DashboardHero, DashboardLayout, DashboardShortcut } from "./dashboard-layout"
 import { ActionLink, Feedback, ItemArt, StatCard, Tag } from "./ui"
+import { localizePhotoOnly } from "@/lib/reports/photo-first"
 
 const foundSearch = "/workspace/search?kind=Found"
 
@@ -24,6 +25,7 @@ export async function ReporterDashboard({ name, openCount, gallery }: {
 }) {
   const translator = await getTranslator()
   const { t, date, number } = translator
+  gallery = gallery.map((listing) => localizePhotoOnly(listing, t))
   const { days } = campusWeek(new Date())
   const weekStart = days[0].toISOString().slice(0, 10)
   const weekEnd = days[6].toISOString().slice(0, 10)

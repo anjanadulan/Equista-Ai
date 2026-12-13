@@ -12,13 +12,14 @@ test("fixtures require an explicitly disposable target and refuse production", (
   assert.throws(() => checkOperatorTarget(vars, "EQUISTA_BOOTSTRAP_DATABASE_HOST"))
 })
 
-test("first administrator requires an existing verified staff profile and cannot add sample data or reopen setup", async (t) => {
+test("first administrator requires an existing verified campus profile and cannot add sample data or reopen setup", async (t) => {
   const db = await freshDatabase()
   t.after(() => db.close())
   const user = randomUUID()
-  const mail = "approved-staff@nibm.lk"
+  const mail = "approved-student@student.nibm.lk"
   const run = (email) => db.transaction(tx => bootstrapFirstAdmin(tx, email))
-  await assert.rejects(run("someone@student.nibm.lk"), /staff mailbox/)
+  await assert.rejects(run("someone@example.org"), /campus mailbox/)
+  await assert.rejects(run("approved-staff@nibm.lk"), /already be verified/)
   await assert.rejects(run(mail), /already be verified/)
   await db.query('INSERT INTO neon_auth."user" VALUES ($1,$2,false)',[user,mail])
   await assert.rejects(run(mail), /already be verified/)

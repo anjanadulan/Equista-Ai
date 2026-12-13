@@ -12,12 +12,9 @@
 .filterShell:has(> :global(.eq-filter-toolbar)),
 .filterShell:has(> :global(.eq-filters)),
 .surface,
-.matchCard,
 .dismissed,
 .inboxRow,
-.reportList :global(.eq-row-link),
-.detailHero > :global(.eq-item-details),
-.reportOverview > :is(:global(.eq-item-details), :global(.eq-detail-panel)) {
+.detailHero > :global(.eq-item-details) {
   min-width: 0;
   border: 1px solid var(--border);
   border-radius: var(--radius-2xl);
@@ -50,15 +47,10 @@
   margin: 0;
 }
 
-.gallery,
-.matchList {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
-  gap: var(--space-4);
-}
-
 .gallery {
+  display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: var(--space-4);
 }
 
 .gallery > :global(.motion-list-item) {
@@ -127,8 +119,7 @@
 }
 
 .results :global(.eq-feedback),
-.inboxList :global(.eq-feedback),
-.reportList :global(.eq-feedback) {
+.inboxList :global(.eq-feedback) {
   grid-column: 1 / -1;
   min-height: 17rem;
   gap: var(--space-3);
@@ -138,8 +129,7 @@
 }
 
 .results :global(.eq-feedback) > svg,
-.inboxList :global(.eq-feedback) > svg,
-.reportList :global(.eq-feedback) > svg {
+.inboxList :global(.eq-feedback) > svg {
   width: 3.75rem;
   height: 3.75rem;
   padding: 0.9rem;
@@ -148,176 +138,36 @@
   color: var(--pastel-lavender-ink);
 }
 
-.reportList,
-.reportOverview,
 .matchOverview {
   display: grid;
   gap: var(--space-4);
   min-width: 0;
 }
 
-.reportList :global(.eq-report-tabs) {
-  row-gap: var(--space-4);
-}
-
-.reportList :global(.eq-row-link) {
-  min-height: 6rem;
-  padding: var(--space-4);
-}
-
-.reportList :global(.eq-row-link):hover {
-  border-color: var(--ring);
-  background: var(--accent);
-}
-
-.reportList :global(.eq-row-icon),
-.rowThumbnail > :global(.eq-item-art),
 .inboxIcon {
   width: 3.5rem;
   height: 3.5rem;
   border-radius: var(--radius-lg);
 }
 
-.reportList :global(.eq-row-text) > small {
-  margin-block-start: var(--space-1);
-}
-
-.reportOverview,
 .matchOverview {
   grid-template-columns: minmax(0, 1.55fr) minmax(17rem, 1fr);
   align-items: start;
 }
 
-.reportOverview > :not(:global(.eq-item-details), :global(.eq-detail-panel)) {
-  grid-column: 1 / -1;
-}
-
-.detailHero > :global(.eq-item-details),
-.reportOverview > :global(.eq-item-details) {
+.detailHero > :global(.eq-item-details) {
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
   padding: var(--space-3);
 }
 
-.detailHero :global(.eq-item-art-large),
-.reportOverview :global(.eq-item-art-large) {
+.detailHero :global(.eq-item-art-large) {
   min-height: 0;
   aspect-ratio: 2.15;
 }
 
-.detailHero :global(.eq-detail-copy),
-.reportOverview :global(.eq-detail-copy) {
+.detailHero :global(.eq-detail-copy) {
   padding: var(--space-2) var(--space-3) var(--space-3);
-}
-
-.reportOverview > :global(.eq-detail-panel) {
-  gap: var(--space-4);
-}
-
-.reportOverview > :global(.eq-detail-panel) > :global(.eq-helper) {
-  position: relative;
-  margin-inline-start: 5px;
-  border-inline-start: 2px solid var(--border);
-  padding-inline-start: var(--space-4);
-}
-
-.reportOverview > :global(.eq-detail-panel) > :global(.eq-helper)::before {
-  position: absolute;
-  inset-block-start: 0.4em;
-  inset-inline-start: -6px;
-  width: 10px;
-  aspect-ratio: 1;
-  border: 2px solid var(--card);
-  border-radius: 50%;
-  background: var(--pastel-lavender);
-  content: "";
-}
-
-.reportOverview :global(.eq-private) {
-  gap: var(--space-2);
-  padding: var(--space-3);
-}
-
-.reportOverview :global(.eq-private-image) {
-  width: 100%;
-  height: auto;
-  max-height: 20rem;
-  object-fit: contain;
-  background: var(--muted);
-}
-
-/* Keep the protected photo and its retry in the existing report component.
-   Browsers with anchor positioning can place the loaded photo over the hero art. */
-@supports (anchor-name: --report-hero-media) and (width: anchor-size(width)) {
-  .reportOverview {
-    position: relative;
-  }
-
-  .reportOverview:has(:global(.eq-private-image)) :global(.eq-item-art-large) {
-    anchor-name: --report-hero-media;
-    opacity: 0;
-  }
-
-  .reportOverview :global(.eq-private-image) {
-    position: absolute;
-    position-anchor: --report-hero-media;
-    top: anchor(top);
-    left: anchor(left);
-    width: anchor-size(width);
-    height: anchor-size(height);
-    max-height: none;
-    border-radius: var(--radius-lg);
-  }
-
-  .reportOverview :global(.eq-private):has(> :global(.eq-private-image)):not(:has(> p)) {
-    display: contents;
-  }
-
-  .reportOverview :global(.eq-private):has(> :global(.eq-private-image)):not(:has(> p)) > h3 {
-    display: none;
-  }
-}
-
-.matchList {
-  padding: 0;
-  list-style-position: inside;
-}
-
-.matchCard {
-  padding: var(--space-4);
-}
-
-.matchCard::marker {
-  color: var(--muted-foreground);
-  font-size: var(--text-caption);
-  font-weight: 650;
-}
-
-.matchLink {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  margin-block: var(--space-2) var(--space-3);
-  border-radius: var(--radius-md);
-  text-decoration: none;
-}
-
-.matchLink:hover strong {
-  text-decoration: underline;
-}
-
-.matchLink > svg,
-.rowThumbnail {
-  flex: none;
-}
-
-.rowThumbnail :global(.eq-item-art) > svg {
-  width: 1.65rem;
-  height: 1.65rem;
-}
-
-.matchFactors {
-  margin-block-start: 3px;
 }
 
 .score {
@@ -492,7 +342,7 @@
   border-radius: var(--radius-full);
   padding: var(--space-2) var(--space-4);
   background: var(--accent);
-  font-weight: 650;
+  font-weight: 600;
   cursor: pointer;
 }
 
@@ -520,7 +370,6 @@
 }
 
 @media (max-width: 55rem) {
-  .reportOverview,
   .matchOverview {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -543,21 +392,6 @@
 
   .inboxRow > .actions {
     grid-column: 1 / -1;
-  }
-
-  .reportList :global(.eq-row-link) {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-  }
-
-  .reportList :global(.eq-row-link) > :global(.eq-tags) {
-    grid-row: 2;
-    grid-column: 2 / -1;
-  }
-
-  .reportList :global(.eq-row-arrow) {
-    grid-row: 1;
-    grid-column: 3;
   }
 
   .loadingDesktop {
