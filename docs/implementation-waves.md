@@ -19,8 +19,6 @@ This plan expands the eight two-week sprints in the EquistaAI MVP specification.
 
 **Exit check.** The team can walk through the reporter, custodian and administrator flows with sample data on desktop and mobile. Forms and navigation work with a keyboard. Feedback and route decisions are recorded before backend integration.
 
-See the [Wave 1 walkthrough and review log](wave-1-review.md).
-
 ## Wave 2 Identity and database foundations
 
 **Weeks 3–4.** Connect the account screens and establish the data the remaining flows rely on. Depends on Wave 1.

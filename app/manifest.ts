@@ -1,8 +1,8 @@
 import { getTranslator } from "@/lib/i18n/server"
 import type { MetadataRoute } from "next"
 
-// Colours match the workspace tokens in app/workspace/workspace.css:
-// --eq-canvas (#f8f6f0) for the background and --eq-dark (#201e24) for the theme.
+// Colours match the light tokens in app/globals.css (--background and --canvas)
+// and the theme colour in app/layout.tsx.
 export default async function manifest(): Promise<MetadataRoute.Manifest> {
   const { locale, t } = await getTranslator()
   return {
@@ -13,8 +13,8 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     start_url: "/workspace",
     scope: "/",
     display: "standalone",
-    background_color: "#f8f6f0",
-    theme_color: "#201e24",
+    background_color: "#f4f4fa",
+    theme_color: "#cbc5f4",
     lang: locale,
     icons: [
       {

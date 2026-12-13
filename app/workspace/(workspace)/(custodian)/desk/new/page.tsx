@@ -1,4 +1,4 @@
-import { getTranslator } from "@/lib/i18n/server"
+import { getTranslator, titled } from "@/lib/i18n/server"
 import { randomUUID } from "node:crypto"
 import Link from "next/link"
 import { DeskIntakeForm } from "@/components/workspace/desk-forms"
@@ -8,6 +8,8 @@ import { requireViewer } from "@/lib/auth/viewer"
 import { listDeskLocations } from "@/lib/desk/repository"
 import { getReportTaxonomy } from "@/lib/reports/repository"
 import { toCampusInput } from "@/lib/reports/validation"
+
+export const generateMetadata = titled("desk.logFoundItem")
 
 export default async function Page() {
   const { t } = await getTranslator()

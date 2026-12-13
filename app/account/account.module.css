@@ -1,0 +1,192 @@
+.account {
+  container-type: inline-size;
+  display: grid;
+  gap: clamp(12px, 2.5vw, 24px);
+  inline-size: 100%;
+  max-inline-size: 72rem;
+  margin-inline: auto;
+}
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  display: grid;
+  gap: clamp(14px, 2.4vw, 24px);
+  padding: clamp(18px, 3.5vw, 34px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-3xl);
+  background: var(--pastel-lavender);
+  color: var(--pastel-lavender-ink);
+}
+
+.hero::before,
+.hero::after {
+  position: absolute;
+  z-index: -1;
+  content: "";
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.hero::before {
+  inline-size: 18rem;
+  block-size: 18rem;
+  inset-inline-end: -5rem;
+  inset-block-start: -10rem;
+  background: var(--pastel-pink);
+}
+
+.hero::after {
+  inline-size: 11rem;
+  block-size: 11rem;
+  inset-inline-end: 5rem;
+  inset-block-start: -7rem;
+  background: var(--pastel-mint);
+}
+
+.heroInner, .cardHeading, .verified {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: var(--space-3);
+}
+
+.avatar {
+  display: grid;
+  flex: none;
+  inline-size: clamp(3.5rem, 9vw, 5rem);
+  aspect-ratio: 1;
+  place-items: center;
+  color: var(--pastel-lavender-ink);
+  background: color-mix(in srgb, var(--card) 88%, var(--pastel-lavender));
+  border-radius: var(--radius-2xl);
+  font-family: var(--font-heading), system-ui, sans-serif;
+  font-size: clamp(20px, 3vw, 32px);
+  font-weight: 700;
+}
+
+.identity { min-width: 0; }
+.identity h1, .cardHeading h2, .danger h3, .identity p, .card p { margin: 0; }
+
+.identity h1 {
+  font-size: var(--text-caption);
+  font-weight: 600;
+}
+
+.name {
+  font-family: var(--font-heading), system-ui, sans-serif;
+  font-size: clamp(23px, 4vw, 43px);
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.identity .verified {
+  width: fit-content;
+  max-width: 100%;
+  margin-block-start: 6px;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: var(--radius-full);
+  color: var(--pastel-mint-ink);
+  background: var(--pastel-mint);
+  font-size: var(--text-caption);
+  font-weight: 600;
+}
+
+.verified svg, .heroFacts svg { flex: none; }
+
+.heroFacts {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.heroFacts div {
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-xl);
+  background: color-mix(in srgb, var(--card) 82%, var(--pastel-lavender));
+}
+
+.heroFacts dt, .card p {
+  font-size: var(--text-caption);
+  color: var(--muted-foreground);
+}
+
+.heroFacts dd {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: var(--text-body);
+  color: var(--foreground);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.column, .card {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.card {
+  align-content: start;
+  padding: clamp(14px, 2.6vw, 24px);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-2xl);
+  overflow-wrap: anywhere;
+}
+
+.cardHeading { align-items: flex-start; }
+.cardHeading h2 { font-size: var(--text-subtitle); }
+.icon {
+  display: grid;
+  flex: none;
+  inline-size: 42px;
+  aspect-ratio: 1;
+  place-items: center;
+  background: var(--pastel-lavender);
+  color: var(--pastel-lavender-ink);
+  border-radius: var(--radius-lg);
+}
+
+.actions { display: flex; flex-wrap: wrap; align-items: start; gap: var(--space-2); }
+
+.language :global(.eq-language-options) {
+  width: 100%;
+  flex-wrap: wrap;
+}
+
+.danger {
+  display: grid;
+  gap: var(--space-2);
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--border);
+}
+
+.danger h3 { font-size: var(--text-body); font-weight: 700; }
+
+@container (width < 39rem) {
+  .body { grid-template-columns: minmax(0, 1fr); }
+}
+
+@container (width < 30rem) {
+  .heroFacts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .heroFacts > div:first-child { grid-column: 1 / -1; }
+}
+
+@container (width < 20rem) {
+  .heroFacts { grid-template-columns: minmax(0, 1fr); }
+}

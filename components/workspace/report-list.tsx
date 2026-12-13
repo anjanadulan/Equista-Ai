@@ -362,7 +362,14 @@ function ReportCard({ report: stored }: { report: OwnedReportListItem }) {
       className={cn(styles.card, isLost ? styles.lost : styles.found)}
     >
       <div className={styles.media}>
-        <ItemArt listing={artListing(report)} />
+        <ItemArt
+          listing={artListing(report)}
+          photo={
+            report.hasPhoto
+              ? { reportId: report.id, revision: report.revision }
+              : null
+          }
+        />
       </div>
       <div className={styles.topRow}>
         <Tag tone={isLost ? "pink" : "mint"} className={styles.kindTag}>

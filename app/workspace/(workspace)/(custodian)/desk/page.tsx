@@ -1,4 +1,4 @@
-import { getTranslator } from "@/lib/i18n/server"
+import { getTranslator, titled } from "@/lib/i18n/server"
 import Form from "next/form"
 import Link from "next/link"
 import { Action, ActionLink, Feedback, PageHeading, Panel, PastelCard, RowLink, Tag } from "@/components/workspace/ui"
@@ -13,6 +13,8 @@ import { isReportId } from "@/lib/reports/validation"
 import "@/components/workspace/operations.css"
 
 const base = "/workspace/desk"
+
+export const generateMetadata = titled("nav.desk")
 
 export default async function Page({
   searchParams,

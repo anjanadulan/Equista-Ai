@@ -1,3 +1,4 @@
+import { titled } from "@/lib/i18n/server"
 import { StaffDashboard } from "@/components/workspace/dashboard"
 import { ReporterDashboard } from "@/components/workspace/reporter-dashboard"
 import { requireViewer } from "@/lib/auth/viewer"
@@ -7,6 +8,8 @@ import {
   getRecentFoundListings,
 } from "@/lib/reports/repository"
 import { getAdminCounts, listAuditEvents } from "@/lib/staff/repository"
+
+export const generateMetadata = titled("nav.dashboard")
 
 export default async function Page() {
   const viewer = await requireViewer("/workspace/dashboard")

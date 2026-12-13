@@ -1,7 +1,9 @@
 "use client"
 
 import * as React from "react"
+import { MoonIcon, SunIcon } from "@phosphor-icons/react"
 import { ThemeProvider as NextThemesProvider, useTheme } from "next-themes"
+import { useTranslator } from "@/lib/i18n/client"
 
 function ThemeProvider({
   children,
@@ -15,57 +17,27 @@ function ThemeProvider({
       disableTransitionOnChange
       {...props}
     >
-      <ThemeHotkey />
       {children}
     </NextThemesProvider>
   )
 }
 
-function isTypingTarget(target: EventTarget | null) {
-  if (!(target instanceof HTMLElement)) {
-    return false
-  }
-
+/** Both icons render on the server; CSS shows the one for the active theme, so nothing flashes. */
+function ThemeToggle() {
+  const { t } = useTranslator()
+  const { resolvedTheme, setTheme } = useTheme()
   return (
-    target.isContentEditable ||
-    target.tagName === "INPUT" ||
-    target.tagName === "TEXTAREA" ||
-    target.tagName === "SELECT"
+    <button
+      type="button"
+      className="eq-icon-link eq-theme-toggle"
+      aria-label={t("nav.toggleTheme")}
+      title={t("nav.toggleTheme")}
+      onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+    >
+      <MoonIcon className="eq-theme-moon" size={20} weight="duotone" aria-hidden />
+      <SunIcon className="eq-theme-sun" size={20} weight="duotone" aria-hidden />
+    </button>
   )
 }
 
-function ThemeHotkey() {
-  const { resolvedTheme, setTheme } = useTheme()
-
-  React.useEffect(() => {
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.defaultPrevented || event.repeat) {
-        return
-      }
-
-      if (event.metaKey || event.ctrlKey || event.altKey) {
-        return
-      }
-
-      if (event.key.toLowerCase() !== "d") {
-        return
-      }
-
-      if (isTypingTarget(event.target)) {
-        return
-      }
-
-      setTheme(resolvedTheme === "dark" ? "light" : "dark")
-    }
-
-    window.addEventListener("keydown", onKeyDown)
-
-    return () => {
-      window.removeEventListener("keydown", onKeyDown)
-    }
-  }, [resolvedTheme, setTheme])
-
-  return null
-}
-
-export { ThemeProvider }
+export { ThemeProvider, ThemeToggle }

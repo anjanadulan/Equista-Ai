@@ -49,7 +49,7 @@ The Next.js app requires the existing Wave 2–3 settings. Cloudflare and provid
 
 ## Verify the development deployment
 
-1. Run `npm run test:wave4`. The Node suite uses embedded PostgreSQL with pgvector and mocked inference providers.
+1. Run `node --test tests/wave-four*.test.mjs`. The Node suite uses embedded PostgreSQL with pgvector and mocked inference providers.
 2. Submit synthetic reports with no photo, an unapproved photo, and an approved item-only photo. After processing, verify one text vector per report and one image vector for the approved revision. Check the admin status and confirm the other two reports have no image vector.
 3. Use a development Worker with its embedding provider unavailable. Submit and keyword-search a new report. Confirm the job is retryable. Restore the provider and confirm completion. Repeat with GPT unavailable and confirm the text vector survives replay without duplication.
 4. Edit or withdraw photo approval while the Worker is processing a report. Confirm the replacement revision is the only one eligible for current matching. Verify that a reporter cannot open the admin jobs page or trigger replay.
