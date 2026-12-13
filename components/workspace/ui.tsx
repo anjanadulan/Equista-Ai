@@ -7,12 +7,9 @@ import Image from "next/image"
 import Link from "next/link"
 import { dateText } from "@/lib/workspace/dates"
 import {
-  ArrowDownRightIcon,
   ArrowRightIcon,
-  CalendarBlankIcon,
   CircleNotchIcon,
   CompassIcon,
-  MapPinIcon,
   WarningCircleIcon,
 } from "@phosphor-icons/react"
 import {
@@ -21,12 +18,14 @@ import {
   isValidElement,
   useEffect,
   useRef,
+  useState,
   type ButtonHTMLAttributes,
   type ReactNode,
 } from "react"
 import type { Listing, TaxonomyItem } from "@/lib/workspace/model"
 import type { OwnedReport, SafeListing } from "@/lib/reports/model"
 import { cn } from "@/lib/utils"
+import { localizePhotoOnly } from "@/lib/reports/photo-first"
 
 export type PastelTone = "lavender" | "orange" | "pink" | "mint"
 
@@ -169,7 +168,7 @@ export function Status({
     Approved: "green",
     Rejected: "pink",
     Withdrawn: "neutral",
-    "Handed over": "blue",
+    "Handed over": "green",
     Hidden: "pink",
     Visible: "green",
     Retired: "neutral",
@@ -440,13 +439,27 @@ function listingDate(listing: DisplayListing, withTime: boolean, locale: Locale)
   }
 }
 
+/** A report photo the viewer may see: their own, or one from a report they are matched with. */
+export type ReportPhoto = { reportId: string; revision: number }
+
 export function ItemArt({
   listing,
   large = false,
+  photo,
 }: {
   listing: DisplayListing
   large?: boolean
+  photo?: ReportPhoto | null
 }) {
+  const { t } = useTranslator()
+  const [failedPhoto, setFailedPhoto] = useState<string | null>(null)
+  const photoSrc = photo
+    ? "/api/reports/" +
+      encodeURIComponent(photo.reportId) +
+      "/photo?revision=" +
+      photo.revision
+    : null
+  const showPhoto = photoSrc && photoSrc !== failedPhoto
   const key =
     "categoryName" in listing
       ? listing.categoryName.toLowerCase()
@@ -457,61 +470,38 @@ export function ItemArt({
       className={
         "eq-item-art tone-" +
         (art?.tone ?? "blue") +
-        (large ? " eq-item-art-large" : "")
+        (large ? " eq-item-art-large" : "") +
+        (showPhoto ? " eq-item-photo" : "")
       }
     >
-      <div className="eq-art-orbit" aria-hidden />
-      <div className="eq-art-orbit eq-art-orbit-small" aria-hidden />
-      {art ? (
+      {showPhoto ? (
         <Image
-          src={"/art/" + art.asset + ".webp"}
-          alt=""
-          width={300}
-          height={300}
+          src={photoSrc}
+          alt={large ? t("reports.privateReportPhoto") : ""}
+          width={large ? 640 : 176}
+          height={large ? 480 : 176}
+          referrerPolicy="no-referrer"
+          onError={() => setFailedPhoto(photoSrc)}
           unoptimized
         />
       ) : (
-        <CompassIcon size={58} weight="duotone" aria-hidden />
+        <>
+          <div className="eq-art-orbit" aria-hidden />
+          <div className="eq-art-orbit eq-art-orbit-small" aria-hidden />
+          {art ? (
+            <Image
+              src={"/art/" + art.asset + ".webp"}
+              alt=""
+              width={300}
+              height={300}
+              unoptimized
+            />
+          ) : (
+            <CompassIcon size={58} weight="duotone" aria-hidden />
+          )}
+        </>
       )}
     </div>
-  )
-}
-
-export function ItemCard({
-  listing,
-  categories = [],
-  zones = [],
-  href,
-}: {
-  listing: DisplayListing
-  categories?: TaxonomyItem[]
-  zones?: TaxonomyItem[]
-  href: string
-}) {
-  const { locale, t } = useTranslator()
-  const { category, zone } = listingLabels(listing, categories, zones, t("labels.other"))
-  const date = listingDate(listing, false, locale)
-  return (
-    <Link href={href} className="eq-item-card">
-      <div className="eq-item-image">
-        <ItemArt listing={listing} />
-        <Status>{listing.kind}</Status>
-      </div>
-      <div className="eq-item-copy">
-        <small>{category}</small>
-        <h3>{listing.title}</h3>
-        <p>
-          <MapPinIcon aria-hidden /> {zone}
-        </p>
-        <p>
-          <CalendarBlankIcon aria-hidden />{" "}
-          <time dateTime={date.value}>{date.display}</time>
-        </p>
-        <span className="eq-card-arrow" aria-hidden>
-          <ArrowDownRightIcon size={19} weight="bold" />
-        </span>
-      </div>
-    </Link>
   )
 }
 
@@ -519,17 +509,20 @@ export function ItemDetails({
   listing,
   categories = [],
   zones = [],
+  photo,
 }: {
   listing: DisplayListing
   categories?: TaxonomyItem[]
   zones?: TaxonomyItem[]
+  photo?: ReportPhoto | null
 }) {
   const { locale, t } = useTranslator()
+  listing = localizePhotoOnly(listing, t)
   const { category, zone } = listingLabels(listing, categories, zones, t("labels.other"))
   const date = listingDate(listing, true, locale)
   return (
     <Panel className="eq-item-details">
-      <ItemArt listing={listing} large />
+      <ItemArt listing={listing} photo={photo} large />
       <div className="eq-detail-copy">
         <div className="eq-tags">
           <Status>{listing.kind}</Status>

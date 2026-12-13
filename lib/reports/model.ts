@@ -57,6 +57,17 @@ export type OwnedReportSummary = {
   zoneName: string
 }
 
+export type OwnedReportListItem = OwnedReportSummary & {
+  revision: number
+  summary: string
+  eventAt: string
+  createdAt: string
+  categoryId: string
+  hasPhoto: boolean
+  matchingState: MatchingState | null
+  matchCount: number
+}
+
 export type OwnedReport = OwnedReportSummary & {
   summary: string
   eventAt: string

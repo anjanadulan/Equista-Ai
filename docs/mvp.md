@@ -77,7 +77,7 @@ Use these acceptance checks to verify the release. Each check should exercise th
 | --- | --- |
 | Web app and API | Next.js and TypeScript handle forms, sessions, server-side validation and role checks. |
 | PostgreSQL | Stores reports, claims and audit records. Provides keyword search. Add pgvector only if vector retrieval needs it. |
-| Vercel Blob | Stores photos privately. PostgreSQL stores object keys and metadata. The app issues a short-lived grant and checks the owner’s session before streaming a photo. |
+| Vercel Blob | Stores photos privately. PostgreSQL stores object keys and metadata. The app issues a short-lived grant before streaming a photo, and only to the report’s owner or to the other reporter in an active match when the photo is approved for matching. |
 | Cloudflare Workers and Queues | Workers host the web app. Queues and Workers process matching outside submission. Retry temporary failures and route persistent failures for review and replay. |
 | AI services | Pretrained CLIP creates image and text embeddings offline or at a separate inference endpoint. OpenAI GPT extracts structured attributes from approved report text. |
 

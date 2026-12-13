@@ -17,7 +17,7 @@ import {
   reportMatchHref,
   strongestMatchFactors,
 } from "@/lib/matching/model"
-import { getReportSuggestion } from "@/lib/matching/repository"
+import { getReportSuggestion, matchPhoto } from "@/lib/matching/repository"
 
 export default async function Page({
   params,
@@ -51,7 +51,9 @@ export default async function Page({
         }
       />
       <div className={styles.matchOverview}>
-        <div className={styles.detailHero}><ItemDetails listing={match.listing} /></div>
+        <div className={styles.detailHero}>
+          <ItemDetails listing={match.listing} photo={matchPhoto(match)} />
+        </div>
         <Panel className={`eq-detail-panel ${styles.surface}`}>
           <h2>{t("matches.rankingFactors")}</h2>
           <MatchScore score={match.score} />

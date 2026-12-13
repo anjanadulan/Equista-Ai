@@ -22,6 +22,6 @@ New claims use the highest configured version. Retain every key version still re
 
 ## Verification commands
 
-`npm run test:wave6` runs isolated SQL and encryption checks. The SQL tests apply the complete migration chain with pgvector in PGlite. To include the two-session race test, set `EQUISTA_WAVE6_PG_BIN` to a local PostgreSQL executable directory containing `initdb`, `pg_ctl`, and `psql`. That test creates and removes a temporary loopback-only PostgreSQL cluster without needing Neon credentials.
+`node --test tests/wave-six*.test.mjs` runs isolated SQL and encryption checks. The SQL tests apply the complete migration chain with pgvector in PGlite. To include the two-session race test, set `EQUISTA_WAVE6_PG_BIN` to a local PostgreSQL executable directory containing `initdb`, `pg_ctl`, and `psql`. That test creates and removes a temporary loopback-only PostgreSQL cluster without needing Neon credentials.
 
 `npm run typecheck` checks TypeScript. The browser walkthrough above is the staging smoke test for real Neon Auth roles and the Next.js forms.

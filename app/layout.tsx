@@ -15,6 +15,7 @@ import { getLocale } from "@/lib/i18n/server"
 import { cn } from "@/lib/utils"
 
 export const metadata: Metadata = {
+  title: { template: "%s · EquistaAI", default: "EquistaAI" },
   applicationName: "EquistaAI",
   appleWebApp: { capable: true, title: "EquistaAI", statusBarStyle: "default" },
   icons: { apple: "/icons/apple-touch-icon.png" },
@@ -31,7 +32,7 @@ export const viewport: Viewport = {
 
 const poppins = Poppins({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-poppins",
   display: "swap",
 })

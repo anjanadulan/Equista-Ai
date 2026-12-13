@@ -12,6 +12,7 @@ import {
   runManageTaxonomy,
   runModerateReport,
 } from "@/lib/staff/repository"
+import { kickMatching } from "@/lib/matching/runner"
 import { consumeRateLimit } from "@/lib/rate-limit"
 import { isReportId, positiveInteger } from "@/lib/reports/validation"
 
@@ -66,6 +67,8 @@ export async function moderateReport(
   } catch {
     return failed(t)
   }
+  // Restoring a listing queues matching for it again.
+  if (hidden === "restore") kickMatching()
   revalidatePath("/workspace", "layout")
   return { saved: true }
 }

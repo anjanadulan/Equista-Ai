@@ -3,18 +3,19 @@
 .eq-analytics {
   --analytics-track: color-mix(in srgb, var(--pastel-lavender) 17%, var(--card));
   --analytics-gridline: color-mix(in srgb, var(--pastel-lavender) 34%, var(--border));
-  --analytics-lost: color-mix(in srgb, var(--pastel-lavender) 58%, var(--pastel-lavender-ink));
-  --analytics-found: color-mix(in srgb, var(--pastel-orange) 60%, var(--pastel-orange-ink));
-  --analytics-returned: color-mix(in srgb, var(--pastel-mint) 45%, var(--pastel-mint-ink));
+  /* Lost is pink and Found is mint everywhere in the app; returns are orange, as on their tile. */
+  --analytics-lost: color-mix(in srgb, var(--pastel-pink) 60%, var(--pastel-pink-ink));
+  --analytics-found: color-mix(in srgb, var(--pastel-mint) 45%, var(--pastel-mint-ink));
+  --analytics-returned: color-mix(in srgb, var(--pastel-orange) 60%, var(--pastel-orange-ink));
   display: grid;
   gap: 16px;
   min-width: 0;
 }
 
 :where(.dark) .eq-analytics {
-  --analytics-lost: var(--pastel-lavender);
-  --analytics-found: var(--pastel-orange);
-  --analytics-returned: var(--pastel-mint);
+  --analytics-lost: var(--pastel-pink);
+  --analytics-found: var(--pastel-mint);
+  --analytics-returned: var(--pastel-orange);
 }
 
 .eq-analytics-actions {
@@ -204,9 +205,9 @@
     --muted-foreground: #444158;
     --card: #fff;
     --border: #d4d1e0;
-    --analytics-lost: #614fa3;
-    --analytics-found: #a04b1b;
-    --analytics-returned: #20725e;
+    --analytics-lost: #a43880;
+    --analytics-found: #20725e;
+    --analytics-returned: #a04b1b;
     color: var(--foreground);
     print-color-adjust: exact;
   }

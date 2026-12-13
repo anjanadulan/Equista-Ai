@@ -1,6 +1,6 @@
 import { displayValue } from "@/lib/i18n/labels"
 import type { MessageKey } from "@/lib/i18n/messages"
-import { getTranslator } from "@/lib/i18n/server"
+import { getTranslator, titled } from "@/lib/i18n/server"
 import { MotionList } from "@/components/ui/motion-list"
 import { requireViewer } from "@/lib/auth/viewer"
 import {
@@ -21,6 +21,7 @@ import {
   readMatchFeedbackMetrics,
 } from "@/lib/matching/repository"
 import { replayMatchingJob } from "./actions"
+import styles from "./matching-jobs.module.css"
 
 const path = "/workspace/admin/matching"
 const pageSize = 25
@@ -37,6 +38,8 @@ const errorLabels: Partial<Record<string, MessageKey>> = {
   gpt_unavailable: "admin.matchingErrors.gpt_unavailable",
   gpt_response: "admin.matchingErrors.gpt_response",
 }
+
+export const generateMetadata = titled("nav.matchingJobs")
 
 export default async function Page({
   searchParams,
@@ -63,7 +66,11 @@ export default async function Page({
 
   return (
     <>
-      <Panel>
+      <PageHeading
+        title={t("admin.matchingJobs")}
+        detail={t("admin.reviewBackgroundProcessingAndReplayFailedJobs")}
+      />
+      <Panel className="eq-admin-detail eq-match-quality">
         <h2>{t("admin.matchFeedbackQuality")}</h2>
         {metrics.length ? (
           <ul>
@@ -75,12 +82,8 @@ export default async function Page({
               </li>
             ))}
           </ul>
-        ) : <p>{t("admin.noMatchFeedbackYet")}</p>}
+        ) : <p className="eq-helper">{t("admin.noMatchFeedbackYet")}</p>}
       </Panel>
-      <PageHeading
-        title={t("admin.matchingJobs")}
-        detail={t("admin.reviewBackgroundProcessingAndReplayFailedJobs")}
-      />
       {params.replay === "queued" && (
         <p className="eq-form-success" role="status">
           {t("admin.jobQueuedForReplay")}
@@ -109,7 +112,7 @@ export default async function Page({
       </nav>
       <MotionList
         role={jobs.length ? "list" : undefined}
-        className={jobs.length ? "eq-panel eq-list" : "eq-list"}
+        className={styles.list}
         empty={
           <Feedback
             title={t("admin.noJobsInThisView")}
@@ -118,31 +121,35 @@ export default async function Page({
         }
       >
         {jobs.slice(0, pageSize).map((job) => (
-          <div className="eq-row" key={job.id}>
-            <div className="eq-row-text">
-              <strong>{t("admin.report")}{" "} {job.report_id}</strong>
-              <small>
-                {t("admin.revisionNumber", { number: job.revision })} · {job.model_version}
-              </small>
-              <small>
-                {t("admin.attemptCount", { count: job.attempt_count })} ·{" "}
-                {date(job.updated_at, { dateStyle: "medium", timeStyle: "short" })}
-              </small>
-              {job.last_error && (
-                <small>
-                  {t(errorLabels[job.last_error] ?? "admin.processingError")}
-                </small>
+          <div className={`eq-panel ${styles.job}`} key={job.id}>
+            <div className={styles.jobHeader}>
+              <div className={styles.jobHeading}>
+                <h2>{job.report_title ?? t("admin.matchingJobItemUnavailable")}</h2>
+                <time dateTime={new Date(job.updated_at).toISOString()}>
+                  {date(job.updated_at, { dateStyle: "medium", timeStyle: "short" })}
+                </time>
+              </div>
+              <Status>{matchingLabels[job.state]}</Status>
+            </div>
+            {job.last_error && (
+              <p className="eq-helper">{t(errorLabels[job.last_error] ?? "admin.processingError")}</p>
+            )}
+            <div className={styles.jobFooter}>
+              <details className={styles.details}>
+                <summary>{t("admin.matchingJobDetails")}</summary>
+                <dl>
+                  <div><dt>{t("admin.report")}</dt><dd><code>{job.report_id}</code></dd></div>
+                  <div><dt>{t("admin.matchingJobModel")}</dt><dd><code>{job.model_version}</code></dd></div>
+                </dl>
+                <p>{t("admin.revisionNumber", { number: job.revision })} · {t("admin.attemptCount", { count: job.attempt_count })}</p>
+              </details>
+              {job.can_replay && (
+                <form action={replayMatchingJob}>
+                  <input type="hidden" name="jobId" value={job.id} />
+                  <Action type="submit" variant="secondary">{t("admin.replay")}</Action>
+                </form>
               )}
             </div>
-            <Status>{matchingLabels[job.state]}</Status>
-            {job.can_replay && (
-              <form action={replayMatchingJob}>
-                <input type="hidden" name="jobId" value={job.id} />
-                <Action type="submit" variant="secondary">
-                  {t("admin.replay")}
-                </Action>
-              </form>
-            )}
           </div>
         ))}
       </MotionList>

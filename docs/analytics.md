@@ -4,7 +4,7 @@ The analytics page gives Administrators aggregate numbers about lost and found r
 
 - Page: `/workspace/admin/analytics` (Administrator navigation, "Analytics")
 - CSV: `/api/admin/analytics/export` (same parameters as the page, rate limited to 20 per hour as `analytics_export`)
-- Database: `equista.analytics_summary(actor, from, to)` and `equista.analytics_cell(count)` in `db/migrations/0019_analytics.sql`
+- Database: `equista.analytics_summary(actor, from, to)` and `equista.analytics_cell(count)` in `db/migrations/0011_analytics.sql`
 - App code: `lib/analytics/` (range, model, CSV, repository), `components/workspace/analytics.tsx`, `charts.tsx`, `analytics-print.tsx`, `analytics.css`
 
 ## Access

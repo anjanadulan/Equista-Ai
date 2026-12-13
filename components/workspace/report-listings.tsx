@@ -31,6 +31,7 @@ import {
   Tag,
 } from "./ui"
 import styles from "./reporter-browsing.module.css"
+import { localizePhotoOnly } from "@/lib/reports/photo-first"
 
 function searchHref(filters: ListingFilters, page: number) {
   const query = new URLSearchParams()
@@ -56,6 +57,7 @@ export async function SearchScreen({
 }) {
   const translator = await getTranslator()
   const { t } = translator
+  listings = listings.map((listing) => localizePhotoOnly(listing, t))
   const isFiltered = Boolean(
     filters.q || filters.kind || filters.category || filters.zone
   )

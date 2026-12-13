@@ -1,5 +1,5 @@
 import { inboxCopy } from "@/lib/i18n/notifications"
-import { getTranslator } from "@/lib/i18n/server"
+import { getTranslator, titled } from "@/lib/i18n/server"
 import { MotionList } from "@/components/ui/motion-list"
 import Link from "next/link"
 import {
@@ -38,6 +38,8 @@ function inboxIcon(kind: string) {
   return BellIcon
 }
 
+export const generateMetadata = titled("nav.inbox")
+
 export default async function Page({
   searchParams,
 }: {
@@ -68,16 +70,16 @@ export default async function Page({
         title={t("inbox.inbox")}
         detail={t("dash.checkForMatches")}
         action={
-          <div className="eq-form-actions">
-            <Tag tone="pink">{t("inbox.unreadAlertCount", { count: unread })}</Tag>
-            {(entries.length > 0 || page > 1) && (
+          unread > 0 && (
+            <div className="eq-form-actions">
+              <Tag tone="pink">{t("inbox.unreadAlertCount", { count: unread })}</Tag>
               <form action={markAllInboxRead}>
                 <Action type="submit">
                   {t("inbox.markAllAsRead")}
                 </Action>
               </form>
-            )}
-          </div>
+            </div>
+          )
         }
       />
       {unavailable === "1" && (

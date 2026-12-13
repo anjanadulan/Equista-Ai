@@ -7,6 +7,7 @@ import { revalidatePath } from "next/cache"
 
 import { readViewer } from "@/lib/auth/viewer"
 import { JINA_EMBEDDING_VERSION } from "@/lib/matching/model"
+import { kickMatching } from "@/lib/matching/runner"
 import { consumeRateLimit } from "@/lib/rate-limit"
 import {
   cleanUnusedReportPhoto,
@@ -257,6 +258,7 @@ export async function saveReport(
     }
 
   refreshReports(id)
+  kickMatching()
   return { ok: true, id }
 }
 

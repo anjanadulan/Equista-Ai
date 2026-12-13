@@ -1,3 +1,4 @@
+import { titled } from "@/lib/i18n/server"
 import { AnalyticsScreen } from "@/components/workspace/analytics"
 import { getAnalyticsSummary } from "@/lib/analytics/repository"
 import { rangeQuery, resolveRange } from "@/lib/analytics/range"
@@ -12,6 +13,8 @@ type AnalyticsParams = {
 function first(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value
 }
+
+export const generateMetadata = titled("nav.analytics")
 
 export default async function Page({
   searchParams,

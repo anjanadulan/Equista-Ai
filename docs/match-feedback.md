@@ -1,6 +1,6 @@
 # Match feedback and photo search
 
-Apply migration `0017_match_feedback.sql` using the normal deployment migration process. Configure `JINA_API_KEY` for the web app to enable photo search. The web app uses the matching worker’s Jina model and request format. Query photos are normalized in memory and sent to Jina. Equista stores neither the query photo nor its vector. Signed-in viewers can run ten photo searches per hour. The search shows only safe Found listing fields. The photo band uses cosine similarity of at least 0.8 for High photo similarity.
+Apply migration `0006_matching.sql` using the normal deployment migration process. Configure `JINA_API_KEY` for the web app to enable photo search. The web app uses the matching worker’s Jina model and request format. Query photos are normalized in memory and sent to Jina. Equista stores neither the query photo nor its vector. Signed-in viewers can run ten photo searches per hour. The search shows only safe Found listing fields. The photo band uses cosine similarity of at least 0.8 for High photo similarity.
 
 Feedback belongs to the actor and the candidate’s revision pair. Rejections suppress suggestions and inbox alerts for that actor. A changed verdict replaces the previous verdict and reason. Rank, factors and band are recorded at first feedback so later ranker changes do not reattribute observations.
 

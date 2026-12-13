@@ -12,7 +12,7 @@ import styles from "./sheet.module.css"
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getTranslator()
   return {
-  title: t("tags.printTagSheetNibmEquistaai"),
+  title: { absolute: t("tags.printTagSheetNibmEquistaai") },
   robots: { index: false, follow: false },
   referrer: "no-referrer",
 }
