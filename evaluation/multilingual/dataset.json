@@ -1,0 +1,1526 @@
+{
+  "version": 1,
+  "notice": "Synthetic. Every text was written by an AI model (Claude), not by students. The Sinhala, Tamil, Singlish and mixed texts still need review by native speakers. Zones and times were drawn at random. No real person, report, number or ID is described.",
+  "families": [
+    {
+      "id": "steel-bottles",
+      "split": "heldout",
+      "items": [
+        {
+          "id":"steel-bottles-01","title":"Blue steel water bottle","summary":"Stainless steel, about one litre, screw lid with a carrying loop. A few dents near the base.","category":"bottles","zone":"lab","at":"2026-11-18T12:20:00.000Z",
+          "lost": [
+            {"id":"steel-bottles-01-lost-1","language":"ta","title":"நீல நிற ஸ்டீல் தண்ணீர் போத்தல்","summary":"பெரிய அளவு, மூடியில் பிடித்துக்கொள்ள ஒரு வளையம் இருக்கும். கீழே கொஞ்சம் நசுங்கியிருக்கும்.","category":"bottles","zone":"lab","at":"2026-11-18T00:50:00.000Z"},
+            {"id":"steel-bottles-01-lost-2","language":"singlish","title":"mage nil paata wathura bothalaya nathi una","summary":"steel eka, loku size. yata paththe podi thalichcha thenak thiyenawa","category":"bottles","zone":"lab","at":"2026-11-18T10:50:00.000Z"}
+          ]
+        },
+        {
+          "id":"steel-bottles-02","title":"Green Hydro Flask","summary":"Olive green insulated bottle with a straw lid. Has a mountain sticker on the side.","category":"bottles","zone":"lab","at":"2026-11-04T02:50:00.000Z",
+          "lost": [
+            {"id":"steel-bottles-02-lost-1","language":"si","title":"කොළ පාට ෆ්ලාස්ක් එකක්","summary":"බීම බටයක් තියෙන පියනක් තියෙන්නේ. පැත්තේ කඳු පින්තූරයක් තියෙන ස්ටිකර් එකක් ගහලා තියෙනවා.","category":"bottles","zone":"garden","at":"2026-11-02T16:40:00.000Z"},
+            {"id":"steel-bottles-02-lost-2","language":"mixed","title":"Lost my හයිඩ්‍රෝ ෆ්ලාස්ක්","summary":"olive colour එක, straw එකක් තියෙන lid එක. කන්දක sticker එකකුත් ඇති","category":"bottles","zone":"lab","at":"2026-11-03T22:10:00.000Z"}
+          ]
+        },
+        {
+          "id":"steel-bottles-03","title":"Black metal thermos","summary":"Slim black vacuum flask, the cap doubles as a small cup.","category":"bottles","zone":"garden","at":"2026-11-10T17:40:00.000Z",
+          "lost": [
+            {"id":"steel-bottles-03-lost-1","language":"en","title":"Hot tea flask","summary":"Thin dark one that keeps tea warm. You can drink from the top part once you unscrew it.","category":"bottles","zone":"garden","at":"2026-11-10T16:30:00.000Z"},
+            {"id":"steel-bottles-03-lost-2","language":"ta","title":"கருப்பு ஃபிளாஸ்க் காணவில்லை","summary":"சூடான தேநீர் கொண்டு வரும் ஒல்லியான ஃபிளாஸ்க். மூடியையே சிறிய கப் போல பயன்படுத்தலாம்.","category":"bottles","zone":"garden","at":"2026-11-10T18:10:00.000Z"}
+          ]
+        },
+        {
+          "id":"steel-bottles-04","title":"Silver sports bottle","summary":"Plain silver steel bottle with a flip top and a gym logo printed in red.","category":"bottles","zone":"atrium","at":"2026-11-02T18:20:00.000Z",
+          "lost": [
+            {"id":"steel-bottles-04-lost-1","language":"singlish","title":"gym bothale mis una","summary":"ridee paata yakada bothalayak. rathu akuren gym eke logo eka gahala thiyenawa, udin click karala arinna puluwan","category":"bottles","zone":"canteen","at":"2026-11-01T18:40:00.000Z"},
+            {"id":"steel-bottles-04-lost-2","language":"mixed","title":"gym bottle eka kanla nathi","summary":"Silver colour steel එකක්, red logo එකක් තියෙනවා. flip cap.","category":"bottles","zone":"atrium","at":"2026-11-02T17:40:00.000Z"}
+          ]
+        }
+      ],
+      "noMatch": [
+        {"id":"steel-bottles-none-1","language":"en","title":"Pink steel bottle","summary":"Rose pink insulated bottle with a bamboo lid. My sister's initials are not on it, just plain.","category":"bottles","zone":"canteen","at":"2026-11-04T18:50:00.000Z"},
+        {"id":"steel-bottles-none-2","language":"si","title":"සුදු වතුර බෝතලයක්","summary":"සුදු පාට වානේ බෝතලයක්. වටේටම මල් මෝස්තරයක් තියෙනවා, පියන ලී එකක්.","category":"bottles","zone":"garden","at":"2026-11-09T09:20:00.000Z"}
+      ]
+    },
+    {
+      "id": "plastic-bottles",
+      "split": "heldout",
+      "items": [
+        {
+          "id":"plastic-bottles-01","title":"Transparent plastic water bottle","summary":"Clear bottle with time markings and a pink lid.","category":"bottles","zone":"lab","at":"2026-11-09T03:10:00.000Z",
+          "lost": [
+            {"id":"plastic-bottles-01-lost-1","language":"en","title":"See-through bottle with hours on it","summary":"It tells you how much to drink by what time. The cap is pink. I use it every day so please help.","category":"bottles","zone":"library","at":"2026-11-08T15:30:00.000Z"},
+            {"id":"plastic-bottles-01-lost-2","language":"si","title":"විනිවිද පේන ප්ලාස්ටික් බෝතලයක්","summary":"වතුර බොන්න ඕන වෙලාවල් ලකුණු කරලා තියෙනවා. පියන රෝස පාටයි.","category":"bottles","zone":"lab","at":"2026-11-09T06:00:00.000Z"}
+          ]
+        },
+        {
+          "id":"plastic-bottles-02","title":"Blue Tupperware bottle","summary":"Light blue plastic bottle, 750 ml, flip cap, lightly scratched.","category":"bottles","zone":"lab","at":"2026-11-20T20:30:00.000Z",
+          "lost": [
+            {"id":"plastic-bottles-02-lost-1","language":"singlish","title":"tupperware bothalaya","summary":"la nil paata plastic ekak, podi seerim thiyenawa. cap eka uda arinna puluwan ekak","category":"bottles","zone":"lab","at":"2026-11-19T11:50:00.000Z"},
+            {"id":"plastic-bottles-02-lost-2","language":"mixed","title":"Tupperware bottle எங்கயோ விட்டுட்டேன்","summary":"light blue, 750ml. கொஞ்சம் scratch இருக்கு, flip cap","category":"bottles","zone":"lab","at":"2026-11-20T09:50:00.000Z"}
+          ]
+        },
+        {
+          "id":"plastic-bottles-03","title":"Orange sipper bottle","summary":"Bright orange cycling bottle with a black squeeze nozzle.","category":"bottles","zone":"lab","at":"2026-11-21T12:40:00.000Z",
+          "lost": [
+            {"id":"plastic-bottles-03-lost-1","language":"en","title":"Cycle bottle, orange","summary":"The soft kind you squeeze while riding. Black mouthpiece.","category":"bottles","zone":"lab","at":"2026-11-18T19:20:00.000Z"},
+            {"id":"plastic-bottles-03-lost-2","language":"ta","title":"ஆரஞ்சு நிற சைக்கிள் போத்தல்","summary":"பிளாஸ்டிக் போத்தல், அழுத்தினால் தண்ணீர் வரும். வாய்ப்பகுதி கருப்பு நிறம்.","category":"bottles","zone":"atrium","at":"2026-11-19T09:20:00.000Z"}
+          ]
+        },
+        {
+          "id":"plastic-bottles-04","title":"Purple plastic bottle","summary":"Purple bottle with cartoon cat stickers and a wrist strap.","category":"bottles","zone":"lab","at":"2026-11-21T18:40:00.000Z",
+          "lost": [
+            {"id":"plastic-bottles-04-lost-1","language":"si","title":"දම් පාට වතුර බෝතලය","summary":"පූසන්ගේ කාටූන් ස්ටිකර් අලවලා තියෙන්නේ. අතේ දාගන්න පටියකුත් තියෙනවා.","category":"bottles","zone":"lab","at":"2026-11-21T11:30:00.000Z"},
+            {"id":"plastic-bottles-04-lost-2","language":"mixed","title":"purple bottle eka lab eke damala awa wage","summary":"cat stickers thiyenawa, strap ekakuth athi. plastic","category":"bottles","zone":"canteen","at":"2026-11-18T15:20:00.000Z"}
+          ]
+        }
+      ],
+      "noMatch": [
+        {"id":"plastic-bottles-none-1","language":"ta","title":"மஞ்சள் பிளாஸ்டிக் போத்தல்","summary":"பிரகாசமான மஞ்சள் நிறம், மூடி இல்லை, பக்கத்தில் பந்து படம் அச்சிடப்பட்டுள்ளது.","category":"bottles","zone":"atrium","at":"2026-11-02T19:10:00.000Z"},
+        {"id":"plastic-bottles-none-2","language":"singlish","title":"rathu plastic wathura bothalayak","summary":"loku rathu ekak, liter dekak vitara. handle ekak thiyenawa allanna. kola paata piyana","category":"bottles","zone":"library","at":"2026-11-08T11:20:00.000Z"}
+      ]
+    },
+    {
+      "id": "mugs-tumblers",
+      "split": "heldout",
+      "items": [
+        {
+          "id":"mugs-tumblers-01","title":"White ceramic mug","summary":"White coffee mug with a small chip on the rim and the words Monday Mood.","category":"bottles","zone":"garden","at":"2026-11-09T08:30:00.000Z",
+          "lost": [
+            {"id":"mugs-tumblers-01-lost-1","language":"si","title":"සුදු කෝපි කෝප්පය","summary":"පිඟන් මැටි එකක්. කටේ පොඩ්ඩක් කැඩිලා. Monday Mood කියලා ලියලා තියෙනවා.","category":"bottles","zone":"garden","at":"2026-11-06T10:20:00.000Z"},
+            {"id":"mugs-tumblers-01-lost-2","language":"ta","title":"வெள்ளை காபி குவளை","summary":"விளிம்பில் சிறிய உடைப்பு உள்ளது. திங்கட்கிழமை பற்றிய ஆங்கில வாசகம் எழுதியிருக்கும்.","category":"bottles","zone":"atrium","at":"2026-11-06T06:00:00.000Z"}
+          ]
+        },
+        {
+          "id":"mugs-tumblers-02","title":"Pink travel tumbler","summary":"Pastel pink tumbler with a metal straw, holds iced coffee.","category":"bottles","zone":"lab","at":"2026-11-10T00:50:00.000Z",
+          "lost": [
+            {"id":"mugs-tumblers-02-lost-1","language":"singlish","title":"rosa paata tumbler eka","summary":"iced coffee geniyana eka, yakada straw ekak ekka. la rosa paatai","category":"bottles","zone":"lab","at":"2026-11-10T00:20:00.000Z"},
+            {"id":"mugs-tumblers-02-lost-2","language":"mixed","title":"pink tumbler miss aachu","summary":"metal straw கூட இருந்துச்சு, pastel shade. ice coffee cup மாதிரி","category":"bottles","zone":"atrium","at":"2026-11-08T20:20:00.000Z"}
+          ]
+        },
+        {
+          "id":"mugs-tumblers-03","title":"Black Starbucks cup","summary":"Matte black reusable cup with a green round logo and a sliding lid.","category":"bottles","zone":"canteen","at":"2026-11-04T18:00:00.000Z",
+          "lost": [
+            {"id":"mugs-tumblers-03-lost-1","language":"en","title":"Reusable coffee cup","summary":"From Starbucks, dark matt finish. The lid slides open, it is not the paper one.","category":"bottles","zone":"canteen","at":"2026-11-03T07:50:00.000Z"},
+            {"id":"mugs-tumblers-03-lost-2","language":"ta","title":"கருப்பு நிற ஸ்டார்பக்ஸ் கோப்பை","summary":"மீண்டும் பயன்படுத்தும் கோப்பை, பச்சை வட்ட சின்னம் இருக்கும்.","category":"bottles","zone":"canteen","at":"2026-11-04T21:30:00.000Z"}
+          ]
+        },
+        {
+          "id":"mugs-tumblers-04","title":"Grey protein shaker","summary":"Grey and black shaker bottle with a wire ball inside.","category":"bottles","zone":"library","at":"2026-11-22T01:10:00.000Z",
+          "lost": [
+            {"id":"mugs-tumblers-04-lost-1","language":"si","title":"ප්‍රෝටීන් හදන ෂේකර් එක","summary":"අළු පාටයි කළු පාටයි. ඇතුළේ කම්බි බෝලයක් තියෙනවා.","category":"bottles","zone":"atrium","at":"2026-11-22T03:00:00.000Z"},
+            {"id":"mugs-tumblers-04-lost-2","language":"singlish","title":"protein shaker ekak nathi una","summary":"alu kalu dekama thiyenawa, athule kambi bolayak thiyenne. gym ekata geniyana eka","category":"bottles","zone":"library","at":"2026-11-21T17:50:00.000Z"}
+          ]
+        }
+      ],
+      "noMatch": [
+        {"id":"mugs-tumblers-none-1","language":"mixed","title":"brown mug එකක් lost","summary":"wooden handle එකක් තියෙන brown ceramic mug, owl picture එකක් තියෙනවා","category":"bottles","zone":"library","at":"2026-11-21T03:10:00.000Z"},
+        {"id":"mugs-tumblers-none-2","language":"en","title":"Glass coffee cup with cork band","summary":"Small clear glass cup, cork sleeve around the middle, white silicone lid.","category":"bottles","zone":"lab","at":"2026-11-07T18:00:00.000Z"}
+      ]
+    },
+    {
+      "id": "lunch-boxes",
+      "split": "calibration",
+      "items": [
+        {
+          "id":"lunch-boxes-01","title":"Red lunch box","summary":"Red plastic lunch box with two compartments and a clip lid.","category":"personal","zone":"canteen","at":"2026-11-04T18:10:00.000Z",
+          "lost": [
+            {"id":"lunch-boxes-01-lost-1","language":"en","title":"Food container left behind","summary":"It is plastic, red, rice on one side and curry on the other. Clips shut.","category":"personal","zone":"canteen","at":"2026-11-03T08:30:00.000Z"},
+            {"id":"lunch-boxes-01-lost-2","language":"singlish","title":"kema pettiya nathi una","summary":"rathu paata plastic ekak, kaamara dekak thiyenawa. clip karala wahanne","category":"personal","zone":"lab","at":"2026-11-03T10:00:00.000Z"}
+          ]
+        },
+        {
+          "id":"lunch-boxes-02","title":"Steel tiffin carrier","summary":"Round stainless steel tiffin with three stacked levels.","category":"personal","zone":"garden","at":"2026-11-12T01:40:00.000Z",
+          "lost": [
+            {"id":"lunch-boxes-02-lost-1","language":"ta","title":"ஸ்டீல் டிபன் கேரியர்","summary":"மூன்று அடுக்கு, வட்ட வடிவம். அம்மா கொடுத்த சாப்பாடு கொண்டு வந்தேன்.","category":"personal","zone":"garden","at":"2026-11-11T03:10:00.000Z"},
+            {"id":"lunch-boxes-02-lost-2","language":"mixed","title":"tiffin carrier එක lost","summary":"thattu 3ක් තියෙන round steel එකක්. අම්මගේ එක, please","category":"personal","zone":"garden","at":"2026-11-11T19:00:00.000Z"}
+          ]
+        },
+        {
+          "id":"lunch-boxes-03","title":"Blue insulated lunch bag","summary":"Navy blue cloth lunch bag with a zip, empty glass box inside.","category":"personal","zone":"lab","at":"2026-11-17T22:40:00.000Z",
+          "lost": [
+            {"id":"lunch-boxes-03-lost-1","language":"en","title":"Navy bag for my lunch","summary":"Soft fabric, zipped, keeps food warm. There was a glass dish in it.","category":"bags","zone":"lab","at":"2026-11-17T19:20:00.000Z"},
+            {"id":"lunch-boxes-03-lost-2","language":"si","title":"කෑම දාන රෙදි බෑග් එකක්","summary":"තද නිල් පාට, සිප් එකක් තියෙනවා. ඇතුළේ හිස් වීදුරු පෙට්ටියක් තිබුණා.","category":"bags","zone":"canteen","at":"2026-11-17T16:30:00.000Z"}
+          ]
+        },
+        {
+          "id":"lunch-boxes-04","title":"Green bento box","summary":"Mint green bento box with chopsticks clipped to the lid.","category":"personal","zone":"atrium","at":"2026-11-08T18:50:00.000Z",
+          "lost": [
+            {"id":"lunch-boxes-04-lost-1","language":"singlish","title":"bento box eka","summary":"la kola paata podi kaama pettiyak. uda chopsticks deka gahala thiyenawa","category":"personal","zone":"garden","at":"2026-11-08T16:20:00.000Z"},
+            {"id":"lunch-boxes-04-lost-2","language":"mixed","title":"Bento box missing","summary":"mint green colour. lid மேல chopsticks வெச்சிருக்கும். சின்ன size","category":"personal","zone":"garden","at":"2026-11-06T13:20:00.000Z"}
+          ]
+        }
+      ],
+      "noMatch": [
+        {"id":"lunch-boxes-none-1","language":"si","title":"කහ පාට කෑම පෙට්ටියක්","summary":"පොඩි ළමයි ගෙනියන විදිහේ එකක්. උඩ බස් එකක පින්තූරයක් තියෙනවා.","category":"personal","zone":"lab","at":"2026-11-06T20:00:00.000Z"},
+        {"id":"lunch-boxes-none-2","language":"ta","title":"கண்ணாடி உணவுப் பெட்டி","summary":"பெரிய சதுர கண்ணாடி பெட்டி, வெள்ளை மூடி. துணிப் பை இல்லை, பெட்டி மட்டும்.","category":"personal","zone":"library","at":"2026-11-21T08:20:00.000Z"}
+      ]
+    },
+    {
+      "id": "black-backpacks",
+      "split": "heldout",
+      "items": [
+        {
+          "id":"black-backpacks-01","title":"Black Adidas backpack","summary":"Black backpack with three white stripes and a mesh side pocket.","category":"bags","zone":"lab","at":"2026-11-10T23:00:00.000Z",
+          "lost": [
+            {"id":"black-backpacks-01-lost-1","language":"en","title":"School bag, Adidas","summary":"Black with the usual white lines on the front. Net pocket for the bottle on the side.","category":"bags","zone":"lab","at":"2026-11-09T07:30:00.000Z"},
+            {"id":"black-backpacks-01-lost-2","language":"si","title":"ඇඩිඩාස් පාසල් බෑගය","summary":"කළු පාටයි, ඉස්සරහ සුදු ඉරි තුනක් තියෙනවා. පැත්තේ දැල් සාක්කුවක් තියෙනවා.","category":"bags","zone":"lab","at":"2026-11-08T17:40:00.000Z"}
+          ]
+        },
+        {
+          "id":"black-backpacks-02","title":"Black Nike backpack","summary":"Plain black Nike bag, one shoulder strap repaired with blue thread.","category":"bags","zone":"canteen","at":"2026-11-07T23:30:00.000Z",
+          "lost": [
+            {"id":"black-backpacks-02-lost-1","language":"ta","title":"கருப்பு நைக் முதுகுப்பை","summary":"ஒரு தோள்பட்டை பட்டி நீல நூலால் தைக்கப்பட்டிருக்கும். வேறு வடிவமைப்பு இல்லை.","category":"bags","zone":"garden","at":"2026-11-04T23:40:00.000Z"},
+            {"id":"black-backpacks-02-lost-2","language":"singlish","title":"nike bag eka","summary":"kalu paatai, eka patiyak kadila nil nool walin mahala thiyenne. pitipassen daana eka","category":"bags","zone":"canteen","at":"2026-11-05T19:10:00.000Z"}
+          ]
+        },
+        {
+          "id":"black-backpacks-03","title":"Black laptop backpack with USB port","summary":"Large black backpack, water resistant, with a charging port on the side.","category":"bags","zone":"atrium","at":"2026-11-14T06:30:00.000Z",
+          "lost": [
+            {"id":"black-backpacks-03-lost-1","language":"si","title":"ලැප්ටොප් එක දාන ලොකු කළු බෑග් එකක්","summary":"පැත්තෙන් ෆෝන් එක චාජ් කරන්න තැනක් තියෙනවා. වතුර බේරෙන රෙද්දක්.","category":"bags","zone":"atrium","at":"2026-11-14T00:50:00.000Z"},
+            {"id":"black-backpacks-03-lost-2","language":"mixed","title":"Laptop backpack காணோம்","summary":"black, பெரிய size, side ல USB port இருக்கும். waterproof type","category":"bags","zone":"atrium","at":"2026-11-11T23:20:00.000Z"}
+          ]
+        },
+        {
+          "id":"black-backpacks-04","title":"Black leather backpack","summary":"Small black faux leather backpack with gold zips.","category":"bags","zone":"lab","at":"2026-11-15T15:50:00.000Z",
+          "lost": [
+            {"id":"black-backpacks-04-lost-1","language":"en","title":"Mini leather bag, two straps","summary":"Women's style, black, the zippers are gold. Not real leather.","category":"bags","zone":"canteen","at":"2026-11-12T09:30:00.000Z"},
+            {"id":"black-backpacks-04-lost-2","language":"ta","title":"சிறிய தோல் முதுகுப்பை","summary":"கருப்பு நிறம், தங்க நிற ஜிப்புகள். பெண்கள் பயன்படுத்தும் பை.","category":"bags","zone":"garden","at":"2026-11-15T10:30:00.000Z"}
+          ]
+        }
+      ],
+      "noMatch": [
+        {"id":"black-backpacks-none-1","language":"singlish","title":"kalu puma bag ekak","summary":"puma logo eka idiriye rathu paatin. yata rathu patiyak thiyenawa, zip eka kadila","category":"bags","zone":"atrium","at":"2026-11-19T14:20:00.000Z"},
+        {"id":"black-backpacks-none-2","language":"mixed","title":"black bag with camouflage","summary":"කළු බෑග් එකක් but pocket එක army camouflage. Jansport","category":"bags","zone":"library","at":"2026-11-15T13:00:00.000Z"}
+      ]
+    },
+    {
+      "id": "colour-backpacks",
+      "split": "heldout",
+      "items": [
+        {
+          "id":"colour-backpacks-01","title":"Maroon Jansport backpack","summary":"Dark red Jansport with a brown suede bottom.","category":"bags","zone":"lab","at":"2026-11-15T22:30:00.000Z",
+          "lost": [
+            {"id":"colour-backpacks-01-lost-1","language":"si","title":"තද රතු පාට පිටේ එල්ලන බෑගයක්","summary":"ජෑන්ස්පෝට් එකක්. යට කොටස දුඹුරු පාට රෙද්දකින් හදලා තියෙන්නේ.","category":"bags","zone":"lab","at":"2026-11-14T22:10:00.000Z"},
+            {"id":"colour-backpacks-01-lost-2","language":"ta","title":"மெரூன் நிற பை","summary":"ஜான்ஸ்போர்ட் முதுகுப்பை. அடிப்பகுதி பழுப்பு நிறம்.","category":"bags","zone":"lab","at":"2026-11-16T00:20:00.000Z"}
+          ]
+        },
+        {
+          "id":"colour-backpacks-02","title":"Pink floral backpack","summary":"Light pink backpack with white daisies and a teddy keychain.","category":"bags","zone":"canteen","at":"2026-11-19T05:20:00.000Z",
+          "lost": [
+            {"id":"colour-backpacks-02-lost-1","language":"singlish","title":"rosa paata mal bag eka","summary":"sudu mal thiyenne. zip eke teddy keyring ekak ellala thiyenawa","category":"bags","zone":"canteen","at":"2026-11-19T01:20:00.000Z"},
+            {"id":"colour-backpacks-02-lost-2","language":"mixed","title":"pink bag එකක් bus එකෙන් බැහැලා මතක් වුනේ","summary":"daisy flowers තියෙනවා, teddy key tag එකක්. backpack","category":"bags","zone":"garden","at":"2026-11-17T01:50:00.000Z"}
+          ]
+        },
+        {
+          "id":"colour-backpacks-03","title":"Grey canvas backpack","summary":"Grey canvas roll-top backpack with a brown buckle strap.","category":"bags","zone":"canteen","at":"2026-11-07T18:30:00.000Z",
+          "lost": [
+            {"id":"colour-backpacks-03-lost-1","language":"en","title":"Roll top rucksack","summary":"Cloth material, greyish, you roll the top and close it with a brown belt.","category":"bags","zone":"atrium","at":"2026-11-06T18:20:00.000Z"},
+            {"id":"colour-backpacks-03-lost-2","language":"ta","title":"சாம்பல் நிற கேன்வாஸ் பை","summary":"மேல் பகுதியை சுருட்டி மூடும் வகை, பழுப்பு பட்டி கொண்டது. முதுகில் மாட்டுவது.","category":"bags","zone":"canteen","at":"2026-11-07T04:00:00.000Z"}
+          ]
+        },
+        {
+          "id":"colour-backpacks-04","title":"Green army style backpack","summary":"Olive green backpack with many pockets and a small Sri Lanka flag patch.","category":"bags","zone":"canteen","at":"2026-11-20T00:00:00.000Z",
+          "lost": [
+            {"id":"colour-backpacks-04-lost-1","language":"singlish","title":"army kola bag eka","summary":"sakku godak thiyenawa. lankawe kodiya podi ekak mahala thiyenawa. pite daana eka","category":"bags","zone":"canteen","at":"2026-11-19T23:30:00.000Z"},
+            {"id":"colour-backpacks-04-lost-2","language":"mixed","title":"olive green tactical bag","summary":"நிறைய pockets, Sri Lanka flag patch ஒன்னு stitch பண்ணிருக்கும்","category":"bags","zone":"atrium","at":"2026-11-17T19:00:00.000Z"}
+          ]
+        }
+      ],
+      "noMatch": [
+        {"id":"colour-backpacks-none-1","language":"en","title":"Yellow Fjallraven Kanken","summary":"Square mustard yellow backpack with the fox logo. Notebook sleeve at the back.","category":"bags","zone":"canteen","at":"2026-11-14T03:10:00.000Z"},
+        {"id":"colour-backpacks-none-2","language":"si","title":"නිල් පාට පාසල් බෑගයක්","summary":"ලා නිල්, ඉස්සරහ ෆුට්බෝල් පින්තූරයක් තියෙනවා. එක සිප් එකක් වැඩ නෑ.","category":"bags","zone":"atrium","at":"2026-11-14T14:20:00.000Z"}
+      ]
+    },
+    {
+      "id": "handbags",
+      "split": "heldout",
+      "items": [
+        {
+          "id":"handbags-01","title":"Brown leather handbag","summary":"Tan brown handbag with a gold clasp and one long strap.","category":"bags","zone":"library","at":"2026-11-02T23:30:00.000Z",
+          "lost": [
+            {"id":"handbags-01-lost-1","language":"en","title":"Ladies bag, light brown","summary":"It has a long strap and a gold lock at the front. Leather look.","category":"bags","zone":"atrium","at":"2026-11-01T10:40:00.000Z"},
+            {"id":"handbags-01-lost-2","language":"si","title":"දුඹුරු හෑන්ඩ් බෑග් එකක්","summary":"දිග පටියක් තියෙනවා, රන්වන් පාට අගුලක් තියෙන්නේ. ලෙදර් වගේ.","category":"bags","zone":"library","at":"2026-11-02T17:10:00.000Z"}
+          ]
+        },
+        {
+          "id":"handbags-02","title":"Black sling bag","summary":"Small black nylon crossbody bag with a front zip pocket.","category":"bags","zone":"canteen","at":"2026-11-08T03:30:00.000Z",
+          "lost": [
+            {"id":"handbags-02-lost-1","language":"mixed","title":"kalu sling bag eka","summary":"nylon, podi size. ඉස්සරහ zip pocket එකක්. cross body විදිහට දාන්නේ","category":"bags","zone":"canteen","at":"2026-11-08T03:30:00.000Z"},
+            {"id":"handbags-02-lost-2","language":"singlish","title":"urahise daana podi baegaya","summary":"kalu paatai, reddha nylon wage. issaraha zip sakkuwak thiyenawa","category":"bags","zone":"canteen","at":"2026-11-05T01:50:00.000Z"}
+          ]
+        },
+        {
+          "id":"handbags-03","title":"White handbag","summary":"Off-white shoulder bag with a silver chain strap.","category":"bags","zone":"atrium","at":"2026-11-17T07:00:00.000Z",
+          "lost": [
+            {"id":"handbags-03-lost-1","language":"en","title":"Cream shoulder purse with chain","summary":"The strap is a silver chain. Mostly white, a bit dirty at the corners.","category":"bags","zone":"atrium","at":"2026-11-16T10:40:00.000Z"},
+            {"id":"handbags-03-lost-2","language":"mixed","title":"White handbag lost","summary":"silver chain மாதிரி strap. off white colour, shoulder ல போடுறது","category":"bags","zone":"atrium","at":"2026-11-17T08:10:00.000Z"}
+          ]
+        },
+        {
+          "id":"handbags-04","title":"Red clutch bag","summary":"Small red clutch with a bow, no strap.","category":"bags","zone":"atrium","at":"2026-11-12T04:50:00.000Z",
+          "lost": [
+            {"id":"handbags-04-lost-1","language":"si","title":"රතු පාට ක්ලච් එකක්","summary":"පටියක් නෑ, අතේ අල්ලගෙන යන පොඩි එකක්. බෝ එකක් තියෙනවා ඉස්සරහ.","category":"bags","zone":"lab","at":"2026-11-10T13:40:00.000Z"},
+            {"id":"handbags-04-lost-2","language":"ta","title":"சிவப்பு கைப்பை","summary":"சிறியது, தோள்பட்டை பட்டி இல்லை. முன்னால் ரிப்பன் முடிச்சு போல இருக்கும்.","category":"bags","zone":"atrium","at":"2026-11-12T02:30:00.000Z"}
+          ]
+        }
+      ],
+      "noMatch": [
+        {"id":"handbags-none-1","language":"ta","title":"பச்சை நிற கைப்பை","summary":"பாம்புத் தோல் போன்ற வடிவமைப்பு, இரண்டு சிறிய கைப்பிடிகள்.","category":"bags","zone":"library","at":"2026-11-19T19:10:00.000Z"},
+        {"id":"handbags-none-2","language":"singlish","title":"nil denim handbag ekak","summary":"denim redden hadapu eka, loku boththam dekak thiyenawa issaraha","category":"bags","zone":"lab","at":"2026-11-14T10:50:00.000Z"}
+      ]
+    },
+    {
+      "id": "tote-bags",
+      "split": "calibration",
+      "items": [
+        {
+          "id":"tote-bags-01","title":"White canvas tote","summary":"White cotton tote with a printed sunflower.","category":"bags","zone":"garden","at":"2026-11-18T02:50:00.000Z",
+          "lost": [
+            {"id":"tote-bags-01-lost-1","language":"si","title":"සූරියකාන්ත මලක් තියෙන රෙදි බෑගය","summary":"සුදු පාට කපු රෙදි එකක්, උරහිසේ දාගෙන යන්නේ.","category":"bags","zone":"garden","at":"2026-11-17T15:50:00.000Z"},
+            {"id":"tote-bags-01-lost-2","language":"ta","title":"வெள்ளை துணிப் பை","summary":"சூரியகாந்தி பூ அச்சிடப்பட்டிருக்கும். புத்தகம் கொண்டு வர பயன்படுத்தினேன்.","category":"bags","zone":"canteen","at":"2026-11-15T16:00:00.000Z"}
+          ]
+        },
+        {
+          "id":"tote-bags-02","title":"Black tote bag with bookshop logo","summary":"Black cloth bag from Sarasavi bookshop, with a small tear in the handle.","category":"bags","zone":"lab","at":"2026-11-09T20:30:00.000Z",
+          "lost": [
+            {"id":"tote-bags-02-lost-1","language":"en","title":"Cloth carry bag from Sarasavi","summary":"Black one they give for books. One handle is ripping.","category":"bags","zone":"atrium","at":"2026-11-08T09:30:00.000Z"},
+            {"id":"tote-bags-02-lost-2","language":"singlish","title":"sarasavi eke kalu redi baegaya","summary":"allana thana poddak irila. poth daagena yana eka","category":"bags","zone":"lab","at":"2026-11-09T19:40:00.000Z"}
+          ]
+        },
+        {
+          "id":"tote-bags-03","title":"Brown jute bag","summary":"Natural jute shopping bag with green handles.","category":"bags","zone":"atrium","at":"2026-11-12T12:00:00.000Z",
+          "lost": [
+            {"id":"tote-bags-03-lost-1","language":"si","title":"ගෝනි රෙදි වලින් හදපු බෑග් එකක්","summary":"දුඹුරු පාට, අල්ලන පටි දෙක කොළ පාටයි. බඩු ගේන බෑග් එකක් වගේ.","category":"bags","zone":"garden","at":"2026-11-09T20:30:00.000Z"},
+            {"id":"tote-bags-03-lost-2","language":"ta","title":"சணல் பை","summary":"இயற்கை பழுப்பு நிறம், பச்சை நிற கைப்பிடிகள்.","category":"bags","zone":"garden","at":"2026-11-09T02:40:00.000Z"}
+          ]
+        },
+        {
+          "id":"tote-bags-04","title":"Pink tote with zip","summary":"Pastel pink tote with a zip top and an inside pocket. Anime pin on the front.","category":"bags","zone":"atrium","at":"2026-11-07T22:10:00.000Z",
+          "lost": [
+            {"id":"tote-bags-04-lost-1","language":"singlish","title":"rosa paata tote ekak","summary":"uda zip eka thiyenawa, anime pin ekak gahala. athule podi sakkuwakuth athi","category":"bags","zone":"library","at":"2026-11-07T01:10:00.000Z"},
+            {"id":"tote-bags-04-lost-2","language":"mixed","title":"pink tote bag eka","summary":"zip එකක් තියෙන එක. anime badge එකක් ඉස්සරහ. pastel colour","category":"bags","zone":"atrium","at":"2026-11-06T04:10:00.000Z"}
+          ]
+        }
+      ],
+      "noMatch": [
+        {"id":"tote-bags-none-1","language":"mixed","title":"Blue tote bag","summary":"navy blue canvas tote, \"Colombo\" එහෙම ලියලා තියෙන white letters. zip නෑ","category":"bags","zone":"canteen","at":"2026-11-09T19:10:00.000Z"},
+        {"id":"tote-bags-none-2","language":"en","title":"Transparent plastic tote","summary":"Clear PVC beach style bag with yellow handles.","category":"bags","zone":"atrium","at":"2026-11-15T03:30:00.000Z"}
+      ]
+    },
+    {
+      "id": "laptop-bags",
+      "split": "heldout",
+      "items": [
+        {
+          "id":"laptop-bags-01","title":"Grey laptop sleeve","summary":"Grey felt sleeve for a 13 inch laptop, with a button flap.","category":"bags","zone":"canteen","at":"2026-11-17T08:10:00.000Z",
+          "lost": [
+            {"id":"laptop-bags-01-lost-1","language":"en","title":"Laptop cover, felt","summary":"Soft grey one for a small laptop. Closes with a button, no zip.","category":"bags","zone":"atrium","at":"2026-11-16T14:50:00.000Z"},
+            {"id":"laptop-bags-01-lost-2","language":"mixed","title":"laptop sleeve එක","summary":"grey felt එකක්, 13 inch. button එකකින් close වෙන්නේ, zip නෑ","category":"bags","zone":"canteen","at":"2026-11-14T21:10:00.000Z"}
+          ]
+        },
+        {
+          "id":"laptop-bags-02","title":"Black HP laptop bag","summary":"Black side carry laptop bag with HP logo and shoulder strap.","category":"bags","zone":"library","at":"2026-11-13T13:50:00.000Z",
+          "lost": [
+            {"id":"laptop-bags-02-lost-1","language":"si","title":"එච්පී ලැප්ටොප් බෑග් එක","summary":"කළු පාට, උරහිසේ දාන පටියක් තියෙනවා. පැත්තෙන් එල්ලගෙන යන විදිහේ එකක්.","category":"bags","zone":"garden","at":"2026-11-12T05:20:00.000Z"},
+            {"id":"laptop-bags-02-lost-2","language":"singlish","title":"HP laptop bag eka","summary":"kalu eka, urahise ellana patiya thiyenawa. pite daana ekak neme","category":"bags","zone":"lab","at":"2026-11-12T17:30:00.000Z"}
+          ]
+        },
+        {
+          "id":"laptop-bags-03","title":"Blue neoprene laptop case","summary":"Navy zip case with a small front pocket for a charger.","category":"bags","zone":"garden","at":"2026-11-13T00:10:00.000Z",
+          "lost": [
+            {"id":"laptop-bags-03-lost-1","language":"ta","title":"நீல நிற மடிக்கணினி உறை","summary":"ஜிப் உள்ளது. முன்னால் சார்ஜர் வைக்க சிறிய பாக்கெட்.","category":"bags","zone":"garden","at":"2026-11-12T19:00:00.000Z"},
+            {"id":"laptop-bags-03-lost-2","language":"en","title":"Dark blue zip pouch for a laptop","summary":"Stretchy wetsuit kind of material. The charger goes in the front pocket.","category":"bags","zone":"garden","at":"2026-11-11T14:50:00.000Z"}
+          ]
+        },
+        {
+          "id":"laptop-bags-04","title":"Brown leather briefcase","summary":"Brown leather office bag with two buckles.","category":"bags","zone":"lab","at":"2026-11-11T15:00:00.000Z",
+          "lost": [
+            {"id":"laptop-bags-04-lost-1","language":"singlish","title":"dumburu leather office bag eka","summary":"issaraha buckle dekak thiyenawa. laptop ekath daanawa","category":"bags","zone":"lab","at":"2026-11-11T14:10:00.000Z"},
+            {"id":"laptop-bags-04-lost-2","language":"mixed","title":"briefcase type leather bag","summary":"brown, two buckles இருக்கும். office bag மாதிரி","category":"bags","zone":"lab","at":"2026-11-10T11:00:00.000Z"}
+          ]
+        }
+      ],
+      "noMatch": [
+        {"id":"laptop-bags-none-1","language":"si","title":"රතු ලැප්ටොප් කවරයක්","summary":"රතු පාට, උඩ ඩෙල් කියලා ලියලා තියෙනවා. සිප් එකක් තියෙනවා.","category":"bags","zone":"garden","at":"2026-11-18T17:10:00.000Z"},
+        {"id":"laptop-bags-none-2","language":"ta","title":"இளஞ்சிவப்பு மடிக்கணினி பை","summary":"இளஞ்சிவப்பு நிறம், முத்துப் போன்ற பளபளப்பு, 14 அங்குல மடிக்கணினிக்கானது.","category":"bags","zone":"garden","at":"2026-11-03T10:50:00.000Z"}
+      ]
+    },
+    {
+      "id": "pouches",
+      "split": "calibration",
+      "items": [
+        {
+          "id":"pouches-01","title":"Blue pencil case","summary":"Blue fabric pencil case with pens, a ruler and an eraser inside.","category":"stationery","zone":"atrium","at":"2026-11-05T06:40:00.000Z",
+          "lost": [
+            {"id":"pouches-01-lost-1","language":"en","title":"My pen pouch","summary":"Cloth, blue. Had a scale, rubber and lots of pens in it.","category":"stationery","zone":"atrium","at":"2026-11-05T08:20:00.000Z"},
+            {"id":"pouches-01-lost-2","language":"si","title":"නිල් පාට පෑන් දාන කේස් එක","summary":"රෙදි එකක්. ඇතුළේ කෝදුවක්, මකනයක් සහ පෑන් කීපයක් තියෙනවා.","category":"stationery","zone":"garden","at":"2026-11-05T06:00:00.000Z"}
+          ]
+        },
+        {
+          "id":"pouches-02","title":"Transparent exam pouch","summary":"Clear plastic zip pouch with two blue pens and a highlighter.","category":"stationery","zone":"atrium","at":"2026-11-05T17:50:00.000Z",
+          "lost": [
+            {"id":"pouches-02-lost-1","language":"ta","title":"பரீட்சைக்கு கொண்டு செல்லும் பேனா பை","summary":"உள்ளே தெரியும் பிளாஸ்டிக் பை. இரண்டு நீல பேனாக்கள், ஒரு ஹைலைட்டர் இருந்தன.","category":"stationery","zone":"canteen","at":"2026-11-04T12:50:00.000Z"},
+            {"id":"pouches-02-lost-2","language":"mixed","title":"exam pouch එක","summary":"transparent zip එකක්. blue pens දෙකයි highlighter එකයි තිබ්බේ","category":"stationery","zone":"canteen","at":"2026-11-05T14:00:00.000Z"}
+          ]
+        },
+        {
+          "id":"pouches-03","title":"Metal pencil box","summary":"Red metal pencil tin with a race car on the lid.","category":"stationery","zone":"garden","at":"2026-11-10T14:30:00.000Z",
+          "lost": [
+            {"id":"pouches-03-lost-1","language":"en","title":"Tin box for pencils","summary":"Has a racing car picture, red. It is quite old and noisy.","category":"stationery","zone":"garden","at":"2026-11-10T01:10:00.000Z"},
+            {"id":"pouches-03-lost-2","language":"si","title":"යකඩ පැන්සල් පෙට්ටිය","summary":"රතු පාට, උඩ රේසිං කාර් එකක් තියෙනවා. ටිකක් පරණයි.","category":"stationery","zone":"garden","at":"2026-11-09T09:40:00.000Z"}
+          ]
+        },
+        {
+          "id":"pouches-04","title":"Black makeup pouch","summary":"Small black quilted pouch with lipstick and a compact mirror.","category":"bags","zone":"library","at":"2026-11-19T02:20:00.000Z",
+          "lost": [
+            {"id":"pouches-04-lost-1","language":"ta","title":"அழகுசாதனப் பொருள் பை","summary":"சிறிய கருப்பு பை, உள்ளே லிப்ஸ்டிக் மற்றும் கண்ணாடி இருக்கும்.","category":"bags","zone":"library","at":"2026-11-18T10:20:00.000Z"},
+            {"id":"pouches-04-lost-2","language":"singlish","title":"makeup pouch eka nathi una","summary":"kalu podi ekak, lipstick ekakui podi kannadiyakui thiyenawa athule","category":"bags","zone":"library","at":"2026-11-18T23:40:00.000Z"}
+          ]
+        }
+      ],
+      "noMatch": [
+        {"id":"pouches-none-1","language":"singlish","title":"dinosaur pencil case ekak","summary":"kola paata, dinosaur kenekge hadaya thiyenne. athule paata pansal","category":"stationery","zone":"lab","at":"2026-11-10T17:30:00.000Z"},
+        {"id":"pouches-none-2","language":"mixed","title":"Brown leather pen case","summary":"roll பண்ற type, brown leather, fountain pens வைக்கிறது. thread வெச்சு கட்டணும்","category":"stationery","zone":"canteen","at":"2026-11-20T12:20:00.000Z"}
+      ]
+    },
+    {
+      "id": "men-wallets",
+      "split": "calibration",
+      "items": [
+        {
+          "id":"men-wallets-01","title":"Brown leather wallet","summary":"Brown bifold wallet, worn at the edges. Handed over with contents.","category":"personal","zone":"atrium","at":"2026-11-16T18:40:00.000Z",
+          "lost": [
+            {"id":"men-wallets-01-lost-1","language":"ta","title":"பழுப்பு நிற பணப்பை","summary":"தோல் பணப்பை, இரண்டாக மடிக்கும் வகை. ஓரங்கள் தேய்ந்திருக்கும்.","category":"personal","zone":"atrium","at":"2026-11-16T01:00:00.000Z"},
+            {"id":"men-wallets-01-lost-2","language":"singlish","title":"mage purse eka watila","summary":"dumburu paata leather ekak, dekata namana eka. konwal gewila thiyenne","category":"personal","zone":"atrium","at":"2026-11-14T13:20:00.000Z"}
+          ]
+        },
+        {
+          "id":"men-wallets-02","title":"Black wallet with chain","summary":"Black wallet with a metal chain attached and a skull stamp.","category":"personal","zone":"garden","at":"2026-11-08T11:00:00.000Z",
+          "lost": [
+            {"id":"men-wallets-02-lost-1","language":"si","title":"දම්වැලක් තියෙන පසුම්බියක්","summary":"කළු පාටයි, හිස්කබලක ලකුණක් තියෙනවා. කලිසමට දම්වැලෙන් ගහන්නේ.","category":"personal","zone":"garden","at":"2026-11-08T14:30:00.000Z"},
+            {"id":"men-wallets-02-lost-2","language":"mixed","title":"chain wallet lost","summary":"කළු එකක්, skull එකක් තියෙනවා. chain එක jeans එකට දාන්නේ","category":"personal","zone":"garden","at":"2026-11-06T06:10:00.000Z"}
+          ]
+        },
+        {
+          "id":"men-wallets-03","title":"Slim card holder","summary":"Grey metal card holder that pushes cards out with a button.","category":"personal","zone":"atrium","at":"2026-11-19T15:20:00.000Z",
+          "lost": [
+            {"id":"men-wallets-03-lost-1","language":"ta","title":"அட்டை வைக்கும் உலோகப் பெட்டி","summary":"சாம்பல் நிறம், பொத்தானை அழுத்தினால் அட்டைகள் வெளியே வரும்.","category":"personal","zone":"atrium","at":"2026-11-19T02:10:00.000Z"},
+            {"id":"men-wallets-03-lost-2","language":"singlish","title":"card daana podi eka","summary":"alu paata yakada ekak, button eka obaddi card eliyata enawa. salli daanna thanak na","category":"personal","zone":"atrium","at":"2026-11-19T14:40:00.000Z"}
+          ]
+        },
+        {
+          "id":"men-wallets-04","title":"Blue canvas wallet","summary":"Navy cloth wallet with velcro closure.","category":"personal","zone":"garden","at":"2026-11-11T06:40:00.000Z",
+          "lost": [
+            {"id":"men-wallets-04-lost-1","language":"en","title":"Velcro wallet","summary":"Fabric, dark blue, makes that ripping sound when you open it.","category":"personal","zone":"lab","at":"2026-11-10T14:10:00.000Z"},
+            {"id":"men-wallets-04-lost-2","language":"mixed","title":"wallet eka kohedo watila","summary":"cloth එකක්, navy blue, velcro තියෙනවා","category":"personal","zone":"lab","at":"2026-11-10T20:00:00.000Z"}
+          ]
+        }
+      ],
+      "noMatch": [
+        {"id":"men-wallets-none-1","language":"en","title":"Tan wallet with an elephant","summary":"Light tan leather, long style with an elephant embossed on the front and a zip coin section.","category":"personal","zone":"garden","at":"2026-11-19T00:40:00.000Z"},
+        {"id":"men-wallets-none-2","language":"si","title":"කොළ පාට පසුම්බියක්","summary":"තද කොළ පාට ලෙදර් එකක්. ක්‍රොකඩයිල් හම වගේ පෙනුමක් තියෙනවා.","category":"personal","zone":"canteen","at":"2026-11-20T05:50:00.000Z"}
+      ]
+    },
+    {
+      "id": "purses",
+      "split": "calibration",
+      "items": [
+        {
+          "id":"purses-01","title":"Pink coin purse","summary":"Tiny pink coin purse shaped like a cat face.","category":"personal","zone":"library","at":"2026-11-09T20:00:00.000Z",
+          "lost": [
+            {"id":"purses-01-lost-1","language":"en","title":"Cat shaped purse for coins","summary":"Really small, pink. Only had some change in it.","category":"personal","zone":"library","at":"2026-11-09T17:00:00.000Z"},
+            {"id":"purses-01-lost-2","language":"si","title":"කාසි දාන පොඩි පසුම්බිය","summary":"පූස් මූණක හැඩේ තියෙන රෝස පාට එකක්.","category":"personal","zone":"atrium","at":"2026-11-09T18:00:00.000Z"}
+          ]
+        },
+        {
+          "id":"purses-02","title":"Long red ladies wallet","summary":"Long red zip-around wallet with card slots.","category":"personal","zone":"garden","at":"2026-11-21T11:50:00.000Z",
+          "lost": [
+            {"id":"purses-02-lost-1","language":"en","title":"Women's purse, red, long type","summary":"The zip goes all the way round and there are places for cards.","category":"personal","zone":"lab","at":"2026-11-20T20:20:00.000Z"},
+            {"id":"purses-02-lost-2","language":"mixed","title":"ladies purse එක නැති වුනා","summary":"long එකක්, red. වටේටම zip එක තියෙන්නේ","category":"personal","zone":"canteen","at":"2026-11-21T01:10:00.000Z"}
+          ]
+        },
+        {
+          "id":"purses-03","title":"Black ladies purse with flowers","summary":"Black purse with embroidered white flowers and a snap button.","category":"personal","zone":"garden","at":"2026-11-17T06:00:00.000Z",
+          "lost": [
+            {"id":"purses-03-lost-1","language":"si","title":"මල් මහපු කළු පර්ස් එක","summary":"සුදු නූලෙන් මල් මහලා තියෙනවා. බොත්තමකින් වහන්නේ.","category":"personal","zone":"atrium","at":"2026-11-16T10:30:00.000Z"},
+            {"id":"purses-03-lost-2","language":"singlish","title":"kalu ladies purse ekak","summary":"sudu mal mahala thiyenne, boththam eken wahanawa. gaanu lamayekge","category":"personal","zone":"garden","at":"2026-11-17T05:30:00.000Z"}
+          ]
+        },
+        {
+          "id":"purses-04","title":"Beige purse with bow","summary":"Cream folding purse with a gold bow on the front.","category":"personal","zone":"canteen","at":"2026-11-06T04:50:00.000Z",
+          "lost": [
+            {"id":"purses-04-lost-1","language":"ta","title":"கிரீம் நிற பர்ஸ்","summary":"முன்னால் தங்க நிற ரிப்பன் முடிச்சு இருக்கும், மடிக்கும் வகை.","category":"personal","zone":"atrium","at":"2026-11-04T11:00:00.000Z"},
+            {"id":"purses-04-lost-2","language":"mixed","title":"beige purse with gold bow","summary":"fold பண்ற type. cream colour, front ல gold bow","category":"personal","zone":"canteen","at":"2026-11-05T19:00:00.000Z"}
+          ]
+        }
+      ],
+      "noMatch": [
+        {"id":"purses-none-1","language":"ta","title":"நீல நிற பெண்கள் பர்ஸ்","summary":"பளபளக்கும் கற்கள் பதித்தது, நீல நிறம், நீளமான வடிவம்.","category":"personal","zone":"atrium","at":"2026-11-10T13:00:00.000Z"},
+        {"id":"purses-none-2","language":"singlish","title":"silver paata purse ekak","summary":"dilisena ridee paata, athe ellana podi patiyak thiyenawa. naeththam batta karala","category":"personal","zone":"canteen","at":"2026-11-08T01:40:00.000Z"}
+      ]
+    },
+    {
+      "id": "black-umbrellas",
+      "split": "heldout",
+      "items": [
+        {
+          "id":"black-umbrellas-01","title":"Black folding umbrella","summary":"Compact black umbrella, automatic open button.","category":"umbrellas","zone":"canteen","at":"2026-11-02T05:50:00.000Z",
+          "lost": [
+            {"id":"black-umbrellas-01-lost-1","language":"si","title":"කළු කුඩය","summary":"නවන්න පුළුවන් පොඩි එකක්. බොත්තම එබුවම ඇරෙනවා.","category":"umbrellas","zone":"library","at":"2026-11-01T08:30:00.000Z"},
+            {"id":"black-umbrellas-01-lost-2","language":"ta","title":"மடிக்கும் கருப்பு குடை","summary":"பொத்தானை அழுத்தினால் தானாகத் திறக்கும். சிறிய அளவு.","category":"umbrellas","zone":"canteen","at":"2026-11-02T01:30:00.000Z"}
+          ]
+        },
+        {
+          "id":"black-umbrellas-02","title":"Long black umbrella with wooden handle","summary":"Full length black umbrella with a curved brown wooden handle.","category":"umbrellas","zone":"atrium","at":"2026-11-11T01:50:00.000Z",
+          "lost": [
+            {"id":"black-umbrellas-02-lost-1","language":"en","title":"Old style umbrella","summary":"Long one you can use like a walking stick, wood handle shaped like a J. Black.","category":"umbrellas","zone":"atrium","at":"2026-11-07T15:20:00.000Z"},
+            {"id":"black-umbrellas-02-lost-2","language":"singlish","title":"diga kaluwan kudayak","summary":"allana thana lee, wakka karapu eka. nawanna baha","category":"umbrellas","zone":"atrium","at":"2026-11-08T17:40:00.000Z"}
+          ]
+        },
+        {
+          "id":"black-umbrellas-03","title":"Black umbrella with silver inside","summary":"Black outside and silver UV coating inside, manual open.","category":"umbrellas","zone":"library","at":"2026-11-14T16:50:00.000Z",
+          "lost": [
+            {"id":"black-umbrellas-03-lost-1","language":"si","title":"ඇතුළ රිදී පාට කුඩයක්","summary":"පිට පැත්ත කළු. අව්වට හොඳ එක, අතින් අරින්න ඕන.","category":"umbrellas","zone":"garden","at":"2026-11-13T03:20:00.000Z"},
+            {"id":"black-umbrellas-03-lost-2","language":"ta","title":"கருப்பு குடை, உள்ளே வெள்ளி நிறம்","summary":"வெயிலுக்குப் பயன்படுத்தும் குடை. கையால் திறக்க வேண்டும்.","category":"umbrellas","zone":"atrium","at":"2026-11-13T12:10:00.000Z"}
+          ]
+        },
+        {
+          "id":"black-umbrellas-04","title":"Black umbrella with white border","summary":"Black umbrella with a white line around the edge, one bent rib.","category":"umbrellas","zone":"lab","at":"2026-11-04T12:30:00.000Z",
+          "lost": [
+            {"id":"black-umbrellas-04-lost-1","language":"singlish","title":"kude nathi una","summary":"kalu eka, wate sudu iri ekak thiyenawa. kambiyak naemila","category":"umbrellas","zone":"atrium","at":"2026-11-04T15:10:00.000Z"},
+            {"id":"black-umbrellas-04-lost-2","language":"mixed","title":"black umbrella eka","summary":"edge එකේ white border එකක් තියෙනවා. කම්බියක් bend වෙලා","category":"umbrellas","zone":"lab","at":"2026-11-02T05:40:00.000Z"}
+          ]
+        }
+      ],
+      "noMatch": [
+        {"id":"black-umbrellas-none-1","language":"mixed","title":"Black umbrella, duck handle","summary":"handle එක duck head එකක් වගේ, plastic. long umbrella","category":"umbrellas","zone":"library","at":"2026-11-20T07:30:00.000Z"},
+        {"id":"black-umbrellas-none-2","language":"en","title":"Black umbrella with city skyline","summary":"Folding umbrella, the London skyline is printed all over it in grey.","category":"umbrellas","zone":"canteen","at":"2026-11-04T20:10:00.000Z"}
+      ]
+    },
+    {
+      "id": "colour-umbrellas",
+      "split": "heldout",
+      "items": [
+        {
+          "id":"colour-umbrellas-01","title":"Red folding umbrella","summary":"Bright red compact umbrella in a matching sleeve.","category":"umbrellas","zone":"atrium","at":"2026-11-18T06:00:00.000Z",
+          "lost": [
+            {"id":"colour-umbrellas-01-lost-1","language":"en","title":"Small umbrella, red","summary":"It folds and has its own red cover.","category":"umbrellas","zone":"atrium","at":"2026-11-17T15:10:00.000Z"},
+            {"id":"colour-umbrellas-01-lost-2","language":"singlish","title":"rathu paata kudaya","summary":"nawana podi ekak, eema paatin cover ekakuth thiyenawa","category":"umbrellas","zone":"atrium","at":"2026-11-16T06:50:00.000Z"}
+          ]
+        },
+        {
+          "id":"colour-umbrellas-02","title":"Navy blue umbrella","summary":"Dark blue umbrella with a bank logo in white.","category":"umbrellas","zone":"atrium","at":"2026-11-13T02:10:00.000Z",
+          "lost": [
+            {"id":"colour-umbrellas-02-lost-1","language":"ta","title":"கடும் நீல நிற குடை","summary":"வங்கியின் வெள்ளை நிற சின்னம் உள்ளது. இலவசமாகக் கிடைத்த குடை.","category":"umbrellas","zone":"atrium","at":"2026-11-12T23:50:00.000Z"},
+            {"id":"colour-umbrellas-02-lost-2","language":"mixed","title":"dark blue umbrella","summary":"bank එකකින් දුන්න එක, white logo එකක් තියෙනවා","category":"umbrellas","zone":"atrium","at":"2026-11-12T20:00:00.000Z"}
+          ]
+        },
+        {
+          "id":"colour-umbrellas-03","title":"Transparent umbrella","summary":"Clear dome umbrella with a white handle.","category":"umbrellas","zone":"canteen","at":"2026-11-02T15:30:00.000Z",
+          "lost": [
+            {"id":"colour-umbrellas-03-lost-1","language":"en","title":"See through umbrella","summary":"The bubble shape one. You can look out through it. White grip.","category":"umbrellas","zone":"lab","at":"2026-11-01T10:30:00.000Z"},
+            {"id":"colour-umbrellas-03-lost-2","language":"si","title":"විනිවිද පේන කුඩේ","summary":"ප්ලාස්ටික් එකක්, බෝලයක් වගේ හැඩේ. අල්ලන තැන සුදු පාටයි.","category":"umbrellas","zone":"lab","at":"2026-11-01T17:50:00.000Z"}
+          ]
+        },
+        {
+          "id":"colour-umbrellas-04","title":"Yellow umbrella with polka dots","summary":"Yellow umbrella covered with small white dots.","category":"umbrellas","zone":"lab","at":"2026-11-11T09:20:00.000Z",
+          "lost": [
+            {"id":"colour-umbrellas-04-lost-1","language":"singlish","title":"kaha paata kude","summary":"sudu thith thiyenawa puraama. nawanna puluwan","category":"umbrellas","zone":"lab","at":"2026-11-08T20:30:00.000Z"},
+            {"id":"colour-umbrellas-04-lost-2","language":"mixed","title":"Yellow umbrella, white dots","summary":"மஞ்சள் குடை, சின்ன சின்ன white dots. classroom ல விட்டுட்டேன்","category":"umbrellas","zone":"library","at":"2026-11-11T03:00:00.000Z"}
+          ]
+        }
+      ],
+      "noMatch": [
+        {"id":"colour-umbrellas-none-1","language":"si","title":"දේදුණු පාට කුඩයක්","summary":"පාට ගොඩක් තියෙන ලොකු එකක්, දේදුන්නක් වගේ. දිග කුඩයක්.","category":"umbrellas","zone":"library","at":"2026-11-19T15:40:00.000Z"},
+        {"id":"colour-umbrellas-none-2","language":"ta","title":"ஊதா நிற குடை","summary":"ஓரத்தில் சரிகை வேலைப்பாடு, ஊதா நிறம், மடிக்கக்கூடியது.","category":"umbrellas","zone":"canteen","at":"2026-11-09T09:10:00.000Z"}
+      ]
+    },
+    {
+      "id": "calculators",
+      "split": "heldout",
+      "items": [
+        {
+          "id":"calculators-01","title":"Casio fx-991EX calculator","summary":"Black Casio scientific calculator with a slide cover.","category":"stationery","zone":"canteen","at":"2026-11-17T22:40:00.000Z",
+          "lost": [
+            {"id":"calculators-01-lost-1","language":"en","title":"Scientific calculator, 991 EX","summary":"Casio Classwiz, black, cover slides on the back. Exam is next week!","category":"stationery","zone":"atrium","at":"2026-11-16T18:20:00.000Z"},
+            {"id":"calculators-01-lost-2","language":"si","title":"කැසියෝ ගණක යන්ත්‍රය","summary":"විද්‍යාත්මක එකක්, 991EX. කවරය ලිස්සලා දාන්න පුළුවන්.","category":"electronics","zone":"atrium","at":"2026-11-17T14:20:00.000Z"}
+          ]
+        },
+        {
+          "id":"calculators-02","title":"Casio fx-82MS calculator","summary":"Older grey Casio with two line display, the cover is missing.","category":"stationery","zone":"lab","at":"2026-11-13T00:50:00.000Z",
+          "lost": [
+            {"id":"calculators-02-lost-1","language":"en","title":"fx 82 MS","summary":"Basic scientific one from Casio, no lid. Shows two lines. Grey.","category":"stationery","zone":"lab","at":"2026-11-10T06:30:00.000Z"},
+            {"id":"calculators-02-lost-2","language":"ta","title":"பழைய கேசியோ கணிப்பான்","summary":"82MS மாடல், சாம்பல் நிறம். மூடி இல்லை.","category":"electronics","zone":"lab","at":"2026-11-09T22:40:00.000Z"}
+          ]
+        },
+        {
+          "id":"calculators-03","title":"Pink Casio calculator","summary":"Pink Casio scientific calculator with a heart sticker on the back.","category":"stationery","zone":"lab","at":"2026-11-08T14:10:00.000Z",
+          "lost": [
+            {"id":"calculators-03-lost-1","language":"si","title":"රෝස පාට කැල්කියුලේටරයක්","summary":"කැසියෝ එකක්. පිටිපස්සේ හදවතක ස්ටිකර් එකක් අලවලා තියෙනවා.","category":"stationery","zone":"lab","at":"2026-11-08T08:50:00.000Z"},
+            {"id":"calculators-03-lost-2","language":"mixed","title":"pink calculator eka","summary":"casio එකක්, scientific. back එකේ heart sticker එකක්","category":"electronics","zone":"lab","at":"2026-11-08T12:10:00.000Z"}
+          ]
+        },
+        {
+          "id":"calculators-04","title":"Large desk calculator","summary":"White desk calculator with big keys, solar panel, brand Citizen.","category":"stationery","zone":"lab","at":"2026-11-18T07:50:00.000Z",
+          "lost": [
+            {"id":"calculators-04-lost-1","language":"ta","title":"பெரிய மேசை கணிப்பான்","summary":"சிட்டிசன் நிறுவனம், வெள்ளை நிறம், பெரிய பொத்தான்கள். சூரிய ஒளியில் இயங்கும்.","category":"stationery","zone":"lab","at":"2026-11-16T23:30:00.000Z"},
+            {"id":"calculators-04-lost-2","language":"singlish","title":"accounting walata gaththa loku calculator eka","summary":"sudu paatai citizen ekak, button loku. solar eken wada karanawa","category":"stationery","zone":"lab","at":"2026-11-17T19:20:00.000Z"}
+          ]
+        }
+      ],
+      "noMatch": [
+        {"id":"calculators-none-1","language":"singlish","title":"graph adina calculator ekak","summary":"texas instruments TI-84, kalu paata, loku screen ekak thiyenawa","category":"stationery","zone":"canteen","at":"2026-11-13T06:50:00.000Z"},
+        {"id":"calculators-none-2","language":"mixed","title":"Blue Casio calculator","summary":"fx-570, நீல நிறம், display ல crack இருக்கு","category":"stationery","zone":"lab","at":"2026-11-13T21:40:00.000Z"}
+      ]
+    },
+    {
+      "id": "android-phones",
+      "split": "heldout",
+      "items": [
+        {
+          "id":"android-phones-01","title":"Samsung phone with cracked screen","summary":"Black Samsung Galaxy, crack at the top left corner, clear case.","category":"electronics","zone":"garden","at":"2026-11-05T04:00:00.000Z",
+          "lost": [
+            {"id":"android-phones-01-lost-1","language":"ta","title":"சாம்சங் கைபேசி","summary":"கருப்பு நிறம், திரையின் மேல் இடது மூலையில் விரிசல். வெளிப்படையான உறை.","category":"electronics","zone":"garden","at":"2026-11-05T00:10:00.000Z"},
+            {"id":"android-phones-01-lost-2","language":"singlish","title":"samsung phone eka nathi una","summary":"kaluyi, screen eke uda kona paelila. transparent cover ekak daala thiyenne","category":"electronics","zone":"garden","at":"2026-11-05T02:30:00.000Z"}
+          ]
+        },
+        {
+          "id":"android-phones-02","title":"Blue Redmi phone","summary":"Xiaomi Redmi, blue back, in a black rubber case.","category":"electronics","zone":"atrium","at":"2026-11-13T10:50:00.000Z",
+          "lost": [
+            {"id":"android-phones-02-lost-1","language":"si","title":"නිල් පාට රෙඩ්මි ෆෝන් එකක්","summary":"කළු රබර් කවරයක් දාලා තියෙන්නේ. ෂාඕමි කම්පැනියේ එක.","category":"electronics","zone":"atrium","at":"2026-11-10T05:10:00.000Z"},
+            {"id":"android-phones-02-lost-2","language":"mixed","title":"redmi phone lost","summary":"blue colour, black rubber case. anyone found pls call","category":"electronics","zone":"atrium","at":"2026-11-12T22:00:00.000Z"}
+          ]
+        },
+        {
+          "id":"android-phones-03","title":"White Oppo phone","summary":"White Oppo with a ring holder stuck on the back.","category":"electronics","zone":"lab","at":"2026-11-09T10:00:00.000Z",
+          "lost": [
+            {"id":"android-phones-03-lost-1","language":"ta","title":"வெள்ளை ஒப்போ போன்","summary":"பின்புறம் விரலில் மாட்டும் வளையம் ஒட்டப்பட்டிருக்கும்.","category":"electronics","zone":"lab","at":"2026-11-06T06:40:00.000Z"},
+            {"id":"android-phones-03-lost-2","language":"singlish","title":"oppo phone ekak","summary":"sudu paatai, pitipasse ring ekak alawala thiyenne athe allaganna","category":"electronics","zone":"lab","at":"2026-11-09T04:50:00.000Z"}
+          ]
+        },
+        {
+          "id":"android-phones-04","title":"Nokia button phone","summary":"Small dark blue Nokia keypad phone.","category":"electronics","zone":"lab","at":"2026-11-16T11:00:00.000Z",
+          "lost": [
+            {"id":"android-phones-04-lost-1","language":"en","title":"Basic Nokia","summary":"Not a smartphone, the kind with buttons. Dark blue. I use it as my second phone.","category":"electronics","zone":"lab","at":"2026-11-15T00:30:00.000Z"},
+            {"id":"android-phones-04-lost-2","language":"mixed","title":"button phone එක","summary":"nokia, නිල් පාට පොඩි එකක්. touch එකක් නෙමේ","category":"electronics","zone":"lab","at":"2026-11-16T04:00:00.000Z"}
+          ]
+        }
+      ],
+      "noMatch": [
+        {"id":"android-phones-none-1","language":"en","title":"Google Pixel","summary":"Light green Pixel phone in a fabric case. The camera bar is scratched.","category":"electronics","zone":"lab","at":"2026-11-18T07:50:00.000Z"},
+        {"id":"android-phones-none-2","language":"si","title":"රතු පාට වන්ප්ලස් ෆෝන් එකක්","summary":"රතු පාට එකක්, පිටිපස්ස වීදුරුව බිඳිලා. කවරයක් නෑ.","category":"electronics","zone":"library","at":"2026-11-20T06:30:00.000Z"}
+      ]
+    },
+    {
+      "id": "iphones",
+      "split": "heldout",
+      "items": [
+        {
+          "id":"iphones-01","title":"iPhone in blue silicone case","summary":"Black iPhone inside a navy blue silicone case.","category":"electronics","zone":"atrium","at":"2026-11-18T19:00:00.000Z",
+          "lost": [
+            {"id":"iphones-01-lost-1","language":"en","title":"Apple phone, navy cover","summary":"Phone itself is black. Rubber type cover, dark blue.","category":"electronics","zone":"atrium","at":"2026-11-18T17:20:00.000Z"},
+            {"id":"iphones-01-lost-2","language":"si","title":"අයිෆෝන් එක නැති වුණා","summary":"කළු පාට ෆෝන් එකකට තද නිල් සිලිකන් කවරයක් දාලා තියෙන්නේ.","category":"electronics","zone":"atrium","at":"2026-11-18T03:30:00.000Z"}
+          ]
+        },
+        {
+          "id":"iphones-02","title":"White iPhone 11","summary":"White iPhone 11 without a case, screen protector chipped.","category":"electronics","zone":"canteen","at":"2026-11-15T00:30:00.000Z",
+          "lost": [
+            {"id":"iphones-02-lost-1","language":"ta","title":"வெள்ளை ஐபோன் 11","summary":"உறை இல்லை. திரை பாதுகாப்பான் சிறிது உடைந்திருக்கும்.","category":"electronics","zone":"library","at":"2026-11-14T17:50:00.000Z"},
+            {"id":"iphones-02-lost-2","language":"en","title":"iPhone 11","summary":"White, bare with no cover, the glass guard on the screen is broken at one side.","category":"electronics","zone":"library","at":"2026-11-14T23:20:00.000Z"}
+          ]
+        },
+        {
+          "id":"iphones-03","title":"iPhone with floral case","summary":"Pink iPhone 13 in a clear case with pressed flowers.","category":"electronics","zone":"atrium","at":"2026-11-13T18:50:00.000Z",
+          "lost": [
+            {"id":"iphones-03-lost-1","language":"si","title":"මල් තියෙන කවරයක් දාපු අයිෆෝන් 13","summary":"ෆෝන් එක රෝස පාටයි. කවරය විනිවිද පේනවා, වේළපු මල් තියෙන්නේ.","category":"electronics","zone":"lab","at":"2026-11-12T09:20:00.000Z"},
+            {"id":"iphones-03-lost-2","language":"mixed","title":"iphone 13 pink","summary":"clear case with flowers. bus stand ගාව වැටුණද දන්නෙ නෑ","category":"electronics","zone":"atrium","at":"2026-11-13T02:40:00.000Z"}
+          ]
+        },
+        {
+          "id":"iphones-04","title":"Old iPhone with cracked back","summary":"Silver iPhone 8, back glass cracked, home button works.","category":"electronics","zone":"garden","at":"2026-11-12T03:10:00.000Z",
+          "lost": [
+            {"id":"iphones-04-lost-1","language":"singlish","title":"iphone 8 eka","summary":"ridee paatai, pitipassa weeduruwa paelila. home button eka thiyenawa","category":"electronics","zone":"garden","at":"2026-11-10T01:00:00.000Z"},
+            {"id":"iphones-04-lost-2","language":"mixed","title":"iPhone 8 silver","summary":"back glass crack ஆயிருக்கு. home button இருக்கும் old model","category":"electronics","zone":"atrium","at":"2026-11-11T11:20:00.000Z"}
+          ]
+        }
+      ],
+      "noMatch": [
+        {"id":"iphones-none-1","language":"ta","title":"ஊதா நிற ஐபோன் 14","summary":"ஊதா நிறம், மேக்சேஃப் பணப்பை பின்புறம் ஒட்டியிருக்கும்.","category":"electronics","zone":"library","at":"2026-11-19T04:20:00.000Z"},
+        {"id":"iphones-none-2","language":"singlish","title":"iphone 12 kola paata eka","summary":"la kola paata, kalu leather flip cover ekak daala thiyenne","category":"electronics","zone":"canteen","at":"2026-11-11T20:30:00.000Z"}
+      ]
+    },
+    {
+      "id": "powerbanks-cases",
+      "split": "heldout",
+      "items": [
+        {
+          "id":"powerbanks-cases-01","title":"White power bank","summary":"White 10000 mAh power bank with a short cable attached.","category":"electronics","zone":"garden","at":"2026-11-05T00:00:00.000Z",
+          "lost": [
+            {"id":"powerbanks-cases-01-lost-1","language":"si","title":"සුදු පවර් බෑන්ක් එකක්","summary":"10000 එකක්, කොට වයර් එකක් එක්කම තියෙනවා.","category":"electronics","zone":"garden","at":"2026-11-04T09:40:00.000Z"},
+            {"id":"powerbanks-cases-01-lost-2","language":"ta","title":"வெள்ளை பவர் பேங்க்","summary":"10000 mAh, சிறிய கேபிள் இணைக்கப்பட்டிருக்கும்.","category":"electronics","zone":"garden","at":"2026-11-03T06:10:00.000Z"}
+          ]
+        },
+        {
+          "id":"powerbanks-cases-02","title":"Black Anker power bank","summary":"Black Anker power bank with two USB ports and a digital display.","category":"electronics","zone":"atrium","at":"2026-11-17T01:30:00.000Z",
+          "lost": [
+            {"id":"powerbanks-cases-02-lost-1","language":"en","title":"Portable charger by Anker","summary":"Black brick, shows the percentage on a tiny screen. Two outputs.","category":"electronics","zone":"atrium","at":"2026-11-15T17:10:00.000Z"},
+            {"id":"powerbanks-cases-02-lost-2","language":"singlish","title":"anker power bank eka","summary":"kalu paatai, percentage eka pennana podi screen ekak thiyenawa","category":"electronics","zone":"atrium","at":"2026-11-16T04:10:00.000Z"}
+          ]
+        },
+        {
+          "id":"powerbanks-cases-03","title":"Marble phone case","summary":"White marble pattern phone case, no phone inside.","category":"electronics","zone":"atrium","at":"2026-11-19T00:50:00.000Z",
+          "lost": [
+            {"id":"powerbanks-cases-03-lost-1","language":"si","title":"ෆෝන් කවරයක් විතරයි","summary":"කිරිගරුඬ වගේ මෝස්තරයක් තියෙන සුදු එකක්. ෆෝන් එක මගේ ළඟ තියෙනවා.","category":"electronics","zone":"library","at":"2026-11-18T11:00:00.000Z"},
+            {"id":"powerbanks-cases-03-lost-2","language":"ta","title":"கைபேசி உறை மட்டும்","summary":"வெள்ளை பளிங்கு வடிவமைப்பு. போன் என்னிடம் உள்ளது, உறை மட்டும் தொலைந்தது.","category":"electronics","zone":"atrium","at":"2026-11-16T02:10:00.000Z"}
+          ]
+        },
+        {
+          "id":"powerbanks-cases-04","title":"Phone tripod stand","summary":"Small black flexible tripod with a phone clamp.","category":"electronics","zone":"atrium","at":"2026-11-18T05:20:00.000Z",
+          "lost": [
+            {"id":"powerbanks-cases-04-lost-1","language":"singlish","title":"phone eka hita karana stand eka","summary":"kalu tripod ekak, kakul namanna puluwan. video ganna gaththe","category":"electronics","zone":"atrium","at":"2026-11-17T13:10:00.000Z"},
+            {"id":"powerbanks-cases-04-lost-2","language":"mixed","title":"mini tripod எங்க விட்டேன்னு தெரியல","summary":"black, legs bend ஆகும். phone வைக்க clamp இருக்கு","category":"electronics","zone":"atrium","at":"2026-11-16T07:10:00.000Z"}
+          ]
+        }
+      ],
+      "noMatch": [
+        {"id":"powerbanks-cases-none-1","language":"mixed","title":"Pink power bank","summary":"pink power bank එකක්, rabbit ears තියෙනවා, 5000 mAh","category":"electronics","zone":"library","at":"2026-11-16T12:40:00.000Z"},
+        {"id":"powerbanks-cases-none-2","language":"en","title":"Solar power bank","summary":"Orange rugged power bank with a solar panel and a torch.","category":"electronics","zone":"garden","at":"2026-11-04T00:10:00.000Z"}
+      ]
+    },
+    {
+      "id": "laptop-chargers",
+      "split": "heldout",
+      "items": [
+        {
+          "id":"laptop-chargers-01","title":"HP laptop charger","summary":"Black HP charger with a blue tip, 65 watt.","category":"electronics","zone":"lab","at":"2026-11-19T10:20:00.000Z",
+          "lost": [
+            {"id":"laptop-chargers-01-lost-1","language":"en","title":"Power adapter for HP","summary":"Round blue pin. 65W. My laptop is dead without it.","category":"electronics","zone":"lab","at":"2026-11-16T09:00:00.000Z"},
+            {"id":"laptop-chargers-01-lost-2","language":"singlish","title":"hp laptop charger eka","summary":"kalu, mule nil paata pin ekak thiyenne. 65w","category":"electronics","zone":"garden","at":"2026-11-15T16:00:00.000Z"}
+          ]
+        },
+        {
+          "id":"laptop-chargers-02","title":"Dell laptop charger","summary":"Black Dell adapter, cable wrapped with white tape.","category":"electronics","zone":"lab","at":"2026-11-15T17:40:00.000Z",
+          "lost": [
+            {"id":"laptop-chargers-02-lost-1","language":"si","title":"ඩෙල් ලැප්ටොප් චාජරය","summary":"වයර් එකේ සුදු ටේප් එකක් ඔතලා තියෙනවා. කළු පාටයි.","category":"electronics","zone":"lab","at":"2026-11-15T21:30:00.000Z"},
+            {"id":"laptop-chargers-02-lost-2","language":"mixed","title":"Dell charger eka lab eke thibba","summary":"adapter එක black. wire එකේ white tape ඔතලා","category":"electronics","zone":"lab","at":"2026-11-15T13:50:00.000Z"}
+          ]
+        },
+        {
+          "id":"laptop-chargers-03","title":"MacBook charger","summary":"White square Apple MagSafe charger.","category":"electronics","zone":"garden","at":"2026-11-17T22:10:00.000Z",
+          "lost": [
+            {"id":"laptop-chargers-03-lost-1","language":"en","title":"Mac power brick","summary":"The white cube from Apple, with the magnetic end.","category":"electronics","zone":"garden","at":"2026-11-16T12:50:00.000Z"},
+            {"id":"laptop-chargers-03-lost-2","language":"ta","title":"மேக்புக் சார்ஜர்","summary":"வெள்ளை நிற சதுர வடிவம், காந்த முனை கொண்டது.","category":"electronics","zone":"garden","at":"2026-11-18T01:30:00.000Z"}
+          ]
+        },
+        {
+          "id":"laptop-chargers-04","title":"Lenovo USB-C charger","summary":"Black Lenovo charger with a USB type C end.","category":"electronics","zone":"lab","at":"2026-11-14T00:30:00.000Z",
+          "lost": [
+            {"id":"laptop-chargers-04-lost-1","language":"singlish","title":"lenovo charger ekak","summary":"type c eka, laptop ekata. kalu paatai","category":"electronics","zone":"lab","at":"2026-11-14T01:40:00.000Z"},
+            {"id":"laptop-chargers-04-lost-2","language":"mixed","title":"Lenovo laptop charger","summary":"type C pin, black. library ல plug பண்ணி விட்டுட்டேன்","category":"electronics","zone":"lab","at":"2026-11-13T14:40:00.000Z"}
+          ]
+        }
+      ],
+      "noMatch": [
+        {"id":"laptop-chargers-none-1","language":"si","title":"ඒසර් චාජරයක්","summary":"ඒසර් ලැප්ටොප් එකකට ගහන එක, කහ පාට පින් එකක් තියෙනවා. වයරය කැඩිලා.","category":"electronics","zone":"garden","at":"2026-11-04T11:10:00.000Z"},
+        {"id":"laptop-chargers-none-2","language":"ta","title":"ஆசஸ் மடிக்கணினி சார்ஜர்","summary":"ஆசஸ் கேமிங் மடிக்கணினிக்கானது, 180 வாட், மிகப் பெரிய அடாப்டர்.","category":"electronics","zone":"library","at":"2026-11-21T06:30:00.000Z"}
+      ]
+    },
+    {
+      "id": "cables",
+      "split": "heldout",
+      "items": [
+        {
+          "id":"cables-01","title":"White USB-C cable","summary":"White one metre type C cable, slightly yellowed.","category":"electronics","zone":"lab","at":"2026-11-09T00:50:00.000Z",
+          "lost": [
+            {"id":"cables-01-lost-1","language":"en","title":"Type C wire","summary":"One meter, used to be white but it is going yellow now.","category":"electronics","zone":"library","at":"2026-11-08T09:20:00.000Z"},
+            {"id":"cables-01-lost-2","language":"si","title":"ටයිප් සී කේබල් එකක්","summary":"සුදු පාට, ටිකක් කහ ගැහිලා. මීටරයක් විතර දිගයි.","category":"electronics","zone":"lab","at":"2026-11-08T17:30:00.000Z"}
+          ]
+        },
+        {
+          "id":"cables-02","title":"Red braided cable","summary":"Red braided lightning cable with metal ends.","category":"electronics","zone":"garden","at":"2026-11-15T10:40:00.000Z",
+          "lost": [
+            {"id":"cables-02-lost-1","language":"ta","title":"சிவப்பு சார்ஜிங் கேபிள்","summary":"நூல் பின்னல் போன்ற கேபிள், ஐபோனுக்கானது. முனைகள் உலோகம்.","category":"electronics","zone":"garden","at":"2026-11-15T05:20:00.000Z"},
+            {"id":"cables-02-lost-2","language":"en","title":"iPhone charging cord, red","summary":"Fabric weave outside, metal tips.","category":"electronics","zone":"atrium","at":"2026-11-15T07:50:00.000Z"}
+          ]
+        },
+        {
+          "id":"cables-03","title":"Black phone plug with cable","summary":"Black Samsung fast charging plug with a black cable.","category":"electronics","zone":"garden","at":"2026-11-21T14:50:00.000Z",
+          "lost": [
+            {"id":"cables-03-lost-1","language":"si","title":"සැම්සුන් ෆෝන් චාජරය","summary":"ප්ලග් එකයි වයර් එකයි දෙකම කළු. වේගයෙන් චාජ් වෙන එක.","category":"electronics","zone":"garden","at":"2026-11-21T07:50:00.000Z"},
+            {"id":"cables-03-lost-2","language":"ta","title":"சாம்சங் வேக சார்ஜர்","summary":"பிளக் மற்றும் கேபிள் இரண்டும் கருப்பு நிறம்.","category":"electronics","zone":"canteen","at":"2026-11-21T09:20:00.000Z"}
+          ]
+        },
+        {
+          "id":"cables-04","title":"HDMI cable","summary":"Black HDMI cable, about three metres, tied with a green velcro strap.","category":"electronics","zone":"atrium","at":"2026-11-14T10:40:00.000Z",
+          "lost": [
+            {"id":"cables-04-lost-1","language":"singlish","title":"hdmi wire eka","summary":"meter 3k wage diga kalu ekak. kola paata patiyakin baendala thiyenne","category":"electronics","zone":"library","at":"2026-11-14T04:50:00.000Z"},
+            {"id":"cables-04-lost-2","language":"mixed","title":"HDMI cable එක","summary":"presentation එකට ගෙනාපු එක. black, green velcro එකකින් ගැටගහලා","category":"electronics","zone":"atrium","at":"2026-11-13T21:20:00.000Z"}
+          ]
+        }
+      ],
+      "noMatch": [
+        {"id":"cables-none-1","language":"singlish","title":"extension code ekak","summary":"sudu paata, plug thun hathara gahanna puluwan eka. rathu switch ekak thiyenawa","category":"electronics","zone":"library","at":"2026-11-09T11:20:00.000Z"},
+        {"id":"cables-none-2","language":"mixed","title":"Micro USB cable","summary":"short நீல கேபிள், micro USB, power bank கூட வந்தது. old type pin","category":"electronics","zone":"atrium","at":"2026-11-04T07:40:00.000Z"}
+      ]
+    },
+    {
+      "id": "earbuds",
+      "split": "calibration",
+      "items": [
+        {
+          "id":"earbuds-01","title":"White AirPods Pro","summary":"White wireless earbuds in a charging case, a scratch on the lid.","category":"electronics","zone":"atrium","at":"2026-11-17T17:40:00.000Z",
+          "lost": [
+            {"id":"earbuds-01-lost-1","language":"ta","title":"ஏர்பாட்ஸ் ப்ரோ","summary":"வெள்ளை நிறம், சார்ஜிங் பெட்டியுடன். மூடியில் கீறல் உள்ளது.","category":"electronics","zone":"garden","at":"2026-11-15T13:20:00.000Z"},
+            {"id":"earbuds-01-lost-2","language":"singlish","title":"airpods pro nathi una","summary":"sudu paata case ekath ekkama. uda paththe seerimak thiyenawa","category":"electronics","zone":"atrium","at":"2026-11-16T22:40:00.000Z"}
+          ]
+        },
+        {
+          "id":"earbuds-02","title":"Black JBL earbuds","summary":"Black JBL true wireless earbuds with case, orange logo.","category":"electronics","zone":"canteen","at":"2026-11-12T19:50:00.000Z",
+          "lost": [
+            {"id":"earbuds-02-lost-1","language":"en","title":"JBL wireless buds","summary":"They sit in a small dark box with the orange JBL mark on it.","category":"electronics","zone":"canteen","at":"2026-11-11T05:20:00.000Z"},
+            {"id":"earbuds-02-lost-2","language":"mixed","title":"jbl earbuds eka","summary":"කළු case එකත් එක්ක. orange logo. wireless","category":"electronics","zone":"canteen","at":"2026-11-12T01:20:00.000Z"}
+          ]
+        },
+        {
+          "id":"earbuds-03","title":"Earbud case only, blue","summary":"Blue silicone cover with an earbud charging case, only the left bud inside.","category":"electronics","zone":"garden","at":"2026-11-08T03:40:00.000Z",
+          "lost": [
+            {"id":"earbuds-03-lost-1","language":"si","title":"ඉයර්බඩ්ස් කේස් එක","summary":"නිල් සිලිකන් කවරයක් දාලා තියෙන්නේ. ඇතුළේ වම් පැත්තේ එක විතරයි තියෙන්නේ.","category":"electronics","zone":"garden","at":"2026-11-07T17:20:00.000Z"},
+            {"id":"earbuds-03-lost-2","language":"singlish","title":"earbuds case eka watila","summary":"nil paata rubber cover ekak daala. eka baed ekai athule thiyenne, anith eka mama laga","category":"electronics","zone":"lab","at":"2026-11-07T03:00:00.000Z"}
+          ]
+        },
+        {
+          "id":"earbuds-04","title":"White wired earphones","summary":"White wired earphones with a round plug and a mic, slightly dirty.","category":"electronics","zone":"lab","at":"2026-11-10T08:20:00.000Z",
+          "lost": [
+            {"id":"earbuds-04-lost-1","language":"ta","title":"வெள்ளை இயர்போன்","summary":"வயர் உள்ள வகை, மைக் உண்டு. வட்ட முனை, கொஞ்சம் அழுக்காக இருக்கும்.","category":"electronics","zone":"lab","at":"2026-11-09T00:10:00.000Z"},
+            {"id":"earbuds-04-lost-2","language":"mixed","title":"earphones (wire type)","summary":"white, mic එකක් තියෙනවා. normal round pin එක","category":"electronics","zone":"library","at":"2026-11-09T00:10:00.000Z"}
+          ]
+        }
+      ],
+      "noMatch": [
+        {"id":"earbuds-none-1","language":"en","title":"Green Galaxy Buds","summary":"Samsung buds in an olive case with a frog keyring.","category":"electronics","zone":"library","at":"2026-11-20T11:00:00.000Z"},
+        {"id":"earbuds-none-2","language":"si","title":"රෝස පාට ඉයර්බඩ්ස්","summary":"රෝස පාට වටකුරු කේස් එකක් එක්ක. හදවතක ලකුණක් තියෙනවා.","category":"electronics","zone":"canteen","at":"2026-11-05T19:50:00.000Z"}
+      ]
+    },
+    {
+      "id": "headphones",
+      "split": "calibration",
+      "items": [
+        {
+          "id":"headphones-01","title":"Black Sony headphones","summary":"Black over-ear Sony headphones, foldable, no case.","category":"electronics","zone":"canteen","at":"2026-11-14T22:20:00.000Z",
+          "lost": [
+            {"id":"headphones-01-lost-1","language":"en","title":"Sony headset, over the ear","summary":"Big black ones that fold. I did not have the pouch with me.","category":"electronics","zone":"canteen","at":"2026-11-14T02:20:00.000Z"},
+            {"id":"headphones-01-lost-2","language":"si","title":"සෝනි හෙඩ්ෆෝන් එකක්","summary":"කන වැහෙන ලොකු එකක්, කළු පාට. නවන්න පුළුවන්.","category":"electronics","zone":"canteen","at":"2026-11-12T16:20:00.000Z"}
+          ]
+        },
+        {
+          "id":"headphones-02","title":"White gaming headset","summary":"White headset with a mic arm and rainbow lights.","category":"electronics","zone":"atrium","at":"2026-11-09T17:30:00.000Z",
+          "lost": [
+            {"id":"headphones-02-lost-1","language":"ta","title":"கேமிங் ஹெட்செட்","summary":"வெள்ளை நிறம், மைக் நீண்டு இருக்கும். வண்ண விளக்குகள் எரியும்.","category":"electronics","zone":"atrium","at":"2026-11-09T17:40:00.000Z"},
+            {"id":"headphones-02-lost-2","language":"mixed","title":"gaming headset එක lab එකේ","summary":"white, RGB lights, mic එකක් තියෙනවා","category":"electronics","zone":"canteen","at":"2026-11-08T10:10:00.000Z"}
+          ]
+        },
+        {
+          "id":"headphones-03","title":"Red Beats headphones","summary":"Red on-ear Beats, one cushion torn.","category":"electronics","zone":"garden","at":"2026-11-14T04:10:00.000Z",
+          "lost": [
+            {"id":"headphones-03-lost-1","language":"en","title":"Beats by Dre","summary":"Red pair, the padding on one side has ripped open.","category":"electronics","zone":"garden","at":"2026-11-14T04:10:00.000Z"},
+            {"id":"headphones-03-lost-2","language":"si","title":"රතු හෙඩ්සෙට් එකක්","summary":"බීට්ස් කියලා ලොකු b අකුරක් තියෙනවා. එක පැත්තක කුෂන් එක ඉරිලා.","category":"electronics","zone":"garden","at":"2026-11-13T21:20:00.000Z"}
+          ]
+        },
+        {
+          "id":"headphones-04","title":"Blue neckband earphones","summary":"Blue bluetooth neckband with magnetic buds.","category":"electronics","zone":"canteen","at":"2026-11-02T05:30:00.000Z",
+          "lost": [
+            {"id":"headphones-04-lost-1","language":"singlish","title":"bele daana bluetooth earphones","summary":"nil paatai, earbuds deka magnet eken alenawa","category":"electronics","zone":"garden","at":"2026-11-01T15:00:00.000Z"},
+            {"id":"headphones-04-lost-2","language":"mixed","title":"bluetooth neckband","summary":"blue colour. கழுத்துல போடுறது, magnet buds","category":"electronics","zone":"library","at":"2026-11-02T01:40:00.000Z"}
+          ]
+        }
+      ],
+      "noMatch": [
+        {"id":"headphones-none-1","language":"ta","title":"பச்சை நிற ஹெட்போன்","summary":"பூனைக் காதுகள் போன்ற வடிவம், குழந்தைகளுக்கானது, பச்சை நிறம்.","category":"electronics","zone":"library","at":"2026-11-05T05:50:00.000Z"},
+        {"id":"headphones-none-2","language":"singlish","title":"wood headphone ekak","summary":"lee walin hadapu headphone ekak, dumburu paatai. wire eka galawanna puluwan","category":"electronics","zone":"canteen","at":"2026-11-06T01:30:00.000Z"}
+      ]
+    },
+    {
+      "id": "mouse-keyboard",
+      "split": "calibration",
+      "items": [
+        {
+          "id":"mouse-keyboard-01","title":"Black Logitech wireless mouse","summary":"Black Logitech mouse with the USB receiver inside.","category":"electronics","zone":"atrium","at":"2026-11-16T02:30:00.000Z",
+          "lost": [
+            {"id":"mouse-keyboard-01-lost-1","language":"en","title":"Cordless computer mouse","summary":"Logitech, black, the small USB dongle is kept in the battery space.","category":"electronics","zone":"library","at":"2026-11-14T19:20:00.000Z"},
+            {"id":"mouse-keyboard-01-lost-2","language":"si","title":"වයර් නැති මවුස් එකක්","summary":"ලොජිටෙක්, කළු පාට. යූඑස්බී කෑල්ල ඇතුළේම තියෙනවා.","category":"electronics","zone":"library","at":"2026-11-16T01:30:00.000Z"}
+          ]
+        },
+        {
+          "id":"mouse-keyboard-02","title":"White mouse with cat pattern","summary":"Small white mouse with a cat face on it, wireless.","category":"electronics","zone":"lab","at":"2026-11-06T01:50:00.000Z",
+          "lost": [
+            {"id":"mouse-keyboard-02-lost-1","language":"si","title":"පූස් පින්තූරයක් තියෙන මවුස් එක","summary":"කොම්පියුටර් එකට ගහන, සුදු පාට පොඩි එකක්. වයර් නෑ.","category":"electronics","zone":"lab","at":"2026-11-06T00:50:00.000Z"},
+            {"id":"mouse-keyboard-02-lost-2","language":"ta","title":"பூனை முகம் கொண்ட மவுஸ்","summary":"கணினி மவுஸ், வெள்ளை நிறம், வயர்லெஸ்.","category":"electronics","zone":"lab","at":"2026-11-05T23:30:00.000Z"}
+          ]
+        },
+        {
+          "id":"mouse-keyboard-03","title":"Gaming mouse with cable","summary":"Red and black wired gaming mouse, side buttons.","category":"electronics","zone":"lab","at":"2026-11-16T01:10:00.000Z",
+          "lost": [
+            {"id":"mouse-keyboard-03-lost-1","language":"ta","title":"கேமிங் மவுஸ்","summary":"வயர் உள்ளது, சிவப்பு கருப்பு நிறம். பக்கத்தில் பொத்தான்கள் இருக்கும்.","category":"electronics","zone":"canteen","at":"2026-11-14T03:30:00.000Z"},
+            {"id":"mouse-keyboard-03-lost-2","language":"singlish","title":"wire eka thiyena gaming mouse ekak","summary":"rathu kalu dekama thiyenawa. paththen button thiyenawa","category":"electronics","zone":"lab","at":"2026-11-15T19:00:00.000Z"}
+          ]
+        },
+        {
+          "id":"mouse-keyboard-04","title":"Mini bluetooth keyboard","summary":"Small grey bluetooth keyboard for a tablet.","category":"electronics","zone":"lab","at":"2026-11-21T06:30:00.000Z",
+          "lost": [
+            {"id":"mouse-keyboard-04-lost-1","language":"singlish","title":"podi keyboard ekak","summary":"bluetooth, alu paata. tab ekata thamai use karanne","category":"electronics","zone":"lab","at":"2026-11-21T07:10:00.000Z"},
+            {"id":"mouse-keyboard-04-lost-2","language":"mixed","title":"Bluetooth keyboard காணோம்","summary":"grey, small size, iPad க்கு use பண்ணுவேன்","category":"electronics","zone":"lab","at":"2026-11-20T01:40:00.000Z"}
+          ]
+        }
+      ],
+      "noMatch": [
+        {"id":"mouse-keyboard-none-1","language":"mixed","title":"Mechanical keyboard","summary":"pink keycaps තියෙන mechanical keyboard, coiled cable එකක්","category":"electronics","zone":"atrium","at":"2026-11-06T17:40:00.000Z"},
+        {"id":"mouse-keyboard-none-2","language":"en","title":"Laser pointer clicker","summary":"Small black remote for changing slides with a red laser. Logitech I think.","category":"electronics","zone":"garden","at":"2026-11-17T13:00:00.000Z"}
+      ]
+    },
+    {
+      "id": "usb-drives",
+      "split": "heldout",
+      "items": [
+        {
+          "id":"usb-drives-01","title":"SanDisk 32GB pen drive","summary":"Red and black SanDisk pen drive, 32 GB.","category":"electronics","zone":"canteen","at":"2026-11-11T11:00:00.000Z",
+          "lost": [
+            {"id":"usb-drives-01-lost-1","language":"en","title":"Flash drive","summary":"32 gigs, SanDisk, black with a red slider. My whole assignment is in it!!","category":"electronics","zone":"atrium","at":"2026-11-11T07:20:00.000Z"},
+            {"id":"usb-drives-01-lost-2","language":"singlish","title":"pendrive ekak nathi una","summary":"sandisk 32gb, kalu rathu. assignment okkoma eke thiyenne","category":"electronics","zone":"canteen","at":"2026-11-10T03:10:00.000Z"}
+          ]
+        },
+        {
+          "id":"usb-drives-02","title":"Metal Kingston USB","summary":"Silver metal Kingston USB stick on a blue ribbon.","category":"electronics","zone":"lab","at":"2026-11-02T17:40:00.000Z",
+          "lost": [
+            {"id":"usb-drives-02-lost-1","language":"en","title":"Kingston USB stick","summary":"It is metal and tied to a blue ribbon.","category":"electronics","zone":"lab","at":"2026-11-01T05:10:00.000Z"},
+            {"id":"usb-drives-02-lost-2","language":"ta","title":"கிங்ஸ்டன் பென் டிரைவ்","summary":"உலோகம், வெள்ளி நிறம். நீல ரிப்பன் கட்டப்பட்டிருக்கும்.","category":"electronics","zone":"lab","at":"2026-11-01T08:30:00.000Z"}
+          ]
+        },
+        {
+          "id":"usb-drives-03","title":"Seagate external hard disk","summary":"Black 1TB Seagate hard drive in a soft pouch.","category":"electronics","zone":"library","at":"2026-11-21T04:20:00.000Z",
+          "lost": [
+            {"id":"usb-drives-03-lost-1","language":"si","title":"එක්ස්ටර්නල් හාඩ් එක","summary":"සීගේට් ටෙරාබයිට් එකේ එක. කළු පාට, මෘදු කවරයක දාලා තියෙන්නේ.","category":"electronics","zone":"library","at":"2026-11-18T15:00:00.000Z"},
+            {"id":"usb-drives-03-lost-2","language":"mixed","title":"external hard disk lost","summary":"1TB seagate, black. soft pouch එකක් ඇතුලේ. final project eka eke","category":"electronics","zone":"canteen","at":"2026-11-21T00:10:00.000Z"}
+          ]
+        },
+        {
+          "id":"usb-drives-04","title":"Rubik cube shaped USB","summary":"Novelty pen drive that looks like a colour cube.","category":"electronics","zone":"library","at":"2026-11-14T10:50:00.000Z",
+          "lost": [
+            {"id":"usb-drives-04-lost-1","language":"singlish","title":"cube ekak wage pen drive ekak","summary":"rubiks cube eke hadaya thiyenne, paata godai, podi ekak","category":"electronics","zone":"library","at":"2026-11-13T02:00:00.000Z"},
+            {"id":"usb-drives-04-lost-2","language":"mixed","title":"pen drive - rubik cube model","summary":"cube மாதிரி இருக்கும், colourful. funny pen drive","category":"electronics","zone":"atrium","at":"2026-11-10T23:50:00.000Z"}
+          ]
+        }
+      ],
+      "noMatch": [
+        {"id":"usb-drives-none-1","language":"si","title":"සුදු පෙන් ඩ්‍රයිව් එකක්","summary":"එච්පී එකක්, සුදු පාට, 64 GB. කැරකෙන කවරයක් තියෙනවා.","category":"electronics","zone":"canteen","at":"2026-11-14T02:20:00.000Z"},
+        {"id":"usb-drives-none-2","language":"ta","title":"மெமரி கார்டு","summary":"கேமரா மெமரி கார்டு 128 ஜிபி, சிறிய பிளாஸ்டிக் பெட்டியில் இருந்தது.","category":"electronics","zone":"library","at":"2026-11-03T18:20:00.000Z"}
+      ]
+    },
+    {
+      "id": "smart-watches",
+      "split": "calibration",
+      "items": [
+        {
+          "id":"smart-watches-01","title":"Black Apple Watch","summary":"Black Apple Watch with a black sport band, screen locked.","category":"electronics","zone":"canteen","at":"2026-11-21T03:30:00.000Z",
+          "lost": [
+            {"id":"smart-watches-01-lost-1","language":"en","title":"Smartwatch from Apple","summary":"All black, rubbery band. Someone may have picked it up at the wash basin.","category":"electronics","zone":"canteen","at":"2026-11-20T12:10:00.000Z"},
+            {"id":"smart-watches-01-lost-2","language":"si","title":"ඇපල් වොච් එක","summary":"කළු පාටයි, රබර් පටියක් තියෙන්නේ. අත හෝදද්දී ගැලෙව්වේ.","category":"electronics","zone":"canteen","at":"2026-11-20T08:30:00.000Z"}
+          ]
+        },
+        {
+          "id":"smart-watches-02","title":"Mi Band fitness tracker","summary":"Slim black fitness band with an orange strap.","category":"electronics","zone":"garden","at":"2026-11-17T12:40:00.000Z",
+          "lost": [
+            {"id":"smart-watches-02-lost-1","language":"si","title":"මී බෑන්ඩ් එක","summary":"ඇවිදින පියවර ගණන් කරන අතේ දාන පොඩි එක. පටිය තැඹිලි පාටයි.","category":"electronics","zone":"atrium","at":"2026-11-17T02:40:00.000Z"},
+            {"id":"smart-watches-02-lost-2","language":"ta","title":"உடற்பயிற்சி கைப்பட்டை","summary":"மி பேண்ட், ஆரஞ்சு நிற பட்டை. நடையை அளவிடும்.","category":"electronics","zone":"garden","at":"2026-11-17T16:40:00.000Z"}
+          ]
+        },
+        {
+          "id":"smart-watches-03","title":"Samsung Galaxy Watch","summary":"Round Samsung smartwatch with a brown leather strap.","category":"electronics","zone":"canteen","at":"2026-11-07T14:20:00.000Z",
+          "lost": [
+            {"id":"smart-watches-03-lost-1","language":"en","title":"Galaxy smart watch","summary":"Circle face, strap is leather and brown.","category":"electronics","zone":"lab","at":"2026-11-07T08:50:00.000Z"},
+            {"id":"smart-watches-03-lost-2","language":"ta","title":"சாம்சங் ஸ்மார்ட் வாட்ச்","summary":"வட்ட வடிவ திரை, பழுப்பு நிற தோல் பட்டை.","category":"electronics","zone":"lab","at":"2026-11-05T12:40:00.000Z"}
+          ]
+        },
+        {
+          "id":"smart-watches-04","title":"Pink kids smartwatch","summary":"Pink square smart watch with a unicorn wallpaper.","category":"electronics","zone":"lab","at":"2026-11-05T19:40:00.000Z",
+          "lost": [
+            {"id":"smart-watches-04-lost-1","language":"singlish","title":"rosa paata smart watch eka","summary":"hathares hadayak, screen eke unicorn kenek innawa. nangige","category":"electronics","zone":"lab","at":"2026-11-05T17:50:00.000Z"},
+            {"id":"smart-watches-04-lost-2","language":"mixed","title":"Pink smartwatch","summary":"square shape, unicorn wallpaper. mage nangige eka, pls help","category":"electronics","zone":"library","at":"2026-11-06T00:10:00.000Z"}
+          ]
+        }
+      ],
+      "noMatch": [
+        {"id":"smart-watches-none-1","language":"singlish","title":"sudu smart watch ekak","summary":"huawei, sudu patiya, wate rose gold paatai","category":"electronics","zone":"library","at":"2026-11-16T16:10:00.000Z"},
+        {"id":"smart-watches-none-2","language":"mixed","title":"Garmin running watch","summary":"blue strap, digital display. running ට දාන Garmin එකක්, කවාකාර","category":"electronics","zone":"garden","at":"2026-11-09T13:40:00.000Z"}
+      ]
+    },
+    {
+      "id": "wrist-watches",
+      "split": "calibration",
+      "items": [
+        {
+          "id":"wrist-watches-01","title":"Silver analog watch","summary":"Silver metal strap watch with a blue dial, brand Citizen.","category":"personal","zone":"garden","at":"2026-11-05T18:30:00.000Z",
+          "lost": [
+            {"id":"wrist-watches-01-lost-1","language":"si","title":"සිටිසන් අත් ඔරලෝසුවක්","summary":"රිදී පාට ලෝහ පටියක්, මූණත නිල් පාටයි. කටු තියෙන එකක්.","category":"personal","zone":"lab","at":"2026-11-05T02:00:00.000Z"},
+            {"id":"wrist-watches-01-lost-2","language":"mixed","title":"Citizen watch eka","summary":"silver chain එකක්, blue dial. තාත්තගේ watch එක","category":"personal","zone":"garden","at":"2026-11-04T16:00:00.000Z"}
+          ]
+        },
+        {
+          "id":"wrist-watches-02","title":"Black Casio digital watch","summary":"Black resin Casio digital watch, alarm still working.","category":"personal","zone":"lab","at":"2026-11-04T08:00:00.000Z",
+          "lost": [
+            {"id":"wrist-watches-02-lost-1","language":"ta","title":"கேசியோ டிஜிட்டல் வாட்ச்","summary":"கருப்பு நிறம், அலாரம் வேலை செய்யும்.","category":"personal","zone":"lab","at":"2026-10-31T23:40:00.000Z"},
+            {"id":"wrist-watches-02-lost-2","language":"singlish","title":"casio digital orlosuwa","summary":"kalu plastic patiyak, alarm eka wadinawa. ilakkam pennana eka","category":"personal","zone":"lab","at":"2026-11-04T06:10:00.000Z"}
+          ]
+        },
+        {
+          "id":"wrist-watches-03","title":"Ladies gold watch","summary":"Thin gold bracelet watch with a small round face.","category":"personal","zone":"garden","at":"2026-11-13T13:10:00.000Z",
+          "lost": [
+            {"id":"wrist-watches-03-lost-1","language":"en","title":"Women's watch, gold","summary":"Dainty one like a bracelet. My grandmother gave it to me.","category":"personal","zone":"canteen","at":"2026-11-11T22:10:00.000Z"},
+            {"id":"wrist-watches-03-lost-2","language":"si","title":"ගෑනු අයගේ රන්වන් ඔරලෝසුවක්","summary":"හීනි වළල්ලක් වගේ, පොඩි රවුම් මූණතක් තියෙනවා.","category":"personal","zone":"garden","at":"2026-11-13T10:30:00.000Z"}
+          ]
+        },
+        {
+          "id":"wrist-watches-04","title":"Brown leather strap watch","summary":"Watch with white dial and brown leather strap, buckle loose.","category":"personal","zone":"library","at":"2026-11-14T23:00:00.000Z",
+          "lost": [
+            {"id":"wrist-watches-04-lost-1","language":"ta","title":"பழுப்பு தோல் பட்டை கைக்கடிகாரம்","summary":"வெள்ளை டயல். பட்டையின் கொக்கி தளர்வாக இருக்கும்.","category":"personal","zone":"library","at":"2026-11-12T22:10:00.000Z"},
+            {"id":"wrist-watches-04-lost-2","language":"mixed","title":"leather strap watch එකක්","summary":"brown strap, white dial. buckle එක ලූස්","category":"personal","zone":"library","at":"2026-11-14T17:10:00.000Z"}
+          ]
+        }
+      ],
+      "noMatch": [
+        {"id":"wrist-watches-none-1","language":"en","title":"Green Swatch","summary":"Swatch with a plastic green strap and no numbers on the face.","category":"personal","zone":"atrium","at":"2026-11-12T22:40:00.000Z"},
+        {"id":"wrist-watches-none-2","language":"si","title":"සම් පටි කළු ඔරලෝසුවක්","summary":"කළු ලෙදර් පටියක්, මූණත කළු. රෝමන් ඉලක්කම් තියෙනවා, ටයිටන්.","category":"personal","zone":"atrium","at":"2026-11-18T05:30:00.000Z"}
+      ]
+    },
+    {
+      "id": "laptops-tablets",
+      "split": "heldout",
+      "items": [
+        {
+          "id":"laptops-tablets-01","title":"Dell laptop","summary":"Black Dell laptop with programming stickers on the lid.","category":"electronics","zone":"lab","at":"2026-11-21T07:50:00.000Z",
+          "lost": [
+            {"id":"laptops-tablets-01-lost-1","language":"en","title":"My laptop!!!","summary":"Dell, dark colour, covered with coding stickers like Python and Linux.","category":"electronics","zone":"lab","at":"2026-11-20T18:00:00.000Z"},
+            {"id":"laptops-tablets-01-lost-2","language":"ta","title":"டெல் மடிக்கணினி","summary":"கருப்பு நிறம், மூடியில் புரோகிராமிங் ஸ்டிக்கர்கள் ஒட்டியிருக்கும்.","category":"electronics","zone":"lab","at":"2026-11-20T09:50:00.000Z"}
+          ]
+        },
+        {
+          "id":"laptops-tablets-02","title":"Silver MacBook Air","summary":"Silver MacBook Air in a clear hard cover.","category":"electronics","zone":"atrium","at":"2026-11-21T07:30:00.000Z",
+          "lost": [
+            {"id":"laptops-tablets-02-lost-1","language":"si","title":"මැක්බුක් එයාර් එක","summary":"රිදී පාට, විනිවිද පේන හයි කවරයක් දාලා තියෙන්නේ.","category":"electronics","zone":"garden","at":"2026-11-21T06:20:00.000Z"},
+            {"id":"laptops-tablets-02-lost-2","language":"singlish","title":"macbook air eka nathi una","summary":"ridee paata eka, transparent hard case ekak gahala thiyenawa","category":"electronics","zone":"atrium","at":"2026-11-20T18:40:00.000Z"}
+          ]
+        },
+        {
+          "id":"laptops-tablets-03","title":"iPad with pencil","summary":"Grey iPad in a folding blue cover with an Apple pencil.","category":"electronics","zone":"library","at":"2026-11-20T06:30:00.000Z",
+          "lost": [
+            {"id":"laptops-tablets-03-lost-1","language":"en","title":"Tablet from Apple","summary":"It has a blue flip cover and the stylus attached.","category":"electronics","zone":"library","at":"2026-11-19T11:10:00.000Z"},
+            {"id":"laptops-tablets-03-lost-2","language":"mixed","title":"iPad lost, please help","summary":"நீல cover, Apple pencil கூட இருக்கு. grey colour","category":"electronics","zone":"garden","at":"2026-11-17T09:30:00.000Z"}
+          ]
+        },
+        {
+          "id":"laptops-tablets-04","title":"Samsung tablet","summary":"Samsung tab with a pink cover and drawing pen.","category":"electronics","zone":"canteen","at":"2026-11-14T07:10:00.000Z",
+          "lost": [
+            {"id":"laptops-tablets-04-lost-1","language":"singlish","title":"samsung tab eka","summary":"rosa paata cover eka, andina pen ekath thibba eke","category":"electronics","zone":"canteen","at":"2026-11-12T10:40:00.000Z"},
+            {"id":"laptops-tablets-04-lost-2","language":"mixed","title":"samsung tab එක","summary":"pink cover, S pen එකත් එක්ක. notes ගන්න use කරන්නේ","category":"electronics","zone":"lab","at":"2026-11-13T10:40:00.000Z"}
+          ]
+        }
+      ],
+      "noMatch": [
+        {"id":"laptops-tablets-none-1","language":"ta","title":"சிவப்பு லெனோவா மடிக்கணினி","summary":"சிவப்பு நிற மூடி, மடக்கி டேப்லெட் போல பயன்படுத்தலாம்.","category":"electronics","zone":"atrium","at":"2026-11-14T07:30:00.000Z"},
+        {"id":"laptops-tablets-none-2","language":"singlish","title":"kindle ekak","summary":"poth kiyawana kindle eka, kalu magnetic cover ekak ekka","category":"electronics","zone":"library","at":"2026-11-14T13:30:00.000Z"}
+      ]
+    },
+    {
+      "id": "notebooks",
+      "split": "calibration",
+      "items": [
+        {
+          "id":"notebooks-01","title":"Blue spiral notebook","summary":"A4 blue spiral notebook with database notes.","category":"stationery","zone":"canteen","at":"2026-11-14T12:10:00.000Z",
+          "lost": [
+            {"id":"notebooks-01-lost-1","language":"en","title":"Lecture notes book","summary":"Spiral bound, big, blue cover. It has my DBMS notes for the whole semester.","category":"stationery","zone":"canteen","at":"2026-11-11T12:30:00.000Z"},
+            {"id":"notebooks-01-lost-2","language":"si","title":"නිල් පාට පොතක්","summary":"කම්බි ගහපු A4 පොතක්. ඩේටාබේස් නෝට් තියෙනවා.","category":"stationery","zone":"atrium","at":"2026-11-12T04:10:00.000Z"}
+          ]
+        },
+        {
+          "id":"notebooks-02","title":"Black hardcover diary","summary":"Black hard cover diary with an elastic band.","category":"stationery","zone":"canteen","at":"2026-11-10T22:10:00.000Z",
+          "lost": [
+            {"id":"notebooks-02-lost-1","language":"ta","title":"கருப்பு நாட்குறிப்பு","summary":"தடித்த அட்டை, மூடுவதற்கு எலாஸ்டிக் பட்டை இருக்கும்.","category":"stationery","zone":"canteen","at":"2026-11-10T16:40:00.000Z"},
+            {"id":"notebooks-02-lost-2","language":"mixed","title":"black diary","summary":"hard cover, elastic band එකකින් close කරන එක. personal, කියවන්න එපා","category":"stationery","zone":"canteen","at":"2026-11-10T16:00:00.000Z"}
+          ]
+        },
+        {
+          "id":"notebooks-03","title":"CR exercise book, maths","summary":"Atlas 160 page exercise book with maths tutorials.","category":"stationery","zone":"lab","at":"2026-11-15T14:10:00.000Z",
+          "lost": [
+            {"id":"notebooks-03-lost-1","language":"si","title":"ගණිතය ලියපු ඇට්ලස් පොත","summary":"පිටු 160 CR පොතක්. ටියුට් වල උත්තර තියෙනවා.","category":"stationery","zone":"atrium","at":"2026-11-15T16:10:00.000Z"},
+            {"id":"notebooks-03-lost-2","language":"singlish","title":"maths potha nathi una","summary":"atlas CR potha, pitu 160. tute okkoma eke","category":"stationery","zone":"lab","at":"2026-11-14T10:50:00.000Z"}
+          ]
+        },
+        {
+          "id":"notebooks-04","title":"Kraft paper sketchbook","summary":"Brown cover sketchbook with pencil portraits.","category":"stationery","zone":"canteen","at":"2026-11-09T03:10:00.000Z",
+          "lost": [
+            {"id":"notebooks-04-lost-1","language":"en","title":"Drawing pad","summary":"Brown paper cover. Full of faces I sketched in pencil.","category":"stationery","zone":"canteen","at":"2026-11-08T10:50:00.000Z"},
+            {"id":"notebooks-04-lost-2","language":"singlish","title":"sketch book eka","summary":"dumburu cover eka, pansalen aendapu moonu thiyenawa athule","category":"stationery","zone":"atrium","at":"2026-11-09T03:20:00.000Z"}
+          ]
+        }
+      ],
+      "noMatch": [
+        {"id":"notebooks-none-1","language":"mixed","title":"Pink bullet journal","summary":"dotted pages, washi tape එහෙම තියෙන pink journal එකක්, A5","category":"stationery","zone":"canteen","at":"2026-11-07T18:00:00.000Z"},
+        {"id":"notebooks-none-2","language":"en","title":"Green ledger book","summary":"Long accounts book with a green cloth spine, balance sheet exercises inside.","category":"stationery","zone":"garden","at":"2026-11-21T21:00:00.000Z"}
+      ]
+    },
+    {
+      "id": "textbooks",
+      "split": "heldout",
+      "items": [
+        {
+          "id":"textbooks-01","title":"Java programming textbook","summary":"Thick Java textbook with yellow highlights, library stamp.","category":"stationery","zone":"canteen","at":"2026-11-16T06:00:00.000Z",
+          "lost": [
+            {"id":"textbooks-01-lost-1","language":"en","title":"Library book about Java","summary":"Heavy one, I borrowed it and it has highlighter all over.","category":"stationery","zone":"canteen","at":"2026-11-16T04:50:00.000Z"},
+            {"id":"textbooks-01-lost-2","language":"ta","title":"ஜாவா புரோகிராமிங் புத்தகம்","summary":"தடிமனான புத்தகம், நூலக முத்திரை உண்டு. மஞ்சள் ஹைலைட் செய்யப்பட்டிருக்கும்.","category":"stationery","zone":"canteen","at":"2026-11-16T05:00:00.000Z"}
+          ]
+        },
+        {
+          "id":"textbooks-02","title":"Business management textbook","summary":"Management textbook, blue cover, first page torn.","category":"stationery","zone":"lab","at":"2026-11-03T06:50:00.000Z",
+          "lost": [
+            {"id":"textbooks-02-lost-1","language":"en","title":"Management text","summary":"For business studies. The cover is blue and the front page has ripped off.","category":"stationery","zone":"lab","at":"2026-11-03T09:30:00.000Z"},
+            {"id":"textbooks-02-lost-2","language":"singlish","title":"management potha","summary":"cover eka nil, mul pituwa irila. business study karana ayage","category":"stationery","zone":"lab","at":"2026-10-31T02:00:00.000Z"}
+          ]
+        },
+        {
+          "id":"textbooks-03","title":"English novel","summary":"Harry Potter paperback, third book, folded corners.","category":"stationery","zone":"lab","at":"2026-11-20T22:10:00.000Z",
+          "lost": [
+            {"id":"textbooks-03-lost-1","language":"si","title":"හැරී පොටර් පොතක්","summary":"තුන්වෙනි පොත. කොන් නැමිලා තියෙනවා. ඉංග්‍රීසි.","category":"stationery","zone":"lab","at":"2026-11-19T10:40:00.000Z"},
+            {"id":"textbooks-03-lost-2","language":"mixed","title":"Harry Potter book 3","summary":"novel එක, paperback. corners fold වෙලා","category":"stationery","zone":"library","at":"2026-11-21T01:00:00.000Z"}
+          ]
+        },
+        {
+          "id":"textbooks-04","title":"IELTS practice book","summary":"Cambridge IELTS practice test book with pencil answers.","category":"stationery","zone":"atrium","at":"2026-11-21T13:10:00.000Z",
+          "lost": [
+            {"id":"textbooks-04-lost-1","language":"ta","title":"ஐஇஎல்டிஎஸ் பயிற்சி புத்தகம்","summary":"கேம்பிரிட்ஜ் வெளியீடு, பென்சிலால் விடைகள் எழுதியிருக்கும்.","category":"stationery","zone":"atrium","at":"2026-11-21T10:10:00.000Z"},
+            {"id":"textbooks-04-lost-2","language":"mixed","title":"IELTS book එක","summary":"cambridge past papers, answers pencil එකෙන් ලියලා","category":"stationery","zone":"atrium","at":"2026-11-21T04:50:00.000Z"}
+          ]
+        }
+      ],
+      "noMatch": [
+        {"id":"textbooks-none-1","language":"si","title":"සිංහල කවි පොතක්","summary":"පරණ කවි පොතක්, කවරයේ නෙළුම් මලක් තියෙනවා.","category":"stationery","zone":"canteen","at":"2026-11-10T06:10:00.000Z"},
+        {"id":"textbooks-none-2","language":"ta","title":"வேதியியல் பாடநூல்","summary":"கரிம வேதியியல், பச்சை அட்டை. உள்ளே குறிப்புத் தாள்கள் இருக்கும்.","category":"stationery","zone":"canteen","at":"2026-11-09T00:10:00.000Z"}
+      ]
+    },
+    {
+      "id": "files",
+      "split": "heldout",
+      "items": [
+        {
+          "id":"files-01","title":"Blue plastic folder","summary":"Blue clip file holding printed assignment pages.","category":"stationery","zone":"atrium","at":"2026-11-08T23:10:00.000Z",
+          "lost": [
+            {"id":"files-01-lost-1","language":"en","title":"Assignment folder","summary":"It is a plastic file, blue, with my printed coursework clipped inside.","category":"stationery","zone":"atrium","at":"2026-11-08T21:30:00.000Z"},
+            {"id":"files-01-lost-2","language":"si","title":"නිල් පාට ෆයිල් එක","summary":"ප්ලාස්ටික්, ඇතුළේ ප්‍රින්ට් ගත්ත ඇසයින්මන්ට් එක තියෙනවා.","category":"stationery","zone":"atrium","at":"2026-11-08T16:00:00.000Z"}
+          ]
+        },
+        {
+          "id":"files-02","title":"Certificate file","summary":"Black folder with clear pockets and certificates inside.","category":"stationery","zone":"lab","at":"2026-11-08T11:00:00.000Z",
+          "lost": [
+            {"id":"files-02-lost-1","language":"ta","title":"சான்றிதழ்கள் உள்ள கோப்பு","summary":"கருப்பு நிறம், உள்ளே தெளிவான பிளாஸ்டிக் பாக்கெட்டுகள். மிகவும் முக்கியம்.","category":"stationery","zone":"lab","at":"2026-11-08T15:00:00.000Z"},
+            {"id":"files-02-lost-2","language":"singlish","title":"certificate daapu file eka","summary":"kalu paatai. interview ekata geniyana eka, athule transparent kola thiyenawa","category":"stationery","zone":"lab","at":"2026-11-06T15:40:00.000Z"}
+          ]
+        },
+        {
+          "id":"files-03","title":"Yellow envelope with papers","summary":"Large yellow envelope with a transcript request form.","category":"stationery","zone":"atrium","at":"2026-11-12T06:20:00.000Z",
+          "lost": [
+            {"id":"files-03-lost-1","language":"en","title":"Big envelope","summary":"The brownish yellow office kind. Forms for getting my transcript are in it.","category":"stationery","zone":"library","at":"2026-11-12T05:30:00.000Z"},
+            {"id":"files-03-lost-2","language":"mixed","title":"yellow envelope එකක්","summary":"transcript form එක ඇතුලේ. A4 size විතර","category":"stationery","zone":"atrium","at":"2026-11-10T18:00:00.000Z"}
+          ]
+        },
+        {
+          "id":"files-04","title":"Drawing tube","summary":"Long black tube for carrying architectural drawings.","category":"stationery","zone":"garden","at":"2026-11-12T23:20:00.000Z",
+          "lost": [
+            {"id":"files-04-lost-1","language":"si","title":"චිත්‍ර දාන බටය","summary":"දිග කළු එකක්, උරහිසේ එල්ලගෙන යන්නේ. සැලසුම් ඇඳපු කොළ තියෙනවා.","category":"stationery","zone":"garden","at":"2026-11-12T06:50:00.000Z"},
+            {"id":"files-04-lost-2","language":"ta","title":"வரைபடக் குழாய்","summary":"நீளமான கருப்பு குழாய், கட்டடக்கலை வரைபடங்கள் வைக்க.","category":"stationery","zone":"lab","at":"2026-11-12T22:50:00.000Z"}
+          ]
+        }
+      ],
+      "noMatch": [
+        {"id":"files-none-1","language":"singlish","title":"rosa paata file ekak","summary":"ring file ekak, issaraha hello kitty. athule english notes","category":"stationery","zone":"canteen","at":"2026-11-19T02:10:00.000Z"},
+        {"id":"files-none-2","language":"mixed","title":"Wooden clipboard","summary":"A4 clipboard එකක්, brown wood. exam attendance sheets තියෙනවා","category":"stationery","zone":"lab","at":"2026-11-15T20:20:00.000Z"}
+      ]
+    },
+    {
+      "id": "pens",
+      "split": "calibration",
+      "items": [
+        {
+          "id":"pens-01","title":"Parker pen","summary":"Silver Parker ballpoint pen in a gift box.","category":"stationery","zone":"garden","at":"2026-11-06T22:20:00.000Z",
+          "lost": [
+            {"id":"pens-01-lost-1","language":"en","title":"A Parker ball pen","summary":"Silver, it was still in the box because I was gifting it to a lecturer.","category":"stationery","zone":"garden","at":"2026-11-06T15:10:00.000Z"},
+            {"id":"pens-01-lost-2","language":"mixed","title":"parker pen eka","summary":"silver colour, box එකත් එක්ක. gift එකක්","category":"stationery","zone":"garden","at":"2026-11-06T08:50:00.000Z"}
+          ]
+        },
+        {
+          "id":"pens-02","title":"Set of colour markers","summary":"Pack of 12 coloured markers in a plastic case.","category":"stationery","zone":"atrium","at":"2026-11-05T20:50:00.000Z",
+          "lost": [
+            {"id":"pens-02-lost-1","language":"si","title":"පාට පෑන් සෙට් එකක්","summary":"ප්ලාස්ටික් කේස් එකක 12ක් තියෙනවා. මාකර් වර්ගයේ.","category":"stationery","zone":"atrium","at":"2026-11-03T17:50:00.000Z"},
+            {"id":"pens-02-lost-2","language":"ta","title":"வண்ண மார்க்கர் தொகுப்பு","summary":"பன்னிரண்டு நிறங்கள், பிளாஸ்டிக் பெட்டியில்.","category":"stationery","zone":"atrium","at":"2026-11-04T20:10:00.000Z"}
+          ]
+        },
+        {
+          "id":"pens-03","title":"Black fountain pen","summary":"Black fountain pen with a gold nib and blue ink.","category":"stationery","zone":"atrium","at":"2026-11-18T07:00:00.000Z",
+          "lost": [
+            {"id":"pens-03-lost-1","language":"singlish","title":"fountain pen ekak","summary":"kalu eka, nib eka ran paatai. nil theentha","category":"stationery","zone":"atrium","at":"2026-11-18T06:20:00.000Z"},
+            {"id":"pens-03-lost-2","language":"ta","title":"மை பேனா","summary":"கருப்பு நிறம், தங்க நிப். நீல மை ஊற்றியது.","category":"stationery","zone":"atrium","at":"2026-11-17T23:00:00.000Z"}
+          ]
+        },
+        {
+          "id":"pens-04","title":"Whiteboard markers and duster","summary":"Three whiteboard markers and a small duster tied with a rubber band.","category":"stationery","zone":"library","at":"2026-11-16T23:00:00.000Z",
+          "lost": [
+            {"id":"pens-04-lost-1","language":"singlish","title":"white board ekata liyana pens thunak","summary":"duster ekakuth ekka rubber band ekakin baendala thiyenne","category":"stationery","zone":"library","at":"2026-11-15T04:50:00.000Z"},
+            {"id":"pens-04-lost-2","language":"mixed","title":"whiteboard markers","summary":"3 markers + duster, rubber band போட்டு கட்டியிருக்கு","category":"stationery","zone":"library","at":"2026-11-16T02:00:00.000Z"}
+          ]
+        }
+      ],
+      "noMatch": [
+        {"id":"pens-none-1","language":"en","title":"Red Lamy pen","summary":"Bright red Lamy Safari with a big paperclip style clip.","category":"stationery","zone":"library","at":"2026-11-10T17:40:00.000Z"},
+        {"id":"pens-none-2","language":"si","title":"පැස්ටල් පෙට්ටියක්","summary":"ඕයිල් පැස්ටල් 24ක්, කඩදාසි පෙට්ටියක. දුඹුරු එක කැඩිලා.","category":"stationery","zone":"canteen","at":"2026-11-05T01:20:00.000Z"}
+      ]
+    },
+    {
+      "id": "drawing-tools",
+      "split": "heldout",
+      "items": [
+        {
+          "id":"drawing-tools-01","title":"Geometry box","summary":"Blue metal geometry box with a compass and set squares.","category":"stationery","zone":"lab","at":"2026-11-15T14:40:00.000Z",
+          "lost": [
+            {"id":"drawing-tools-01-lost-1","language":"si","title":"ජ්‍යාමිතික පෙට්ටියක්","summary":"නිල් පාට යකඩ එකක්. කවකටුවයි විහිත චතුරස්‍රයි තියෙනවා.","category":"stationery","zone":"canteen","at":"2026-11-13T04:00:00.000Z"},
+            {"id":"drawing-tools-01-lost-2","language":"mixed","title":"maths instrument box","summary":"blue metal box. compass, set square எல்லாம் உள்ள இருக்கு","category":"stationery","zone":"lab","at":"2026-11-15T07:00:00.000Z"}
+          ]
+        },
+        {
+          "id":"drawing-tools-02","title":"T-square","summary":"Wooden T-square ruler, about 60 cm.","category":"stationery","zone":"atrium","at":"2026-11-05T22:50:00.000Z",
+          "lost": [
+            {"id":"drawing-tools-02-lost-1","language":"en","title":"Big T ruler for drawing class","summary":"Made of wood, two feet long or so.","category":"stationery","zone":"library","at":"2026-11-04T08:30:00.000Z"},
+            {"id":"drawing-tools-02-lost-2","language":"ta","title":"டி-ஸ்கொயர்","summary":"மரத்தால் ஆனது, சுமார் 60 செ.மீ. வரைதல் வகுப்பிற்கு பயன்படுத்துவது.","category":"stationery","zone":"atrium","at":"2026-11-03T14:40:00.000Z"}
+          ]
+        },
+        {
+          "id":"drawing-tools-03","title":"Steel ruler","summary":"30 cm steel ruler with a cork back.","category":"stationery","zone":"canteen","at":"2026-11-15T16:10:00.000Z",
+          "lost": [
+            {"id":"drawing-tools-03-lost-1","language":"si","title":"යකඩ කෝදුවක්","summary":"අඩියේ එකක්. පිටිපස්සේ කෝක් අලවලා තියෙනවා ලිස්සන්නේ නැති වෙන්න.","category":"stationery","zone":"canteen","at":"2026-11-15T08:00:00.000Z"},
+            {"id":"drawing-tools-03-lost-2","language":"singlish","title":"steel ruler eka","summary":"30cm, yakada, yata cork thiyenawa","category":"stationery","zone":"canteen","at":"2026-11-15T14:20:00.000Z"}
+          ]
+        },
+        {
+          "id":"drawing-tools-04","title":"Paint brush set","summary":"Roll of ten paint brushes in a green canvas wrap.","category":"stationery","zone":"garden","at":"2026-11-18T17:10:00.000Z",
+          "lost": [
+            {"id":"drawing-tools-04-lost-1","language":"en","title":"Brushes for painting","summary":"About ten of them rolled up in green cloth.","category":"stationery","zone":"garden","at":"2026-11-18T00:10:00.000Z"},
+            {"id":"drawing-tools-04-lost-2","language":"singlish","title":"paint brush tika","summary":"brush 10k wage kola paata reddhaka othala thiyenne","category":"stationery","zone":"garden","at":"2026-11-18T06:20:00.000Z"}
+          ]
+        }
+      ],
+      "noMatch": [
+        {"id":"drawing-tools-none-1","language":"ta","title":"நீர்வண்ணப் பெட்டி","summary":"வாட்டர் கலர் பெட்டி, 18 நிறங்கள், வெள்ளை மூடி உடைந்துள்ளது.","category":"stationery","zone":"garden","at":"2026-11-11T10:10:00.000Z"},
+        {"id":"drawing-tools-none-2","language":"singlish","title":"glue gun ekak","summary":"kaha paata glue gun eka, wire eka diga. project ekata geniyapu eka","category":"stationery","zone":"atrium","at":"2026-11-17T19:30:00.000Z"}
+      ]
+    },
+    {
+      "id": "keys",
+      "split": "heldout",
+      "items": [
+        {
+          "id":"keys-01","title":"Bunch of keys with red tag","summary":"Four keys on a ring with a red plastic tag.","category":"personal","zone":"canteen","at":"2026-11-08T09:30:00.000Z",
+          "lost": [
+            {"id":"keys-01-lost-1","language":"ta","title":"சாவிக் கொத்து","summary":"நான்கு சாவிகள், சிவப்பு பிளாஸ்டிக் டேக் இருக்கும்.","category":"personal","zone":"canteen","at":"2026-11-08T07:10:00.000Z"},
+            {"id":"keys-01-lost-2","language":"mixed","title":"boarding keys lost","summary":"keys 4ක් විතර, red tag එකක් තියෙනවා. ඉක්මනට ඕන","category":"personal","zone":"library","at":"2026-11-07T03:20:00.000Z"}
+          ]
+        },
+        {
+          "id":"keys-02","title":"Honda bike key","summary":"Black Honda motorbike key with a leather keyring.","category":"personal","zone":"lab","at":"2026-11-15T11:20:00.000Z",
+          "lost": [
+            {"id":"keys-02-lost-1","language":"en","title":"Key of my motorcycle","summary":"Honda, black head, on a leather holder. I cannot go home without it.","category":"personal","zone":"lab","at":"2026-11-13T06:50:00.000Z"},
+            {"id":"keys-02-lost-2","language":"si","title":"බයික් යතුර","summary":"හොන්ඩා, කළු පාට. ලෙදර් කී ටැග් එකක් තියෙනවා.","category":"personal","zone":"lab","at":"2026-11-15T02:20:00.000Z"}
+          ]
+        },
+        {
+          "id":"keys-03","title":"Car key with remote","summary":"Toyota car key with remote buttons and a small torch.","category":"personal","zone":"atrium","at":"2026-11-17T01:20:00.000Z",
+          "lost": [
+            {"id":"keys-03-lost-1","language":"ta","title":"கார் சாவி","summary":"டொயோட்டா, ரிமோட் பொத்தான்கள் உள்ளது. சிறிய டார்ச் இணைந்திருக்கும்.","category":"personal","zone":"library","at":"2026-11-17T00:40:00.000Z"},
+            {"id":"keys-03-lost-2","language":"singlish","title":"car eke yathura","summary":"toyota remote key eka, podi torch ekakuth ellala","category":"personal","zone":"atrium","at":"2026-11-16T19:40:00.000Z"}
+          ]
+        },
+        {
+          "id":"keys-04","title":"Single brass key with teddy","summary":"One brass key on a small teddy bear keychain.","category":"personal","zone":"garden","at":"2026-11-21T01:50:00.000Z",
+          "lost": [
+            {"id":"keys-04-lost-1","language":"en","title":"Locker key","summary":"Just one, yellowish metal, hanging from a tiny teddy.","category":"personal","zone":"garden","at":"2026-11-18T15:50:00.000Z"},
+            {"id":"keys-04-lost-2","language":"mixed","title":"hostel room key","summary":"ஒரே ஒரு சாவி, small teddy keychain. brass colour","category":"personal","zone":"library","at":"2026-11-18T07:40:00.000Z"}
+          ]
+        }
+      ],
+      "noMatch": [
+        {"id":"keys-none-1","language":"mixed","title":"Scooty key","summary":"yamaha key එකක්, blue ribbon එකක් ගැටගහලා. remote නෑ","category":"personal","zone":"library","at":"2026-11-20T21:00:00.000Z"},
+        {"id":"keys-none-2","language":"en","title":"Padlock with two keys","summary":"Small gold padlock, the two keys are tied to it with a white string.","category":"personal","zone":"library","at":"2026-11-07T11:00:00.000Z"}
+      ]
+    },
+    {
+      "id": "id-lanyards",
+      "split": "heldout",
+      "items": [
+        {
+          "id":"id-lanyards-01","title":"Student ID in blue lanyard","summary":"Student card in a clear holder on a blue lanyard.","category":"personal","zone":"canteen","at":"2026-11-16T22:10:00.000Z",
+          "lost": [
+            {"id":"id-lanyards-01-lost-1","language":"si","title":"ළමයින්ගේ අයිඩී එක","summary":"නිල් පාට බෙල්ලේ දාන පටියක තියෙන්නේ. විනිවිද පේන කවරයක් ඇතුළේ.","category":"personal","zone":"canteen","at":"2026-11-15T10:10:00.000Z"},
+            {"id":"id-lanyards-01-lost-2","language":"singlish","title":"campus id eka nathi una","summary":"nil paata lanyard eke, transparent holder ekaka","category":"personal","zone":"canteen","at":"2026-11-16T23:40:00.000Z"}
+          ]
+        },
+        {
+          "id":"id-lanyards-02","title":"Black lanyard with access card","summary":"Black lanyard with a white access card, no name printed.","category":"personal","zone":"atrium","at":"2026-11-11T06:20:00.000Z",
+          "lost": [
+            {"id":"id-lanyards-02-lost-1","language":"en","title":"Door access card","summary":"Blank white card on a black neck strap. Needed for the lab door.","category":"personal","zone":"atrium","at":"2026-11-09T22:40:00.000Z"},
+            {"id":"id-lanyards-02-lost-2","language":"ta","title":"கதவு அணுகல் அட்டை","summary":"வெள்ளை அட்டை, பெயர் இல்லை. கருப்பு கழுத்துப் பட்டையில் இருக்கும்.","category":"personal","zone":"canteen","at":"2026-11-10T06:40:00.000Z"}
+          ]
+        },
+        {
+          "id":"id-lanyards-03","title":"Bus season ticket","summary":"Bus season card in a brown plastic cover.","category":"personal","zone":"library","at":"2026-11-12T18:40:00.000Z",
+          "lost": [
+            {"id":"id-lanyards-03-lost-1","language":"si","title":"බස් සීසන් එක","summary":"දුඹුරු ප්ලාස්ටික් කවරයක් ඇතුළේ තියෙන්නේ. මේ මාසෙට ගත්ත එක.","category":"personal","zone":"canteen","at":"2026-11-10T07:10:00.000Z"},
+            {"id":"id-lanyards-03-lost-2","language":"mixed","title":"bus season ticket lost","summary":"brown cover එකක් ඇතුලේ. season card","category":"personal","zone":"library","at":"2026-11-11T19:10:00.000Z"}
+          ]
+        },
+        {
+          "id":"id-lanyards-04","title":"Library membership card","summary":"Green library card, laminated, in a small sleeve.","category":"personal","zone":"garden","at":"2026-11-07T04:10:00.000Z",
+          "lost": [
+            {"id":"id-lanyards-04-lost-1","language":"en","title":"Library card","summary":"The green laminated one for borrowing.","category":"personal","zone":"lab","at":"2026-11-04T16:10:00.000Z"},
+            {"id":"id-lanyards-04-lost-2","language":"ta","title":"நூலக உறுப்பினர் அட்டை","summary":"பச்சை நிறம், லேமினேட் செய்யப்பட்டது.","category":"personal","zone":"lab","at":"2026-11-07T01:50:00.000Z"}
+          ]
+        }
+      ],
+      "noMatch": [
+        {"id":"id-lanyards-none-1","language":"si","title":"රියදුරු බලපත්‍රයක්","summary":"රියදුරු බලපත්‍රය රතු කවරයක දාලා තිබුණේ. වෙන කාඩ් නෑ.","category":"personal","zone":"lab","at":"2026-11-15T22:50:00.000Z"},
+        {"id":"id-lanyards-none-2","language":"ta","title":"வங்கி அட்டை","summary":"மக்கள் வங்கி ஏடிஎம் அட்டை, சிவப்பு மஞ்சள் நிறம். உறை இல்லை.","category":"personal","zone":"atrium","at":"2026-11-17T03:40:00.000Z"}
+      ]
+    },
+    {
+      "id": "spectacles",
+      "split": "calibration",
+      "items": [
+        {
+          "id":"spectacles-01","title":"Black frame glasses","summary":"Black rectangular spectacles in a hard brown case.","category":"personal","zone":"canteen","at":"2026-11-03T02:00:00.000Z",
+          "lost": [
+            {"id":"spectacles-01-lost-1","language":"si","title":"කණ්ණාඩි දෙකක් නැති වුණා","summary":"කළු රාමුව, හතරැස් වගේ. දුඹුරු තද පෙට්ටියක තියෙන්නේ.","category":"personal","zone":"canteen","at":"2026-10-31T04:30:00.000Z"},
+            {"id":"spectacles-01-lost-2","language":"singlish","title":"mage kannadi deka","summary":"kalu frame, dumburu pettiyaka daala thibune. mata penne na eka nathuwa","category":"personal","zone":"lab","at":"2026-11-03T05:40:00.000Z"}
+          ]
+        },
+        {
+          "id":"spectacles-02","title":"Round gold glasses","summary":"Thin gold wire round spectacles, no case.","category":"personal","zone":"library","at":"2026-11-14T02:50:00.000Z",
+          "lost": [
+            {"id":"spectacles-02-lost-1","language":"en","title":"Harry Potter style specs","summary":"Circle lenses, very thin goldish metal frame. Without any box.","category":"personal","zone":"atrium","at":"2026-11-13T16:00:00.000Z"},
+            {"id":"spectacles-02-lost-2","language":"mixed","title":"round glasses","summary":"gold wire frame. case இல்ல. power glasses","category":"personal","zone":"library","at":"2026-11-13T18:50:00.000Z"}
+          ]
+        },
+        {
+          "id":"spectacles-03","title":"Sunglasses with brown lenses","summary":"Brown aviator sunglasses, metal frame.","category":"personal","zone":"garden","at":"2026-11-03T06:30:00.000Z",
+          "lost": [
+            {"id":"spectacles-03-lost-1","language":"en","title":"Shades","summary":"Pilot style, brownish glass, metal.","category":"personal","zone":"garden","at":"2026-10-31T03:50:00.000Z"},
+            {"id":"spectacles-03-lost-2","language":"ta","title":"வெயில் கண்ணாடி","summary":"பழுப்பு கண்ணாடி, உலோக சட்டகம், ஏவியேட்டர் வகை.","category":"personal","zone":"lab","at":"2026-11-03T07:30:00.000Z"}
+          ]
+        },
+        {
+          "id":"spectacles-04","title":"Blue light computer glasses","summary":"Transparent frame glasses with a blue tint.","category":"personal","zone":"library","at":"2026-11-14T16:10:00.000Z",
+          "lost": [
+            {"id":"spectacles-04-lost-1","language":"si","title":"කොම්පියුටර් එකට දාන කණ්ණාඩිය","summary":"රාමුව විනිවිද පේනවා, වීදුරු වල නිල් පාටක් තියෙනවා.","category":"personal","zone":"library","at":"2026-11-12T05:40:00.000Z"},
+            {"id":"spectacles-04-lost-2","language":"mixed","title":"computer glasses එක","summary":"transparent frame, blue light filter එකක් තියෙන එක","category":"personal","zone":"library","at":"2026-11-14T19:20:00.000Z"}
+          ]
+        }
+      ],
+      "noMatch": [
+        {"id":"spectacles-none-1","language":"singlish","title":"rathu frame kannadiyak","summary":"rathu paata plastic frame, eka paththak kadila tape gahala thiyenne","category":"personal","zone":"garden","at":"2026-11-17T18:20:00.000Z"},
+        {"id":"spectacles-none-2","language":"mixed","title":"Black Ray-Ban sunglasses","summary":"wayfarer type black sunglasses, white case එකක. plastic frame","category":"personal","zone":"canteen","at":"2026-11-11T14:10:00.000Z"}
+      ]
+    },
+    {
+      "id": "helmets-rainwear",
+      "split": "calibration",
+      "items": [
+        {
+          "id":"helmets-rainwear-01","title":"Black full face helmet","summary":"Black full face motorbike helmet with a tinted visor.","category":"personal","zone":"library","at":"2026-11-04T07:20:00.000Z",
+          "lost": [
+            {"id":"helmets-rainwear-01-lost-1","language":"singlish","title":"helmet eka aran gihin wage","summary":"full face kalu eka, visor eka kalu paata. bike eka laga thibbe","category":"personal","zone":"library","at":"2026-11-03T19:50:00.000Z"},
+            {"id":"helmets-rainwear-01-lost-2","language":"mixed","title":"full face helmet එක","summary":"black, dark visor. bike park එකේ තිබ්බේ","category":"personal","zone":"library","at":"2026-11-04T06:40:00.000Z"}
+          ]
+        },
+        {
+          "id":"helmets-rainwear-02","title":"White half helmet","summary":"White open helmet with a blue stripe.","category":"personal","zone":"canteen","at":"2026-11-13T13:40:00.000Z",
+          "lost": [
+            {"id":"helmets-rainwear-02-lost-1","language":"en","title":"Helmet, half type","summary":"White with one blue line across. Face is open.","category":"personal","zone":"lab","at":"2026-11-11T04:20:00.000Z"},
+            {"id":"helmets-rainwear-02-lost-2","language":"ta","title":"வெள்ளை ஹெல்மெட்","summary":"பாதி மூடும் வகை, நீலக் கோடு ஒன்று இருக்கும்.","category":"personal","zone":"canteen","at":"2026-11-13T13:00:00.000Z"}
+          ]
+        },
+        {
+          "id":"helmets-rainwear-03","title":"Yellow raincoat","summary":"Yellow raincoat with a hood, size L.","category":"personal","zone":"library","at":"2026-11-15T17:40:00.000Z",
+          "lost": [
+            {"id":"helmets-rainwear-03-lost-1","language":"si","title":"කහ පාට වැහි කබාය","summary":"හිස් වැස්මක් තියෙනවා, L සයිස් එක.","category":"personal","zone":"library","at":"2026-11-15T18:10:00.000Z"},
+            {"id":"helmets-rainwear-03-lost-2","language":"singlish","title":"wahi kabaaya","summary":"kaha paatai, hood eka ekkama. large size","category":"personal","zone":"library","at":"2026-11-15T05:00:00.000Z"}
+          ]
+        },
+        {
+          "id":"helmets-rainwear-04","title":"Blue bicycle helmet","summary":"Blue cycling helmet with air vents.","category":"personal","zone":"canteen","at":"2026-11-16T17:20:00.000Z",
+          "lost": [
+            {"id":"helmets-rainwear-04-lost-1","language":"en","title":"Push bike helmet","summary":"Blue with holes for air.","category":"personal","zone":"canteen","at":"2026-11-16T20:40:00.000Z"},
+            {"id":"helmets-rainwear-04-lost-2","language":"mixed","title":"cycle helmet","summary":"நீல நிறம், air holes நிறைய இருக்கும். bicycle க்கு","category":"personal","zone":"library","at":"2026-11-16T15:20:00.000Z"}
+          ]
+        }
+      ],
+      "noMatch": [
+        {"id":"helmets-rainwear-none-1","language":"en","title":"Riding gloves","summary":"Black motorbike gloves with hard knuckles, size M.","category":"personal","zone":"atrium","at":"2026-11-14T19:40:00.000Z"},
+        {"id":"helmets-rainwear-none-2","language":"si","title":"කළු වැහි කබායක්","summary":"කලිසමයි කබායයි දෙකම තියෙන සෙට් එකක්. කළු පාට, බයික් යද්දි අඳින එක.","category":"personal","zone":"lab","at":"2026-11-04T16:40:00.000Z"}
+      ]
+    },
+    {
+      "id": "caps",
+      "split": "calibration",
+      "items": [
+        {
+          "id":"caps-01","title":"Black baseball cap","summary":"Black cap with a white NY logo.","category":"personal","zone":"library","at":"2026-11-19T18:50:00.000Z",
+          "lost": [
+            {"id":"caps-01-lost-1","language":"en","title":"Cap, New York","summary":"The NY letters are in white, cap is black.","category":"personal","zone":"library","at":"2026-11-18T09:30:00.000Z"},
+            {"id":"caps-01-lost-2","language":"singlish","title":"NY cap eka","summary":"kalu thoppiyak, sudu NY akuru deka thiyenawa","category":"personal","zone":"library","at":"2026-11-18T10:30:00.000Z"}
+          ]
+        },
+        {
+          "id":"caps-02","title":"Sri Lanka cricket cap","summary":"Blue cricket cap with the lion emblem.","category":"personal","zone":"canteen","at":"2026-11-21T20:30:00.000Z",
+          "lost": [
+            {"id":"caps-02-lost-1","language":"si","title":"ක්‍රිකට් තොප්පියක්","summary":"නිල් පාට, සිංහයාගේ ලාංඡනය තියෙනවා. ලංකාවේ කණ්ඩායමේ එක.","category":"personal","zone":"garden","at":"2026-11-21T08:30:00.000Z"},
+            {"id":"caps-02-lost-2","language":"ta","title":"இலங்கை கிரிக்கெட் தொப்பி","summary":"நீல நிறம், சிங்கச் சின்னம் உள்ளது.","category":"personal","zone":"canteen","at":"2026-11-21T14:50:00.000Z"}
+          ]
+        },
+        {
+          "id":"caps-03","title":"White bucket hat","summary":"White cotton bucket hat with small daisies.","category":"personal","zone":"garden","at":"2026-11-11T21:10:00.000Z",
+          "lost": [
+            {"id":"caps-03-lost-1","language":"ta","title":"வெள்ளை பக்கெட் தொப்பி","summary":"பருத்தித் துணி, சின்ன டெய்சி பூக்கள் இருக்கும்.","category":"personal","zone":"garden","at":"2026-11-10T19:50:00.000Z"},
+            {"id":"caps-03-lost-2","language":"mixed","title":"bucket hat එක","summary":"white, පොඩි flowers තියෙනවා. cotton","category":"personal","zone":"lab","at":"2026-11-08T13:10:00.000Z"}
+          ]
+        },
+        {
+          "id":"caps-04","title":"Grey wool beanie","summary":"Dark grey knitted beanie.","category":"personal","zone":"lab","at":"2026-11-03T21:50:00.000Z",
+          "lost": [
+            {"id":"caps-04-lost-1","language":"en","title":"Woolly hat","summary":"Knitted, charcoal colour, for cold rooms.","category":"personal","zone":"lab","at":"2026-11-02T07:00:00.000Z"},
+            {"id":"caps-04-lost-2","language":"si","title":"ලොම් තොප්පියක්","summary":"ගෙතපු එකක්, තද අළු පාට. ඒසී එකට දාන්නේ.","category":"personal","zone":"lab","at":"2026-11-02T20:50:00.000Z"}
+          ]
+        }
+      ],
+      "noMatch": [
+        {"id":"caps-none-1","language":"ta","title":"சிவப்பு தொப்பி","summary":"பெராரி சின்னம் கொண்ட சிவப்பு தொப்பி, பின்புறம் கிழிந்துள்ளது.","category":"personal","zone":"atrium","at":"2026-11-15T06:00:00.000Z"},
+        {"id":"caps-none-2","language":"singlish","title":"piduru thoppiyak","summary":"piduru walin hadapu loku thoppiyak, rosa paata ribbon ekak wate thiyenawa","category":"personal","zone":"atrium","at":"2026-11-15T10:30:00.000Z"}
+      ]
+    },
+    {
+      "id": "jackets",
+      "split": "heldout",
+      "items": [
+        {
+          "id":"jackets-01","title":"Black hoodie","summary":"Black hoodie with a white NASA print, size M.","category":"personal","zone":"garden","at":"2026-11-14T01:30:00.000Z",
+          "lost": [
+            {"id":"jackets-01-lost-1","language":"en","title":"NASA sweatshirt","summary":"Hooded, black, medium. The print is on the chest.","category":"personal","zone":"atrium","at":"2026-11-12T09:30:00.000Z"},
+            {"id":"jackets-01-lost-2","language":"si","title":"හූඩි එකක්","summary":"කළු පාට, නාසා කියලා සුදු පාටින් ලියලා. M සයිස්.","category":"personal","zone":"garden","at":"2026-11-13T19:10:00.000Z"}
+          ]
+        },
+        {
+          "id":"jackets-02","title":"Denim jacket","summary":"Light blue denim jacket with a missing button.","category":"personal","zone":"library","at":"2026-11-12T17:00:00.000Z",
+          "lost": [
+            {"id":"jackets-02-lost-1","language":"ta","title":"ஜீன்ஸ் ஜாக்கெட்","summary":"வெளிர் நீல நிறம், ஒரு பொத்தான் இல்லை.","category":"personal","zone":"library","at":"2026-11-12T06:40:00.000Z"},
+            {"id":"jackets-02-lost-2","language":"singlish","title":"denim jacket eka","summary":"la nil paata, boththamak gelawila","category":"personal","zone":"library","at":"2026-11-12T07:50:00.000Z"}
+          ]
+        },
+        {
+          "id":"jackets-03","title":"Green knitted cardigan","summary":"Green wool cardigan with wooden buttons.","category":"personal","zone":"library","at":"2026-11-19T20:30:00.000Z",
+          "lost": [
+            {"id":"jackets-03-lost-1","language":"en","title":"Knitted sweater with buttons","summary":"Green wool, the buttons are wood. It was on the back of a chair.","category":"personal","zone":"library","at":"2026-11-20T01:10:00.000Z"},
+            {"id":"jackets-03-lost-2","language":"mixed","title":"green cardigan eka","summary":"wool එකක්, wooden buttons තියෙනවා. chair එකේ දාලා ආවා","category":"personal","zone":"library","at":"2026-11-18T19:50:00.000Z"}
+          ]
+        },
+        {
+          "id":"jackets-04","title":"Batch T-shirt","summary":"Maroon batch T-shirt with the year 2025 on the back.","category":"personal","zone":"library","at":"2026-11-10T16:00:00.000Z",
+          "lost": [
+            {"id":"jackets-04-lost-1","language":"si","title":"බැච් ටී ෂර්ට් එක","summary":"තද රතු පාට, පිටිපස්සේ 2025 කියලා ගහලා තියෙනවා.","category":"personal","zone":"lab","at":"2026-11-10T19:30:00.000Z"},
+            {"id":"jackets-04-lost-2","language":"ta","title":"பேட்ச் டி-ஷர்ட்","summary":"மெரூன் நிறம், பின்புறம் 2025 என்று அச்சிடப்பட்டிருக்கும்.","category":"personal","zone":"library","at":"2026-11-08T11:50:00.000Z"}
+          ]
+        }
+      ],
+      "noMatch": [
+        {"id":"jackets-none-1","language":"mixed","title":"White lab coat","summary":"white lab coat එකක්, pocket එකේ ink stain එකක් තියෙනවා","category":"personal","zone":"atrium","at":"2026-11-10T14:10:00.000Z"},
+        {"id":"jackets-none-2","language":"en","title":"Purple shawl","summary":"Soft purple shawl with tassels at both ends.","category":"personal","zone":"library","at":"2026-11-06T22:20:00.000Z"}
+      ]
+    },
+    {
+      "id": "shoes",
+      "split": "heldout",
+      "items": [
+        {
+          "id":"shoes-01","title":"White sneakers","summary":"White canvas sneakers, size 8, in a shoe bag.","category":"personal","zone":"library","at":"2026-11-04T14:20:00.000Z",
+          "lost": [
+            {"id":"shoes-01-lost-1","language":"si","title":"සුදු සපත්තු දෙකක්","summary":"කැන්වස් ඒවා, අංක 8. සපත්තු බෑග් එකක දාලා තිබුණේ.","category":"personal","zone":"library","at":"2026-11-03T15:10:00.000Z"},
+            {"id":"shoes-01-lost-2","language":"ta","title":"வெள்ளை ஸ்னீக்கர்ஸ்","summary":"8 ஆம் அளவு, காலணிப் பையில் இருந்தது.","category":"personal","zone":"library","at":"2026-11-04T01:20:00.000Z"}
+          ]
+        },
+        {
+          "id":"shoes-02","title":"Football boots","summary":"Orange and black football boots with studs.","category":"personal","zone":"atrium","at":"2026-11-20T05:50:00.000Z",
+          "lost": [
+            {"id":"shoes-02-lost-1","language":"singlish","title":"football boots deka","summary":"thambili kalu paatin, yata stud thiyenawa. match ekata passe nathi una","category":"personal","zone":"atrium","at":"2026-11-19T21:30:00.000Z"},
+            {"id":"shoes-02-lost-2","language":"mixed","title":"football boots","summary":"orange and black. studs இருக்கும். ground ல விட்டுட்டேன்","category":"personal","zone":"atrium","at":"2026-11-20T10:00:00.000Z"}
+          ]
+        },
+        {
+          "id":"shoes-03","title":"Black office shoes","summary":"Black leather formal shoes, polished, size 9.","category":"personal","zone":"canteen","at":"2026-11-14T14:40:00.000Z",
+          "lost": [
+            {"id":"shoes-03-lost-1","language":"en","title":"Formal shoes","summary":"Shiny black leather pair, I wear a 9. For presentation day.","category":"personal","zone":"lab","at":"2026-11-14T17:40:00.000Z"},
+            {"id":"shoes-03-lost-2","language":"ta","title":"கருப்பு தோல் காலணி","summary":"அலுவலகம் போகும் வகை, 9 ஆம் அளவு, பளபளப்பாக இருக்கும்.","category":"personal","zone":"canteen","at":"2026-11-14T06:40:00.000Z"}
+          ]
+        },
+        {
+          "id":"shoes-04","title":"Brown sandals","summary":"Brown strap sandals with a cork sole.","category":"personal","zone":"garden","at":"2026-11-04T13:30:00.000Z",
+          "lost": [
+            {"id":"shoes-04-lost-1","language":"singlish","title":"dumburu serappu deka","summary":"pati thiyenawa, adiya cork walin hadala thiyenne","category":"personal","zone":"canteen","at":"2026-11-04T09:30:00.000Z"},
+            {"id":"shoes-04-lost-2","language":"mixed","title":"brown sandals එක","summary":"cork sole එකක් තියෙනවා, straps දෙකක්","category":"personal","zone":"canteen","at":"2026-11-04T14:20:00.000Z"}
+          ]
+        }
+      ],
+      "noMatch": [
+        {"id":"shoes-none-1","language":"si","title":"රතු දුවන සපත්තු","summary":"රතු පාට, නයිකි, දුවද්දී දාන ඒවා. පටි සුදු.","category":"personal","zone":"lab","at":"2026-11-20T19:40:00.000Z"},
+        {"id":"shoes-none-2","language":"ta","title":"நீல ரப்பர் செருப்பு","summary":"பாட்டா ரப்பர் செருப்பு, நீல நிறம், ஒன்று மட்டும் பட்டை அறுந்துள்ளது.","category":"personal","zone":"lab","at":"2026-11-10T09:50:00.000Z"}
+      ]
+    },
+    {
+      "id": "jewellery",
+      "split": "calibration",
+      "items": [
+        {
+          "id":"jewellery-01","title":"Silver chain with cross","summary":"Thin silver neck chain with a small cross.","category":"personal","zone":"lab","at":"2026-11-05T20:50:00.000Z",
+          "lost": [
+            {"id":"jewellery-01-lost-1","language":"en","title":"Necklace","summary":"Silver, really thin, there is a little cross on it. Sentimental.","category":"personal","zone":"lab","at":"2026-11-06T01:00:00.000Z"},
+            {"id":"jewellery-01-lost-2","language":"singlish","title":"ridee chain eka","summary":"bele daana heeni eka, podi kurusiyak thiyenawa","category":"personal","zone":"lab","at":"2026-11-04T12:30:00.000Z"}
+          ]
+        },
+        {
+          "id":"jewellery-02","title":"Gold ring","summary":"Plain gold ring, no stone.","category":"personal","zone":"garden","at":"2026-11-07T06:50:00.000Z",
+          "lost": [
+            {"id":"jewellery-02-lost-1","language":"si","title":"රත්තරන් මුද්දක්","summary":"ගල් නෑ, සරල එකක්. අම්මා දුන්න එක.","category":"personal","zone":"garden","at":"2026-11-04T18:10:00.000Z"},
+            {"id":"jewellery-02-lost-2","language":"ta","title":"தங்க மோதிரம்","summary":"கல் பதிக்காத, எளிய வடிவமைப்பு.","category":"personal","zone":"garden","at":"2026-11-05T08:40:00.000Z"}
+          ]
+        },
+        {
+          "id":"jewellery-03","title":"Beaded bracelet","summary":"Black bead bracelet with one tiger eye stone.","category":"personal","zone":"atrium","at":"2026-11-15T03:50:00.000Z",
+          "lost": [
+            {"id":"jewellery-03-lost-1","language":"si","title":"පබළු බ්‍රේස්ලට් එකක්","summary":"කළු පබළු, එකක් විතරක් දුඹුරු පාට ගලක්.","category":"personal","zone":"atrium","at":"2026-11-14T12:30:00.000Z"},
+            {"id":"jewellery-03-lost-2","language":"ta","title":"மணி கைவளையம்","summary":"கருப்பு மணிகள், ஒரு பழுப்பு நிற புலிக்கண் கல் இருக்கும்.","category":"personal","zone":"garden","at":"2026-11-14T17:50:00.000Z"}
+          ]
+        },
+        {
+          "id":"jewellery-04","title":"Pearl earring","summary":"Single pearl stud earring, gold back.","category":"personal","zone":"canteen","at":"2026-11-03T00:30:00.000Z",
+          "lost": [
+            {"id":"jewellery-04-lost-1","language":"en","title":"One earring","summary":"Pearl stud, only one of the pair fell off. The back part is gold.","category":"personal","zone":"canteen","at":"2026-11-02T22:00:00.000Z"},
+            {"id":"jewellery-04-lost-2","language":"mixed","title":"pearl earring එක වැටිලා","summary":"එකක් විතරයි. gold back, mutu eka podi","category":"personal","zone":"canteen","at":"2026-11-02T05:00:00.000Z"}
+          ]
+        }
+      ],
+      "noMatch": [
+        {"id":"jewellery-none-1","language":"singlish","title":"rose gold bangle ekak","summary":"athe daana walalla, wate sudu gal thiyenawa. rose gold paatai","category":"personal","zone":"lab","at":"2026-11-06T10:50:00.000Z"},
+        {"id":"jewellery-none-2","language":"mixed","title":"Silver anklet","summary":"silver கொலுசு, சின்ன bells இருக்கும். ஒன்னு மட்டும் missing","category":"personal","zone":"canteen","at":"2026-11-04T19:10:00.000Z"}
+      ]
+    }
+  ]
+}

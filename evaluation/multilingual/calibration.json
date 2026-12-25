@@ -1,0 +1,356 @@
+{
+  "settingsScored": 97,
+  "provisional": {
+    "ranker": {
+      "scale": {
+        "text": [
+          0.4,
+          0.85
+        ],
+        "image": [
+          0.6,
+          0.95
+        ],
+        "photoText": [
+          0.5,
+          0.66
+        ]
+      },
+      "cutoff": 0.5,
+      "strong": 0.75,
+      "context": {
+        "time": 0.05,
+        "location": 0.05
+      },
+      "version": "combined-v3",
+      "weights": {
+        "item": 0.3,
+        "text": 0.35,
+        "color": 0.2,
+        "image": 0.35,
+        "shape": 0.05,
+        "feature": 0.08,
+        "material": 0.07,
+        "photoText": 0.25
+      },
+      "category": {
+        "other": 0.85,
+        "same_item": 0.95
+      },
+      "conflict": {
+        "item": 0.5,
+        "time": 0.75,
+        "color": 0.45,
+        "shape": 0.9,
+        "material": 0.85
+      },
+      "wording_bonus": 0.1,
+      "strong_support": 0.7
+    },
+    "quality": 0.9340708179787605
+  },
+  "chosen": {
+    "fScore": 0.8775811209439528,
+    "cutoff": 0.68974,
+    "strong": 0.78624,
+    "pairs": 91,
+    "correct": 87
+  },
+  "ranker": {
+    "scale": {
+      "text": [
+        0.4,
+        0.95
+      ],
+      "image": [
+        0.6,
+        0.95
+      ],
+      "photoText": [
+        0.5,
+        0.66
+      ]
+    },
+    "cutoff": 0.69,
+    "strong": 0.79,
+    "context": {
+      "time": 0.05,
+      "location": 0.05
+    },
+    "version": "combined-v3",
+    "weights": {
+      "item": 0.3,
+      "text": 0.35,
+      "color": 0.3,
+      "image": 0.35,
+      "shape": 0.05,
+      "feature": 0.08,
+      "material": 0.07,
+      "photoText": 0.25
+    },
+    "category": {
+      "other": 0.85,
+      "same_item": 0.95
+    },
+    "conflict": {
+      "item": 0.65,
+      "time": 0.75,
+      "color": 0.45,
+      "shape": 0.9,
+      "material": 0.85
+    },
+    "wording_bonus": 0.1,
+    "strong_support": 0.7
+  },
+  "quality": 0.9490766352998121,
+  "atCutoff": {
+    "hitAt1": {
+      "value": 0.9297,
+      "count": 119,
+      "of": 128,
+      "interval": [
+        0.8828,
+        0.9688
+      ]
+    },
+    "hitAt5": {
+      "value": 0.9297,
+      "count": 119,
+      "of": 128,
+      "interval": [
+        0.8828,
+        0.9688
+      ]
+    },
+    "mrr": {
+      "value": 0.9297,
+      "of": 128,
+      "interval": [
+        0.8828,
+        0.9688
+      ]
+    },
+    "falseRate": {
+      "value": 0.25,
+      "count": 8,
+      "of": 32,
+      "interval": [
+        0.0938,
+        0.4063
+      ]
+    },
+    "wrongShown": {
+      "value": 0.2938,
+      "of": 160,
+      "interval": [
+        0.2,
+        0.4063
+      ]
+    }
+  },
+  "curve": [
+    {
+      "cutoff": 0.4,
+      "hitAt1": 0.9688,
+      "hitAt5": 0.9766,
+      "falseRate": 0.7813,
+      "wrongShown": 1.4875
+    },
+    {
+      "cutoff": 0.45,
+      "hitAt1": 0.9609,
+      "hitAt5": 0.9609,
+      "falseRate": 0.75,
+      "wrongShown": 1.3125
+    },
+    {
+      "cutoff": 0.5,
+      "hitAt1": 0.9609,
+      "hitAt5": 0.9609,
+      "falseRate": 0.7188,
+      "wrongShown": 1.125
+    },
+    {
+      "cutoff": 0.55,
+      "hitAt1": 0.9609,
+      "hitAt5": 0.9609,
+      "falseRate": 0.5938,
+      "wrongShown": 0.8313
+    },
+    {
+      "cutoff": 0.6,
+      "hitAt1": 0.9609,
+      "hitAt5": 0.9609,
+      "falseRate": 0.4688,
+      "wrongShown": 0.5938
+    },
+    {
+      "cutoff": 0.65,
+      "hitAt1": 0.9453,
+      "hitAt5": 0.9453,
+      "falseRate": 0.3438,
+      "wrongShown": 0.4063
+    },
+    {
+      "cutoff": 0.7,
+      "hitAt1": 0.9063,
+      "hitAt5": 0.9063,
+      "falseRate": 0.2188,
+      "wrongShown": 0.2875
+    },
+    {
+      "cutoff": 0.75,
+      "hitAt1": 0.7969,
+      "hitAt5": 0.7969,
+      "falseRate": 0.0938,
+      "wrongShown": 0.1125
+    },
+    {
+      "cutoff": 0.8,
+      "hitAt1": 0.6719,
+      "hitAt5": 0.6719,
+      "falseRate": 0.0625,
+      "wrongShown": 0.0688
+    },
+    {
+      "cutoff": 0.85,
+      "hitAt1": 0.5313,
+      "hitAt5": 0.5313,
+      "falseRate": 0.0313,
+      "wrongShown": 0.025
+    },
+    {
+      "cutoff": 0.9,
+      "hitAt1": 0.4453,
+      "hitAt5": 0.4453,
+      "falseRate": 0,
+      "wrongShown": 0
+    }
+  ],
+  "crossCheck": {
+    "provisional": {
+      "quality": [
+        0.9471999032577108,
+        0.9269165815316738,
+        0.9509049633481643,
+        0.9190103368587457
+      ],
+      "cutoffs": [
+        0.6894255,
+        0.725579,
+        0.6751295,
+        0.6889525000000001
+      ],
+      "hitAt1": {
+        "value": 0.9063,
+        "count": 116,
+        "of": 128,
+        "interval": [
+          0.8516,
+          0.9609
+        ]
+      },
+      "hitAt5": {
+        "value": 0.9063,
+        "count": 116,
+        "of": 128,
+        "interval": [
+          0.8516,
+          0.9609
+        ]
+      },
+      "mrr": {
+        "value": 0.9063,
+        "of": 128,
+        "interval": [
+          0.8516,
+          0.9609
+        ]
+      },
+      "falseRate": {
+        "value": 0.3125,
+        "count": 10,
+        "of": 32,
+        "interval": [
+          0.1563,
+          0.4688
+        ]
+      },
+      "wrongShown": {
+        "value": 0.4313,
+        "of": 160,
+        "interval": [
+          0.325,
+          0.5563
+        ]
+      }
+    },
+    "tuned": {
+      "quality": [
+        0.9607848319337591,
+        0.9415256417408452,
+        0.951849487967807,
+        0.9392245046307188
+      ],
+      "cutoffs": [
+        0.68792,
+        0.637167,
+        0.7342105,
+        0.68974
+      ],
+      "hitAt1": {
+        "value": 0.9219,
+        "count": 118,
+        "of": 128,
+        "interval": [
+          0.8672,
+          0.9688
+        ]
+      },
+      "hitAt5": {
+        "value": 0.9219,
+        "count": 118,
+        "of": 128,
+        "interval": [
+          0.8672,
+          0.9688
+        ]
+      },
+      "mrr": {
+        "value": 0.9219,
+        "of": 128,
+        "interval": [
+          0.8672,
+          0.9688
+        ]
+      },
+      "falseRate": {
+        "value": 0.25,
+        "count": 8,
+        "of": 32,
+        "interval": [
+          0.0938,
+          0.4063
+        ]
+      },
+      "wrongShown": {
+        "value": 0.3313,
+        "of": 160,
+        "interval": [
+          0.225,
+          0.4625
+        ]
+      }
+    }
+  },
+  "cutoffs": {
+    "embeddings": {
+      "fScore": 0.5895522388059702,
+      "cutoff": 0.7474609999999999
+    },
+    "combinedV2": {
+      "fScore": 0.5431309904153354,
+      "cutoff": 0.3349425
+    }
+  }
+}
