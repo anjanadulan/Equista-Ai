@@ -112,13 +112,13 @@ test("notification workflows, private inbox and delivery leases", async (t) => {
         assert.equal(await handover(claim, attempt, "Incomplete"), "saved")
         assert.equal(await handover(claim, attempt, "Incomplete"), "saved")
       }
-      assert.deepEqual(await kinds(finder), ["claim_submitted"])
+      assert.deepEqual(await kinds(finder), ["claim_submitted", "item_wanted"])
       const complete = randomUUID()
       assert.equal(await handover(claim, complete, "Completed"), "saved")
       assert.equal(await handover(claim, complete, "Completed"), "saved")
       assert.equal(await handover(claim, randomUUID(), "Completed"), "saved")
       assert.deepEqual(await kinds(claimant), [
-        "claim_approved",
+        "claim_approved_wait",
         "handover_completed",
         "handover_incomplete",
         "handover_incomplete",
@@ -126,6 +126,7 @@ test("notification workflows, private inbox and delivery leases", async (t) => {
       assert.deepEqual(await kinds(finder), [
         "claim_submitted",
         "handover_completed",
+        "item_wanted",
       ])
     }
   )
@@ -361,6 +362,45 @@ test("notification workflows, private inbox and delivery leases", async (t) => {
       )
       assert.equal(await create("Report reminder"), id)
       assert.deepEqual(await lease(), [])
+    }
+  )
+
+  await t.test(
+    "a refused email is tried again the next day, one that may have been sent is not",
+    async () => {
+      const make = async (key, age = "0 hours") => {
+        const id = await value(
+          "SELECT equista.create_notification($1,'retention_reminder',$2,'Generic message','/workspace/reports',$2) AS result",
+          [finder, key]
+        )
+        await rows("UPDATE equista.notifications SET created_at = now() - $2::interval WHERE id = $1", [id, age])
+        return id
+      }
+      const lease = async () => {
+        const leased = await rows("SELECT * FROM equista.lease_notification_emails()")
+        return new Map(leased.map((row) => [row.notification_id, row.lease_token]))
+      }
+      const finish = (id, token, result) =>
+        value("SELECT equista.finish_notification_email($1,$2,$3) AS result", [id, token, result])
+      const nextDay = () => rows(`UPDATE equista.notification_deliveries
+        SET first_attempt_at = first_attempt_at - interval '25 hours', next_attempt_at = now()
+        WHERE channel = 'email' AND attempts > 0 AND delivered_at IS NULL AND failed_at IS NULL`)
+      await rows("UPDATE equista.notification_deliveries SET failed_at = now() WHERE channel = 'email' AND delivered_at IS NULL")
+
+      const [refused, unknown, both] = [await make("refused"), await make("unknown"), await make("both")]
+      const old = await make("old", "4 days")
+      const first = await lease()
+      assert.deepEqual([...first.keys()].sort(), [refused, unknown, both].sort())
+      assert.ok(!first.has(old))
+      assert.equal(await finish(refused, first.get(refused), "refused"), true)
+      assert.equal(await finish(unknown, first.get(unknown), "retry"), true)
+      // The first try may have been sent, so a later refusal does not open a new window.
+      assert.equal(await finish(both, first.get(both), "retry"), true)
+      await rows("UPDATE equista.notification_deliveries SET next_attempt_at = now() WHERE notification_id = $1", [both])
+      assert.equal(await finish(both, (await lease()).get(both), "refused"), true)
+
+      await nextDay()
+      assert.deepEqual([...(await lease()).keys()], [refused])
     }
   )
 })

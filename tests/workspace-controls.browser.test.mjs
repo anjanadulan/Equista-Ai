@@ -66,7 +66,7 @@ async function fixture(dir) {
       return <div className="eq-theme" id="localized-layout">
         <nav><button className="eq-nav-link">{t("nav.staffRoles")}</button></nav>
         <div className="eq-stat"><strong>{t("analytics.reportsCreated")}</strong></div>
-        <button className="eq-action">{t("claims.submitPrivateClaim")}</button>
+        <button className="eq-action">{t("claims.withdrawClaim")}</button>
       </div>;
     }
     function Fixture(){
@@ -319,6 +319,11 @@ test(
         proof: "synthetic",
         decision: "reject",
       })
+      // The confirmation hands focus back to its button only when its closing animation ends.
+      // Opening the sheet before that would lose the sheet's focus to the page behind it.
+      await until(
+        "!document.querySelector('[role=alertdialog]') && document.activeElement.id==='reject'"
+      )
       await cdp("Emulation.setDeviceMetricsOverride", {
         width: 390,
         height: 844,
@@ -326,12 +331,13 @@ test(
         mobile: false,
       })
       await until(
-        "!![...document.querySelectorAll('button')].find(el=>el.textContent.includes('Search and filters'))"
+        "!![...document.querySelectorAll('button')].find(el=>el.textContent.includes('Filters'))"
       )
       await run(
-        "[...document.querySelectorAll('button')].find(el=>el.textContent.includes('Search and filters')).click()"
+        "[...document.querySelectorAll('button')].find(el=>el.textContent.includes('Filters')).click()"
       )
-      await until("!!document.querySelector('[role=dialog] #scope')")
+      // The sheet moves focus inside itself one frame after it appears.
+      await until("!!document.querySelector('[role=dialog]')?.contains(document.activeElement)")
       await run("document.querySelector('#scope').focus()")
       await key("ArrowDown", "ArrowDown", 40)
       await until("document.querySelector('#scope').getAttribute('aria-expanded')==='true' && !!document.querySelector('[role=dialog] [role=listbox]')")
@@ -341,7 +347,7 @@ test(
       )
       await key("Escape", "Escape", 27)
       await until(
-        "!document.querySelector('[role=dialog]') && document.activeElement.textContent.includes('Search and filters')"
+        "!document.querySelector('[role=dialog]') && document.activeElement.textContent.includes('Filters')"
       )
       for (const [locale, script] of [["si", "Sinhala"], ["ta", "Tamil"]]) {
         await run(`window.setFixtureLocale(${JSON.stringify(locale)})`)

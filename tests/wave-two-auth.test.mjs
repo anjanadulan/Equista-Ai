@@ -1,5 +1,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
+
+import { authErrorKey } from "../components/auth/auth-error.ts"
 import {
   campusEmail,
   hasWorkspaceRole,
@@ -57,4 +59,11 @@ test("reporter access is shared and staff permissions require the assigned role"
   assert.equal(hasWorkspaceRole(claimant, "Administrator"), false)
   assert.equal(hasWorkspaceRole(custodian, "Administrator"), false)
   assert.equal(hasWorkspaceRole(admin, "Administrator"), true)
+})
+
+test("sign-in problems get a translated text in both spellings of the service", () => {
+  for (const code of ["INVALID_EMAIL_OR_PASSWORD", "invalid_credentials"])
+    assert.equal(authErrorKey({ code, status: 401 }, "account.signInFailedTryAgain"), "account.wrongEmailOrPassword")
+  assert.equal(authErrorKey({ code: "over_request_rate_limit", status: 429 }, "account.signInFailedTryAgain"), "account.tooManyTries")
+  assert.equal(authErrorKey({ status: 400 }, "account.signInFailedTryAgain"), "account.signInFailedTryAgain")
 })

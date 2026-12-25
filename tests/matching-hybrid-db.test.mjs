@@ -90,7 +90,8 @@ async function setupCorpus(db) {
   return { bags, other, near, adjacent, far, seed, pairs }
 }
 
-test("hybrid factors use stemmed overlap, directional chronology, symmetric adjacency, and available attributes", async () => {
+// score_matching_pairs is the recorded combined-v2 ranker. The app uses rank_matches.
+test("combined-v2 factors use stemmed overlap, directional chronology, symmetric adjacency, and available attributes", async () => {
   const db = await openIsolatedDatabase()
   try {
     const { other, near, adjacent, far, seed, pairs } = await setupCorpus(db)
@@ -257,7 +258,7 @@ test("current model publishes candidates, fences stale leases, keeps photo conse
       await query(
         "SELECT id, ranker_version FROM equista.active_match_candidates"
       ),
-      [{ id: candidate.id, ranker_version: "combined-v2" }]
+      [{ id: candidate.id, ranker_version: "combined-v3" }]
     )
     assert.deepEqual(
       await query(

@@ -89,31 +89,38 @@ test("custodian desk and handover codes", async (t) => {
     await assert.rejects(rows("DELETE FROM equista.desk_custody_events WHERE report_id=$1", [id]), /append-only/)
   })
 
-  await t.test("disposal policy applies to physical custody after the logging account is deleted", async () => {
+  // Older deletions cancelled the listing. It keeps that state.
+  for (const [before, after] of [["Open", "Closed"], ["Cancelled", "Cancelled"]]) await t.test(`disposal policy applies to a held item after the logging account is deleted (${before})`, async () => {
     const formerLogger = randomUUID()
     const id = randomUUID()
     await rows("INSERT INTO equista.profiles (id,display_name,role) VALUES ($1,'Former custodian','Custodian')", [formerLogger])
     assert.equal(await intake(id, formerLogger), "saved")
     assert.equal(await value("SELECT equista.delete_account($1)", [formerLogger]), "deleted")
-    assert.equal(await value("SELECT status FROM equista.reports WHERE id=$1", [id]), "Cancelled")
+    assert.equal(await value("SELECT status FROM equista.reports WHERE id=$1", [id]), "Open")
+    if (before === "Cancelled")
+      assert.equal(await value("SELECT equista.apply_report_transition($1,$2,1,'Cancelled')", [reviewer, id]), "saved")
     await rows("UPDATE equista.desk_items SET received_at = now() - interval '45 days' WHERE report_id=$1", [id])
     assert.equal(await custody(reviewer, id, "disposed", null, "Damaged item"), "not_due")
     await db.exec("UPDATE equista.settings SET desk_disposal_days = 30 WHERE singleton")
     try {
       assert.equal(await custody(reviewer, id, "disposed", null, "Damaged item"), "saved")
       assert.equal((await history(id)).at(-1).event, "disposed")
-      assert.equal(await value("SELECT status FROM equista.reports WHERE id=$1", [id]), "Cancelled")
+      assert.equal(await value("SELECT status FROM equista.reports WHERE id=$1", [id]), after)
     } finally {
       await db.exec("UPDATE equista.settings SET desk_disposal_days = 90 WHERE singleton")
     }
   })
 
-  await t.test("desk logger can approve and release without processing their own claim", async () => {
+  await t.test("staff who claim an item decide no claim on it; without a claim the logger may approve and release", async () => {
     const id = randomUUID()
     assert.equal(await intake(id), "saved")
     const loggerClaim = await submit(logger, id)
-    assert.equal(await decide(logger, loggerClaim), "unavailable")
     const claim = await submit(reporter, id)
+    // Rejecting every other claim would leave the item to the custodian.
+    for (const target of [loggerClaim, claim])
+      for (const decision of ["approve", "reject"])
+        assert.equal(await decide(logger, target, decision), "unavailable")
+    assert.equal(await value("SELECT equista.withdraw_claim($1,$2)", [logger, loggerClaim]), "saved")
     assert.equal(await decide(logger, claim), "saved")
     const code = await codeRow(claim)
     const pin = pinFor(code)

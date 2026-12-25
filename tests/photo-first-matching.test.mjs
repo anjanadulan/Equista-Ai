@@ -6,6 +6,7 @@ import {freshDatabase} from "./db-fixture.mjs"
 import {parseReportInput} from "../lib/reports/validation.ts"
 import {PHOTO_FIRST_TITLE,PHOTO_FIRST_SUMMARY,PHOTO_FIRST_CATEGORY,PHOTO_FIRST_ZONE,PHOTO_FIRST_CATEGORY_SLUG} from "../lib/reports/photo-first.ts"
 import {JINA_EMBEDDING_VERSION} from "../lib/matching/model.ts"
+import {reportAttributes} from "../lib/matching/attributes.ts"
 import {consume} from "../workers/matching/processing.ts"
 
 test("new Found intake requires an item photo and matching approval; Lost still needs user description",()=>{
@@ -32,10 +33,10 @@ test("new Found intake requires an item photo and matching approval; Lost still 
  const lost=parseReportInput(data,now,options)
  assert.equal(lost.ok,false)
  assert.match(lost.error.fields.summary,/summary/i)
- assert.match(lost.error.fields.zoneId,/zone/i)
+ assert.match(lost.error.fields.zoneId,/place/i)
 })
 
-test("photo-first worker does not embed placeholder text or call OpenAI",async()=>{
+test("photo-first worker does not read or embed the placeholder text",async()=>{
  const calls=[]
  const job={title:PHOTO_FIRST_TITLE,summary:PHOTO_FIRST_SUMMARY,category:PHOTO_FIRST_CATEGORY_SLUG,photo:{key:"sample",size:9},embeddingVersion:JINA_EMBEDDING_VERSION}
  const args={jobId:randomUUID(),token:randomUUID()}
@@ -45,10 +46,9 @@ test("photo-first worker does not embed placeholder text or call OpenAI",async()
   finish:async()=>calls.push("finish")
  },{
   text:async()=>assert.fail("must not embed the placeholder text"),
-  image:async()=>[1,0],
-  attributes:async()=>assert.fail("must not call OpenAI for this report")
+  image:async()=>[1,0]
  })
- assert.deepEqual(calls,[["image",[1,0]],["attributes",null],"finish"])
+ assert.deepEqual(calls,[["image",[1,0]],["attributes",reportAttributes("","")],"finish"])
 })
 
 test("a completed private Found photograph matches a distinct owner's Lost description only when eligible", async()=>{
@@ -88,7 +88,7 @@ test("a completed private Found photograph matches a distinct owner's Lost descr
   await finish(privateOnly,null)
   await finish(found,"image",win)
   const pairs=await q("SELECT lost_id,found_id,ranker_version, factors->'photoText' as photo_text FROM equista.match_candidates WHERE found_id=ANY($1::uuid[])",[[found,privateOnly]])
-  assert.deepEqual(pairs,[{lost_id:lost,found_id:found,ranker_version:"photo-text-v1",photo_text:{value:1,weight:1}}])
+  assert.deepEqual(pairs,[{lost_id:lost,found_id:found,ranker_version:"combined-v3",photo_text:{value:1,weight:0.25}}])
   assert.equal((await q("SELECT listing_id FROM equista.report_suggestions($1,$2)",[owner,lost])).some(row=>row.listing_id===found),true)
   assert.equal((await q("SELECT listing_id FROM equista.report_suggestions($1,$2)",[finder,found])).some(row=>row.listing_id===lost),true)
   assert.equal((await q("SELECT listing_id FROM equista.report_suggestions($1,$2)",[other,lost])).length,0)

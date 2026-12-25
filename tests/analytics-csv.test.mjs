@@ -6,7 +6,7 @@ import { compileFunction } from "node:vm"
 import ts from "typescript"
 import {
   formatCell,
-  formatHours,
+  durationParts,
   parseAnalyticsSummary,
 } from "../lib/analytics/model.ts"
 import { addDays, resolveRange } from "../lib/analytics/range.ts"
@@ -129,9 +129,9 @@ test("the summary parser refuses counts of one or two so the cell rule holds in 
 test("cells and hours format for the screen", () => {
   assert.equal(formatCell(null), "<3")
   assert.equal(formatCell(3), "3")
-  assert.equal(formatHours(null), "n/a")
-  assert.equal(formatHours(12), "12 h")
-  assert.equal(formatHours(60), "2.5 days")
+  assert.deepEqual(durationParts(0.1), { unit: "minutes", number: 6 })
+  assert.deepEqual(durationParts(12), { unit: "hours", number: 12 })
+  assert.deepEqual(durationParts(60), { unit: "days", number: 2.5 })
 })
 
 test("presets resolve to Colombo dates and bad input falls back to the last 30 days", () => {

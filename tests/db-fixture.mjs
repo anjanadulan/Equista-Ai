@@ -1,6 +1,7 @@
 import { readdir, readFile } from "node:fs/promises"
 
 import { PGlite } from "@electric-sql/pglite"
+import { pg_trgm } from "@electric-sql/pglite/contrib/pg_trgm"
 import { vector } from "@electric-sql/pglite-pgvector"
 
 const migrations = new URL("../db/migrations/", import.meta.url)
@@ -18,7 +19,7 @@ export async function applyMigrations(db) {
 }
 
 export async function freshDatabase() {
-  const db = await PGlite.create({ extensions: { vector } })
+  const db = await PGlite.create({ extensions: { vector, pg_trgm } })
   await db.exec(`
     CREATE SCHEMA neon_auth;
     CREATE TABLE neon_auth."user" (id uuid PRIMARY KEY, email text, "emailVerified" boolean);
