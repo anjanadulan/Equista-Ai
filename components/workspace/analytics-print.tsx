@@ -8,7 +8,7 @@ import { Action } from "./ui"
 export function PrintReportButton() {
   const { t } = useTranslator()
   return (
-    <Action onClick={() => window.print()}>
+    <Action variant="secondary" onClick={() => window.print()}>
       <PrinterIcon size={17} aria-hidden />
       {t("analytics.printReport")}
     </Action>

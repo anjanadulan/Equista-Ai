@@ -1,7 +1,8 @@
 import type { Role } from "../workspace/model"
 import { tagReturnTo } from "../tags/input.ts"
 
-const campusDomains = new Set(["student.nibm.lk", "nibm.lk"])
+/** Email domains that can register and sign in. */
+export const campusDomains = ["student.nibm.lk", "nibm.lk"]
 const workspaceSections = new Set([
   "dashboard",
   "reports",
@@ -10,6 +11,7 @@ const workspaceSections = new Set([
   "claims",
   "rewards",
   "inbox",
+  "desk",
   "review",
   "moderation",
   "admin",
@@ -20,7 +22,7 @@ export function campusEmail(value: unknown): string | null {
 
   const email = value.trim().toLowerCase()
   const match = /^[^\s@]+@([^\s@]+)$/.exec(email)
-  return match && email.length <= 254 && campusDomains.has(match[1])
+  return match && email.length <= 254 && campusDomains.includes(match[1])
     ? email
     : null
 }

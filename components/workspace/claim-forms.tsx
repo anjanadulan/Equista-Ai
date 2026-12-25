@@ -1,100 +1,25 @@
 "use client"
 
-import { displayValue } from "@/lib/i18n/labels"
 import { useTranslator } from "@/lib/i18n/client"
+import type { MessageKey } from "@/lib/i18n/messages"
 import { useActionState, useState } from "react"
-import {
-  decideClaim,
-  recordHandover,
-  regenerateHandoverCode,
-  submitClaim,
-  withdrawClaim,
-} from "@/app/workspace/(workspace)/claim-actions"
+import { CheckIcon, XIcon } from "@phosphor-icons/react"
+import { closeReturnedReport, confirmApproval, decideClaim, withdrawClaim } from "@/app/workspace/(workspace)/claim-actions"
 import { CLAIM_TEXT_LIMIT } from "@/lib/claims/model"
-import type { ClaimSource } from "@/lib/claims/model"
-import type { HandoverOutcome } from "@/lib/workspace/model"
-import { Input, Textarea } from "@/components/ui/text-controls"
-import { ChoiceField } from "@/components/ui/choice-field"
+import { Textarea } from "@/components/ui/text-controls"
 import { ConfirmForm } from "@/components/ui/confirm-action"
-import { Action, Field, fieldA11y, FormActions, FormFeedback, FormHeader, Panel } from "./ui"
-
-export function NewClaimForm({
-  id,
-  source,
-  lostReports,
-}: {
-  id: string
-  source: ClaimSource
-  lostReports: { id: string; title: string; eventDate: string }[]
-}) {
-  const { t } = useTranslator()
-  const [result, action, pending] = useActionState(submitClaim, {})
-  const [lostId, setLostId] = useState(
-    lostReports.some((report) => report.id === source.sourceId)
-      ? (source.sourceId ?? "")
-      : ""
-  )
-  const [evidence, setEvidence] = useState("")
-  const errors = result.error?.fields
-  return (
-    <Panel className="eq-form-panel">
-      <FormHeader title={t("claims.privateOwnershipEvidence")} description={t("claims.describeADetailOnlyTheOwnerWould")} />
-      <form className="eq-form" action={action}>
-        <input type="hidden" name="id" value={id} />
-        <input type="hidden" name="foundId" value={source.foundId} />
-        <input type="hidden" name="sourceId" value={source.sourceId ?? ""} />
-        <input
-          type="hidden"
-          name="candidateId"
-          value={source.candidateId ?? ""}
-        />
-        {lostReports.length > 0 && (
-          <Field
-            id="claim-report"
-            label={t("claims.linkMyLostReportOptional")}
-            error={errors?.lostId}
-          >
-            <ChoiceField
-              {...fieldA11y("claim-report", errors?.lostId)}
-              name="lostId"
-              value={lostId}
-              onValueChange={setLostId}
-              options={[
-                { value: "", label: t("claims.chooseAReport") },
-                ...lostReports.map((report) => ({
-                  value: report.id,
-                  label: report.title + " · " + report.eventDate,
-                })),
-              ]}
-            />
-          </Field>
-        )}
-        <Field
-          id="claim-evidence"
-          label={t("claims.privateOwnershipEvidence")}
-          hint={t("claims.describeADetailOnlyTheOwnerWould")}
-          error={errors?.evidence}
-        >
-          <Textarea
-            {...fieldA11y("claim-evidence", errors?.evidence, true)}
-            name="evidence"
-            rows={5}
-            maxLength={CLAIM_TEXT_LIMIT}
-            required
-            value={evidence}
-            onChange={(event) => setEvidence(event.target.value)}
-          />
-        </Field>
-        <FormFeedback error={result.error ?? null} />
-        <FormActions>
-          <Action type="submit" disabled={pending}>
-            {pending ? t("claims.submitting") : t("claims.submitPrivateClaim")}
-          </Action>
-        </FormActions>
-      </form>
-    </Panel>
-  )
-}
+import {
+  Action,
+  Callout,
+  ChoiceCard,
+  ChoiceGroup,
+  Field,
+  fieldA11y,
+  FormActions,
+  FormFeedback,
+  SectionHeader,
+} from "./ui"
+import styles from "./claims-review.module.css"
 
 export function WithdrawClaimForm({ id }: { id: string }) {
   const { t } = useTranslator()
@@ -121,245 +46,228 @@ export function WithdrawClaimForm({ id }: { id: string }) {
   )
 }
 
+/** One press closes the lost report. The item is back, so nothing is left to ask. */
+export function CloseLostReportForm({ id, revision }: { id: string; revision: number }) {
+  const { t } = useTranslator()
+  const [result, action, pending] = useActionState(closeReturnedReport, {})
+  return (
+    <form className="eq-form" action={action}>
+      <input type="hidden" name="id" value={id} />
+      <input type="hidden" name="revision" value={revision} />
+      <FormFeedback error={result.error ?? null} />
+      <Action type="submit" disabled={pending}>
+        <CheckIcon size={20} weight="bold" aria-hidden />
+        {pending ? t("common.saving") : t("claiming.backClose")}
+      </Action>
+    </form>
+  )
+}
+
+/** Turns an automatic approval into a normal one, after a custodian compared the claims. */
+export function ConfirmApprovalForm({ id, name }: { id: string; name: string }) {
+  const { t } = useTranslator()
+  const [result, action, pending] = useActionState(confirmApproval, {})
+  return (
+    <ConfirmForm
+      className="eq-form"
+      action={action}
+      confirmation={{
+        title: t("reviewing.confirmQuestion", { name }),
+        description: t("reviewing.confirmDetail"),
+        confirmLabel: t("reviewing.confirmApproval"),
+      }}
+    >
+      <input type="hidden" name="id" value={id} />
+      <FormFeedback error={result.error ?? null} />
+      <Action type="submit" disabled={pending}>
+        <CheckIcon size={20} weight="bold" aria-hidden />
+        {pending ? t("common.saving") : t("reviewing.confirmApproval")}
+      </Action>
+    </ConfirmForm>
+  )
+}
+
+/** Ready-made reasons that say nothing about which answer was right. */
+const phrases = {
+  approve: ["reviewing.phraseMatch", "reviewing.phraseProof"],
+  reject: ["reviewing.phraseNoMatch", "reviewing.phraseNeedMore", "reviewing.phraseOther"],
+  revoke: ["reviewing.phraseMistake", "reviewing.phraseNewFacts"],
+} as const satisfies Record<string, readonly MessageKey[]>
+
+/** Puts a phrase in the text field. It replaces another phrase and never what was typed. */
+export function QuickPhrases({ label, phrases, value, known, onPick }: {
+  label: string
+  phrases: readonly string[]
+  value: string
+  /** Every phrase that may be replaced without asking. */
+  known: readonly string[]
+  onPick: (value: string) => void
+}) {
+  return (
+    <div className={styles.quick} role="group" aria-label={label}>
+      <p aria-hidden>{label}</p>
+      <div className={styles.phrases}>
+        {phrases.map((phrase) => (
+          <button
+            key={phrase}
+            type="button"
+            aria-pressed={value === phrase}
+            onClick={() => {
+              const typed = value.trim()
+              onPick(!typed || known.includes(typed) ? phrase : typed.includes(phrase) ? value : typed + "\n" + phrase)
+            }}
+          >
+            {phrase}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 export function ClaimDecisionForm({
   id,
+  name,
   approved,
   canApprove,
+  rivalApproved,
+  contested,
   foundRevision,
   lostRevision,
 }: {
   id: string
+  name: string
   approved: boolean
   canApprove: boolean
+  /** Another claim on this item is approved. */
+  rivalApproved: boolean
+  /** This approval waits for a decision, so the way to take it back is open. */
+  contested: boolean
   foundRevision: number
   lostRevision: number | null
 }) {
   const { t } = useTranslator()
   const [result, action, pending] = useActionState(decideClaim, {})
   const [reason, setReason] = useState("")
-  const [verified, setVerified] = useState(false)
+  const [sameItem, setSameItem] = useState("")
   const error = result.error?.fields?.reason
-  return (
-    <Panel className="eq-form-panel">
-      <FormHeader title={approved ? t("claims.revokeApproval") : t("claims.recordADecision")} description={t("claims.theClaimantCanReadThisReasonKeep")} />
-      <ConfirmForm
-        className="eq-form"
-        action={action}
-        confirmation={(submitter) => {
-          const decision = submitter?.getAttribute("value")
-          if (decision === "approve")
-            return {
-              title: t("claims.approveThisClaim"),
-              description:
-                t("claims.thisRecordsYourDecisionAndAllowsStaff"),
-              confirmLabel: t("claims.approveClaim"),
-            }
+  const askSameItem = !approved && canApprove && lostRevision !== null
+  const say = (keys: readonly MessageKey[]) => keys.map((key) => t(key))
+  const known = say([...phrases.approve, ...phrases.reject, ...phrases.revoke])
+  const quick = (label: MessageKey, keys: readonly MessageKey[]) => (
+    <QuickPhrases label={t(label)} phrases={say(keys)} known={known} value={reason} onPick={setReason} />
+  )
+
+  const form = (
+    <ConfirmForm
+      action={action}
+      noValidate
+      confirmation={(submitter) => {
+        const decision = submitter?.getAttribute("value")
+        // Nothing to confirm yet. The server answers with an error under each empty field.
+        if (!reason.trim() || (decision === "approve" && askSameItem && !sameItem)) return null
+        if (decision === "approve")
           return {
-            title: approved ? t("claims.revokeThisApproval") : t("claims.rejectThisClaim"),
-            description: approved
-              ? t("claims.theApprovalWillBeWithdrawnAndThe")
-              : t("claims.theClaimantWillSeeYourDecisionAnd"),
-            confirmLabel: approved ? t("claims.revokeAndReject") : t("claims.rejectClaim"),
-            destructive: true,
+            title: t("claims.approveThisClaim"),
+            description: t("claims.thisRecordsYourDecisionAndAllowsStaff"),
+            confirmLabel: t("claims.approveClaim"),
           }
-        }}
-      >
-        <input type="hidden" name="id" value={id} />
-        <input type="hidden" name="foundRevision" value={foundRevision} />
-        <input type="hidden" name="lostRevision" value={lostRevision ?? ""} />
-        <Field
-          id="decision-reason"
-          label={t("claims.decisionReason")}
-          error={error}
-          hint={t("claims.theClaimantCanReadThisReasonKeep")}
-        >
-          <Textarea
-            {...fieldA11y("decision-reason", error, true)}
-            rows={3}
-            name="reason"
-            required
-            maxLength={CLAIM_TEXT_LIMIT}
-            value={reason}
-            onChange={(event) => setReason(event.target.value)}
-          />
-        </Field>
-        {!approved && canApprove && lostRevision !== null && (
-          <label className="eq-claim-verification">
-            <input
-              type="checkbox"
-              name="verifyLost"
-              checked={verified}
-              onChange={(event) => setVerified(event.target.checked)}
+        return {
+          title: approved ? t("claims.revokeThisApproval") : t("claims.rejectThisClaim"),
+          description: approved
+            ? t("claims.theApprovalWillBeWithdrawnAndThe")
+            : t("claims.theClaimantWillSeeYourDecisionAnd"),
+          confirmLabel: approved ? t("claims.revokeAndReject") : t("claims.rejectClaim"),
+          destructive: true,
+        }
+      }}
+    >
+      <input type="hidden" name="id" value={id} />
+      <input type="hidden" name="foundRevision" value={foundRevision} />
+      <input type="hidden" name="lostRevision" value={lostRevision ?? ""} />
+      {askSameItem && (
+        <ChoiceGroup legend={t("reviewing.sameItem")} error={result.error?.fields?.sameItem}>
+          {([
+            ["yes", "reviewing.sameYes", "reviewing.sameYesDetail"],
+            ["no", "reviewing.sameNo", "reviewing.sameNoDetail"],
+          ] as const).map(([value, title, detail]) => (
+            <ChoiceCard key={value} name="sameItem" value={value} title={t(title)} detail={t(detail)}
+              defaultChecked={sameItem === value} onChange={() => setSameItem(value)} />
+          ))}
+        </ChoiceGroup>
+      )}
+      <div className={styles.compose}>
+        <div className={styles.reasons}>
+          {approved ? (
+            quick("reviewing.quickRevoke", phrases.revoke)
+          ) : (
+            <>
+              {canApprove && quick("reviewing.quickApprove", phrases.approve)}
+              {quick("reviewing.quickReject", phrases.reject)}
+            </>
+          )}
+        </div>
+        <div className={styles.write}>
+          <Field
+            id="decision-reason"
+            label={t("reviewing.reason")}
+            error={error}
+            hint={t("reviewing.reasonHint", { name })}
+          >
+            <Textarea
+              {...fieldA11y("decision-reason", error, true)}
+              rows={3}
+              name="reason"
+              required
+              maxLength={CLAIM_TEXT_LIMIT}
+              value={reason}
+              onChange={(event) => setReason(event.target.value)}
             />
-            {t("claims.verifyTheLinkedLostReportForClosure")}
-          </label>
-        )}
-        {!approved && !canApprove && (
-          <p className="eq-helper">
-            {t("claims.approvalIsUnavailableCheckTheEvidenceReport")}
-          </p>
-        )}
-        <FormFeedback
-          error={result.error ?? null}
-          complete={result.saved}
-          message={t("claims.decisionRecorded")}
-        />
-        <FormActions>
-          {!approved && (
+          </Field>
+          {!approved && !canApprove && (
+            <Callout tone="warning" title={t("reviewing.cannotApprove")}>
+              {t(rivalApproved ? "reviewing.cannotApproveRival" : "reviewing.cannotApproveDetail")}
+            </Callout>
+          )}
+          <FormFeedback
+            error={result.error ?? null}
+            complete={result.saved}
+            message={t("claims.decisionRecorded")}
+          />
+          <div className={styles.buttons}>
+            {!approved && (
+              <Action type="submit" name="decision" value="approve" disabled={pending || !canApprove}>
+                <CheckIcon size={20} weight="bold" aria-hidden />
+                {t("claims.approveClaim")}
+              </Action>
+            )}
             <Action
               type="submit"
               name="decision"
-              value="approve"
-              disabled={pending || !canApprove}
+              value={approved ? "revoke" : "reject"}
+              variant="danger"
+              disabled={pending}
             >
-              {t("claims.approveClaim")}
+              <XIcon size={20} weight="bold" aria-hidden />
+              {approved ? t("claims.revokeAndReject") : t("claims.rejectClaim")}
             </Action>
-          )}
-          <Action
-            type="submit"
-            name="decision"
-            value={approved ? "revoke" : "reject"}
-            variant="danger"
-            disabled={pending}
-          >
-            {approved ? t("claims.revokeAndReject") : t("claims.rejectClaim")}
-          </Action>
-        </FormActions>
-      </ConfirmForm>
-    </Panel>
-  )
-}
-
-export function HandoverForm({
-  id,
-  attempt,
-  initialAt,
-  initialPin = "",
-}: {
-  id: string
-  attempt: string
-  initialAt: string
-  initialPin?: string
-}) {
-  const translator = useTranslator()
-  const { t } = translator
-  const [result, action, pending] = useActionState(recordHandover, {})
-  const [at, setAt] = useState(initialAt)
-  const [outcome, setOutcome] = useState<HandoverOutcome>("Completed")
-  const [note, setNote] = useState("")
-  const [pin, setPin] = useState(initialPin)
-  const errors = result.error?.fields
-  return (
-    <Panel className="eq-form-panel">
-      <FormHeader title={t("claims.handoverOutcome")} description={t("forms.handoverDescription")} />
-      <ConfirmForm
-        className="eq-form eq-form-grid"
-        action={action}
-        confirmation={() =>
-          outcome === "Completed"
-            ? {
-                title: t("claims.completeThisHandover"),
-                description:
-                  t("claims.thisRecordsThatTheItemWasReturned"),
-                confirmLabel: t("claims.completeHandover"),
-              }
-            : null
-        }
-      >
-        <input type="hidden" name="id" value={id} />
-        <input type="hidden" name="attempt" value={attempt} />
-        <Field
-          id="handover-at"
-          label={t("claims.dateAndTimeSriLanka")}
-          error={errors?.at}
-        >
-          <Input
-            {...fieldA11y("handover-at", errors?.at)}
-            type="datetime-local"
-            name="at"
-            value={at}
-            onChange={(event) => setAt(event.target.value)}
-            required
-          />
-        </Field>
-        <Field id="handover-outcome" label={t("claims.outcome")}>
-          <ChoiceField
-            id="handover-outcome"
-            name="outcome"
-            value={outcome}
-            onValueChange={(value) => setOutcome(value as HandoverOutcome)}
-            options={["Completed", "Incomplete"].map((value) => ({
-              value,
-              label: displayValue(translator, value),
-            }))}
-          />
-        </Field>
-        {outcome === "Completed" && (
-          <Field id="handover-pin" label={t("claims.claimantSSixDigitPin")} error={errors?.pin} wide>
-            <Input
-              {...fieldA11y("handover-pin", errors?.pin)}
-              name="pin"
-              type="text"
-              autoComplete="off"
-              inputMode="numeric"
-              pattern="[0-9]{6}"
-              maxLength={6}
-              required
-              value={pin}
-              onChange={(event) => setPin(event.target.value)}
-            />
-          </Field>
-        )}
-        <Field
-          id="handover-note"
-          label={
-            outcome === "Incomplete" ? t("claims.reason") : t("claims.handoverNoteOptional")
-          }
-          hint={t("claims.theClaimantCanReadThisNote")}
-          error={errors?.note}
-          wide
-        >
-          <Textarea
-            {...fieldA11y("handover-note", errors?.note, true)}
-            name="note"
-            rows={3}
-            maxLength={CLAIM_TEXT_LIMIT}
-            value={note}
-            onChange={(event) => setNote(event.target.value)}
-            required={outcome === "Incomplete"}
-          />
-        </Field>
-        <div className="eq-field-wide">
-          <FormFeedback error={result.error ?? null} />
+          </div>
         </div>
-        <FormActions>
-          <Action type="submit" disabled={pending}>
-            {pending ? t("claims.recording") : t("claims.saveHandover")}
-          </Action>
-        </FormActions>
-      </ConfirmForm>
-    </Panel>
+      </div>
+    </ConfirmForm>
   )
-}
 
-export function RegenerateHandoverCodeForm({ id }: { id: string }) {
-  const { t } = useTranslator()
-  const [result, action, pending] = useActionState(regenerateHandoverCode, {})
+  if (approved)
+    return (
+      <details className={styles.revoke} open={contested}>
+        <summary>{t("reviewing.takeBack")}</summary>
+        <div className={styles.decisionBody}>{form}</div>
+      </details>
+    )
   return (
-    <Panel className="eq-form-panel">
-      <FormHeader title={t("claims.replaceTheHandoverCode")} description={t("claims.theCurrentPinAndQrCodeExpire")} />
-      <ConfirmForm className="eq-form" action={action} confirmation={{
-        title: t("claims.generateANewHandoverCode"),
-        description: t("claims.theCurrentPinAndQrCodeExpire"),
-        confirmLabel: t("claims.generateNewCode"),
-      }}>
-        <input type="hidden" name="id" value={id} />
-        <FormFeedback error={result.error ?? null} complete={result.saved}
-          message={t("claims.newCodeGeneratedAskTheClaimantTo")} />
-        <FormActions>
-          <Action type="submit" disabled={pending}>{t("claims.generateNewCode")}</Action>
-        </FormActions>
-      </ConfirmForm>
-    </Panel>
+    <section id="decision" className={styles.decision} aria-labelledby="decision-title">
+      <SectionHeader id="decision-title" title={t("reviewing.decisionTitle")} detail={t("reviewing.decisionDetail")} />
+      {form}
+    </section>
   )
 }

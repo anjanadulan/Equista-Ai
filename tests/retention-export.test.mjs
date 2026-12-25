@@ -25,6 +25,7 @@ function load(path, imports = {}, env = {}) {
 
 test("account export route downloads decrypted evidence without storage metadata", async () => {
   const crypto = load("../lib/claims/crypto.ts")
+  const ownership = load("../lib/ownership/sealed.ts", { "../claims/crypto.ts": crypto })
   const keyring = JSON.stringify({ 1: randomBytes(32).toString("base64url") })
   const sealed = crypto.sealEvidence("Only my evidence", keyring)
   const viewer = { id: randomUUID(), email: "owner@student.nibm.lk" }
@@ -42,10 +43,12 @@ test("account export route downloads decrypted evidence without storage metadata
     notifications: [],
     match_alerts: [],
     reward_ledger: [],
+    ownership: { hidden_details: [], claim_answers: [] },
   }
   const accountExport = load("../lib/account/export.ts", {
     "server-only": {},
     "@/lib/claims/crypto": crypto,
+    "@/lib/ownership/sealed": ownership,
     "@/lib/account/repository": {
       exportAccountData: async (actor) => {
         assert.equal(actor, viewer.id)
@@ -73,7 +76,8 @@ test("account export route downloads decrypted evidence without storage metadata
   assert.equal(response.headers.get("Content-Disposition"), 'attachment; filename="equista-account.json"')
   const body = await response.json()
   assert.equal(body.profile.email, viewer.email)
-  assert.deepEqual(body.claims, [{ id: data.claims[0].id, evidence: "Only my evidence" }])
+  assert.deepEqual(body.claims, [{ id: data.claims[0].id, evidence: "Only my evidence", answers: [] }])
+  assert.equal("ownership" in body, false)
   limited = true
   const blocked = await route.GET()
   assert.equal(blocked.status, 429)

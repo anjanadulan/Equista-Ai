@@ -1,4 +1,5 @@
 import { PHOTO_FIRST_CATEGORY, PHOTO_FIRST_ZONE, PHOTO_FIRST_TITLE, PHOTO_FIRST_SUMMARY } from "./photo-first.ts"
+import { personalDetails, type PersonalKind } from "../language/personal-details.ts"
 import { JINA_EMBEDDING_VERSION } from "../matching/model.ts"
 import { MAX_KEYWORD_LENGTH, MAX_PHOTO_BYTES, PHOTO_TYPES } from "./model.ts"
 import type {
@@ -10,8 +11,9 @@ import type {
 
 const uuidPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
 const localTimePattern = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/
-const contactPattern =
-  /[\w.%+-]+@[\w.-]+\.[a-z]{2,}|(?:https?:\/\/|www\.)\S+|(?<!\w)(?:\+?94[ .-]?|0)[1-9](?:[ .-]?\d){8}(?!\w)/i
+/** Email addresses, links and Sri Lankan phone numbers. */
+export const contactPattern =
+  /(?<![\w.%+-])[\w.%+-]+@[\w.-]+\.[a-z]{2,}|(?:https?:\/\/|www\.)\S+|(?<!\w)(?:\+?94[ .-]?|0)[1-9](?:[ .-]?\d){8}(?!\w)/i
 const campusClock = new Intl.DateTimeFormat("en-CA", {
   timeZone: "Asia/Colombo",
   year: "numeric",
@@ -72,6 +74,21 @@ export function photoInputError(file: File) {
   }
 }
 
+const takeOut: Partial<Record<PersonalKind, string>> = {
+  phone: "Take out “{part}”. It looks like a phone number, and everyone can read this. If it is on the item, write it in the private box instead.",
+  nic: "Take out “{part}”. It looks like a national ID number, and everyone can read this. If it is on the item, write it in the private box instead.",
+  "id-number": "Take out “{part}”. It looks like a student or ID number, and everyone can read this. If it is on the item, write it in the private box instead.",
+  email: "Take out “{part}”. It looks like an email address, and everyone can read this. If it is on the item, write it in the private box instead.",
+  card: "Take out “{part}”. It looks like a bank card number, and everyone can read this. If it is on the item, write it in the private box instead.",
+  link: "Take out “{part}”. It looks like a link, and everyone can read this. If it is on the item, write it in the private box instead.",
+}
+
+/** Why a text cannot be public: the first part that is clearly a personal detail. */
+export function personalDetailError(text: string) {
+  const found = personalDetails(text).find(({ sure }) => sure)
+  return found && takeOut[found.kind]?.replace("{part}", () => found.part)
+}
+
 export function parseReportInput(data: FormData, now = new Date(), { photoFirstFound = false } = {}) {
   const read = (key: string) => {
     const value = data.get(key)
@@ -106,24 +123,29 @@ export function parseReportInput(data: FormData, now = new Date(), { photoFirstF
   if (revision && expectedRevision === null)
     fields.revision = "Reload the form and try again."
   if (kind !== "Lost" && kind !== "Found") fields.kind = "Choose Lost or Found."
-  if (!title || title.length > 90)
-    fields.title = "Enter an item name up to 90 characters."
+  const inTitle = title.length <= 90 ? personalDetailError(title) : undefined
+  if (title.length < 2)
+    fields.title = "Write the name of the item, for example Blue bottle."
+  else if (title.length > 90)
+    fields.title = "Use up to 90 characters for the name."
   else if (title.includes("\0"))
     fields.title = "Remove the invalid character from the item name."
-  else if (contactPattern.test(title))
-    fields.title = "Keep contact details out of the item name."
+  else if (inTitle) fields.title = inTitle
   if (!summary || summary.length > 240)
     fields.summary = "Enter a public summary up to 240 characters."
   else if (summary.includes("\0"))
     fields.summary = "Remove the invalid character from the public summary."
-  else if (contactPattern.test(summary))
-    fields.summary = "Keep contact details out of the public summary."
+  // An empty description is written from the name, so it would only repeat the same error.
+  else if (!inTitle || !summary.includes(title)) {
+    const inSummary = personalDetailError(summary)
+    if (inSummary) fields.summary = inSummary
+  }
   if (details.length > 1200) fields.details = "Use up to 1,200 characters."
   else if (details.includes("\0"))
     fields.details = "Remove the invalid character from the private details."
   if (!isReportId(categoryId) || (kind === "Lost" && categoryId === PHOTO_FIRST_CATEGORY))
     fields.categoryId = "Choose a category."
-  if (!isReportId(zoneId)) fields.zoneId = "Choose a campus zone."
+  if (!isReportId(zoneId)) fields.zoneId = "Choose a place."
   if (!eventAt)
     fields.eventAt = "Enter a valid campus date and time in the past."
   if (file) {

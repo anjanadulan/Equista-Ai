@@ -1,0 +1,425 @@
+/* Claim lists for claimants and staff, and the page of one claim. */
+
+/* Every row shares the columns of the list, so evidence, status and action line up. */
+.list {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr) repeat(3, fit-content(15rem));
+  column-gap: clamp(16px, 2.2vw, 32px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.list > li,
+.row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+.row {
+  position: relative;
+  align-items: center;
+  border-block-end: 1px solid var(--border);
+  padding-block: 16px;
+}
+.list > :first-child .row {
+  padding-block-start: 4px;
+}
+.row:hover {
+  background: var(--accent);
+}
+.thumb :global(.eq-item-art) {
+  width: 100%;
+  border-radius: var(--radius-md);
+}
+.copy {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.copy h2 {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.copy h2 a {
+  text-decoration: none;
+}
+.copy h2 a::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+.copy h2 a:focus-visible {
+  outline: none;
+}
+.copy h2 a:focus-visible::after {
+  outline: 3px solid var(--ring);
+  outline-offset: -3px;
+}
+.copy p {
+  color: var(--muted-foreground);
+  font-size: var(--text-caption);
+  line-height: 1.5;
+}
+.copy .person {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--foreground);
+}
+.person :global(.eq-avatar) {
+  width: 24px;
+  height: 24px;
+  font-size: 0.625rem;
+}
+.copy .meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+.meta > * {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.meta strong {
+  color: var(--chart-2);
+  font-weight: 600;
+}
+.meta svg {
+  flex: none;
+}
+.side {
+  display: contents;
+}
+.side > .band {
+  grid-column: 3;
+}
+.tags {
+  display: flex;
+  grid-column: 4;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.go {
+  display: inline-flex;
+  grid-column: 5;
+  align-items: center;
+  justify-content: end;
+  gap: 6px;
+  font-size: var(--text-caption);
+  font-weight: 600;
+}
+.go svg {
+  flex: none;
+}
+
+.band {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--band);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  line-height: 1.35;
+}
+.band[data-band="strong"] { --band: var(--chart-4); }
+.band[data-band="mixed"] { --band: var(--chart-2); }
+.band[data-band="weak"] { --band: var(--destructive); }
+.band[data-band="none"] { --band: var(--muted-foreground); }
+.band > span {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+}
+.band i {
+  width: 12px;
+  height: 8px;
+  border: 1px solid var(--band);
+  border-radius: 1px;
+}
+.band i[data-on] {
+  background: var(--band);
+}
+
+/* One claim, as its claimant sees it. */
+.hero {
+  display: grid;
+  gap: 10px;
+  margin-inline: calc(-1 * var(--page-inline, 0px));
+  padding: clamp(24px, 3vw, 40px) var(--page-inline, 20px);
+  background: var(--pastel);
+  color: var(--pastel-ink);
+}
+/* Only a claim that is ready to collect gets a strong colour. */
+.hero[data-status="Pending"] {
+  background: var(--tone-yellow);
+  color: var(--foreground);
+}
+.hero[data-status="Rejected"] {
+  background: var(--tone-pink);
+  color: var(--foreground);
+}
+.hero h1 {
+  font-size: var(--text-display);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+.hero p {
+  max-width: 68ch;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.hero .heroItem {
+  font-weight: 600;
+}
+.hero > :global(.eq-action) {
+  margin-block-start: 6px;
+}
+/* The pastel stays light in dark mode, so its button stays dark. */
+.hero[data-status="Withdrawn"] > :global(.eq-action) {
+  background: var(--navy);
+  color: #fff;
+}
+.hero ~ :global(.eq-callout) {
+  padding: 0;
+  background: none;
+}
+.heroSplit {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 28px;
+}
+.heroCopy {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.pinLabel {
+  margin-block-start: 10px;
+  font-size: var(--text-caption);
+  font-weight: 600;
+}
+.hero .pin {
+  margin-block: 2px 6px;
+  font: 700 clamp(3rem, 7.5vw, 5rem) / 1 var(--font-heading), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+}
+.until {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--text-caption);
+}
+.until svg {
+  flex: none;
+}
+.fold summary {
+  display: flex;
+  width: fit-content;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+.fold summary::-webkit-details-marker {
+  display: none;
+}
+.fold[open] summary svg {
+  rotate: 180deg;
+}
+/* The white edge is part of the code: scanners need it. */
+.qr {
+  display: block;
+  width: 212px;
+  height: auto;
+  border-radius: var(--radius-sm);
+  background: #fff;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(280px, 30%, 340px);
+  align-items: start;
+  gap: 28px clamp(40px, 4.5vw, 64px);
+}
+.stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+  min-width: 0;
+}
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 16px;
+  min-width: 0;
+}
+.panel + .panel {
+  border-block-start: 1px solid var(--border);
+  padding-block-start: 28px;
+}
+.panel > :global(.eq-section-header) {
+  min-height: 0;
+  margin: 0;
+}
+.quote {
+  margin-block-start: 6px;
+  border-inline-start: 3px solid var(--ring);
+  padding-inline-start: 12px;
+  color: var(--foreground);
+  white-space: pre-wrap;
+}
+.answers {
+  display: grid;
+  margin: 0;
+}
+.answers > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 24px;
+  border-block-start: 1px solid var(--border);
+  padding-block: 12px;
+  line-height: 1.5;
+}
+.answers > :last-child {
+  padding-block-end: 0;
+}
+.answers dt {
+  color: var(--muted-foreground);
+  font-size: var(--text-caption);
+  overflow-wrap: anywhere;
+}
+.answers dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.answers dd[data-quiet] {
+  color: var(--muted-foreground);
+  font-weight: 500;
+}
+.bring {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-caption);
+  line-height: 1.5;
+}
+.bring li {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+}
+.item {
+  gap: 8px;
+}
+.item > :first-child {
+  margin-block-end: 6px;
+}
+.item h2 {
+  font-size: var(--text-subtitle);
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.item p {
+  color: var(--muted-foreground);
+  font-size: var(--text-caption);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.item :global(.eq-item-art-large) {
+  width: 100%;
+  max-width: 34rem;
+  max-height: none;
+  min-height: 0;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-md);
+}
+.item :global(.eq-item-art.eq-item-photo img) {
+  object-fit: cover;
+}
+.item :global(.eq-item-art-large:not(.eq-item-photo)) {
+  width: 88px;
+}
+.withdraw {
+  border-block-start: 1px solid var(--border);
+  padding-block-start: 12px;
+}
+.withdraw summary {
+  display: flex;
+  min-height: 44px;
+  width: fit-content;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted-foreground);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  cursor: pointer;
+}
+.withdraw form {
+  padding-block-start: 8px;
+}
+
+@media (max-width: 1023px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .columns > .stack + .stack {
+    border-block-start: 1px solid var(--border);
+    padding-block-start: 28px;
+  }
+}
+@media (max-width: 1180px) {
+  .list {
+    grid-template-columns: 88px minmax(0, 1fr);
+    column-gap: 16px;
+  }
+  .row {
+    align-items: start;
+    row-gap: 10px;
+  }
+  .side {
+    display: flex;
+    grid-column: 2;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 16px;
+  }
+  .go {
+    margin-inline-start: auto;
+  }
+}
+@media (max-width: 720px) {
+  .list {
+    grid-template-columns: 72px minmax(0, 1fr);
+    column-gap: 14px;
+  }
+  .heroSplit {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .hero .pin {
+    font-size: clamp(2.75rem, 15vw, 4.5rem);
+    letter-spacing: 0.06em;
+  }
+  .qr {
+    width: min(100%, 220px);
+  }
+  .answers > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

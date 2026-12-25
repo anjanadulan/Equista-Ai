@@ -2,6 +2,7 @@ import assert from "node:assert/strict"
 import { randomUUID } from "node:crypto"
 import test from "node:test"
 import { JINA_EMBEDDING_VERSION } from "../lib/matching/model.ts"
+import { reportAttributes } from "../lib/matching/attributes.ts"
 import { freshDatabase } from "./db-fixture.mjs"
 
 const unit = JSON.stringify([1, ...Array(511).fill(0)])
@@ -26,10 +27,6 @@ test("matching completion publishes eligible, explained, revision-scoped suggest
       [zone, farZone]
     )
 
-    assert.deepEqual(
-      await query("SELECT equista.combined_match_cutoff()::float8 AS cutoff"),
-      [{ cutoff: 0.46815 }]
-    )
     async function save(actor, kind, options = {}) {
       const {
         id = randomUUID(),
@@ -81,7 +78,7 @@ test("matching completion publishes eligible, explained, revision-scoped suggest
       assert.ok(claim)
       for (const [stage, value] of [
         ["text", embedding],
-        ["attributes", "null"],
+        ["attributes", JSON.stringify(reportAttributes(claim.title, claim.summary))],
         ...(claim.photo_key ? [["image", embedding]] : []),
       ]) {
         const [{ saved }] = await query(
@@ -132,23 +129,23 @@ test("matching completion publishes eligible, explained, revision-scoped suggest
     const initial = await candidates(owner, lost)
     assert.deepEqual(
       initial.map((row) => row.listing_id),
-      [found, noPhoto, differentZone, different]
+      [found, noPhoto, different, differentZone]
     )
     assert.equal(initial[0].score, 1)
-    assert.ok(Math.abs(initial[0].factors.image.weight - 0.16 / 0.84) < 1e-12)
+    assert.equal(initial[0].factors.image.weight, 0.35)
     assert.equal(initial[1].factors.image, undefined)
-    assert.ok(Math.abs(initial[1].factors.text.weight - 0.2 / 0.68) < 1e-12)
+    assert.equal(initial[1].factors.text.weight, 0.35)
     assert.equal(initial[1].factors.location.value, 1)
     assert.ok(initial[1].factors.time.value < 1)
     assert.equal(initial[0].summary, "Nylon backpack with a zipper")
     assert.deepEqual(await candidates(other, lost), [])
     assert.equal((await candidates(finder, found))[0].listing_id, lost)
     const [distant] = await query(
-      "SELECT score::float8, evidence_score::float8, factors FROM equista.score_matching_pairs($1) WHERE peer_id=$2",
+      "SELECT score::float8, evidence_score::float8, factors FROM equista.rank_matches($1) WHERE peer_id=$2",
       [lost, differentZone]
     )
     assert.equal(distant.factors.location.value, 0)
-    assert.equal(distant.score, 0.915966)
+    assert.equal(distant.score, 0.942857)
     assert.equal(distant.evidence_score, 1)
     assert.deepEqual(
       await query(
@@ -193,7 +190,7 @@ test("matching completion publishes eligible, explained, revision-scoped suggest
     )
     assert.deepEqual(
       (await candidates(owner, lost)).map((row) => row.listing_id),
-      [noPhoto, differentZone, different]
+      [noPhoto, different, differentZone]
     )
     assert.ok((await alerts(finder)).every(({ id }) => id !== alert.id))
     assert.deepEqual(await markRead(finder, alert.id), [])

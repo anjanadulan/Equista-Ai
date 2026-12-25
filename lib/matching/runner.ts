@@ -6,7 +6,6 @@ import { getDatabase } from "@/lib/db"
 import { consume } from "@/workers/matching/processing.ts"
 import {
   approvedImageEmbedding,
-  extractAttributes,
   jinaEmbedding,
 } from "@/workers/matching/providers.ts"
 import {
@@ -53,7 +52,6 @@ async function runDrain() {
       process.env.BLOB_READ_WRITE_TOKEN
     ),
     blobToken: process.env.BLOB_READ_WRITE_TOKEN,
-    openAiKey: process.env.OPENAI_API_KEY,
   }
   const pending = [...jobs]
   const lane = async () => {
@@ -69,10 +67,6 @@ async function runDrain() {
               photo,
               () => store.photoEligible(job)
             ),
-          attributes: (model, terms) =>
-            config.openAiKey
-              ? extractAttributes(config.openAiKey, model, terms)
-              : Promise.resolve(null),
         })
       } catch {
         // The job's lease expires and the next drain retries it.

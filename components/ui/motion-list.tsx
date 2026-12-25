@@ -45,8 +45,9 @@ export function MotionList({
   return (
     <FluidHover role={role} className={className} selector=".motion-list-item">
       <AnimatePresence initial={false} mode={disabled ? "sync" : "popLayout"}>
-        {children.map((item) => (
-          <MotionListItem key={item.key} role={role && "listitem"} disabled={disabled}>
+        {children.map((item, index) => (
+          // Rows streamed from the server can arrive without a readable key.
+          <MotionListItem key={item.key ?? index} role={role && "listitem"} disabled={disabled}>
             {item}
           </MotionListItem>
         ))}

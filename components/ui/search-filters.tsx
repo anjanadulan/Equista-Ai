@@ -45,7 +45,7 @@ export function SearchFilters({
         ref={anchor}
         className="eq-action eq-action-secondary"
       >
-        <SlidersHorizontalIcon aria-hidden /> {" "}{t("search.searchAndFilters")}
+        <SlidersHorizontalIcon aria-hidden /> {" "}{t("search.filters")}
         {activeCount ? " (" + number(activeCount) + ")" : ""}
       </Dialog.Trigger>
       <Dialog.Portal container={host}>
@@ -56,14 +56,14 @@ export function SearchFilters({
         >
           <div className={styles.sheetHead}>
             <Dialog.Title className={styles.title}>
-              {t("search.searchAndFilters")}
+              {t("search.filters")}
             </Dialog.Title>
             <Dialog.Close className="eq-action eq-action-plain">
               {t("search.close")}
             </Dialog.Close>
           </div>
-          <Dialog.Description className="eq-helper">
-            {t("search.chooseFiltersThenSearchToApplyThem")}
+          <Dialog.Description className="eq-helper pb-4">
+            {t("search.filtersHint")}
           </Dialog.Description>
           {children}
         </Elevated>

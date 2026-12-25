@@ -7,20 +7,17 @@
   gap: var(--space-3);
   overflow: hidden;
   margin-block-end: var(--space-4);
-  padding: var(--space-4);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-2xl);
-  background: color-mix(in srgb, var(--pastel-lavender) 22%, var(--card));
-  box-shadow: var(--shadow-1);
+  border-block: 1px solid var(--border);
+  padding-block: var(--space-4);
   font-size: var(--text-caption);
 }
 
-.done {
-  background: color-mix(in srgb, var(--pastel-mint) 30%, var(--card));
+.done .icon {
+  color: var(--chart-4);
 }
 
-.failed {
-  background: color-mix(in srgb, var(--pastel-orange) 28%, var(--card));
+.failed .icon {
+  color: var(--chart-2);
 }
 
 .icon {
@@ -116,17 +113,9 @@
 
 /* Match cards: skeletons, highlight, and richer details. */
 
-.skeletonCard {
-  grid-column: 1 / -1;
-  display: grid;
-  gap: var(--space-3);
-  align-items: center;
-  grid-template-columns: auto 1fr;
-}
-
 .skeletonThumb,
 .skeletonLine {
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-sm);
   background: linear-gradient(
     90deg,
     var(--muted) 0%,
@@ -140,7 +129,6 @@
 .skeletonThumb {
   width: 3.25rem;
   height: 3.25rem;
-  border-radius: var(--radius-xl);
 }
 
 .skeletonText {

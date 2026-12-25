@@ -14,9 +14,14 @@
 # next.js
 /.next/
 /out/
+/.demo/
 
 # production
 /build
+
+# copied from node_modules by scripts/photo-check-files.mjs
+/public/photo-check/*.js
+/public/photo-check/*.wasm
 
 # misc
 .DS_Store

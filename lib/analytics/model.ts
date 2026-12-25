@@ -45,10 +45,11 @@ export function formatCell(cell: Cell) {
   return cell === null ? SMALL_CELL_LABEL : cell.toLocaleString("en-GB")
 }
 
-export function formatHours(hours: number | null) {
-  if (hours === null) return "n/a"
-  if (hours < 48) return `${hours.toLocaleString("en-GB", { maximumFractionDigits: 1 })} h`
-  return `${(hours / 24).toLocaleString("en-GB", { maximumFractionDigits: 1 })} days`
+/** The unit people would use: minutes below one hour, days from 48 hours. */
+export function durationParts(hours: number) {
+  if (hours < 1) return { unit: "minutes", number: Math.max(1, Math.round(hours * 60)) } as const
+  if (hours < 48) return { unit: "hours", number: hours } as const
+  return { unit: "days", number: hours / 24 } as const
 }
 
 export function formatPercent(ratio: number | null) {

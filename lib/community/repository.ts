@@ -15,8 +15,7 @@ export async function getCommunityInbox(
   actor: string
 ): Promise<CommunityInbox> {
   const sql = getDatabase()
-  const [thanks, watches, suggestions, taxonomy] = await Promise.all([
-    sql`SELECT preset FROM equista.received_return_thanks(${actor})`,
+  const [watches, suggestions, taxonomy] = await Promise.all([
     sql`SELECT w.category_id AS "categoryId", w.zone_id AS "zoneId",
           w.quiet_from AS "quietFrom", w.quiet_to AS "quietTo"
         FROM equista.campus_watches w
@@ -29,7 +28,6 @@ export async function getCommunityInbox(
       .filter((row) => row.active)
       .map((row) => ({ value: row.id, label: row.name }))
   return {
-    thanks: thanks as CommunityInbox["thanks"],
     watch: (watches[0] as CommunityInbox["watch"]) ?? null,
     suggestions: suggestions as CommunityInbox["suggestions"],
     categories: choices(taxonomy.categories),

@@ -1,72 +1,41 @@
 "use client"
 
-import { displayValue } from "@/lib/i18n/labels"
-import { useTranslator } from "@/lib/i18n/client"
-import { FluidHover } from "@/components/ui/fluid-hover"
-import { MotionList } from "@/components/ui/motion-list"
-import { Input } from "@/components/ui/text-controls"
-import { Tabs } from "@base-ui/react/tabs"
+import Link from "next/link"
+import { useRouter } from "next/navigation"
 import {
-  ArrowDownRightIcon,
+  ArrowRightIcon,
   CalendarBlankIcon,
-  CompassIcon,
-  ListChecksIcon,
+  CaretDownIcon,
+  CheckCircleIcon,
+  CircleNotchIcon,
+  EyeSlashIcon,
+  HourglassMediumIcon,
+  IdentificationCardIcon,
   MagnifyingGlassIcon,
   MapPinIcon,
   PlusIcon,
+  ProhibitIcon,
+  SealCheckIcon,
   SparkleIcon,
   WarningCircleIcon,
+  type Icon,
 } from "@phosphor-icons/react"
-import Link from "next/link"
-import { useRouter } from "next/navigation"
-import { startTransition, useEffect, useMemo, useState, type ReactNode } from "react"
+import { startTransition, useEffect, useState } from "react"
 
+import { useTranslator } from "@/lib/i18n/client"
+import { displayValue } from "@/lib/i18n/labels"
+import type { MessageKey } from "@/lib/i18n/messages"
 import { readMatchingProgress } from "@/lib/matching/progress-actions"
-
-import type { OwnedReportListItem, SafeListing } from "@/lib/reports/model"
-import { cn } from "@/lib/utils"
-import {
-  ActionLink,
-  Feedback,
-  ItemArt,
-  PageHeading,
-  StatCard,
-  Status,
-  Tag,
-} from "./ui"
-import styles from "./report-list.module.css"
+import type { OwnedReportListItem } from "@/lib/reports/model"
 import { localizePhotoOnly } from "@/lib/reports/photo-first"
+import { cn } from "@/lib/utils"
+import styles from "./report-list.module.css"
+import { ActionLink, EmptyState, FilterTabs, ItemArt, PageHeading, SectionHeader, Tag } from "./ui"
 
 type KindFilter = "" | "Lost" | "Found"
-type StatusFilter = "all" | "active" | "resolved"
 
-/** Only status and category fields are needed for the art choice. */
-function artListing(report: OwnedReportListItem): SafeListing {
-  return {
-    id: report.id,
-    kind: report.kind,
-    title: report.title,
-    summary: report.summary,
-    categoryId: report.categoryId,
-    categoryName: report.categoryName,
-    zoneId: "",
-    zoneName: report.zoneName,
-    eventDate: report.eventAt,
-  }
-}
-
-function matchesStatus(report: OwnedReportListItem, status: StatusFilter) {
-  if (status === "active") return report.status === "Open"
-  if (status === "resolved") return report.status !== "Open"
-  return true
-}
-
-function matchesQuery(report: OwnedReportListItem, query: string) {
-  if (!query) return true
-  return [report.title, report.summary, report.categoryName, report.zoneName].some(
-    (text) => text.toLowerCase().includes(query)
-  )
-}
+const isSearching = ({ matchingState }: OwnedReportListItem) =>
+  matchingState === "queued" || matchingState === "processing"
 
 /**
  * While any open report is still waiting on matching, check on it every few
@@ -78,7 +47,7 @@ function useRefreshWhileMatching(reports: OwnedReportListItem[]) {
     (report) =>
       report.status === "Open" &&
       !report.hidden &&
-      (report.matchingState === "queued" || report.matchingState === "processing")
+      isSearching(report)
   )
   const waitingId = waiting?.id
   const waitingState = waiting?.matchingState
@@ -112,288 +81,151 @@ function useRefreshWhileMatching(reports: OwnedReportListItem[]) {
 
 export function ReportsScreen({ reports }: { reports: OwnedReportListItem[] }) {
   useRefreshWhileMatching(reports)
-  const translator = useTranslator()
-  const { t, number } = translator
+  const { t } = useTranslator()
   const [kind, setKind] = useState<KindFilter>("")
-  const [status, setStatus] = useState<StatusFilter>("all")
-  const [search, setSearch] = useState("")
-  const query = search.trim().toLowerCase()
-
-  const stats = useMemo(
-    () => ({
-      open: reports.filter((report) => report.status === "Open").length,
-      lost: reports.filter((report) => report.kind === "Lost").length,
-      found: reports.filter((report) => report.kind === "Found").length,
-      withMatches: reports.filter((report) => report.matchCount > 0).length,
-    }),
-    [reports]
-  )
-
-  // Status and search narrow every tab, so the tab counts describe what is on screen.
-  const scoped = useMemo(
-    () =>
-      reports.filter(
-        (report) => matchesStatus(report, status) && matchesQuery(report, query)
-      ),
-    [reports, status, query]
-  )
-
-  const visible = useMemo(
-    () =>
-      scoped
-        .filter((report) => !kind || report.kind === kind)
-        // Open reports first; the server already orders by newest.
-        .sort(
-          (a, b) =>
-            Number(a.status !== "Open") - Number(b.status !== "Open")
-        ),
-    [scoped, kind]
-  )
-
-  const counts = {
-    "": scoped.length,
-    Lost: scoped.filter((report) => report.kind === "Lost").length,
-    Found: scoped.filter((report) => report.kind === "Found").length,
-  }
-
-  const filtersActive = Boolean(query) || status !== "all"
-  const clearFilters = () => {
-    setSearch("")
-    setStatus("all")
-  }
-
-  const statusChips: { value: StatusFilter; label: string }[] = [
-    { value: "all", label: t("reports.allStatuses") },
-    { value: "active", label: t("labels.active") },
-    { value: "resolved", label: t("reports.resolved") },
+  const shown = reports.filter((report) => !kind || report.kind === kind)
+  const open = shown.filter((report) => report.status === "Open")
+  const claimed = open.filter((report) => report.claimStatus)
+  const matched = open.filter((report) => !report.claimStatus && report.matchCount > 0)
+  const looking = open.filter((report) => !report.claimStatus && report.matchCount === 0)
+  const finished = shown.filter((report) => report.status !== "Open")
+  const kinds: { value: KindFilter; label: string }[] = [
+    { value: "", label: t("search.kindAll") },
+    { value: "Lost", label: t("search.lost") },
+    { value: "Found", label: t("search.found") },
   ]
 
   return (
-    <div className={styles.dashboard}>
+    <div className={styles.page}>
       <PageHeading
         title={t("reports.myReports")}
         detail={t("reports.trackTheLostAndFoundItemsYou")}
         action={
           <ActionLink href="/workspace/reports/new">
-            <PlusIcon size={17} aria-hidden /> {t("reports.reportAnItem")}
+            <PlusIcon size={18} weight="bold" aria-hidden /> {t("reports.reportAnItem")}
           </ActionLink>
         }
       />
-
-      {reports.length > 0 ? (
-        <>
-          <div className={styles.stats}>
-            <StatCard
-              tone="lavender"
-              label={t("reports.dashboardOpenReports")}
-              value={number(stats.open)}
-              icon={<ListChecksIcon size={20} weight="duotone" />}
-              caption={t("reports.captionOpenReports")}
-            />
-            <StatCard
-              tone="pink"
-              label={t("reports.dashboardLost")}
-              value={number(stats.lost)}
-              icon={<MagnifyingGlassIcon size={20} weight="duotone" />}
-              caption={t("reports.captionLostReports")}
-            />
-            <StatCard
-              tone="mint"
-              label={t("reports.dashboardFound")}
-              value={number(stats.found)}
-              icon={<CompassIcon size={20} weight="duotone" />}
-              caption={t("reports.captionFoundReports")}
-            />
-            <StatCard
-              tone="orange"
-              label={t("reports.dashboardWithMatches")}
-              value={number(stats.withMatches)}
-              icon={<SparkleIcon size={20} weight="duotone" />}
-              caption={t("reports.captionWithMatches")}
-            />
-          </div>
-
-          <div className={styles.toolbar}>
-            <div className={styles.toolbarRow}>
-              <div className={styles.search} role="search">
-                <MagnifyingGlassIcon
-                  className={styles.searchIcon}
-                  size={18}
-                  aria-hidden
-                />
-                <Input
-                  type="search"
-                  aria-label={t("reports.searchMyReports")}
-                  placeholder={t("reports.searchMyReportsPlaceholder")}
-                  value={search}
-                  onChange={(event) => setSearch(event.target.value)}
-                />
-              </div>
-              <div
-                className={styles.statusGroup}
-                role="group"
-                aria-label={t("reports.filterByStatus")}
-              >
-                {statusChips.map((chip) => (
-                  <button
-                    key={chip.value}
-                    type="button"
-                    className={styles.statusChip}
-                    aria-pressed={status === chip.value}
-                    onClick={() => setStatus(chip.value)}
-                  >
-                    {chip.label}
-                  </button>
-                ))}
-              </div>
+      {reports.length === 0 ? (
+        <EmptyState
+          art="box"
+          title={t("reports.youHavenTReportedAnyItems")}
+          detail={t("reports.emptyDetail")}
+          action={
+            <div className={styles.emptyActions}>
+              <ActionLink href="/workspace/reports/new?kind=Lost">{t("dash.lostAction")}</ActionLink>
+              <ActionLink href="/workspace/reports/new?kind=Found" variant="secondary">{t("dash.foundAction")}</ActionLink>
             </div>
-          </div>
-
-          <Tabs.Root
-            className={styles.tabs}
-            value={kind}
-            onValueChange={(value) => setKind(value as KindFilter)}
-          >
-            <FluidHover
-              render={<Tabs.List aria-label={t("reports.filterByReportType")} />}
-              className="eq-segmented"
-              selector="[role=tab]"
-              trackSelection
-            >
-              {(["", "Lost", "Found"] as const).map((value) => (
-                <Tabs.Tab key={value || "all"} value={value}>
-                  {value ? displayValue(translator, value) : t("reports.allReports")}
-                  <span className={styles.count}>{number(counts[value])}</span>
-                </Tabs.Tab>
-              ))}
-            </FluidHover>
-            <Tabs.Panel value={kind}>
-              <MotionList
-                className={styles.grid}
-                empty={
-                  <div className={styles.empty}>
-                    {filtersActive ? (
-                      <Feedback
-                        title={t("reports.noMatchingReports")}
-                        detail={t("reports.noMatchingReportsDetail")}
-                        action={{ label: t("reports.clearFilters"), onClick: clearFilters }}
-                      />
-                    ) : (
-                      <Feedback
-                        title={kind === "Lost" ? t("reports.noLostReports") : t("reports.noFoundReports")}
-                        detail={t("reports.yourLostAndFoundReportsWillAppear")}
-                        href="/workspace/reports/new"
-                        linkLabel={t("reports.createAReport")}
-                      />
-                    )}
-                  </div>
-                }
-              >
-                {visible.map((report) => (
-                  <ReportCard key={report.id} report={report} />
-                ))}
-              </MotionList>
-            </Tabs.Panel>
-          </Tabs.Root>
-          {filtersActive && (
-            <p className={styles.resultsNote} aria-live="polite">
-              {t("reports.showingReports", {
-                count: number(scoped.length),
-                total: number(reports.length),
-              })}
-            </p>
+          }
+        />
+      ) : (
+        <>
+          <FilterTabs
+            label={t("reports.filterByReportType")}
+            current={kind}
+            tabs={kinds.map((tab) => ({
+              ...tab,
+              count: reports.filter((report) => !tab.value || report.kind === tab.value).length,
+            }))}
+            onSelect={(value) => setKind(value as KindFilter)}
+          />
+          {shown.length === 0 && (
+            <EmptyState compact art="box" title={t(kind === "Lost" ? "reports.noLostReports" : "reports.noFoundReports")} />
+          )}
+          <Group id="claimed" title={t("reports.groupClaimed")} detail={t("reports.groupClaimedDetail")} reports={claimed} />
+          <Group id="matched" title={t("reports.groupMatches")} detail={t("reports.groupMatchesDetail")} reports={matched} />
+          <Group id="looking" title={t("reports.groupLooking")} detail={t("reports.groupLookingDetail")} reports={looking} />
+          {finished.length > 0 && (
+            <details className={styles.finished} open={open.length === 0 || undefined}>
+              <summary>
+                <CaretDownIcon size={18} aria-hidden /> {t("reports.groupFinished", { count: finished.length })}
+              </summary>
+              <ul className={styles.list}>
+                {finished.map((report) => <li key={report.id}><ReportRow report={report} /></li>)}
+              </ul>
+            </details>
           )}
         </>
-      ) : (
-        <Feedback
-          title={t("reports.youHavenTReportedAnyItems")}
-          detail={t("reports.yourLostAndFoundReportsWillAppear")}
-          href="/workspace/reports/new"
-          linkLabel={t("reports.createAReport")}
-        />
       )}
     </div>
   )
 }
 
-function ReportCard({ report: stored }: { report: OwnedReportListItem }) {
-  const translator = useTranslator()
-  const { t } = translator
-  const report = localizePhotoOnly(stored, t)
-  const isLost = report.kind === "Lost"
-  const isActive = report.status === "Open" && !report.hidden
-  const dateText = translator.date(report.eventAt, {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  })
+function Group({ id, title, detail, reports }: {
+  id: string
+  title: string
+  detail: string
+  reports: OwnedReportListItem[]
+}) {
+  if (!reports.length) return null
+  return (
+    <section aria-labelledby={"reports-" + id}>
+      <SectionHeader id={"reports-" + id} title={title} detail={detail} />
+      <ul className={styles.list}>
+        {reports.map((report) => <li key={report.id}><ReportRow report={report} /></li>)}
+      </ul>
+    </section>
+  )
+}
 
-  let matchPill: ReactNode = null
-  if (isActive && report.matchCount > 0) {
-    matchPill = (
-      <span className={cn(styles.pill, styles.pillMatch)}>
-        <SparkleIcon size={15} weight="fill" aria-hidden />
-        {report.matchCount === 1
-          ? t("reports.onePossibleMatch")
-          : t("reports.possibleMatchesCount", { count: report.matchCount })}
-      </span>
-    )
-  } else if (
-    isActive &&
-    (report.matchingState === "queued" || report.matchingState === "processing")
-  ) {
-    matchPill = (
-      <span className={cn(styles.pill, styles.pillPending)}>
-        {t("reports.findingMatches")}
-      </span>
-    )
-  } else if (isActive && report.matchingState === "failed") {
-    matchPill = (
-      <span className={cn(styles.pill, styles.pillReview)}>
-        <WarningCircleIcon size={15} aria-hidden />
-        {t("reports.matchingNeedsReview")}
-      </span>
-    )
+function standing(report: OwnedReportListItem): { tone: string; icon: Icon; text: MessageKey } {
+  if (report.status === "Closed") return { tone: "done", icon: CheckCircleIcon, text: "reports.stepClosed" }
+  if (report.status === "Cancelled") return { tone: "quiet", icon: ProhibitIcon, text: "reports.stepCancelled" }
+  if (report.claimStatus === "Approved") {
+    return {
+      tone: "approved",
+      icon: SealCheckIcon,
+      text: report.kind === "Lost" ? "reports.approvedLost" : "reports.approvedFound",
+    }
   }
+  if (report.claimStatus) return { tone: "claim", icon: IdentificationCardIcon, text: "reports.stepClaimPending" }
+  if (report.hidden) return { tone: "quiet", icon: EyeSlashIcon, text: report.held ? "reports.stepHeld" : "reports.stepHidden" }
+  if (report.matchCount) return { tone: "match", icon: SparkleIcon, text: "dash.matchCount" }
+  if (isSearching(report)) return { tone: "busy", icon: CircleNotchIcon, text: "reports.stepSearching" }
+  if (report.matchingState === "failed") return { tone: "quiet", icon: WarningCircleIcon, text: "reports.stepFailed" }
+  if (report.matchingState === "paused") return { tone: "quiet", icon: HourglassMediumIcon, text: "reports.stepPaused" }
+  return { tone: "quiet", icon: MagnifyingGlassIcon, text: "reports.stepNoMatch" }
+}
 
+function ReportRow({ report: stored }: { report: OwnedReportListItem }) {
+  const translator = useTranslator()
+  const { t, date } = translator
+  const report = localizePhotoOnly(stored, t)
+  const { tone, icon: StandingIcon, text } = standing(report)
   return (
     <Link
-      href={"/workspace/reports/" + report.id}
-      className={cn(styles.card, isLost ? styles.lost : styles.found)}
+      href={"/workspace/reports/" + report.id + (tone === "match" ? "#report-matches" : "")}
+      className={styles.row}
     >
-      <div className={styles.media}>
-        <ItemArt
-          listing={artListing(report)}
-          photo={
-            report.hasPhoto
-              ? { reportId: report.id, revision: report.revision }
-              : null
-          }
-        />
-      </div>
-      <div className={styles.topRow}>
-        <Tag tone={isLost ? "pink" : "mint"} className={styles.kindTag}>
-          {displayValue(translator, report.kind)}
-        </Tag>
-        <Status>{report.status}</Status>
-        {report.hidden && <Status tone="pink">{t("reports.hidden")}</Status>}
-      </div>
-      <h3 className={styles.title}>{report.title}</h3>
-      {report.summary && <p className={styles.summary}>{report.summary}</p>}
-      <div className={styles.meta}>
-        <span>
-          <MapPinIcon size={15} aria-hidden />
-          {report.zoneName}
+      <ItemArt
+        listing={{ ...stored, zoneId: "", eventDate: stored.eventAt }}
+        photo={report.hasPhoto ? { reportId: report.id, revision: report.revision } : null}
+      />
+      <span className={styles.copy}>
+        <span className={styles.name}>
+          <strong>{report.title}</strong>
+          <Tag tone={report.kind === "Lost" ? "pink" : "mint"}>{displayValue(translator, report.kind)}</Tag>
         </span>
-        <span>
-          <CalendarBlankIcon size={15} aria-hidden />
-          <time dateTime={report.eventAt}>{dateText}</time>
+        <span className={styles.facts}>
+          <span><MapPinIcon size={17} aria-hidden /> {report.zoneName}</span>
+          <span>
+            <CalendarBlankIcon size={17} aria-hidden />
+            <time dateTime={report.eventAt}>
+              {date(report.eventAt, { day: "numeric", month: "short", year: "numeric" })}
+            </time>
+          </span>
         </span>
-      </div>
-      <div className={styles.footer}>{matchPill}</div>
-      <span className={styles.arrow} aria-hidden>
-        <ArrowDownRightIcon size={17} weight="bold" />
       </span>
+      <span className={styles.standing} data-tone={tone}>
+        <StandingIcon
+          className={cn(tone === "busy" && "eq-spinner")}
+          size={18}
+          weight={tone === "busy" ? "bold" : "fill"}
+          aria-hidden
+        />
+        <span>{t(text, { count: report.matchCount })}</span>
+      </span>
+      <ArrowRightIcon className={styles.arrow} size={18} aria-hidden />
     </Link>
   )
 }

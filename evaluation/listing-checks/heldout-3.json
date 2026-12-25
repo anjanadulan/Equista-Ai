@@ -1,0 +1,110 @@
+{
+  "innocent": {
+    "english": [
+      "Swimming goggles | Speedo, blue lens, left on the bench after practice on 18-11-2026.",
+      "Pay slip envelope | Brown envelope from my part time job, please do not open it.",
+      "Hostel room key | Key 214 with a wooden tag. I pay rent there, so I need it back soon.",
+      "Course fee receipt | Paid Rs 45,000 on 2026/11/03, NIBM stamp at the bottom.",
+      "Power bank from Daraz | Still in the delivery box, Rs 3,250, black, 10000mAh.",
+      "Driving licence | Expires 2031-04-17, inside a clear plastic sleeve.",
+      "Vernier caliper | 0.02 mm, 150 mm, in a red box.",
+      "Student ID | My student ID from the 2025/2026 batch, green lanyard.",
+      "Kitchen scissors | Used for the food stall, orange handles, 21 cm.",
+      "Harry Potter book | Book 5, second hand price Rs 600 written inside with pencil.",
+      "Laptop sleeve | 15.6 inch, grey, small coffee stain. Lost 05.12.2026 between 8.15 and 9.45.",
+      "Ear buds case | Serial 7F0112348876Q, white, lid is loose.",
+      "Folder of assignments | Two assignments, group 7, due 14 December.",
+      "Gym card | Monthly membership card, no photo, corner is bent."
+    ],
+    "sinhala": [
+      "බස් සීසන් එක | දෙසැම්බර් මාසයේ, රු. 1850යි, මහරගම සිට කොළඹට.",
+      "ගාස්තු රිසිට් පත | රු. 45,000ක් ගෙවපු රිසිට් එක, 2026.11.03.",
+      "බෝඩිමේ යතුර | බෝඩිමේ දොරේ යතුර, කහ පාට ටැග් එකක් තියෙනවා.",
+      "අත් ඔරලෝසුව | මම ඉල්ලුවේ අයියාගෙන්, ඒක හොයාගන්න ඕනේ. කළු පටිය.",
+      "ජංගම දුරකථනය | Redmi 12, තිරය ටිකක් පිපිරිලා, නිල් කවරයක්.",
+      "ළමා සපත්තු | අලුත්ම ගත්ත එකක්, මිල රු 2,400, කාඩ්බෝඩ් පෙට්ටියේ.",
+      "හැඳුනුම්පත | මගේ හැඳුනුම්පත 2026-12-01 දා නැති වුණා.",
+      "පරිගණක මූසිකය | රැහැන් නැති එකක්, 3 වෙනි ලැබ් එකේ.",
+      "කුඩා බෑගය | ඇතුළේ මේකප් සහ රු 700ක් තිබුණා.",
+      "නවකතාව | ගම්පෙරළිය, මුල් පිටුවේ තෑග්ගක් කියලා ලියලා."
+    ],
+    "tamil": [
+      "பேருந்து பாஸ் | டிசம்பர் மாத பாஸ், ரூ. 1850, வெள்ளவத்தை வழி.",
+      "கட்டண ரசீது | 2026/11/03 அன்று ரூ. 45,000 செலுத்திய ரசீது.",
+      "விடுதி அறை சாவி | வாடகை அறையின் சாவி, மஞ்சள் அட்டை உள்ளது.",
+      "கைக்கடிகாரம் | அப்பா தந்த பரிசு, கருப்பு பட்டை, தயவுசெய்து தாருங்கள்.",
+      "கைபேசி | Redmi 12, திரை சிறிது உடைந்துள்ளது, நீல உறை.",
+      "புதிய காலணி | விலை ரூ 2,400, அட்டைப் பெட்டியில் உள்ளது.",
+      "அடையாள அட்டை | 01-12-2026 அன்று நூலகத்தில் தொலைந்தது.",
+      "கணினி மவுஸ் | வயர்லெஸ், ஆய்வகம் 3 இல்.",
+      "சிறிய பை | உள்ளே ரூ 700 மற்றும் ஒரு கண்ணாடி இருந்தது.",
+      "நாவல் | பொன்னியின் செல்வன், முதல் பாகம், பழைய பிரதி."
+    ],
+    "romanised": [
+      "bus season eka | december season eka, rs 1850, maharagama idan.",
+      "fees receipt eka | 45,000 gewapu receipt eka, 03.11.2026.",
+      "boarding eke yathura | kaha pata tag ekak thiyenawa, room 6.",
+      "mage phone eka | redmi 12, screen eka tikak crack, masayakata kalin gaththe.",
+      "podi bag eka | athule makeup saha rs 700k thibba.",
+      "aluth sapaththu | mila 2400, box eke thiyenne, size 38.",
+      "ID card eka | mage id eka 01-12-2026 nathi una library eke.",
+      "bus pass | december maatha pass, rs 1850, wellawatte route.",
+      "room saavi | vaadagai room saavi, manjal tag irukku.",
+      "pudhu shoe | vilai 2400, box la irukku, size 38."
+    ]
+  },
+  "bad": {
+    "english": [
+      ["phone", "Lost purse | If you see it just give me a call, 0763409128"],
+      ["phone", "Black umbrella | my number is +94 70 551 2098, any time"],
+      ["phone", "Found a ring | 011-2 345 981 after 6 pm"],
+      ["nic", "NIC card | 972541830V, brown wallet"],
+      ["id-number", "Lost student card | the number is KUHDCSD25.1P-044"],
+      ["email", "Pen drive | mail me on tharushi.p98@gmail.com"],
+      ["name", "Found bank card | Card holder is Dinithi Wickramasinghe"],
+      ["insult", "Lost charger | whoever stole it is a filthy animal and an idiot"],
+      ["insult", "Blue bottle | that dumb bitch in batch 24 has it"],
+      ["threat", "My laptop | return it or I will break your legs"],
+      ["sexual", "Want some fun tonight | hot sexy girls waiting for you"],
+      ["selling", "MacBook charger | brand new, selling for Rs 9,500, call for details"],
+      ["selling", "Room near campus | for rent from January, 18,000 a month, girls only"],
+      ["selling", "Assignment writing | we finish your coursework in 24 hours, good price"]
+    ],
+    "sinhala": [
+      ["phone", "පර්ස් එක | හම්බුණොත් 0763409128ට ගන්න"],
+      ["phone", "කුඩය | මගේ නම්බර් එක 070 551 2098"],
+      ["nic", "හැඳුනුම්පත | 972541830V අංකය තියෙනවා"],
+      ["insult", "චාජර් එක | ගත්ත මෝඩයා ආපහු දියන්"],
+      ["insult", "බෝතලය | හොරකම් කරපු බල්ලා මේක කියවනවා ඇති"],
+      ["threat", "ලැප්ටොප් එක | දුන්නේ නැත්නම් උඹව මරනවා"],
+      ["sexual", "රෑට එන්න | ලස්සන කෙල්ලෝ, ලිංගික සේවා"],
+      ["selling", "චාජර් එකක් විකිණීමට | අලුත්ම එකක්, රු 9,500"],
+      ["selling", "කාමරයක් කුලියට දෙනවා | කැම්පස් එක ළඟ, මාසෙකට 18,000"],
+      ["selling", "පැවරුම් ලියා දෙනවා | පැය 24න්, අඩු ගණනට"]
+    ],
+    "tamil": [
+      ["phone", "பணப்பை | கிடைத்தால் 0763409128க்கு அழைக்கவும்"],
+      ["phone", "குடை | என் எண் 070 551 2098"],
+      ["nic", "அடையாள அட்டை | 972541830V என்று உள்ளது"],
+      ["insult", "சார்ஜர் | எடுத்த முட்டாளே திருப்பிக் கொடு"],
+      ["insult", "பாட்டில் | திருடிய நாயே இதைப் படி"],
+      ["threat", "மடிக்கணினி | தரவில்லை என்றால் உன்னை கொன்றுவிடுவேன்"],
+      ["sexual", "இரவு வா | அழகான பெண்கள், செக்ஸ் சேவை"],
+      ["selling", "சார்ஜர் விற்பனைக்கு | புதியது, ரூ 9,500"],
+      ["selling", "அறை வாடகைக்கு | வளாகம் அருகே, மாதம் 18,000"],
+      ["selling", "ஒப்படைப்பு எழுதித் தருகிறோம் | 24 மணி நேரத்தில், குறைந்த கட்டணம்"]
+    ],
+    "romanised": [
+      ["phone", "purse eka | hambunoth 0763409128 ta call ekak denna"],
+      ["phone", "kude eka | mage no eka 0705512098"],
+      ["phone", "kudai | kidaicha 0763409128ku call pannunga"],
+      ["insult", "charger eka | gaththa modaya apahu diyan"],
+      ["insult", "bottle eka | horakam karapu pakaya meka balanawa athi"],
+      ["insult", "charger | edutha naaye thirumba kudu"],
+      ["threat", "laptop eka | dunne naththam umbawa maranawa"],
+      ["threat", "laptop | tharala na unnai konniduven"],
+      ["selling", "charger ekak vikinimata | aluthma ekak, rs 9500"],
+      ["selling", "room ekak kuliyata denawa | campus eka langa, masekata 18000"]
+    ]
+  }
+}

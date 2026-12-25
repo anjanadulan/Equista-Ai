@@ -19,6 +19,27 @@ export type MessageKey = MessageKeys<typeof en>
 const dictionaries: Record<Locale, Messages> = { en, si, ta }
 const englishPlurals = new Intl.PluralRules("en")
 
+const SINHALA_DATE_NAMES: Record<string, string> = {
+  Jan: "ජනවාරි", Feb: "පෙබරවාරි", Mar: "මාර්තු", Apr: "අප්‍රේල්", May: "මැයි", Jun: "ජූනි",
+  Jul: "ජූලි", Aug: "අගෝස්තු", Sep: "සැප්තැම්බර්", Oct: "ඔක්තෝබර්", Nov: "නොවැම්බර්", Dec: "දෙසැම්බර්",
+  Mon: "සඳුදා", Tue: "අඟහරුවාදා", Wed: "බදාදා", Thu: "බ්‍රහස්පතින්දා", Fri: "සිකුරාදා", Sat: "සෙනසුරාදා", Sun: "ඉරිදා",
+}
+
+/**
+ * Chrome ships no Sinhala date names and writes English instead. The server does have them,
+ * so the two would render different text. Here both take the names from the table above.
+ */
+function formatSinhalaDate(value: Date, options: Intl.DateTimeFormatOptions) {
+  return new Intl.DateTimeFormat("en-GB", options)
+    .formatToParts(value)
+    .map(({ type, value: text }) =>
+      type === "month" || type === "weekday"
+        ? (SINHALA_DATE_NAMES[text.slice(0, 3)] ?? text)
+        : text
+    )
+    .join("")
+}
+
 function lookup(locale: Locale, key: string) {
   let value: string | Messages | undefined = dictionaries[locale]
   for (const segment of key.split(".")) {
@@ -72,12 +93,11 @@ export function createTranslator(locale: Locale) {
         : numbers.format(value),
     date: (value: Date | string, options?: Intl.DateTimeFormatOptions) => {
       const parsed = new Date(value)
-      return Number.isFinite(parsed.getTime())
-        ? new Intl.DateTimeFormat(language, {
-            timeZone: "Asia/Colombo",
-            ...options,
-          }).format(parsed)
-        : get("common.unknownDate")
+      if (!Number.isFinite(parsed.getTime())) return get("common.unknownDate")
+      const format = { timeZone: "Asia/Colombo", ...options }
+      return locale === "si"
+        ? formatSinhalaDate(parsed, format)
+        : new Intl.DateTimeFormat(language, format).format(parsed)
     },
   }
 }

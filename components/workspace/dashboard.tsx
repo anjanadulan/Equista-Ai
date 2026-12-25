@@ -1,187 +1,177 @@
 import { getTranslator } from "@/lib/i18n/server"
 import { dateText } from "@/lib/workspace/dates"
 import {
-  ArrowRightIcon,
-  CheckCircleIcon,
-  ClipboardTextIcon,
+  ArchiveIcon,
+  ArrowsClockwiseIcon,
   MapPinIcon,
-  ShieldCheckIcon,
-  TagIcon,
-  ClockCounterClockwiseIcon,
-  PackageIcon,
-  UserListIcon,
+  PlusIcon,
+  SquaresFourIcon,
 } from "@phosphor-icons/react/dist/ssr"
-import type { ClaimSummary } from "@/lib/claims/model"
-import type { StaffAuditEvent } from "@/lib/staff/repository"
+import type { AdministratorHome, CustodianHome } from "@/app/workspace/(workspace)/dashboard/data"
 import { ClaimRow } from "./claims"
+import { HomeHeading, TaskList, type TaskItem } from "./dashboard-layout"
 import { auditAction } from "./staff"
-import { MotionList } from "@/components/ui/motion-list"
-import { DashboardHero, DashboardLayout, DashboardShortcut } from "./dashboard-layout"
-import { ActionLink, Feedback, Panel, StatCard, type PastelTone } from "./ui"
+import { Stats } from "./stats"
+import { ActionLink, EmptyState, MoreLink, SectionHeader } from "./ui"
 
-type DashboardData =
-  | {
-      role: "Custodian"
-      name: string
-      counts: { pending: number; approved: number; hidden: number }
-      claims: ClaimSummary[]
-    }
-  | {
-      role: "Administrator"
-      name: string
-      counts: {
-        staff: number
-        categories: number
-        zones: number
-        audit: number
-      }
-      events: StaffAuditEvent[]
-    }
+export async function CustodianDashboard({ name, data }: { name: string; data: CustodianHome }) {
+  const { t, number } = await getTranslator()
+  const { counts, pending, approved } = data
+  return (
+    <div className="eq-home">
+      <HomeHeading
+        tone={counts.pending ? "lavender" : "mint"}
+        greeting={t("dash.greeting", { name: name.split(" ")[0] })}
+        title={counts.pending ? t("dash.claimsToCheck", { count: counts.pending }) : t("dash.noClaimsWaiting")}
+        detail={counts.pending ? t("dash.custodianDetail") : undefined}
+        action={
+          <>
+            {counts.pending > 0 && <ActionLink href="/workspace/review?filter=Pending">{t("dash.openClaims")}</ActionLink>}
+            <ActionLink href="/workspace/desk/new" variant={counts.pending ? "secondary" : "primary"}>
+              <PlusIcon size={18} weight="bold" aria-hidden />{t("dash.takeInItem")}
+            </ActionLink>
+          </>
+        }
+      />
+      <section aria-labelledby="eq-work-title">
+        <SectionHeader id="eq-work-title" title={t("dash.workToday")} />
+        <Stats
+          label={t("dash.workToday")}
+          items={[
+            { label: t("dash.pendingClaims"), value: number(counts.pending), caption: t("dash.captionPending"), href: "/workspace/review?filter=Pending" },
+            { label: t("dash.readyForHandover"), value: number(counts.approved), caption: t("dash.captionApproved"), href: "/workspace/review?filter=Approved" },
+            { label: t("dash.heldTooLong"), value: number(counts.due), caption: t("dash.captionHeldTooLong"), href: "/workspace/desk?view=due" },
+            { label: t("dash.listingsToCheck"), value: number(counts.listings), caption: t("dash.captionListings"), href: "/workspace/moderation" },
+          ]}
+        />
+      </section>
+      <div className="eq-home-columns">
+        <section aria-labelledby="eq-queue-title">
+          <SectionHeader
+            id="eq-queue-title"
+            title={t("dash.oldestClaims")}
+            action={<MoreLink href="/workspace/review">{t("dash.viewQueue")}</MoreLink>}
+          />
+          {pending.length ? (
+            <div className="eq-list">
+              {pending.map((claim) => <ClaimRow key={claim.id} claim={claim} staff />)}
+            </div>
+          ) : (
+            <EmptyState compact art="done" title={t("dash.queueIsClear")} detail={t("dash.newOwnershipClaimsWillAppearHere")} />
+          )}
+        </section>
+        <section aria-labelledby="eq-handover-title">
+          <SectionHeader
+            id="eq-handover-title"
+            title={t("dash.readyForHandover")}
+            action={<MoreLink href="/workspace/desk">{t("nav.desk")}</MoreLink>}
+          />
+          {approved.length ? (
+            <div className="eq-list">
+              {approved.map((claim) => <ClaimRow key={claim.id} claim={claim} staff />)}
+            </div>
+          ) : (
+            <EmptyState compact art="box" title={t("dash.nothingToHandOver")} detail={t("dash.nothingToHandOverDetail")} />
+          )}
+        </section>
+      </div>
+    </div>
+  )
+}
 
-export async function StaffDashboard({ data }: { data: DashboardData }) {
+export async function AdministratorDashboard({ name, data }: { name: string; data: AdministratorHome }) {
   const translator = await getTranslator()
-  const { t, locale, number } = translator
-  const custodian = data.role === "Custodian"
-  const features: { label: string; caption: string; count: number; icon: typeof TagIcon; tone: PastelTone; href: string }[] = custodian
-    ? [
-        {
-          label: t("dash.pendingClaims"),
-          caption: t("dash.captionPending"),
-          count: data.counts.pending,
-          icon: ClipboardTextIcon,
-          tone: "lavender",
-          href: "/workspace/review",
-        },
-        {
-          label: t("dash.readyForHandover"),
-          caption: t("dash.captionApproved"),
-          count: data.counts.approved,
-          icon: CheckCircleIcon,
-          tone: "orange",
-          href: "/workspace/review?filter=Approved",
-        },
-        {
-          label: t("dash.hiddenListings"),
-          caption: t("dash.captionHidden"),
-          count: data.counts.hidden,
-          icon: ShieldCheckIcon,
-          tone: "pink",
-          href: "/workspace/moderation?filter=hidden",
-        },
-      ]
-    : [
-        {
-          label: t("dash.campusAccounts"),
-          caption: t("dash.captionStaff"),
-          count: data.counts.staff,
-          icon: UserListIcon,
-          tone: "lavender",
-          href: "/workspace/admin/staff",
-        },
-        {
-          label: t("dash.activeCategories"),
-          caption: t("dash.captionCategories"),
-          count: data.counts.categories,
-          icon: TagIcon,
-          tone: "orange",
-          href: "/workspace/admin/categories",
-        },
-        {
-          label: t("dash.campusZones"),
-          caption: t("dash.captionZones"),
-          count: data.counts.zones,
-          icon: MapPinIcon,
-          tone: "pink",
-          href: "/workspace/admin/zones",
-        },
-      ]
-
-  const primaryHref = custodian ? "/workspace/review" : "/workspace/admin/staff"
-  const activityHref = custodian ? "/workspace/review" : "/workspace/admin/audit"
+  const { t, number, locale } = translator
+  const { counts, failed, events } = data
+  const tasks: TaskItem[] = []
+  if (failed.count) {
+    tasks.push({
+      key: "matching",
+      href: "/workspace/admin/matching",
+      title: t(failed.more ? "dash.failedMatchingMany" : "dash.failedMatching", { count: failed.count }),
+      detail: t("dash.failedMatchingDetail"),
+      icon: <ArrowsClockwiseIcon size={24} weight="duotone" />,
+      tone: "orange",
+    })
+  }
+  if (!counts.categories) {
+    tasks.push({
+      key: "categories",
+      href: "/workspace/admin/categories",
+      title: t("dash.needCategories"),
+      detail: t("dash.needCategoriesDetail"),
+      icon: <SquaresFourIcon size={24} weight="duotone" />,
+      tone: "lavender",
+    })
+  }
+  if (!counts.zones) {
+    tasks.push({
+      key: "zones",
+      href: "/workspace/admin/zones",
+      title: t("dash.needZones"),
+      detail: t("dash.needZonesDetail"),
+      icon: <MapPinIcon size={24} weight="duotone" />,
+      tone: "pink",
+    })
+  }
+  if (!counts.storage) {
+    tasks.push({
+      key: "storage",
+      href: "/workspace/desk/locations",
+      title: t("dash.needStorage"),
+      detail: t("dash.needStorageDetail"),
+      icon: <ArchiveIcon size={24} weight="duotone" />,
+      tone: "mint",
+    })
+  }
 
   return (
-    <DashboardLayout
-      translator={translator}
-      hero={
-        <DashboardHero
-          greeting={t("dash.greeting", { name: data.name.split(" ")[0] })}
-          title={custodian ? t("dash.helpAReturnHappen") : t("dash.keepCampusOrganized")}
-          detail={custodian ? t("dash.checkEvidenceAndMoveVerifiedClaimsTo") : t("dash.manageWhoCanAccessTheToolsAnd")}
-          href={primaryHref}
-          action={
-            <><ArrowRightIcon size={17} aria-hidden />{custodian ? t("dash.openReviewQueue") : t("dash.manageStaffRoles")}</>
-          }
-        />
-      }
-      stats={features.map(({ label, caption, count, icon: Icon, tone, href }) => (
-        <StatCard
-          key={href + label}
-          label={label}
-          value={number(count)}
-          icon={<Icon size={23} weight="duotone" />}
-          tone={tone}
-          href={href}
-          caption={caption}
-        />
-      ))}
-      content={
-        <section aria-labelledby="eq-shortcuts-title">
-          <h2 id="eq-shortcuts-title" className="eq-dashboard-heading">{t("dash.quickActions")}</h2>
-          <div className="eq-dashboard-shortcuts">
-            <DashboardShortcut
-              title={custodian ? t("dash.handoverDesk") : t("dash.viewAuditTrail")}
-              detail={custodian ? t("dash.approvedClaimsReadyForAVerifiedRelease") : t("dash.auditEventCount", { count: data.counts.audit })}
-              href={custodian ? "/workspace/desk" : "/workspace/admin/audit"}
-              tone="lavender"
-              icon={custodian ? <PackageIcon size={65} weight="duotone" /> : <ClockCounterClockwiseIcon size={65} weight="duotone" />}
-            />
-            <DashboardShortcut
-              title={t("dash.myReports")}
-              detail={t("dash.searchCampusReportsAndManageYourLost")}
-              href="/workspace/reports"
-              tone="mint"
-              icon={<ClipboardTextIcon size={65} weight="duotone" />}
-            />
-          </div>
+    <div className="eq-home">
+      <HomeHeading
+        tone={tasks.length ? "orange" : "mint"}
+        greeting={t("dash.greeting", { name: name.split(" ")[0] })}
+        title={tasks.length ? t("dash.needsAttentionCount", { count: tasks.length }) : t("dash.adminClear")}
+        detail={t(tasks.length ? "dash.adminDetail" : "dash.adminClearDetail")}
+        action={<ActionLink href="/workspace/admin/staff">{t("dash.manageStaffRoles")}</ActionLink>}
+      />
+      {tasks.length > 0 && (
+        <section aria-labelledby="eq-attention-title">
+          <SectionHeader id="eq-attention-title" title={t("dash.attention")} />
+          <TaskList items={tasks} labelledBy="eq-attention-title" />
         </section>
-      }
-      recent={
-        <section aria-labelledby="eq-recent-title">
-          <h2 id="eq-recent-title" className="eq-dashboard-heading">
-            {custodian ? t("dash.latestClaims") : t("dash.latestAuditEvents")}
-          </h2>
-          <div className="eq-dashboard-recent">
-            {custodian ? (
-              <MotionList
-                className="eq-dashboard-recent-list"
-                empty={<Feedback title={t("dash.queueIsClear")} detail={t("dash.newOwnershipClaimsWillAppearHere")} />}
-              >
-                {data.claims.map((claim) => <ClaimRow key={claim.id} claim={claim} staff />)}
-              </MotionList>
-            ) : (
-              <MotionList
-                className="eq-dashboard-recent-list"
-                empty={<Feedback title={t("dash.noRecordedEvents")} detail={t("dash.staffAndWorkflowChangesWillAppearHere")} />}
-              >
-                {data.events.map((event) => (
-                  <Panel key={event.id} className="eq-row">
-                    <span className="eq-row-icon tone-blue">
-                      <ShieldCheckIcon size={20} aria-hidden />
-                    </span>
-                    <span className="eq-row-text">
-                      <strong>{auditAction(translator, event.action)}</strong>
-                      <small>
-                        {event.actor ?? t("dash.system")} · {dateText(event.at, true, "Asia/Colombo", locale)}
-                      </small>
-                    </span>
-                  </Panel>
-                ))}
-              </MotionList>
-            )}
-            <ActionLink href={activityHref}>{custodian ? t("dash.viewQueue") : t("dash.viewAll")}</ActionLink>
-          </div>
-        </section>
-      }
-    />
+      )}
+      <section aria-labelledby="eq-setup-title">
+        <SectionHeader id="eq-setup-title" title={t("dash.campusSetup")} />
+        <Stats
+          label={t("dash.campusSetup")}
+          items={[
+            { label: t("dash.campusAccounts"), value: number(counts.staff), caption: t("dash.captionStaff"), href: "/workspace/admin/staff" },
+            { label: t("dash.activeCategories"), value: number(counts.categories), caption: t("dash.captionCategories"), href: "/workspace/admin/categories" },
+            { label: t("dash.campusZones"), value: number(counts.zones), caption: t("dash.captionZones"), href: "/workspace/admin/zones" },
+            { label: t("dash.storagePlaces"), value: number(counts.storage), caption: t("dash.captionStorage"), href: "/workspace/desk/locations" },
+          ]}
+        />
+      </section>
+      <section aria-labelledby="eq-activity-title">
+        <SectionHeader
+          id="eq-activity-title"
+          title={t("dash.latestAuditEvents")}
+          action={<MoreLink href="/workspace/admin/audit">{t("dash.viewAll")}</MoreLink>}
+        />
+        {events.length ? (
+          <ul className="eq-home-activity" aria-labelledby="eq-activity-title">
+            {events.map((event) => (
+              <li key={event.id}>
+                <strong>{auditAction(translator, event.action)}</strong>
+                <span>{event.actor ?? t("dash.system")}</span>
+                <span>{dateText(event.at, true, "Asia/Colombo", locale)}</span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <EmptyState compact art="box" title={t("dash.noRecordedEvents")} detail={t("dash.staffAndWorkflowChangesWillAppearHere")} />
+        )}
+      </section>
+    </div>
   )
 }

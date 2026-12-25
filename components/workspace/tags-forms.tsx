@@ -4,11 +4,11 @@ import { useTranslator } from "@/lib/i18n/client"
 import { ChoiceField } from "@/components/ui/choice-field"
 import { ConfirmForm } from "@/components/ui/confirm-action"
 import { Input, Textarea } from "@/components/ui/text-controls"
-import Link from "next/link"
-import { useActionState } from "react"
+import { startTransition, useActionState } from "react"
 import type { TagActionState } from "@/lib/tags/repository"
 import type { TaxonomyItem } from "@/lib/workspace/model"
 import { Action, Field, FormActions, FormFeedback, fieldA11y } from "./ui"
+import work from "./work.module.css"
 
 type TagAction = (state: TagActionState, data: FormData) => Promise<TagActionState>
 
@@ -22,12 +22,21 @@ function options(items: TaxonomyItem[], placeholder: string) {
 export function NewTagForm({ action, categories }: { action: TagAction; categories: TaxonomyItem[] }) {
   const { t } = useTranslator()
   const [state, submit, pending] = useActionState(action, {})
+  const labelError = state.onLabel ? state.error : undefined
   return (
-    <form action={submit} className="eq-form eq-form-grid">
+    <form
+      className="eq-form eq-form-grid"
+      // With `action` React would empty the form after an error.
+      onSubmit={(event) => {
+        event.preventDefault()
+        const data = new FormData(event.currentTarget)
+        startTransition(() => submit(data))
+      }}
+    >
       <input type="hidden" name="operation" value="create" />
-      <Field id="tag-label" label={t("tags.itemLabel")} required hint={t("tags.findersAndCampusSearchCanSeeThis")}>
+      <Field id="tag-label" label={t("tags.itemLabel")} required hint={t("tags.findersAndCampusSearchCanSeeThis")} error={labelError}>
         <Input
-          {...fieldA11y("tag-label", undefined, true)}
+          {...fieldA11y("tag-label", labelError, true)}
           name="label"
           placeholder={t("tags.blueLenovoLaptop")}
           maxLength={90}
@@ -42,11 +51,13 @@ export function NewTagForm({ action, categories }: { action: TagAction; categori
           options={options(categories, t("tags.chooseACategory"))}
         />
       </Field>
-      <Field id="tag-note" label={t("tags.privateNoteOptional")} wide>
-        <Textarea id="tag-note" name="note" maxLength={1200} rows={2} />
+      <Field id="tag-note" label={t("tags.privateNoteOptional")} hint={t("tags.privateNoteHint")} optional wide>
+        <Textarea {...fieldA11y("tag-note", undefined, true)} name="note" maxLength={1200} rows={2} />
       </Field>
       <div className="eq-field-wide">
-        <FormFeedback error={state.error ? { message: state.error } : null} />
+        <FormFeedback error={state.error ? {
+          message: labelError ? t("errors.validation.checkTheHighlightedFieldAndTryAgain") : state.error,
+        } : null} />
       </div>
       <FormActions>
         <Action type="submit" disabled={pending || categories.length === 0}>
@@ -75,69 +86,12 @@ export function ManageTagForm({ action, id }: { action: TagAction; id: string })
       }
     >
       <input type="hidden" name="id" value={id} />
-      <div className="eq-form-actions">
+      <p className={work.note}>{t("tags.moreDetail")}</p>
+      <div className={work.actions}>
         <Action type="submit" name="operation" value="replace" variant="secondary" disabled={pending}>{t("tags.replace")}</Action>
         <Action type="submit" name="operation" value="deactivate" variant="danger" disabled={pending}>{t("tags.deactivate")}</Action>
       </div>
       <FormFeedback error={state.error ? { message: state.error } : null} />
     </ConfirmForm>
-  )
-}
-
-export function TagFindingForm({ action, zones, now }: {
-  action: TagAction
-  zones: TaxonomyItem[]
-  now: string
-}) {
-  const { t } = useTranslator()
-  const [state, submit, pending] = useActionState(action, {})
-  if (state.saved) {
-    return (
-      <div role="status">
-        <p>{t("tags.thankYouThisTaggedItemHasBeen")}</p>
-        {state.reportId && (
-          <Link className="eq-text-link" href={"/workspace/reports/" + state.reportId}>{t("tags.viewYourReport")}</Link>
-        )}
-      </div>
-    )
-  }
-  return (
-    <form action={submit} className="eq-form eq-form-grid">
-      <Field id="tag-find-zone" label={t("tags.campusZone")} required>
-        <ChoiceField
-          id="tag-find-zone"
-          name="zoneId"
-          required
-          options={options(zones, t("tags.chooseAZone"))}
-        />
-      </Field>
-      <Field id="tag-find-time" label={t("tags.whenYouFoundItSriLankaTime")} required>
-        <Input id="tag-find-time" name="eventAt" type="datetime-local" defaultValue={now} required />
-      </Field>
-      <Field id="tag-find-custody" label={t("tags.whoWillKeepTheItem")} required wide>
-        <ChoiceField
-          id="tag-find-custody"
-          name="custody"
-          required
-          options={[
-            { value: "", label: t("tags.chooseAnOption") },
-            { value: "desk", label: t("tags.iMLeavingItWithTheSecurity") },
-            { value: "finder", label: t("tags.iMKeepingItUntilClaimed") },
-          ]}
-        />
-      </Field>
-      <Field id="tag-find-message" label={t("tags.messageOptional")} hint={t("tags.leaveOutPhoneNumbersAndEmailAddresses")} wide>
-        <Textarea name="message" maxLength={1000} rows={3}
-          {...fieldA11y("tag-find-message", undefined, true)} />
-      </Field>
-      <div className="eq-field-wide">
-        <FormFeedback error={state.error ? { message: state.error } : null} />
-      </div>
-      <FormActions>
-        <Action type="submit" disabled={pending || zones.length === 0}>
-          {pending ? t("tags.submitting") : t("tags.reportFound")}
-        </Action>
-      </FormActions>
-    </form>
   )
 }

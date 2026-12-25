@@ -6,7 +6,6 @@ import { consume, dispatch, type MessageBody } from "./processing.ts"
 import { createJobStore, privateBlobOrigin, type SqlTag } from "./store.ts"
 import {
   approvedImageEmbedding,
-  extractAttributes,
   jinaEmbedding,
 } from "./providers.ts"
 
@@ -16,7 +15,6 @@ type Env = {
   JINA_API_KEY?: string
   MATCHING_BLOB_ORIGIN?: string
   BLOB_READ_WRITE_TOKEN?: string
-  OPENAI_API_KEY?: string
 }
 
 function jobStore(env: Env) {
@@ -65,8 +63,6 @@ const worker = {
                 photo,
                 () => store.photoEligible(job)
               ),
-            attributes: (model, terms) =>
-              env.OPENAI_API_KEY ? extractAttributes(env.OPENAI_API_KEY, model, terms) : Promise.resolve(null),
           })
           message.ack()
         } catch {

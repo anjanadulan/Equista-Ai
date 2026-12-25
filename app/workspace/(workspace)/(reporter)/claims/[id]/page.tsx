@@ -2,8 +2,8 @@ import { getTranslator } from "@/lib/i18n/server"
 import { notFound } from "next/navigation"
 import { PrivateThanks } from "@/components/workspace/private-community"
 import { getThanksState } from "@/lib/community/repository"
-import { ClaimScreen } from "@/components/workspace/claims"
-import { DeskHandoverCode } from "@/components/workspace/desk-handover-code"
+import { readClaimDecisions } from "@/components/workspace/claims-data"
+import { ClaimScreen } from "@/components/workspace/claims-detail"
 import { requireViewer } from "@/lib/auth/viewer"
 import { getClaimDetail } from "@/lib/claims/repository"
 import { getClaimantHandoverCode } from "@/lib/desk/codes"
@@ -31,15 +31,18 @@ export default async function Page({
   )
   const claim = await getClaimDetail(viewer.id, id, "Reporter")
   if (!claim) notFound()
-  const thankYou =
-    claim.status === "Handed over" ? await getThanksState(viewer.id, id) : null
-  const code = claim.status === "Approved" ? await getClaimantHandoverCode(viewer.id, id) : null
+  const [decisions, thankYou, code] = await Promise.all([
+    readClaimDecisions(viewer.id, id),
+    claim.status === "Handed over" ? getThanksState(viewer.id, id) : null,
+    claim.status === "Approved" ? getClaimantHandoverCode(viewer.id, id) : null,
+  ])
   return (
     <>
       <ClaimScreen
         claim={claim}
+        decisions={decisions}
+        code={code}
         submitted={submitted === "1"}
-        handover={claim.status === "Approved" ? <DeskHandoverCode code={code} /> : undefined}
       />
       {thanks === "unavailable" && (
         <p className="eq-form-error" role="alert">

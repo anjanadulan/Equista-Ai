@@ -8,9 +8,11 @@ import { readViewer } from "@/lib/auth/viewer"
 import { formText, invalidField, unavailable } from "@/lib/claims/model"
 import type { WorkflowResult } from "@/lib/claims/model"
 import {
+  QUICK_REASON,
   runAssignStaffRole,
   runManageTaxonomy,
   runModerateReport,
+  setInstantApproval,
 } from "@/lib/staff/repository"
 import { kickMatching } from "@/lib/matching/runner"
 import { consumeRateLimit } from "@/lib/rate-limit"
@@ -35,15 +37,17 @@ export async function moderateReport(
   const { viewer } = await readViewer()
   const id = data.get("id")
   const hidden = data.get("hidden")
+  const visibilityRevision = positiveInteger(data.get("visibilityRevision"))
   const revision = positiveInteger(data.get("revision"))
   if (
     viewer?.role !== "Custodian" ||
     !isReportId(id) ||
+    visibilityRevision === null ||
     revision === null ||
     (hidden !== "hide" && hidden !== "restore")
   )
     return unavailable(t)
-  const reason = formText(data, "reason")
+  const reason = data.get("quick") === "1" ? QUICK_REASON : formText(data, "reason")
   if (!reason || reason.length > 320 || reason.includes("\u0000"))
     return invalidField(t, "reason", t("errors.action.enterAReasonUpTo320Characters"))
   const limited = await staffLimit(viewer.id)
@@ -55,6 +59,7 @@ export async function moderateReport(
       id,
       hidden: hidden === "hide",
       reason,
+      visibilityRevision,
       revision,
     })
     if (result === "conflict")
@@ -115,6 +120,26 @@ export async function assignStaffRole(
     return failed(t)
   }
   revalidatePath("/workspace", "layout")
+  return { saved: true }
+}
+
+export async function changeInstantApproval(
+  _state: WorkflowResult,
+  data: FormData
+): Promise<WorkflowResult> {
+  const { t } = await getTranslator()
+  const { viewer } = await readViewer()
+  const id = data.get("id")
+  if (viewer?.role !== "Administrator" || !isReportId(id)) return unavailable(t)
+  const limited = await staffLimit(viewer.id)
+  if (limited) return limited
+  try {
+    if ((await setInstantApproval(viewer.id, id, data.get("allowed") === "yes")) !== "saved")
+      return unavailable(t)
+  } catch {
+    return failed(t)
+  }
+  revalidatePath("/workspace/admin/categories")
   return { saved: true }
 }
 

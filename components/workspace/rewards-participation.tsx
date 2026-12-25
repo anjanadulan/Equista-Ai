@@ -38,7 +38,7 @@ export function ParticipationForm({
     <form
       action={action}
       aria-label={t("rewards.leaderboardParticipation")}
-      className={`eq-private ${styles.participation}`}
+      className={styles.participation}
     >
       <h3>{heading}</h3>
       <p id="board-privacy">

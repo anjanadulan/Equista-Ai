@@ -135,7 +135,7 @@ textarea.textControl {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  min-height: 2.5rem;
+  min-height: 2.75rem;
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-md);
   font-size: var(--text-caption);
@@ -186,7 +186,7 @@ textarea.textControl {
 }
 
 .popupSearch .textControl {
-  min-height: 2.5rem;
+  min-height: 2.75rem;
   padding-inline-start: var(--space-8);
   background: color-mix(in srgb, var(--muted) 55%, var(--card));
 }
@@ -197,55 +197,6 @@ textarea.textControl {
   font-size: var(--text-caption);
 }
 
-.drop {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: 5rem;
-  padding: var(--space-3);
-  border: 1px dashed var(--input);
-  border-radius: var(--control-radius);
-  background: var(--control-fill);
-  font-size: var(--text-caption);
-  font-weight: 500;
-}
-
-.drop:is(:hover, [data-dragging]):not([data-disabled]) {
-  border-color: var(--ring);
-  background: var(--accent);
-}
-
-.drop:focus-within {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 4px var(--control-focus);
-}
-
-.drop[data-invalid] { border-color: var(--destructive); }
-.drop[data-invalid]:focus-within { box-shadow: 0 0 0 4px var(--control-error-focus); }
-.drop[data-disabled] { opacity: 0.65; }
-
-.drop input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  cursor: pointer;
-}
-
-.drop input:disabled { cursor: not-allowed; }
-
-.dropIcon {
-  display: grid;
-  place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  flex: none;
-  border-radius: var(--radius-full);
-  background: var(--pastel-lavender);
-  color: var(--pastel-lavender-ink);
-}
 .backdrop {
   position: fixed;
   inset: 0;
@@ -282,7 +233,7 @@ textarea.textControl {
   width: min(27rem, calc(100% - 2rem));
   border-radius: var(--radius-xl);
   max-height: calc(100dvh - 2rem);
-  padding: 1.25rem;
+  padding: 1.5rem;
   transition:
     opacity var(--motion-slow) var(--motion-ease),
     scale var(--motion-slow) var(--motion-dialog-ease);
@@ -311,10 +262,11 @@ textarea.textControl {
   gap: 0.5rem;
 }
 .sheet {
-  inset: auto 0.5rem 0.5rem;
+  inset: auto 0 0;
   max-height: calc(100dvh - 2rem);
-  border-radius: var(--radius-4xl);
-  padding: 1rem 1rem max(1rem, env(safe-area-inset-bottom));
+  border-width: 1px 0 0;
+  border-radius: var(--radius-4xl) var(--radius-4xl) 0 0;
+  padding: 0.75rem 1.25rem max(1rem, env(safe-area-inset-bottom));
   transition:
     opacity var(--motion-moderate) var(--motion-ease),
     translate var(--motion-moderate) var(--motion-ease);
@@ -333,7 +285,7 @@ textarea.textControl {
   }
 }
 .sheetHead {
-  padding: 0 0.4rem 0.65rem;
+  padding-block-end: 0.5rem;
   display: flex;
   justify-content: space-between;
   align-items: center;

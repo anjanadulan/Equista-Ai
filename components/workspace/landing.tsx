@@ -1,10 +1,22 @@
+import Image from "next/image"
 import Link from "next/link"
-import { ClipboardTextIcon, HandHeartIcon, MagnifyingGlassIcon } from "@phosphor-icons/react/ssr"
+import {
+  ChatCircleDotsIcon,
+  CheckCircleIcon,
+  EyeIcon,
+  LockSimpleIcon,
+  MapPinIcon,
+  SealCheckIcon,
+  ShieldCheckIcon,
+  XCircleIcon,
+} from "@phosphor-icons/react/ssr"
 import { getTranslator } from "@/lib/i18n/server"
-import { ActionLink, PastelCard } from "@/components/workspace/ui"
-import { CampusBackpackArt } from "@/components/workspace/public-art"
+import { StartCards, StepExplainer } from "@/components/workspace/dashboard-layout"
+import { firstSteps } from "@/components/workspace/reporter-dashboard"
+import { ActionLink } from "@/components/workspace/ui"
 import { PublicBrand } from "@/components/workspace/public-shell"
 import { LanguageSwitcher } from "@/components/language-switcher"
+import { ThemeToggle } from "@/components/theme-provider"
 import { readViewer } from "@/lib/auth/viewer"
 
 /** The landing page renders for everyone; a signed-in visitor gets links into their workspace. */
@@ -14,11 +26,19 @@ async function signedIn() {
 }
 
 export async function LandingHeader() {
-  const { t } = await getTranslator()
+  const [{ t }, member] = await Promise.all([getTranslator(), signedIn()])
   return (
     <header className="eq-public-top">
       <PublicBrand label={t("auth.equistaaiHome")} />
-      <LanguageSwitcher compact />
+      <div className="eq-public-top-actions">
+        <LanguageSwitcher compact />
+        <ThemeToggle />
+        <span className="eq-public-top-sign">
+          <ActionLink href={member ? "/workspace" : "/workspace/sign-in"} variant="secondary">
+            {member ? t("home.openMyWorkspace") : t("auth.signIn")}
+          </ActionLink>
+        </span>
+      </div>
     </header>
   )
 }
@@ -28,6 +48,10 @@ export async function LandingHero() {
   return (
     <section className="eq-public-hero" aria-labelledby="landing-title">
       <div className="eq-public-hero-copy">
+        <p className="eq-public-kicker">
+          <MapPinIcon size={17} weight="fill" aria-hidden />
+          {t("home.kicker")}
+        </p>
         <h1 id="landing-title">{t("home.heroHeadline")}</h1>
         <p>{t("home.heroLine")}</p>
         <nav className="eq-public-actions" aria-label={t("home.campusWorkspace")}>
@@ -48,46 +72,85 @@ export async function LandingHero() {
           )}
         </nav>
       </div>
-      <CampusBackpackArt className="eq-public-hero-art" />
+      <div className="eq-demo-item">
+        <Image src="/art/bottle.webp" alt="" width={300} height={300} loading="eager" unoptimized />
+        <div>
+          <span className="eq-tag">{t("home.demoLabel")}</span>
+          <strong>{t("home.demoItem")}</strong>
+          <span>{t("home.demoPlace")}</span>
+          <span className="eq-demo-lock">
+            <LockSimpleIcon size={18} weight="fill" aria-hidden />
+            {t("home.demoHidden")}
+          </span>
+        </div>
+      </div>
     </section>
   )
 }
 
-export async function LandingFeatures() {
+/** Shows the idea with the invented item of the hero. */
+export async function LandingDemo() {
   const { t } = await getTranslator()
-  const features = [
-    {
-      tone: "lavender" as const,
-      icon: <MagnifyingGlassIcon size={26} weight="duotone" aria-hidden />,
-      title: t("home.featureSearchTitle"),
-      text: t("home.featureSearchText"),
-    },
-    {
-      tone: "orange" as const,
-      icon: <ClipboardTextIcon size={26} weight="duotone" aria-hidden />,
-      title: t("home.featureReportTitle"),
-      text: t("home.featureReportText"),
-    },
-    {
-      tone: "pink" as const,
-      icon: <HandHeartIcon size={26} weight="duotone" aria-hidden />,
-      title: t("home.featureReturnTitle"),
-      text: t("home.featureReturnText"),
-    },
-  ]
   return (
-    <section aria-label={t("home.featuresLabel")}>
-      <ul className="eq-public-feature-grid">
-        {features.map(({ tone, icon, title, text }) => (
-          <li key={tone}>
-            <PastelCard tone={tone} className="eq-public-feature">
-              <span className="eq-public-feature-icon">{icon}</span>
-              <h2>{title}</h2>
-              <p>{text}</p>
-            </PastelCard>
-          </li>
-        ))}
+    <figure className="eq-demo">
+      <figcaption>
+        <strong>{t("home.demoQuestion")}</strong>
+        <span>{t("home.demoStaff")}</span>
+      </figcaption>
+      <ul>
+        <li className="eq-pastel-pink">
+          <small><EyeIcon size={20} aria-hidden />{t("home.demoOther")}</small>
+          <strong>{t("home.demoOtherAnswer")}</strong>
+          <span><XCircleIcon size={22} weight="fill" aria-hidden />{t("home.demoOtherResult")}</span>
+        </li>
+        <li className="eq-pastel-mint">
+          <small><SealCheckIcon size={20} aria-hidden />{t("home.demoOwner")}</small>
+          <strong>{t("home.demoOwnerAnswer")}</strong>
+          <span><CheckCircleIcon size={22} weight="fill" aria-hidden />{t("home.demoOwnerResult")}</span>
+        </li>
       </ul>
+    </figure>
+  )
+}
+
+export async function LandingSteps() {
+  const { t } = await getTranslator()
+  return <StepExplainer title={t("home.howTitle")} steps={firstSteps(t)} />
+}
+
+export async function LandingCompare() {
+  const { t } = await getTranslator()
+  return (
+    <section className="eq-public-why" aria-labelledby="landing-why">
+      <h2 id="landing-why" className="eq-public-title">{t("home.whyTitle")}</h2>
+      <div className="eq-public-compare">
+        <div>
+          <h3><ChatCircleDotsIcon size={26} weight="duotone" aria-hidden />{t("home.chatTitle")}</h3>
+          <ul>
+            {(["home.chat1", "home.chat2", "home.chat3"] as const).map((key) => (
+              <li key={key}><XCircleIcon size={22} weight="fill" aria-hidden />{t(key)}</li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <h3><ShieldCheckIcon size={26} weight="duotone" aria-hidden />{t("home.oursTitle")}</h3>
+          <ul>
+            {(["home.ours1", "home.ours2", "home.ours3"] as const).map((key) => (
+              <li key={key}><CheckCircleIcon size={22} weight="fill" aria-hidden />{t(key)}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export async function LandingStart() {
+  const { t } = await getTranslator()
+  return (
+    <section className="eq-public-start" aria-labelledby="landing-start">
+      <h2 id="landing-start" className="eq-public-title">{t("home.startTitle")}</h2>
+      <StartCards t={t} heading="h3" />
     </section>
   )
 }

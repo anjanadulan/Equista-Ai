@@ -88,15 +88,15 @@ test("rejects malformed search filters without running a broader search", () => 
   assert.equal(parseSearchInput({ q: ["one", "two"] }).invalid, true)
 })
 
-test("photo grants expire and are bound to owner, report, and revision", () => {
-  const scope = { ownerId: actor, reportId: report, revision: 3 }
+test("photo grants expire and are bound to viewer, report, revision, and variant", () => {
+  const scope = { viewerId: actor, reportId: report, revision: 3, variant: "preview" }
   const time = 1000
   const secret = "test-only-photo-grant-secret-with-enough-bytes"
   const token = issuePhotoGrant(scope, secret, time)
   assert.equal(verifyPhotoGrant(token, scope, secret, time + 299_999), true)
   assert.equal(verifyPhotoGrant(token, scope, secret, time + 300_000), false)
   assert.equal(
-    verifyPhotoGrant(token, { ...scope, ownerId: randomUUID() }, secret, time),
+    verifyPhotoGrant(token, { ...scope, viewerId: randomUUID() }, secret, time),
     false
   )
   assert.equal(
@@ -105,6 +105,10 @@ test("photo grants expire and are bound to owner, report, and revision", () => {
   )
   assert.equal(
     verifyPhotoGrant(token, { ...scope, revision: 4 }, secret, time),
+    false
+  )
+  assert.equal(
+    verifyPhotoGrant(token, { ...scope, variant: "clear" }, secret, time),
     false
   )
   assert.equal(verifyPhotoGrant(token + "x", scope, secret, time), false)

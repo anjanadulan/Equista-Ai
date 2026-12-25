@@ -1,41 +1,38 @@
-import { inboxCopy } from "@/lib/i18n/notifications"
-import { getTranslator, titled } from "@/lib/i18n/server"
-import { MotionList } from "@/components/ui/motion-list"
-import Link from "next/link"
 import {
   BellIcon,
-  ClockIcon,
+  CheckIcon,
   ClipboardTextIcon,
+  EyeSlashIcon,
   HeartIcon,
   MagnifyingGlassIcon,
   PackageIcon,
-  ShieldCheckIcon,
+  TagIcon,
 } from "@phosphor-icons/react/dist/ssr"
-import { CommunityPanels } from "@/components/workspace/private-community"
-import {
-  Action,
-  Feedback,
-  PageHeading,
-  Panel,
-  Tag,
-} from "@/components/workspace/ui"
-import styles from "@/components/workspace/reporter-browsing.module.css"
+import type { Icon } from "@phosphor-icons/react"
+import { MotionList } from "@/components/ui/motion-list"
+import styles from "@/components/workspace/inbox.module.css"
+import { Action, ActionLink, Callout, EmptyState, PageHeading, type PastelTone } from "@/components/workspace/ui"
+import { WatchlistPanel } from "@/components/workspace/watchlist-panel"
+import work from "@/components/workspace/work.module.css"
 import { requireViewer } from "@/lib/auth/viewer"
 import { getCommunityInbox } from "@/lib/community/repository"
+import { inboxCopy } from "@/lib/i18n/notifications"
+import { getTranslator, titled } from "@/lib/i18n/server"
 import { countUnreadInbox, listInbox } from "@/lib/notifications/repository"
+import { localizePhotoOnly } from "@/lib/reports/photo-first"
 import { positiveInteger } from "@/lib/reports/validation"
 import { markAllInboxRead, markInboxRead } from "./actions"
 
 const inbox = "/workspace/inbox"
 
-function inboxIcon(kind: string) {
-  if (kind === "match") return MagnifyingGlassIcon
-  if (kind === "return_thanks") return HeartIcon
-  if (kind.startsWith("claim_")) return ClipboardTextIcon
-  if (kind.startsWith("handover_")) return PackageIcon
-  if (kind === "report_hidden" || kind === "report_restored")
-    return ShieldCheckIcon
-  return BellIcon
+function look(kind: string): { icon: Icon; tone: PastelTone } {
+  if (kind === "match") return { icon: MagnifyingGlassIcon, tone: "lavender" }
+  if (kind === "return_thanks") return { icon: HeartIcon, tone: "pink" }
+  if (kind === "tag_found") return { icon: TagIcon, tone: "mint" }
+  if (kind.startsWith("claim_approved") || kind.startsWith("item_") || kind.startsWith("handover_")) return { icon: PackageIcon, tone: "mint" }
+  if (kind.startsWith("claim_")) return { icon: ClipboardTextIcon, tone: "orange" }
+  if (kind === "report_hidden") return { icon: EyeSlashIcon, tone: "orange" }
+  return { icon: BellIcon, tone: "lavender" }
 }
 
 export const generateMetadata = titled("nav.inbox")
@@ -59,132 +56,97 @@ export default async function Page({
   const [{ entries, hasMore }, unread, community] = await Promise.all([
     listInbox(viewer.id, page),
     countUnreadInbox(viewer.id),
-    page === 1
-      ? getCommunityInbox(viewer.id)
-      : Promise.resolve(null),
+    getCommunityInbox(viewer.id),
   ])
+  const day = (value: Date) => date(value, { dateStyle: "short", timeZone: "Asia/Colombo" })
+  const now = day(new Date())
+  const groups = Map.groupBy(entries, (entry) =>
+    day(new Date(entry.at)) === now ? "inbox.today" as const : "inbox.earlier" as const
+  )
 
   return (
-    <>
+    <div className={work.page}>
       <PageHeading
         title={t("inbox.inbox")}
-        detail={t("dash.checkForMatches")}
-        action={
-          unread > 0 && (
-            <div className="eq-form-actions">
-              <Tag tone="pink">{t("inbox.unreadAlertCount", { count: unread })}</Tag>
-              <form action={markAllInboxRead}>
-                <Action type="submit">
-                  {t("inbox.markAllAsRead")}
-                </Action>
-              </form>
-            </div>
-          )
-        }
+        detail={unread > 0 ? t("inbox.unreadAlertCount", { count: unread }) : t("inbox.allRead")}
+        action={unread > 0 && (
+          <form action={markAllInboxRead}>
+            <Action type="submit" variant="secondary"><CheckIcon size={18} aria-hidden />{t("inbox.markAllAsRead")}</Action>
+          </form>
+        )}
       />
-      {unavailable === "1" && (
-        <p className="eq-form-error" role="status">
-          {t("inbox.thatInboxItemIsUnavailable")}
-        </p>
-      )}
-      <MotionList
-        className={styles.inboxList}
-        empty={
-          <Feedback
-            title={page === 1 ? t("inbox.yourInboxIsEmpty") : t("inbox.noItemsOnThisPage")}
-            detail={page === 1 ? t("inbox.emptyDetail") : undefined}
-            href={page === 1 ? "/workspace/search" : inbox}
-            linkLabel={page === 1 ? t("search.exploreItems") : t("inbox.inbox")}
-          />
-        }
-      >
-        {entries.map((entry) => {
-          const Icon = inboxIcon(entry.kind)
-          const at = new Date(entry.at)
-          const copy = inboxCopy(translator, entry)
-          return (
-            <Panel
-              className={styles.inboxRow}
-              key={entry.source + ":" + entry.id}
-            >
-              <span
-                className={`${styles.inboxIcon} eq-pastel-${entry.read ? "lavender" : "pink"}`}
-              >
-                <Icon size={21} weight="duotone" aria-hidden />
-              </span>
-              <div className={styles.inboxCopy}>
-                <div className={styles.inboxTitle}>
-                  <h2>{copy.title}</h2>
-                  <Tag tone={entry.read ? "lavender" : "pink"}>
-                    {!entry.read && <span className={styles.unreadDot} aria-hidden />}
-                    {entry.read ? t("inbox.read") : t("inbox.unread")}
-                  </Tag>
-                </div>
-                <p>{copy.body}</p>
-                <small className={styles.metaLine}>
-                  <ClockIcon size={15} aria-hidden />
-                  <time dateTime={at.toISOString()}>
-                    {date(at, { dateStyle: "medium", timeStyle: "short" })}
-                  </time>
-                </small>
-              </div>
-              <div className={styles.actions}>
-                {entry.href && (
-                  <form
-                    action={markInboxRead.bind(
-                      null,
-                      entry.source,
-                      entry.id,
-                      true
-                    )}
-                  >
-                    <Action type="submit" variant="secondary">
-                      {entry.source === "match" ? t("inbox.openSuggestion") : t("inbox.open")}
-                    </Action>
-                  </form>
-                )}
-                {!entry.read && (
-                  <form
-                    action={markInboxRead.bind(
-                      null,
-                      entry.source,
-                      entry.id,
-                      false
-                    )}
-                  >
-                    <Action type="submit" variant="plain">
-                      {t("inbox.markAsRead")}
-                    </Action>
-                  </form>
-                )}
-              </div>
-            </Panel>
-          )
-        })}
-      </MotionList>
-      {(page > 1 || hasMore) && (
-        <nav className="eq-form-actions" aria-label={t("inbox.inboxPages")}>
-          {page > 1 && (
-            <Link
-              className="eq-action eq-action-secondary"
-              href={pageHref(page - 1)}
-            >
-              {t("inbox.previous")}
-            </Link>
+      {unavailable === "1" && <Callout tone="warning" live title={t("inbox.thatInboxItemIsUnavailable")} />}
+      <div className={work.split}>
+        <div>
+          {entries.length === 0 ? (
+            page === 1 ? (
+              <EmptyState art="inbox" title={t("inbox.yourInboxIsEmpty")} detail={t("inbox.emptyDetail")}
+                action={<ActionLink variant="secondary" href="/workspace/search">{t("search.exploreItems")}</ActionLink>} />
+            ) : (
+              <EmptyState art="inbox" title={t("inbox.noItemsOnThisPage")}
+                action={<ActionLink variant="secondary" href={inbox}>{t("inbox.inbox")}</ActionLink>} />
+            )
+          ) : (
+            <div className={styles.groups}>
+              {[...groups].map(([title, messages]) => (
+                <section key={title} className={styles.group} aria-labelledby={title}>
+                  <h2 id={title}>{t(title)}</h2>
+                  <MotionList className={styles.list}>
+                    {messages.map((entry) => {
+                      const { icon: KindIcon, tone } = look(entry.kind)
+                      const at = new Date(entry.at)
+                      const copy = inboxCopy(translator, entry)
+                      return (
+                        <article key={entry.source + ":" + entry.id} data-unread={entry.read ? undefined : ""}
+                          className={`${styles.message} eq-pastel-${tone}`}>
+                          <span className={styles.icon} aria-hidden><KindIcon size={26} weight={entry.read ? "regular" : "duotone"} /></span>
+                          <div className={styles.copy}>
+                            <h3>{copy.title}{!entry.read && <span className={styles.new}>{t("inbox.unread")}</span>}</h3>
+                            {entry.itemTitle && (
+                              <strong>{localizePhotoOnly({ title: entry.itemTitle, summary: entry.itemSummary }, t).title}</strong>
+                            )}
+                            <p>{copy.body}</p>
+                            <time dateTime={at.toISOString()}>
+                              {date(at, title === "inbox.today"
+                                ? { timeStyle: "short", timeZone: "Asia/Colombo" }
+                                : { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Colombo" })}
+                            </time>
+                          </div>
+                          <div className={styles.actions}>
+                            {entry.href && (
+                              <form action={markInboxRead.bind(null, entry.source, entry.id, true)}>
+                                <Action type="submit" variant={entry.read ? "plain" : "primary"}>{copy.action}</Action>
+                              </form>
+                            )}
+                            {!entry.read && (
+                              <form action={markInboxRead.bind(null, entry.source, entry.id, false)}>
+                                <button type="submit" className={styles.tick} title={t("inbox.markAsRead")}
+                                  aria-label={t("inbox.markItemAsRead", { title: copy.title })}>
+                                  <CheckIcon size={20} weight="bold" aria-hidden />
+                                </button>
+                              </form>
+                            )}
+                          </div>
+                        </article>
+                      )
+                    })}
+                  </MotionList>
+                </section>
+              ))}
+            </div>
           )}
-          {hasMore && (
-            <Link
-              className="eq-action eq-action-secondary"
-              href={pageHref(page + 1)}
-            >
-              {t("inbox.next")}
-            </Link>
+          {(page > 1 || hasMore) && (
+            <nav className={work.actions} aria-label={t("inbox.inboxPages")}>
+              {page > 1 && <ActionLink variant="secondary" href={pageHref(page - 1)}>{t("inbox.previous")}</ActionLink>}
+              {hasMore && <ActionLink variant="secondary" href={pageHref(page + 1)}>{t("inbox.next")}</ActionLink>}
+            </nav>
           )}
-        </nav>
-      )}
-      {community && (
-        <CommunityPanels data={{ ...community, thanks: [] }} notice={watch} />
-      )}
-    </>
+        </div>
+        <div>
+          <WatchlistPanel watch={community.watch} suggestions={community.suggestions}
+            categories={community.categories} zones={community.zones} notice={watch} />
+        </div>
+      </div>
+    </div>
   )
 }

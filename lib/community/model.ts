@@ -17,7 +17,6 @@ export type Watch = {
 export type WatchSuggestion = { id: string; title: string }
 export type Choice = { value: string; label: string }
 export type CommunityInbox = {
-  thanks: { preset: ThanksPreset }[]
   watch: Watch | null
   suggestions: WatchSuggestion[]
   categories: Choice[]

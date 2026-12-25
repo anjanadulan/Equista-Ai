@@ -1,0 +1,687 @@
+/* Custodian review: evidence strength on top, answers beside the item, then the decision. */
+
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+  min-width: 0;
+}
+.title {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+}
+.title :global(.eq-avatar) {
+  width: 52px;
+  height: 52px;
+  font-size: var(--text-body);
+}
+.title h1 {
+  font-size: clamp(1.5rem, 2.8vw, 2.125rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+.title p {
+  margin-block-start: 4px;
+  color: var(--muted-foreground);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.title :global(.eq-tag) {
+  font-size: var(--text-caption);
+}
+
+/* The first notice or the evidence is the one band of the page. What follows it stays plain. */
+.band,
+.page > :global(.eq-callout) {
+  margin-inline: calc(-1 * var(--page-inline, 0px));
+  border-radius: 0;
+  padding: clamp(20px, 2.6vw, 32px) var(--page-inline, 20px);
+}
+.page > :global(.eq-callout) strong {
+  font-size: var(--text-subtitle);
+  line-height: 1.35;
+}
+.page > :global(.eq-callout) ~ :is(:global(.eq-callout), .band) {
+  padding-block: 0;
+  background: none;
+  color: inherit;
+}
+.band {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 20px clamp(32px, 4vw, 64px);
+  background: var(--fill);
+  color: var(--ink-strong);
+}
+.band[data-band="strong"] { --fill: var(--pastel-mint); --ink-strong: var(--pastel-mint-ink); }
+.band[data-band="mixed"] { --fill: var(--pastel-orange); --ink-strong: var(--pastel-orange-ink); }
+.band[data-band="weak"] { --fill: var(--pastel-pink); --ink-strong: var(--pastel-pink-ink); }
+.band[data-band="none"] { --fill: var(--secondary); --ink-strong: var(--foreground); }
+.band > div:first-child {
+  display: grid;
+  gap: 12px;
+}
+.band p {
+  max-width: 58ch;
+  font-size: var(--text-caption);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.band .explain {
+  font-size: var(--text-body);
+}
+.band :global(.eq-band) {
+  gap: 14px;
+}
+.band :global(.eq-band-head) {
+  gap: 10px;
+  color: inherit;
+  font-size: clamp(1.5rem, 2.8vw, 2.125rem);
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+.band :global(.eq-band-head svg) {
+  width: 32px;
+  height: 32px;
+}
+.band :global(.eq-band-track) {
+  max-width: 26rem;
+}
+.band :global(.eq-band-track span) {
+  height: 8px;
+  border-color: currentColor;
+  border-radius: 1px;
+}
+.band :global(.eq-band-track [data-on]) {
+  background: currentColor;
+}
+.page > :global(.eq-callout) ~ .band :is(:global(.eq-band-head), :global(.eq-band-track)) {
+  color: var(--band);
+}
+.tally {
+  display: grid;
+  gap: 12px;
+}
+.summary {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.summary li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.summary li svg {
+  flex: none;
+  margin-block-start: 2px;
+}
+
+/* Also on the handover page, for a claim that rules approved. */
+.answers [data-verdict="prior"],
+.answers [data-verdict="hidden"] { --ink: var(--chart-4); }
+.answers [data-verdict="public"] { --ink: var(--brand-purple); }
+.answers [data-verdict="compare"] { --ink: var(--chart-2); }
+.answers [data-verdict="wrong"] { --ink: var(--destructive); }
+.answers [data-verdict="unsure"] { --ink: var(--muted-foreground); }
+
+.rivals {
+  display: grid;
+  gap: 14px;
+}
+.rivals > header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+}
+.rivals > header > svg {
+  color: var(--chart-2);
+}
+.rivals h2 {
+  font-size: var(--text-subtitle);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.rivals p {
+  color: var(--muted-foreground);
+  font-size: var(--text-caption);
+  line-height: 1.5;
+}
+.rivalList {
+  display: grid;
+  margin: 0;
+  border-block-start: 1px solid var(--border);
+  padding: 0;
+  list-style: none;
+}
+.rivalList a {
+  display: grid;
+  min-height: 60px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  border-block-end: 1px solid var(--border);
+  padding-block: 12px;
+  text-decoration: none;
+}
+.rivalList a:hover {
+  background: var(--accent);
+}
+.rivalList a > svg {
+  flex: none;
+}
+.rivalList :global(.eq-avatar) {
+  width: 40px;
+  height: 40px;
+}
+.rivalCopy {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.rivalCopy strong {
+  font-weight: 600;
+}
+.rivalCopy > span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin-block-start: 5px;
+}
+.rivalCopy small {
+  color: var(--muted-foreground);
+}
+
+.evidence {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+  min-width: 0;
+}
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(280px, 30%, 340px);
+  align-items: start;
+  gap: 28px clamp(40px, 4.5vw, 64px);
+}
+.stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+  min-width: 0;
+}
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 14px;
+  min-width: 0;
+}
+.panel + .panel,
+.page > .panel {
+  border-block-start: 1px solid var(--border);
+  padding-block-start: 28px;
+}
+.panel > :global(.eq-section-header),
+.decision > :global(.eq-section-header) {
+  min-height: 0;
+  margin: 0;
+}
+.panel :global(.eq-more-link) {
+  margin-block: -8px;
+}
+.quiet {
+  color: var(--muted-foreground);
+  font-size: var(--text-caption);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.photo {
+  position: relative;
+  display: block;
+  border-radius: var(--radius-md);
+}
+.photo :global(.eq-item-art) {
+  width: 100%;
+  max-height: none;
+  min-height: 0;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-md);
+}
+.photo :global(.eq-item-art.eq-item-photo img) {
+  object-fit: cover;
+}
+.photo :global(.eq-item-art:not(.eq-item-photo)) {
+  width: 88px;
+}
+.photo > span {
+  position: absolute;
+  inset-block-end: 8px;
+  inset-inline-end: 8px;
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  background: var(--navy);
+  color: #fff;
+}
+.item h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted-foreground);
+  font-size: var(--text-caption);
+  font-weight: 500;
+  line-height: 1.4;
+}
+.item h3 svg {
+  flex: none;
+}
+.notes {
+  display: grid;
+  gap: 4px;
+}
+.notes p {
+  font-weight: 600;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.public {
+  display: grid;
+  gap: 4px;
+  border-block-start: 1px solid var(--border);
+  padding-block-start: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.public strong {
+  font-weight: 600;
+}
+.public p {
+  font-size: var(--text-caption);
+}
+
+.answers {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.answers tbody tr {
+  border-block-start: 1px solid var(--border);
+}
+.answers :is(th, td) {
+  padding: 16px 20px 16px 0;
+  text-align: start;
+  vertical-align: top;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.answers :is(th, td):last-child {
+  padding-inline-end: 0;
+}
+.answers tbody tr:last-child > * {
+  padding-block-end: 0;
+}
+.answers thead th {
+  padding-block: 0 10px;
+  color: var(--muted-foreground);
+  font-size: var(--text-caption);
+  font-weight: 500;
+}
+.answers thead :first-child {
+  width: 32%;
+}
+.answers thead :last-child {
+  width: 30%;
+}
+.answers tbody th {
+  font-weight: 500;
+}
+.answers tbody td {
+  font-weight: 600;
+}
+.answers [data-given] {
+  color: var(--ink);
+}
+.verdict {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: var(--text-caption);
+}
+.verdict svg {
+  flex: none;
+  color: var(--ink);
+}
+
+.statement {
+  margin: 0;
+  border-inline-start: 3px solid var(--pastel-lavender);
+  padding-inline-start: 16px;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.words {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 18px 40px;
+  padding-block-start: 6px;
+}
+.words > div {
+  --tint: var(--tone-blue);
+  display: grid;
+  align-content: start;
+  gap: 4px;
+}
+.words > [data-tone="new"] {
+  --tint: var(--tone-green);
+}
+.words h3 {
+  font-size: var(--text-caption);
+  font-weight: 600;
+}
+.words p {
+  color: var(--muted-foreground);
+  font-size: var(--text-caption);
+  line-height: 1.5;
+}
+.words ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.words li {
+  max-width: 100%;
+  border-radius: var(--radius-sm);
+  padding: 2px 8px;
+  background: var(--tint);
+  font-size: var(--text-caption);
+  font-weight: 500;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.lost {
+  display: grid;
+  grid-template-columns: minmax(0, 11rem) minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+}
+.lost > :only-child {
+  grid-column: 1 / -1;
+}
+.lost > div {
+  display: grid;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+.lost strong {
+  font-weight: 600;
+}
+.signals ul {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.signals li {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 10px;
+  font-size: var(--text-caption);
+  line-height: 1.55;
+}
+.signals li svg {
+  margin-block-start: 2px;
+  color: var(--brand-purple);
+}
+
+/* Follows the reader down the evidence and stops above the decision. */
+.jump {
+  position: sticky;
+  z-index: 5;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-inline: calc(-1 * var(--page-inline, 0px));
+  border-block: 1px solid var(--border);
+  padding: 8px var(--page-inline, 20px);
+  background: var(--background);
+}
+.jump > span {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 16px;
+}
+.jumpName {
+  color: var(--muted-foreground);
+  font-size: var(--text-caption);
+}
+
+/* Decision */
+.decision {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  min-width: 0;
+  scroll-margin-block: 24px;
+}
+.decision h2 {
+  font-size: var(--text-title);
+  font-weight: 700;
+}
+:is(.decision, .decisionBody) form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+/* Ready-made reasons on the left fill the text on the right. */
+.compose {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 24px clamp(32px, 4vw, 64px);
+}
+.reasons {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+.write {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  min-width: 0;
+}
+.quick {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+.quick p {
+  font-size: var(--text-caption);
+  font-weight: 600;
+}
+.phrases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.phrases button {
+  min-height: 44px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 8px 14px;
+  background: var(--background);
+  font-size: var(--text-caption);
+  line-height: 1.45;
+  text-align: start;
+}
+.phrases button:hover {
+  background: var(--accent);
+}
+.phrases button[aria-pressed="true"] {
+  border-color: var(--primary);
+  background: var(--secondary);
+  font-weight: 600;
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.buttons > * {
+  min-height: 48px;
+  flex-shrink: 1;
+  padding-inline: 24px;
+  font-size: var(--text-body);
+}
+.revoke {
+  border-block: 1px solid var(--border);
+}
+.revoke > summary {
+  display: flex;
+  min-height: 56px;
+  align-items: center;
+  color: var(--muted-foreground);
+  font-weight: 600;
+  cursor: pointer;
+}
+.decisionBody {
+  padding-block: 8px 28px;
+}
+
+@media (max-width: 1100px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* In one column: the answers, the item, the rest of the claim, then earlier claims on the item. */
+  .stack {
+    display: contents;
+  }
+  .columns .panel:not(.first) {
+    order: 2;
+    border-block-start: 1px solid var(--border);
+    padding-block-start: 28px;
+  }
+  .columns .item.panel {
+    order: 1;
+  }
+  .columns .past.panel {
+    order: 3;
+  }
+  .item .photo {
+    max-width: 34rem;
+  }
+}
+@media (max-width: 1023px) {
+  /* Stay clear of the tab bar. */
+  .jump {
+    bottom: calc(62px + env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 760px) {
+  .page {
+    gap: 22px;
+  }
+  .title {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 12px;
+  }
+  .title :global(.eq-avatar) {
+    width: 44px;
+    height: 44px;
+    font-size: var(--text-caption);
+  }
+  .title :global(.eq-tag) {
+    grid-column: 2;
+  }
+  .band,
+  .compose {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .jumpName {
+    display: none;
+  }
+  /* The question becomes the heading of its two answers. */
+  .answers,
+  .answers tbody {
+    display: block;
+  }
+  .answers thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .answers tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 16px;
+    padding-block: 16px;
+  }
+  .answers tbody tr:last-child {
+    padding-block-end: 0;
+  }
+  .answers tbody :is(th, td) {
+    padding: 0;
+  }
+  .answers tbody :is(th, td:last-child) {
+    grid-column: 1 / -1;
+  }
+  .answers tbody th {
+    font-weight: 600;
+  }
+  .answers td[data-label]::before {
+    display: block;
+    color: var(--muted-foreground);
+    font-size: var(--text-micro);
+    font-weight: 500;
+    content: attr(data-label);
+  }
+}
+@media (max-width: 480px) {
+  .jump > span > span {
+    flex-direction: column;
+    align-items: start;
+    gap: 4px;
+  }
+  .jump :global(.eq-action) {
+    flex: none;
+    max-width: 62%;
+  }
+  .lost {
+    grid-template-columns: minmax(0, 8rem) minmax(0, 1fr);
+    gap: 14px;
+  }
+  .buttons > * {
+    width: 100%;
+  }
+}

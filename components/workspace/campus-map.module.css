@@ -1,119 +1,128 @@
-/* Schematic campus map, rethemed with the pastel tokens.
-   Zones get pastel fills and navy outlines; the selected zone gets a lavender highlight.
-   Positions and sizes are unchanged so the hit areas line up with the map shapes. */
-
+/* Schematic campus. Places use the same coordinates as campus-map-shapes.ts, in percent,
+   so the map can change its height without moving anything out of line. */
 .map {
   position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--pastel-mint) 24%, var(--card));
+  aspect-ratio: 640 / 430;
   container-type: inline-size;
-  width: 100%;
-  max-width: 640px;
 }
-
-.image {
-  display: block;
+.ground {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  height: auto;
-  border-radius: var(--radius-2xl);
+  height: 100%;
+}
+.path {
+  fill: none;
+  stroke: color-mix(in srgb, var(--foreground) 7%, var(--card));
+  stroke-width: 26;
+}
+.road { fill: color-mix(in srgb, var(--foreground) 14%, var(--card)); }
+.lane {
+  fill: none;
+  stroke: color-mix(in srgb, var(--foreground) 34%, var(--card));
+  stroke-dasharray: 14 12;
+  stroke-width: 2;
+}
+.entrance {
+  position: absolute;
+  bottom: 2%;
+  left: 47.2%;
+  border-radius: var(--radius-sm);
+  padding: 3px 10px;
+  background: var(--card);
+  color: var(--foreground);
+  font-size: clamp(0.6875rem, 2.4cqi, var(--text-caption));
+  font-weight: 600;
+  line-height: 1.4;
+  translate: -50%;
 }
 
 .shape {
+  --place: var(--tone-blue);
   position: absolute;
-  inset: 0;
-  border: 0;
-  border-radius: var(--radius-lg);
-  background: transparent;
-  cursor: pointer;
-}
-
-.region,
-.title,
-.entrance {
-  position: absolute;
-  color: var(--navy);
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid color-mix(in srgb, var(--foreground) 22%, var(--place));
+  border-radius: var(--radius-md);
+  padding: 2px 6px;
+  background: var(--place);
+  color: var(--foreground);
+  font-size: clamp(0.6875rem, 2.7cqi, var(--text-body));
   font-weight: 600;
-}
-
-/* Each zone gets a pastel fill from a rotating set and a navy outline. */
-.region {
-  display: grid;
-  place-items: center;
-  border: 1.5px solid color-mix(in srgb, var(--navy) 62%, transparent);
-  border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--pastel-mint) 34%, transparent);
-  text-align: center;
-  font-size: clamp(var(--text-micro), 3cqi, var(--text-subtitle));
   line-height: 1.25;
+  text-align: center;
+}
+.shape[data-tone="food"] { --place: var(--tone-yellow); }
+.shape[data-tone="open"] { --place: var(--tone-green); }
+.shape[data-tone="help"] { --place: var(--tone-pink); }
+/* Campuses choose the names, so a long one is cut inside its place. The list above has all of it. */
+.shape span {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
   overflow-wrap: anywhere;
 }
-.region:nth-of-type(4n + 1) {
-  background: color-mix(in srgb, var(--pastel-lavender) 40%, transparent);
+.shape:is([data-tone="study"], [data-place="security"]) span { -webkit-line-clamp: 2; }
+/* The tall places have room for the icon above the name. */
+.shape:is([data-tone="food"], [data-tone="open"], [data-tone="help"]) {
+  flex-direction: column;
+  gap: 2px;
 }
-.region:nth-of-type(4n + 2) {
-  background: color-mix(in srgb, var(--pastel-orange) 40%, transparent);
+.icon {
+  width: clamp(16px, 4cqi, 26px);
+  height: clamp(16px, 4cqi, 26px);
+  flex: none;
 }
-.region:nth-of-type(4n + 3) {
-  background: color-mix(in srgb, var(--pastel-pink) 34%, transparent);
+button.shape {
+  cursor: pointer;
+  transition: border-color var(--motion-fast) var(--motion-ease), background-color var(--motion-fast) var(--motion-ease);
 }
-
-/* Labels sit on a small card chip so they stay readable in both themes. */
-.region span,
-.title,
-.entrance {
-  border-radius: var(--radius-full);
+button.shape:hover:not(:disabled) { border-color: var(--foreground); }
+button.shape[aria-pressed="true"] {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-foreground);
 }
-.region span {
-  position: relative;
+button.shape:focus-visible {
   z-index: 1;
-  padding: 0.1rem 0.4rem;
-  background: color-mix(in srgb, var(--card) 88%, transparent);
-  pointer-events: none;
-}
-
-.title,
-.entrance {
-  padding: 0.1rem 0.4rem;
-  background: color-mix(in srgb, var(--card) 88%, transparent);
-  font-size: clamp(var(--text-micro), 2.5cqi, var(--text-body));
-  line-height: 1;
-}
-
-.title {
-  left: 5.625%;
-  top: 5%;
-}
-
-.entrance {
-  left: 47.2%;
-  top: 89%;
-  transform: translateX(-50%);
-}
-
-.shape:hover,
-.shape[aria-pressed="true"] {
-  background: color-mix(in srgb, var(--pastel-lavender) 70%, transparent);
-  box-shadow: inset 0 0 0 3px var(--navy);
-}
-
-.shape:focus-visible {
   outline: 3px solid var(--ring);
   outline-offset: 2px;
 }
-
-.shape:disabled {
-  cursor: default;
+button.shape:disabled { cursor: default; }
+.shape[data-inactive] {
+  border-style: dashed;
+  opacity: 0.55;
 }
 
+/* The security desk is the smallest place: a name on a wide map, a shield on a small one. */
+.shape[data-place="security"] .icon { display: none; }
+@container (max-width: 30rem) {
+  .shape { padding: 1px 3px; }
+  .shape .icon,
+  .shape[data-place="security"] span { display: none; }
+  .shape[data-place="security"] .icon { display: block; }
+}
+@media (max-width: 620px) {
+  .map { aspect-ratio: 640 / 520; }
+}
+
+/* Used by the zone editor for administrators. */
 .neighbours {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
 }
-
-.neighbours button {
-  border-radius: var(--radius-full);
-  background: var(--pastel-lavender);
-  color: var(--pastel-lavender-ink);
-}
 .neighbours button[aria-pressed="true"] {
-  border: 2px solid currentColor;
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-foreground);
 }

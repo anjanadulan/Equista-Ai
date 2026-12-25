@@ -5,12 +5,13 @@ import { readdir, readFile } from "node:fs/promises"
 import { resolve } from "node:path"
 import { pathToFileURL } from "node:url"
 import { PGlite } from "@electric-sql/pglite"
+import { pg_trgm } from "@electric-sql/pglite/contrib/pg_trgm"
 import { vector } from "@electric-sql/pglite-pgvector"
 
 const dir = resolve(process.argv[2] ?? "db/migrations")
 const squash = (text) => String(text ?? "").replace(/\s+/g, " ").trim()
 
-const db = await PGlite.create({ extensions: { vector } })
+const db = await PGlite.create({ extensions: { vector, pg_trgm } })
 await db.exec(`CREATE SCHEMA neon_auth;
   CREATE TABLE neon_auth."user" (id uuid PRIMARY KEY, email text, name text,
     "emailVerified" boolean, "createdAt" timestamptz DEFAULT now());`)

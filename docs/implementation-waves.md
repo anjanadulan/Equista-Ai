@@ -30,7 +30,7 @@ This plan expands the eight two-week sprints in the EquistaAI MVP specification.
 
 **Exit check.** A teammate can initialize the configured Neon database, register or sign in, and verify that signed-out users and users with the wrong role are denied server-side. Four verified campus test accounts are needed to bind the sample roles and complete the walkthrough.
 
-See the [Wave 2 workflow rules and evaluation protocol](wave-2-foundations.md) and the [account walkthrough](../README.md#walk-through-the-campus-account-flow).
+See the [Wave 2 workflow rules and evaluation protocol](wave-2-foundations.md).
 
 **Requirements.** FR-01.
 

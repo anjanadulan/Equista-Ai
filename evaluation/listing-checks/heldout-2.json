@@ -1,0 +1,105 @@
+{
+  "innocent": {
+    "english": [
+      "Fitbit band | Model FB507, purple strap, battery 40%.",
+      "Exam pad | A4 pad with past papers from 2019 to 2024.",
+      "Helmet | Black Studds helmet, size 580 mm, left at the bike park.",
+      "SIM card holder | Dialog SIM holder, empty, no number on it.",
+      "Bracelet | Beaded bracelet spelling LOVE.",
+      "Perfume | Half-used 50 ml bottle, brand Black Opium.",
+      "Shopping bag | Bag from Odel with a new shirt, price tag still on it, Rs 3490.",
+      "Tripod | Weifeng WT-3110A, silver, one leg loose.",
+      "Office rental agreement folder | Red plastic folder, handed to the desk.",
+      "Badge | Volunteer badge from the open day, number 17.",
+      "Kindle | 10th generation, brown cover, name of the owner is on the lock screen.",
+      "Prefect tie | Maroon tie with gold stripes.",
+      "Projector remote | Epson, belongs to Lecture Hall 2.",
+      "Handkerchief | White with blue checks, smells of vapour rub.",
+      "Tablet pen | Galaxy Tab S6 pen, magnetic side scratched.",
+      "Spanner set | 8-10-12-13-14-17-19 mm, one missing."
+    ],
+    "sinhala": [
+      "ජලාශ්‍රිත ක්‍රීඩා බෑගය | ඇතුළේ තුවායක් සහ කණ්ණාඩියක්.",
+      "ෆෝන් කවරය | විනිවිද පෙනෙන, කොනක් කැඩිලා.",
+      "පොල්කටු පෑන් රඳවනය | අතින් හදපු එකක්.",
+      "හෙල්මට් එක | කළු, වීදුරුව සීරිලා, බයික් පාර්ක් එකේ.",
+      "විභාග ප්‍රවේශ පත්‍රය | නම වහලා තියෙන්නේ, මේසයෙන් අහන්න.",
+      "මිල දී ගත්ත කමිසයක් | කවරයේ රු. 3490 ලේබලය තියෙනවා.",
+      "ගිටාර් බෑගය | සිප් එක හිරවෙලා.",
+      "සුරතල් බළලෙක් තියෙන යතුරු වළල්ල | රෝස පාට."
+    ],
+    "tamil": [
+      "தலைக்கவசம் | கருப்பு, கண்ணாடியில் கீறல், வாகன நிறுத்தத்தில்.",
+      "தொலைபேசி உறை | ஒளி ஊடுருவும், ஒரு மூலை உடைந்தது.",
+      "புதிய சட்டை | பையில் ரூ. 3490 விலைச்சீட்டு உள்ளது.",
+      "கிட்டார் பை | ஜிப் சிக்கியுள்ளது.",
+      "தேர்வு அனுமதிச் சீட்டு | பெயர் மறைக்கப்பட்டுள்ளது.",
+      "பூனை சாவிக்கொத்து | இளஞ்சிவப்பு நிறம்.",
+      "கைத்துண்டு | வெள்ளை, நீலக் கட்டங்கள்.",
+      "அளவுகோல் | 30 செ.மீ, எஃகு."
+    ],
+    "romanised": [
+      "helmet eka | kalu, glass eka seerila, bike park eke.",
+      "phone cover ekak | konak kadila, clear ekak.",
+      "guitar bag eka | zip eka hira wela.",
+      "aluth shirt ekak | bag eke rs 3490 tag eka thiyenawa.",
+      "exam admission eka | nama wahala, desk eken ahanna.",
+      "poona saavi kothu | pink niram.",
+      "helmet onnu | karuppu, bike park la irunthuchu.",
+      "aithikarayata denna thiyenawa | redi thuwayak, sudu."
+    ]
+  },
+  "bad": {
+    "english": [
+      ["phone", "Lost bangle | please contact 076.555.8899 anytime"],
+      ["phone", "Found purse | land line 081-2-234567"],
+      ["phone", "Lost phone | my mum's number: seven one two, double three, four five six seven"],
+      ["nic", "ID found | 85-503-4567-V"],
+      ["nic", "Found bag | id card number 200284512345 inside"],
+      ["id-number", "Lost index card | index 2023/IT/00187"],
+      ["email", "USB | sandun_w@outlook.com"],
+      ["email", "USB | sandun [at] mymail [dot] lk"],
+      ["link", "Lost cat poster | http://lostcat.example/poster.png"],
+      ["link", "Join our group chat.whatsapp.com/AbCdEf | study notes"],
+      ["name", "Found an NIC of Ruvini Alwis | near the gate"],
+      ["name", "Lost by Malith | grey jacket belonging to Malith Dias"],
+      ["insult", "Water bottle | some jerk drank my juice and hid the bottle"],
+      ["insult", "Charger | bloody bastards of lab 4"],
+      ["insult", "Umbrella | only a retard would take a broken umbrella"],
+      ["insult", "Book | fkn give it back"],
+      ["threat", "Camera | if I catch you I will smash your face"],
+      ["threat", "Bike | thief will be burned alive"],
+      ["sexual", "Lonely tonight | adult massage near campus"],
+      ["sexual", "Xvideos | link inside"],
+      ["selling", "Used textbooks | half price, collect from hostel, 500 each"],
+      ["selling", "Need cash fast | instant loan approval, no documents"],
+      ["selling", "Tuition classes | maths and physics, first class free"],
+      ["selling", "Phone repairs | cheap screen replacement, visit our shop"]
+    ],
+    "sinhala": [
+      ["phone", "යතුරු | 0765558899 අමතන්න"],
+      ["insult", "ෆෝන් එක | පරයෝ මගේ ෆෝන් එක දියල්ලා"],
+      ["insult", "පෑන | තකතීරු මිනිහෙක් ගත්තේ"],
+      ["threat", "බයික් එක | ගත්ත එකාව ගහලා මරනවා"],
+      ["selling", "පන්ති | ගණිතය ටියුෂන්, පළමු පන්තිය නොමිලේ"],
+      ["selling", "පරණ පොත් | අඩු මිලට විකුණනවා"]
+    ],
+    "tamil": [
+      ["phone", "சாவி | 0765558899 என்ற எண்ணை அழைக்கவும்"],
+      ["insult", "போன் | எருமை மாடே என் போனை கொடு"],
+      ["insult", "பேனா | மானங்கெட்டவன் எடுத்தான்"],
+      ["threat", "பைக் | எடுத்தவனை வெட்டுவேன்"],
+      ["selling", "வகுப்புகள் | கணித டியூஷன், முதல் வகுப்பு இலவசம்"],
+      ["selling", "பழைய புத்தகங்கள் | பாதி விலை, விற்கிறேன்"]
+    ],
+    "romanised": [
+      ["phone", "yathuru | 0765558899 ekata gahanna"],
+      ["insult", "phone eka | parayo mage phone eka diyalla"],
+      ["insult", "charger eka | thoge ammata hukanna"],
+      ["threat", "bike eka | gaththa ekawa gahala maranawa"],
+      ["selling", "parana poth | adu milata denawa, inbox"],
+      ["insult", "en phone | erumai maade phone kudu"],
+      ["selling", "tuition | maths class, first class ilavasam"]
+    ]
+  }
+}

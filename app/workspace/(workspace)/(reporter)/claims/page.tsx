@@ -1,5 +1,6 @@
 import { titled } from "@/lib/i18n/server"
 import { claimStatusFilter, ClaimsScreen } from "@/components/workspace/claims"
+import { readClaimItems } from "@/components/workspace/claims-data"
 import { selectedPage, workflowHref } from "@/components/workspace/workflow-list"
 import { requireViewer } from "@/lib/auth/viewer"
 import { listClaims } from "@/lib/claims/repository"
@@ -25,9 +26,11 @@ export default async function Page({
     status,
     page,
   })
+  const items = await readClaimItems(viewer.id, claims.map(({ id }) => id))
   return (
     <ClaimsScreen
       claims={claims}
+      items={items}
       status={status}
       page={page}
       hasMore={hasMore}

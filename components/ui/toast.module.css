@@ -9,23 +9,28 @@
   pointer-events: none;
 }
 
+/* The tab bar of the workspace is at the bottom of small screens. */
+@media (max-width: 1023px) {
+  .stack { inset-block-end: calc(94px + env(safe-area-inset-bottom)); }
+}
+
 .group {
   display: grid;
   gap: 0.5rem;
 }
 
 .toast {
-  border: 1px solid var(--border);
-  border-inline-start: 0.25rem solid var(--primary);
-  border-radius: var(--radius-xl);
-  background: var(--card);
-  color: var(--card-foreground);
+  border-radius: var(--radius-md);
+  padding: 0.875rem 1.125rem;
+  background: var(--primary);
+  color: var(--primary-foreground);
   box-shadow: var(--shadow-3);
-  padding: 0.75rem 1rem;
-  font-size: var(--text-body);
+  font-weight: 500;
+  line-height: 1.45;
   overflow-wrap: anywhere;
 }
 
 .group[role="alert"] .toast {
-  border-inline-start-color: var(--destructive);
+  background: var(--destructive);
+  color: var(--card);
 }

@@ -4,7 +4,11 @@
   "type": "module",
   "private": true,
   "scripts": {
+    "postinstall": "node scripts/photo-check-files.mjs",
     "dev": "next dev",
+    "demo": "node scripts/demo/start.mjs",
+    "demo:shot": "node scripts/demo/shot.mjs",
+    "demo:rehearsal": "node scripts/demo/rehearsal.mjs",
     "build": "next build",
     "start": "next start",
     "db:bootstrap-admin": "node db/command.mjs bootstrap-admin",
@@ -22,6 +26,7 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
+    "@mediapipe/tasks-vision": "1.5.0",
     "@neon/auth": "^0.8.2",
     "@neon/config": "^1.14.8",
     "@neondatabase/serverless": "^1.2.2",
@@ -34,6 +39,7 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "sharp": "^0.35.6",
+    "tesseract.js": "7.0.0",
     "web-push": "3.6.7"
   },
   "devDependencies": {

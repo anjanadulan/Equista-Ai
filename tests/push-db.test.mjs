@@ -228,6 +228,26 @@ test("leases block duplicate sends and transient failures back off", async (t) =
   assert.equal(row.delivered_at, null)
 })
 
+test("a late daily run still sends yesterday's push once and leaves very old ones", async (t) => {
+  const db = await setup(t)
+  const profile = randomUUID()
+  await db.query("INSERT INTO equista.profiles (id, display_name, role) VALUES ($1,'Daily','Reporter')", [profile])
+  const keys = subscriberKeys()
+  await db.query("SELECT equista.save_push_subscription($1,$2,$3,$4)", [profile, endpointFor(), keys.p256dh, keys.auth])
+  await db.query("UPDATE equista.push_subscriptions SET created_at = now() - interval '30 days'")
+  for (const hours of [24, 49, 73]) {
+    await db.query(
+      "SELECT equista.create_notification($1,'claim_approved',$2,'Body','/workspace/inbox',$2)",
+      [profile, hours + " hours"]
+    )
+    await db.query("UPDATE equista.notifications SET created_at = now() - make_interval(hours => $1) WHERE title = $2", [hours, hours + " hours"])
+  }
+  const leased = await leaseRows(db)
+  assert.deepEqual(leased.map(({ title }) => title).sort(), ["24 hours", "49 hours"])
+  for (const item of leased) assert.equal(await finishRow(db, item, "sent"), true)
+  assert.deepEqual(await leaseRows(db), [])
+})
+
 test("a stale lease cannot mark a delivery and a 410 removes the subscription", async (t) => {
   const db = await setup(t)
   const profile = randomUUID()

@@ -2,6 +2,7 @@ import "server-only"
 
 import { randomUUID } from "node:crypto"
 import { getDatabase } from "@/lib/db"
+import { listingCheck } from "@/lib/reports/repository"
 import { deriveTagCode, hashTagCode } from "./code"
 
 export type OwnedTag = {
@@ -14,7 +15,13 @@ export type OwnedTag = {
   listingId: string | null
 }
 
-export type TagActionState = { error?: string; saved?: boolean; reportId?: string }
+export type TagActionState = {
+  /** The error is about the label, so it is shown there. */
+  onLabel?: boolean
+  error?: string
+  saved?: boolean
+  reportId?: string
+}
 
 export const tagsPath = "/workspace/tags"
 
@@ -119,11 +126,18 @@ export async function reportTagFound(
   code: string,
   input: { zoneId: string; eventAt: string; custody: "desk" | "finder"; message: string }
 ) {
+  // The public text is the label its owner chose. Everything the finder writes stays private.
+  const label = (await scanTag(actorId, code))?.label ?? ""
+  const check = listingCheck({ title: label, summary: "" })
   const [row] = await getDatabase()`
-    SELECT result, report_id AS "reportId"
-    FROM equista.report_item_tag_found(
-      ${actorId}, ${hashTagCode(code)}, ${input.zoneId}, ${input.eventAt}, ${input.custody}, ${input.message}
+    WITH saved AS MATERIALIZED (
+      SELECT result, report_id FROM equista.report_item_tag_found(
+        ${actorId}, ${hashTagCode(code)}, ${input.zoneId}, ${input.eventAt}, ${input.custody}, ${input.message}
+      )
     )
+    SELECT result, report_id AS "reportId",
+      CASE WHEN result = 'saved' THEN equista.record_listing_check(report_id, 1, ${check}::jsonb) END AS checked
+    FROM saved
   `
-  return row as { result: string; reportId: string | null }
+  return { ...row, label } as { result: string; reportId: string | null; label: string }
 }

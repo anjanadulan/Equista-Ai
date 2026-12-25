@@ -2,63 +2,20 @@ import assert from "node:assert/strict"
 import { randomUUID } from "node:crypto"
 import test from "node:test"
 import {
-  approveTerms,
   approvedImageEmbedding,
-  extractAttributes,
   jinaEmbedding,
   ProviderError,
   validateEmbedding,
 } from "../workers/matching/providers.ts"
 import { JINA_EMBEDDING_VERSION } from "../lib/matching/model.ts"
+import { reportAttributes } from "../lib/matching/attributes.ts"
 import { consume, dispatch } from "../workers/matching/processing.ts"
 
 const message = { jobId: randomUUID(), token: randomUUID() }
 const vector = [1, ...Array(511).fill(0)]
 
-test("provider payload contains only approved terms and rejects invented attributes", async () => {
-  const terms = approveTerms(
-    "Blue steel bottle owned by Alice",
-    "Send to green-web@example.org, call +94771234567, serial RED481; round",
-    "bottles"
-  )
-  const answer = {
-    item: "bottle",
-    colors: ["blue"],
-    materials: ["steel"],
-    shape: "round",
-  }
-  const run = (attributes) =>
-    extractAttributes("secret", "gpt-test", terms, async (_url, init) => {
-      const body = JSON.parse(init.body)
-      assert.equal(body.store, false)
-      assert.equal(body.text.format.strict, true)
-      for (const value of [
-        "alice",
-        "@",
-        "green",
-        "red481",
-        "9477",
-        "owned",
-        "send",
-      ]) {
-        assert.equal(body.input.toLowerCase().includes(value), false, value)
-      }
-      return Response.json({
-        status: "completed",
-        output: [
-          {
-            type: "message",
-            content: [
-              { type: "output_text", text: JSON.stringify(attributes) },
-            ],
-          },
-        ],
-      })
-    })
-  assert.deepEqual(await run(answer), answer)
-  await assert.rejects(run({ ...answer, colors: ["pink"] }), {
-    code: "gpt_response",
-  })
+test("a provider vector must have the right size and length", () => {
+  assert.deepEqual(validateEmbedding(vector), vector)
   assert.throws(() => validateEmbedding(Array(512).fill(0)), {
     code: "jina_response",
   })
@@ -88,12 +45,13 @@ test("queue enqueue failure releases the persisted reservation for recovery", as
   assert.deepEqual(delivered, [message])
 })
 
-test("duplicate delivery and GPT outage retain cached text without touching a missing photo", async () => {
+test("duplicate delivery and a photo outage retain cached text and local attributes", async () => {
   let claimed = false
   let cached = false
-  let gptDown = true
+  let photoDown = true
   let embeds = 0
   const outcomes = []
+  const attributes = []
   const store = {
     claim: async () => {
       if (claimed) return null
@@ -103,15 +61,15 @@ test("duplicate delivery and GPT outage retain cached text without touching a mi
         summary: "Metal bottle",
         category: "bottles",
         embeddingVersion: JINA_EMBEDDING_VERSION,
-        gptModel: "gpt-test",
-        photo: null,
+        photo: { key: "photo", size: 10 },
         textCached: cached,
         imageCached: false,
         attributesCached: false,
       }
     },
-    checkpoint: async (_job, stage) => {
+    checkpoint: async (_job, stage, value) => {
       if (stage === "text") cached = true
+      if (stage === "attributes") attributes.push(value)
       return true
     },
     finish: async (_job, error) => {
@@ -123,15 +81,9 @@ test("duplicate delivery and GPT outage retain cached text without touching a mi
       embeds++
       return vector
     },
-    image: async () => assert.fail("A missing photo reached Jina"),
-    attributes: async () => {
-      if (gptDown) throw new ProviderError("gpt_unavailable", true)
-      return {
-        item: "bottle",
-        colors: ["blue"],
-        materials: ["metal"],
-        shape: null,
-      }
+    image: async () => {
+      if (photoDown) throw new ProviderError("blob_unavailable", true)
+      return vector
     },
   }
   await Promise.all([
@@ -139,10 +91,11 @@ test("duplicate delivery and GPT outage retain cached text without touching a mi
     consume(message, store, providers),
   ])
   claimed = false
-  gptDown = false
+  photoDown = false
   await consume({ ...message, token: randomUUID() }, store, providers)
   assert.equal(embeds, 1)
-  assert.deepEqual(outcomes, ["gpt_unavailable", "complete"])
+  assert.deepEqual(outcomes, ["blob_unavailable", "complete"])
+  assert.deepEqual(attributes, [reportAttributes("Blue bottle", "Metal bottle")])
 })
 
 test("losing the revision lease stops subsequent provider calls", async () => {
@@ -152,7 +105,6 @@ test("losing the revision lease stops subsequent provider calls", async () => {
       summary: "Blue bottle",
       category: "bottles",
       embeddingVersion: JINA_EMBEDDING_VERSION,
-      gptModel: "gpt-test",
       photo: { key: "photo", size: 10 },
     }),
     checkpoint: async () => false,
@@ -161,7 +113,6 @@ test("losing the revision lease stops subsequent provider calls", async () => {
   await consume(message, store, {
     text: async () => vector,
     image: async () => assert.fail("A stale job sent a photo"),
-    attributes: async () => assert.fail("A stale job called GPT"),
   })
 })
 

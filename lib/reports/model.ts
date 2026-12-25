@@ -1,4 +1,4 @@
-import type { ItemKind, ReportStatus } from "../workspace/model"
+import type { ClaimStatus, ItemKind, ReportStatus } from "../workspace/model"
 import type { MatchingState } from "../matching/model"
 
 export type ReportField =
@@ -53,6 +53,8 @@ export type OwnedReportSummary = {
   title: string
   status: ReportStatus
   hidden: boolean
+  /** Hidden by our rules alone. Staff have not looked at it yet. */
+  held: boolean
   categoryName: string
   zoneName: string
 }
@@ -66,6 +68,8 @@ export type OwnedReportListItem = OwnedReportSummary & {
   hasPhoto: boolean
   matchingState: MatchingState | null
   matchCount: number
+  /** The most advanced active claim on the item, or null. */
+  claimStatus: Extract<ClaimStatus, "Pending" | "Approved"> | null
 }
 
 export type OwnedReport = OwnedReportSummary & {
@@ -75,7 +79,10 @@ export type OwnedReport = OwnedReportSummary & {
   details: string
   categoryId: string
   zoneId: string
+  /** Staff approved a claim on the item, so the report can no longer change. */
   locked: boolean
+  /** A claim on the item is waiting for a staff decision. */
+  claimPending: boolean
   hasPhoto: boolean
   photoMatchingApproved: boolean
   matchingState: MatchingState | null

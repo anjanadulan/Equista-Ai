@@ -18,6 +18,8 @@ export type JobStore = Store & {
 export function createJobStore(sql: SqlTag): JobStore {
   return {
     async reserve() {
+      // Reports processed before the current attribute format are redone in small batches.
+      await sql`SELECT equista.queue_outdated_matching()`
       const rows =
         await sql`SELECT job_id AS "jobId", token FROM equista.reserve_matching_jobs()`
       return rows.map(({ jobId, token }) => ({
@@ -37,7 +39,6 @@ export function createJobStore(sql: SqlTag): JobStore {
         summary: String(row.summary),
         category: String(row.category),
         embeddingVersion: String(row.model_version),
-        gptModel: String(row.gpt_model),
         photo: row.photo_key
           ? { key: String(row.photo_key), size: Number(row.photo_size) }
           : null,

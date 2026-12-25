@@ -47,8 +47,8 @@ test("translator interpolates values and selects a plural", () => {
   const { t } = createTranslator("en")
   assert.equal(t("nav.inboxUnread", { count: 1 }), "Inbox, 1 unread")
   assert.equal(t("nav.inboxUnread", { count: 2500 }), "Inbox, 2,500 unread")
-  assert.equal(t("inbox.unreadAlertCount", { count: 1 }), "1 unread alert")
-  assert.equal(t("inbox.unreadAlertCount", { count: 3 }), "3 unread alerts")
+  assert.equal(t("inbox.unreadAlertCount", { count: 1 }), "1 new message")
+  assert.equal(t("inbox.unreadAlertCount", { count: 3 }), "3 new messages")
 })
 
 test("known inbox events use UI copy and report titles stay as stored", () => {
@@ -62,10 +62,12 @@ test("known inbox events use UI copy and report titles stay as stored", () => {
   assert.deepEqual(inboxCopy(translator, { ...item, kind: "custom" }), {
     title: item.title,
     body: item.body,
+    action: translator.t("inbox.open"),
   })
   assert.deepEqual(inboxCopy(translator, { ...item, kind: "match" }), {
     title: item.title,
     body: translator.t("inbox.events.possibleMatch"),
+    action: translator.t("inbox.openSuggestion"),
   })
   assert.equal(
     inboxCopy(translator, { ...item, kind: "claim_approved" }).title,

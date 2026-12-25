@@ -7,7 +7,7 @@ import {
   STRONG_MATCH_THRESHOLD,
 } from "../lib/matching/model.ts"
 import { matchingEmbeddingInput } from "../lib/matching/text.ts"
-import { approveTerms } from "../workers/matching/providers.ts"
+import { approveTerms } from "../lib/matching/v2-terms.ts"
 import { chooseCutoff, seedReports } from "./ranking.mjs"
 import { loadCorpus } from "./corpus/load.mjs"
 import { openIsolatedDatabase } from "./wave7-db.mjs"

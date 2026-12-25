@@ -16,6 +16,7 @@ import {
 } from "@/lib/reports/blob"
 import type { Translator } from "@/lib/i18n/messages"
 import type { ReportResult } from "@/lib/reports/model"
+import { kickSecondOpinion } from "@/lib/reports/second-opinion"
 import { normalizeReportPhoto } from "@/lib/reports/photo-image"
 import {
   getOwnedReport,
@@ -259,6 +260,7 @@ export async function saveReport(
 
   refreshReports(id)
   kickMatching()
+  kickSecondOpinion(id, row.revision, { title, summary })
   return { ok: true, id }
 }
 

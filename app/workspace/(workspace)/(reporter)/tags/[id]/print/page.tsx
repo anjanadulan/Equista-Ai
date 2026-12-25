@@ -1,8 +1,11 @@
 import { getTranslator } from "@/lib/i18n/server"
 import type { Metadata } from "next"
+import Link from "next/link"
 import { notFound } from "next/navigation"
+import { ArrowLeftIcon } from "@phosphor-icons/react/dist/ssr"
 import { TagPrintButton } from "@/components/workspace/tags-print-button"
-import { ActionLink, PageHeading } from "@/components/workspace/ui"
+import { ActionLink, EmptyState, PageHeading } from "@/components/workspace/ui"
+import work from "@/components/workspace/work.module.css"
 import { requireViewer } from "@/lib/auth/viewer"
 import { isReportId } from "@/lib/reports/validation"
 import { tagQrSvg } from "@/lib/tags/qr"
@@ -27,16 +30,19 @@ export default async function TagPrintPage({ params }: { params: Promise<{ id: s
   try {
     tag = await getPrintableTag(viewer.id, id.toLowerCase())
   } catch {
-    return <p>{t("tags.theTagSheetIsTemporarilyUnavailable")}</p>
+    return (
+      <EmptyState title={t("tags.theTagSheetIsTemporarilyUnavailable")}
+        action={<ActionLink variant="secondary" href={tagsPath}>{t("tags.myTags")}</ActionLink>} />
+    )
   }
   if (!tag) notFound()
   const svg = tagQrSvg(tag.url)
   const manualPrefix = new URL(tag.url).host + "/t/"
   return (
     <section className={styles.page}>
-      <div className={styles.controls}>
+      <div className={`${styles.controls} ${work.page}`}>
+        <Link className="eq-back" href={tagsPath}><ArrowLeftIcon size={16} aria-hidden />{t("tags.myTags")}</Link>
         <PageHeading title={t("tags.printTagSheet")} detail={t("tags.printAtActualSizeAndCutAlong")} action={<TagPrintButton />} />
-        <ActionLink href={tagsPath} variant="secondary">{t("tags.myTags")}</ActionLink>
       </div>
       <div className={styles.sheet}>
         {[52, 62, 75].map((size) => (

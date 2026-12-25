@@ -1,7 +1,7 @@
 export const campusMapWidth = 640
 export const campusMapHeight = 440
 
-// Hit areas use the same coordinates and IDs as public/campus-map.svg.
+// Places on the schematic campus map, in map units.
 export const campusMapShapes = [
   { id: "library", label: "Library", x: 36, y: 55, width: 239, height: 68 },
   {

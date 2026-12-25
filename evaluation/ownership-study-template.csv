@@ -1,0 +1,10 @@
+item,person,group,kind,question,expected,options,answer,listing,prior
+EXAMPLE,example-owner,owner,color,What colour is the lining?,red|maroon,,red,Black wallet|Found near the canteen,Black wallet with a red lining
+EXAMPLE,example-owner,owner,choice,Which card is inside?,Gym card,Bus pass|Gym card|Bank card,Gym card,Black wallet|Found near the canteen,Black wallet with a red lining
+EXAMPLE,example-owner,owner,number,How many coins are inside?,3,,3,Black wallet|Found near the canteen,Black wallet with a red lining
+EXAMPLE,example-other,listing,color,What colour is the lining?,red|maroon,,brown,Black wallet|Found near the canteen,
+EXAMPLE,example-other,listing,choice,Which card is inside?,Gym card,Bus pass|Gym card|Bank card,Bus pass,Black wallet|Found near the canteen,
+EXAMPLE,example-other,listing,number,How many coins are inside?,3,,,Black wallet|Found near the canteen,
+EXAMPLE,example-photo,photo,color,What colour is the lining?,red|maroon,,red,Black wallet|Found near the canteen,
+EXAMPLE,example-photo,photo,choice,Which card is inside?,Gym card,Bus pass|Gym card|Bank card,Gym card,Black wallet|Found near the canteen,
+EXAMPLE,example-photo,photo,number,How many coins are inside?,3,,2,Black wallet|Found near the canteen,

@@ -10,12 +10,19 @@ and a count.
 | `report_create` | 10 per hour | Saving a new report (`saveReport` without an existing revision) |
 | `report_update` | 30 per hour | Editing a report, and changing its status (`saveReport`, `changeReportStatus`) |
 | `photo_upload` | 20 per hour | Saving a report with a new photo |
+| `photo_search` | 10 per hour | Searching with a photo |
+| `photo_assist` | 20 per hour | Asking the photo assistant for suggestions |
+| `ownership_details` | 30 per hour | Saving hidden details of a found item |
 | `claim_submit` | 5 per hour and 15 per day | Submitting a claim (`submitClaim`) |
 | `claim_withdraw` | 10 per hour | Withdrawing a claim (`withdrawClaim`) |
 | `return_thanks` | 10 per hour | Sending private thanks (`sendThanks`) |
 | `watch_save` | 20 per hour | Saving or stopping a campus watch (`saveWatch`, `stopWatch`) |
 | `staff_decision` | 120 per hour | Claim decisions, handovers, moderation, role changes and taxonomy edits |
-| `data_export` | 3 per hour | Reserved. No export action exists yet. |
+| `tag_create` | 20 per day | Creating or replacing a belonging tag |
+| `tag_found_report` | 10 per hour | Reporting an item found through its tag |
+| `desk_custody` | 120 per hour | Desk intake, moves and disposal |
+| `handover_regenerate` | 15 per hour | Making a new handover code |
+| `data_export` | 3 per hour | **Download my data** in Account |
 | `analytics_export` | 20 per hour | Administrator analytics CSV export |
 
 The policy map is in `lib/rate-limit-policy.ts`. The database-backed check is `consumeRateLimit`

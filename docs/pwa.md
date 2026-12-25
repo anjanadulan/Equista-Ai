@@ -43,13 +43,13 @@ The account page has an "App notifications" switch. Permission is requested only
 
 ### Delivery
 
-`GET /api/cron/notifications` (the same scheduled call used for email) also sends pending pushes. Push runs independently of email, so a push failure never changes the email result. Each run leases up to 20 deliveries.
+`GET /api/cron/notifications` (the same scheduled call used for email) also sends pending pushes. Push runs independently of email, so a push failure never changes the email result. It leases 20 deliveries at a time until none are waiting ([schedule](deployment.md#scheduled-jobs)). A push for a notification older than three days is never sent, so a daily run that starts late or is skipped once loses nothing (migration `0016`).
 
 - **Payload:** only the notification title and the inbox path (`/workspace/inbox`). No body text, evidence, names, addresses or report details reach the push service.
 - **Scope:** a subscription receives only notifications created after it was saved. A new device does not receive old notifications.
-- **Idempotency:** `equista.notification_push_deliveries` has one row per notification and subscription. Delivered rows are never sent again.
+- **Idempotency:** `equista.notification_deliveries` has one row per notification and subscription. Delivered rows are never sent again.
 - **Leases:** a lease lasts two minutes. A stale lease cannot mark a delivery.
-- **Backoff:** transient failures (network errors, 408, 425, 429 and 5xx) retry with exponential backoff, for up to eight attempts within 23 hours.
+- **Backoff:** transient failures (network errors, 408, 425, 429 and 5xx) retry with exponential backoff, for up to eight attempts within three days of the notification.
 - **Gone:** 404 and 410 responses delete the subscription.
 - **Permanent failures:** other 4xx responses stop retrying that delivery.
 - **Account deletion:** soft-deleting a profile deletes its push endpoints.
@@ -58,7 +58,7 @@ Push endpoints are fetched by this server, so the subscribe route accepts only H
 
 ## Database
 
-Migration `0009_notifications.sql` adds `equista.push_subscriptions` and `equista.notification_push_deliveries`, along with the functions used above. Each function checks the actor. Subscription writes go through `equista.save_push_subscription` and `equista.delete_push_subscription`.
+Migration `0009_notifications.sql` adds `equista.push_subscriptions` and `equista.notification_deliveries`, along with the functions used above. `0016_custody_and_reminders.sql` replaces the lease function. Each function checks the actor. Subscription writes go through `equista.save_push_subscription` and `equista.delete_push_subscription`.
 
 ## Tests
 

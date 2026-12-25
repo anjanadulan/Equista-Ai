@@ -1,7 +1,7 @@
 import { getTranslator } from "@/lib/i18n/server"
-import { FluidHover } from "@/components/ui/fluid-hover"
 import Link from "next/link"
 import { positiveInteger } from "@/lib/reports/validation"
+import { FilterTabs } from "./ui"
 
 export function selectedPage(value: string | string[] | undefined) {
   return positiveInteger(value) ?? 1
@@ -11,7 +11,7 @@ export function workflowHref(path: string, filter: string | null, page = 1) {
   const query = new URLSearchParams()
   if (filter) query.set("filter", filter)
   if (page > 1) query.set("page", String(page))
-  return query.size ? path + "?" + query : path
+  return query.size ? path + (path.includes("?") ? "&" : "?") + query : path
 }
 
 export async function WorkflowFilters<T extends string>({
@@ -25,17 +25,11 @@ export async function WorkflowFilters<T extends string>({
 }) {
   const { t } = await getTranslator()
   return (
-    <FluidHover as="nav" className="eq-segmented" selector="a" trackSelection aria-label={t("common.filterResults")}>
-      {items.map(({ value, label }) => (
-        <Link
-          key={label}
-          href={workflowHref(path, value)}
-          aria-current={value === active ? "page" : undefined}
-        >
-          {label}
-        </Link>
-      ))}
-    </FluidHover>
+    <FilterTabs
+      label={t("common.filterResults")}
+      current={active ?? ""}
+      tabs={items.map(({ value, label }) => ({ value: value ?? "", href: workflowHref(path, value), label }))}
+    />
   )
 }
 
