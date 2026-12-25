@@ -6,7 +6,7 @@ Higher Diploma in Software Engineering, batch 2026.1F, National Institute of Bus
 
 Planning draft 0.1, 29 November 2026
 
-EquistaAI gives campus users one place to report lost and found belongings. It ranks plausible matches using descriptions, photos when available, and campus context. A custodian checks private ownership evidence before releasing an item. The minimum viable product (MVP) covers this entire workflow for one approved campus unit or a simulated campus.
+EquistaAI gives campus users one place to report lost and found belongings. It ranks plausible matches using descriptions, photos when available, and campus context. Fixed rules can approve a clear claim on a low-value item ([instant approval](ownership-proof.md#8-instant-approval)). A custodian checks private ownership evidence before releasing an item. The minimum viable product (MVP) covers this entire workflow for one approved campus unit or a simulated campus.
 
 ## Scope and users
 
@@ -42,7 +42,7 @@ A new or updated report queues a matching job. The job compares open reports of 
 
 ### 3 Claim review and handover
 
-The claimant provides a private identifying detail or other evidence. A custodian reviews it, records an approval or rejection and resolves competing claims. Only one claim can be approved for a found report at a time. The custodian records the date and outcome at handover. The app closes the found report, closes a linked lost report if verified and eligible, and records the action in the audit trail.
+The claimant provides a private identifying detail or other evidence. A custodian reviews it, records an approval or rejection and resolves competing claims. Clear claims on low-value items are approved by fixed rules and checked at the desk. Only one claim can be approved for a found report at a time. The custodian records the date and outcome at handover. The app closes the found report, closes a linked lost report if verified and eligible, and records the action in the audit trail.
 
 ### Status and consistency rules
 
@@ -63,7 +63,7 @@ Use these acceptance checks to verify the release. Each check should exercise th
 | FR-03 | Search and safe listings | A signed-in user can filter open reports by type, category and zone, and search by keyword. Results omit private fields and hidden reports. |
 | FR-04 | Candidate ranking | Creating or updating a report returns ranked candidates from eligible opposite-type reports. Reports without photos still receive a ranking when enough evidence is available. |
 | FR-05 | Explanations and alerts | A suggestion displays the signals that contributed to its rank. The reporter can open and mark the associated in-app alert as read. A job retry does not duplicate the alert. |
-| FR-06 | Private ownership claims | A reporter can submit and track a claim. Other reporters cannot view its evidence. Only authorized custodians can open evidence in the review interface or approve claims. |
+| FR-06 | Private ownership claims | A reporter can submit and track a claim. Other reporters cannot view its evidence. Only authorized custodians can open evidence in the review interface or approve claims. The one exception is instant approval by fixed rules. |
 | FR-07 | Claim review and handover | A custodian can approve or reject a pending claim with a reason. Competing approvals and repeated handovers cannot produce multiple releases for one found report. |
 | FR-08 | Moderation and audit | A custodian can hide and restore reports with a reason. The audit trail records who acted, when and which record changed. Audit entries omit raw evidence and secrets. |
 | FR-09 | Admin configuration | An administrator can assign authorized staff roles and manage categories and campus zones. Retiring a category or zone preserves historical reports and records. |
@@ -77,9 +77,9 @@ Use these acceptance checks to verify the release. Each check should exercise th
 | --- | --- |
 | Web app and API | Next.js and TypeScript handle forms, sessions, server-side validation and role checks. |
 | PostgreSQL | Stores reports, claims and audit records. Provides keyword search. Add pgvector only if vector retrieval needs it. |
-| Vercel Blob | Stores photos privately. PostgreSQL stores object keys and metadata. The app issues a short-lived grant before streaming a photo, and only to the report’s owner or to the other reporter in an active match when the photo is approved for matching. |
+| Vercel Blob | Stores photos privately. PostgreSQL stores object keys and metadata. The app issues a short-lived grant before streaming a photo. The report’s owner sees it clearly. The other reporter in an active match sees a grey blur, and only when the photo is approved for matching. A reviewing custodian and a claimant whose claim is approved see it clearly ([rule](ownership-proof.md#1-who-sees-a-photo)). |
 | Cloudflare Workers and Queues | Workers host the web app. Queues and Workers process matching outside submission. Retry temporary failures and route persistent failures for review and replay. |
-| AI services | Pretrained CLIP creates image and text embeddings offline or at a separate inference endpoint. OpenAI GPT extracts structured attributes from approved report text. |
+| AI services | Jina creates image and text embeddings. Attributes such as colour are read on our own server with word lists. OpenAI is optional: it suggests form values from a found photo after the finder agrees. (The first plan used CLIP and GPT attribute extraction.) |
 
 ### Core records
 
