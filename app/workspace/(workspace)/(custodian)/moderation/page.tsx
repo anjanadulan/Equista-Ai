@@ -16,7 +16,7 @@ export default async function Page({
 }) {
   const query = await searchParams
   const filter =
-    query.filter === "hidden" || query.filter === "visible"
+    query.filter === "all" || query.filter === "hidden" || query.filter === "visible" || query.filter === "closed"
       ? query.filter
       : null
   const page = selectedPage(query.page)

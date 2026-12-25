@@ -3,6 +3,7 @@
 import { displayValue } from "@/lib/i18n/labels"
 
 import { useTranslator } from "@/lib/i18n/client"
+import { CaretDownIcon, MapTrifoldIcon } from "@phosphor-icons/react"
 import { useState } from "react"
 
 import type {
@@ -12,8 +13,10 @@ import type {
 import { campusMapShapes } from "@/components/workspace/campus-map-shapes"
 import { CampusMap } from "@/components/workspace/campus-map"
 import styles from "@/components/workspace/campus-map.module.css"
+import staff from "@/components/workspace/staff.module.css"
 import { ChoiceField } from "@/components/ui/choice-field"
-import { Action, Field, Panel } from "@/components/workspace/ui"
+import { Action, Field } from "@/components/workspace/ui"
+import work from "@/components/workspace/work.module.css"
 import { changeZoneNeighbour, saveZonePlacement } from "./map-actions"
 
 export function ZoneMapEditor({
@@ -31,12 +34,17 @@ export function ZoneMapEditor({
   if (!zone) return null
 
   return (
-    <Panel className="eq-form-panel">
-      <h2>{t("admin.campusMapAndNeighbouringZones")}</h2>
-      <p className="eq-helper">
-        {t("admin.theMapIsASchematicVerifyThe")}
-      </p>
-      <Field id="admin-campus-zone" label={t("admin.zone")}>
+    <details className={work.fold}>
+      <summary>
+        <span className={work.icon} aria-hidden><MapTrifoldIcon size={22} weight="duotone" /></span>
+        <span>
+          <strong>{t("admin.campusMapAndNeighbouringZones")}</strong>
+          <small>{t("admin.theMapIsASchematicVerifyThe")}</small>
+        </span>
+        <CaretDownIcon className={work.caret} size={18} aria-hidden />
+      </summary>
+      <div className={work.foldBody}>
+      <div className={staff.zone}><Field id="admin-campus-zone" label={t("admin.zone")}>
         <ChoiceField
           id="admin-campus-zone"
           name="zone"
@@ -44,12 +52,13 @@ export function ZoneMapEditor({
           onValueChange={setSelected}
           options={zones.map(({ id, name, active }) => ({
             value: id,
-            label: name + (active ? "" : t("admin.retired")),
+            label: active ? name : t("desk.nameNotUsed", { name }),
           }))}
         />
-      </Field>
+      </Field></div>
       <ZoneSettings key={zone.id} zone={zone} zones={zones} links={links} />
-    </Panel>
+      </div>
+    </details>
   )
 }
 
@@ -108,7 +117,7 @@ function ZoneSettings({
   }
 
   return (
-    <div className="eq-form">
+    <div className={staff.mapEditor}>
       {zone.active ? (
         <>
           <Field id="admin-zone-shape" label={t("admin.mapShape")}>
@@ -126,16 +135,18 @@ function ZoneSettings({
               ]}
             />
           </Field>
-          <CampusMap
-            choices={availableShapes.map(({ id, label }) => ({
-              shapeId: id,
-              label: displayValue(translator, label),
-              value: id,
-            }))}
-            value={shape}
-            onChange={setShape}
-            disabled={busy}
-          />
+          <div className={staff.map}>
+            <CampusMap
+              choices={availableShapes.map(({ id, label }) => ({
+                shapeId: id,
+                label: displayValue(translator, label),
+                value: id,
+              }))}
+              value={shape}
+              onChange={setShape}
+              disabled={busy}
+            />
+          </div>
           <Action
             disabled={busy || shape === (zone.mapShapeId ?? "")}
             onClick={() =>
@@ -155,12 +166,14 @@ function ZoneSettings({
       )}
       <fieldset className="eq-form">
         <legend>{t("admin.neighbouringZones")}</legend>
+        <p className="eq-helper">{t("admin.neighbouringZonesDetail")}</p>
         {candidates.length ? (
           <div className={styles.neighbours}>
             {candidates.map((candidate) => {
               const adjacent = neighbours.has(candidate.id)
-              const label =
-                candidate.name + (candidate.active ? "" : " (retired)")
+              const label = candidate.active
+                ? candidate.name
+                : t("desk.nameNotUsed", { name: candidate.name })
               return zone.active ? (
                 <Action
                   key={candidate.id}

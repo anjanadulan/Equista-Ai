@@ -11,9 +11,8 @@ export default async function Page() {
   await requireViewer("/workspace/admin/zones", "Administrator")
   const [zones, links] = await Promise.all([getCampusZones(), listZoneLinks()])
   return (
-    <>
-      <TaxonomyScreen taxonomy="zones" items={zones} newId={randomUUID()} />
+    <TaxonomyScreen taxonomy="zones" items={zones} newId={randomUUID()}>
       <ZoneMapEditor zones={zones} links={links} />
-    </>
+    </TaxonomyScreen>
   )
 }
