@@ -4,7 +4,7 @@ Reports pick a campus zone from a list or by tapping the campus map. Lost report
 
 ## Configuring the map
 
-Zone map shapes live in migration `0003_catalogue.sql` and neighbouring zones are scored in `0006_matching.sql`. The original campus SVG is a schematic for orientation. Before using it with students, compare the shapes, labels, and entrances with the real campus layout and adjust the artwork and its interactive hit areas as needed. The shape IDs and bounds in `public/campus-map.svg` must match `components/workspace/campus-map-shapes.ts`. If you add or rename shape IDs, update the database constraint in a subsequent migration.
+Zone map shapes live in migration `0003_catalogue.sql` and neighbouring zones are scored in `0006_matching.sql`. The map is a schematic for orientation, drawn by `components/workspace/campus-map.tsx` from the shapes in `components/workspace/campus-map-shapes.ts`. Before using it with students, compare the shapes, labels, and entrances with the real campus layout and adjust them as needed. If you add or rename shape IDs, update the database constraint in a subsequent migration.
 
 Under **Admin → Campus zones → Campus map and neighbouring zones**, select a zone, assign one available map shape, and save. A shape can serve one active zone. Report forms keep the zone select available for all assignable zones, including those without a map shape. Retired zones remain readable on existing reports and in administration, and their map shapes can be reused.
 
