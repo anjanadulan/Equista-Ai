@@ -1,6 +1,8 @@
 # Wave 5 ranked matches and inbox
 
-The current ranker is **combined-v2**. It blends scrubbed public title and summary embeddings, approved item photos, keyword overlap, stored GPT attributes, location, and chronology. Reporters see confidence bands and explanations drawn from stored factors. [Wave 7 records its validation settings and held-out results](wave-7-evaluation-results.md).
+**This page is history.** Migration 0015 replaced the ranker below with `combined-v3` and removed the GPT step. See [how matching works now](match-feedback.md) and [deployment](deployment.md).
+
+The ranker of this wave was **combined-v2**. It blended scrubbed public title and summary embeddings, approved item photos, keyword overlap, stored GPT attributes, location, and chronology. Reporters see confidence bands and explanations drawn from stored factors. [Wave 7 records its validation settings and held-out results](wave-7-evaluation-results.md).
 
 Migration `0006_matching.sql` changes the cache identifier to `jina-embeddings-v5-omni-nano:text-matching:512:v2`, supersedes old jobs, and queues new jobs for open, visible current revisions. Jina still uses the same 512-dimensional symmetric task and photo bytes. The migration carries forward Jina photo consent and current cached image vectors. Text vectors are generated again from public listing fields after pattern-based removal of contact information and ID-like tokens. GPT still receives only approved vocabulary. Existing v1 pairs become visible again if v2 qualifies them, with the same IDs and alert read state. Older CLIP consent stays attached to CLIP.
 
@@ -22,7 +24,7 @@ The live validation run froze the evidence cutoff at **0.988999** for `combined-
 ## Historical Wave 5 deployment
 
 1. Pause the old matching Worker and drain in-flight completions before migrating. Apply the Jina and candidate migrations with `npm run db:migrate`. Job intent for open, visible revisions is backfilled for Jina. Old CLIP vectors and job provenance are retained.
-2. Deploy the updated Worker with the existing queue configuration and restricted database grants. Set `JINA_API_KEY`, `OPENAI_API_KEY`, `MATCHING_DATABASE_URL`, `MATCHING_BLOB_ORIGIN`, and `BLOB_READ_WRITE_TOKEN` as Worker secrets. The separate CLIP service is historical once this Worker takes over. Deploy the updated app with its existing Wave 2–3 settings.
+2. Deploy the updated Worker with the existing queue configuration and restricted database grants. Set `JINA_API_KEY`, `MATCHING_DATABASE_URL`, `MATCHING_BLOB_ORIGIN`, and `BLOB_READ_WRITE_TOKEN` as Worker secrets. `OPENAI_API_KEY` was needed too until migration 0015. The separate CLIP service is historical once this Worker takes over. Deploy the updated app with its existing Wave 2–3 settings.
 3. Watch job state and error counts at `/workspace/admin/matching`. A Jina outage leaves report submission and keyword search available. Replay through the existing admin flow after resolving the failure.
 
 ## Verify the reporter flow
