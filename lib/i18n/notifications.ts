@@ -3,16 +3,22 @@ import type { ThanksPreset } from "../community/model.ts"
 
 const notificationKeys = {
   claim_approved: "claimApproved",
+  claim_approved_wait: "claimApprovedWait",
   claim_revoked: "claimRevoked",
   claim_rejected: "claimRejected",
   claim_withdrawn: "claimWithdrawn",
+  claim_contested: "claimContested",
   handover_incomplete: "handoverIncomplete",
+  item_ready: "itemReady",
+  item_wanted: "itemWanted",
+  report_held: "reportHeld",
   report_hidden: "reportHidden",
   report_restored: "reportRestored",
   report_retention_reminder: "reportRetentionReminder",
   tag_found: "tagFound",
 } as const
 
+/** What happened, what to do about it, and the label of the link that does it. */
 export function inboxCopy(
   { t }: Translator,
   entry: {
@@ -32,6 +38,7 @@ export function inboxCopy(
     return {
       title: t(`inbox.events.${message}.title`),
       body: t(`inbox.events.${message}.body`),
+      action: t(`inbox.events.${message}.action`),
     }
   }
   if (entry.kind === "claim_submitted") {
@@ -41,6 +48,7 @@ export function inboxCopy(
     return {
       title: t(`inbox.events.${target}.title`),
       body: t(`inbox.events.${target}.body`),
+      action: t(`inbox.events.${target}.action`),
     }
   }
   if (entry.kind === "handover_completed") {
@@ -50,16 +58,22 @@ export function inboxCopy(
     return {
       title: t(`inbox.events.${target}.title`),
       body: t(`inbox.events.${target}.body`),
+      action: t(`inbox.events.${target}.action`),
     }
   }
   if (entry.kind === "match") {
-    return { title: entry.title, body: t("inbox.events.possibleMatch") }
+    return {
+      title: entry.title,
+      body: t("inbox.events.possibleMatch"),
+      action: t("inbox.openSuggestion"),
+    }
   }
   if (entry.kind === "return_thanks") {
     return {
       title: t("inbox.events.privateThanks"),
       body: entry.preset ? t(`inbox.thanks.${entry.preset}`) : entry.body,
+      action: t("inbox.open"),
     }
   }
-  return { title: entry.title, body: entry.body }
+  return { title: entry.title, body: entry.body, action: t("inbox.open") }
 }

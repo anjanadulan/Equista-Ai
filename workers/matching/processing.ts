@@ -1,11 +1,14 @@
+import { ProviderError } from "./providers.ts"
 import {
-  approveTerms,
-  ProviderError,
-  type Attributes,
-  type Terms,
-} from "./providers.ts"
+  reportAttributes,
+  type ReportAttributes,
+} from "../../lib/matching/attributes.ts"
 import { matchingEmbeddingInput } from "../../lib/matching/text.ts"
-import { PHOTO_FIRST_CATEGORY_SLUG, PHOTO_FIRST_TITLE, PHOTO_FIRST_SUMMARY } from "../../lib/reports/photo-first.ts"
+import {
+  PHOTO_FIRST_CATEGORY_SLUG,
+  PHOTO_FIRST_TITLE,
+  PHOTO_FIRST_SUMMARY,
+} from "../../lib/reports/photo-first.ts"
 
 export type MessageBody = { jobId: string; token: string }
 export type Photo = { key: string; size: number }
@@ -14,7 +17,6 @@ export type ClaimedJob = {
   summary: string
   category: string
   embeddingVersion: string
-  gptModel: string
   photo: Photo | null
   textCached: boolean
   imageCached: boolean
@@ -28,7 +30,7 @@ export type Store = {
   checkpoint(
     job: MessageBody,
     stage: "text" | "image" | "attributes",
-    value: number[] | Attributes | null
+    value: number[] | ReportAttributes
   ): Promise<boolean>
   finish(job: MessageBody, error?: ProviderError): Promise<void>
 }
@@ -36,18 +38,6 @@ export type Store = {
 export type Providers = {
   text(version: string, text: string): Promise<number[]>
   image(version: string, photo: Photo): Promise<number[] | null>
-  attributes(model: string, terms: Terms): Promise<Attributes | null>
-}
-
-// Retained for the historical Wave 5 evaluation helper.
-export function matchingText(terms: Terms) {
-  return [
-    ...terms.items,
-    ...terms.colors,
-    ...terms.materials,
-    ...terms.shapes,
-    terms.category,
-  ].join(" ")
 }
 
 export async function dispatch(
@@ -75,8 +65,10 @@ export async function consume(
   if (!job) return
 
   try {
-    const isPhotoOnly = job.category === PHOTO_FIRST_CATEGORY_SLUG &&
-      job.title === PHOTO_FIRST_TITLE && job.summary === PHOTO_FIRST_SUMMARY
+    const isPhotoOnly =
+      job.category === PHOTO_FIRST_CATEGORY_SLUG &&
+      job.title === PHOTO_FIRST_TITLE &&
+      job.summary === PHOTO_FIRST_SUMMARY
     if (!job.textCached && !isPhotoOnly) {
       const embedding = await providers.text(
         job.embeddingVersion,
@@ -90,8 +82,10 @@ export async function consume(
         return
     }
     if (!job.attributesCached) {
-      const terms = approveTerms(job.title, job.summary, job.category)
-      const attributes = isPhotoOnly ? null : await providers.attributes(job.gptModel, terms)
+      // The stored wording of a photo-only report is a placeholder and describes nothing.
+      const attributes = isPhotoOnly
+        ? reportAttributes("", "")
+        : reportAttributes(job.title, job.summary)
       if (!(await store.checkpoint(message, "attributes", attributes))) return
     }
     await store.finish(message)

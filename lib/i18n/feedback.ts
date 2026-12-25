@@ -5,11 +5,17 @@ const validationKeys = Object.fromEntries(
   Object.entries(english.errors.validation).map(([key, value]) => [value, key])
 ) as Partial<Record<string, keyof typeof english.errors.validation>>
 
+/** Messages that quote what somebody typed: Take out “{part}”. */
+const quotedMessages = Object.keys(validationKeys)
+  .filter((message) => message.includes("{part}"))
+  .map((message) => ({ message, ends: message.split("{part}") }))
+
 export function validationMessage({ t }: Translator, value: string) {
-  const key = Object.hasOwn(validationKeys, value)
-    ? validationKeys[value]
-    : undefined
-  return key ? t(`errors.validation.${key}`) : value
+  const quoted = quotedMessages.find(({ ends: [start, end] }) => value.startsWith(start) && value.endsWith(end))
+  const message = quoted?.message ?? value
+  const key = Object.hasOwn(validationKeys, message) ? validationKeys[message] : undefined
+  if (!key) return value
+  return t(`errors.validation.${key}`, quoted && { part: value.slice(quoted.ends[0].length, -quoted.ends[1].length) })
 }
 
 export function validationFeedback(

@@ -2,7 +2,7 @@
 import assert from "node:assert/strict"
 import { createHash } from "node:crypto"
 import sharp from "sharp"
-import { approveTerms } from "../workers/matching/providers.ts"
+import { approveTerms } from "../lib/matching/v2-terms.ts"
 import { matchingEmbeddingInput } from "../lib/matching/text.ts"
 
 export const sha256 = (data) => createHash("sha256").update(data).digest("hex")
