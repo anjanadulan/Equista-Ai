@@ -1,15 +1,22 @@
 import { createHmac, timingSafeEqual } from "node:crypto"
 
-type PhotoScope = { ownerId: string; reportId: string; revision: number }
+type PhotoScope = {
+  viewerId: string
+  reportId: string
+  revision: number
+  /** A grant for the blurred preview never opens the clear photo. */
+  variant: "clear" | "preview"
+}
 
 function signature(scope: PhotoScope, expires: string, secret: string) {
   return createHmac("sha256", secret)
     .update(
       JSON.stringify([
-        "equista-report-photo-v1",
-        scope.ownerId,
+        "equista-report-photo-v2",
+        scope.viewerId,
         scope.reportId,
         scope.revision,
+        scope.variant,
         expires,
       ])
     )

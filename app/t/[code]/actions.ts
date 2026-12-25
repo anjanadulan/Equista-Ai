@@ -7,6 +7,7 @@ import { requireViewer } from "@/lib/auth/viewer"
 import { formText } from "@/lib/claims/model"
 import { kickMatching } from "@/lib/matching/runner"
 import { consumeRateLimit } from "@/lib/rate-limit"
+import { kickSecondOpinion } from "@/lib/reports/second-opinion"
 import { isReportId, parseCampusTime } from "@/lib/reports/validation"
 import { normalizeTagCode, stripFinderContact } from "@/lib/tags/input"
 import { reportTagFound, tagsPath, type TagActionState } from "@/lib/tags/repository"
@@ -45,6 +46,7 @@ export async function submitTagFinding(
     return { error: t("errors.action.thisReportCouldNotBeSaved") }
   if (finding.result === "saved") {
     kickMatching()
+    if (finding.reportId) kickSecondOpinion(finding.reportId, 1, { title: finding.label, summary: "" })
     for (const path of [tagsPath, "/workspace/reports", "/workspace/search", "/workspace/inbox", "/workspace/dashboard"])
       revalidatePath(path)
   }

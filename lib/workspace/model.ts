@@ -17,6 +17,8 @@ export interface TaxonomyItem {
   id: string
   name: string
   active: boolean
+  /** Whether clear claims are approved at once. Only read for categories, by administrators. */
+  instant?: boolean
 }
 
 export interface Listing {

@@ -8,24 +8,39 @@ import Link from "next/link"
 import { dateText } from "@/lib/workspace/dates"
 import {
   ArrowRightIcon,
+  CheckCircleIcon,
+  CheckIcon,
   CircleNotchIcon,
   CompassIcon,
+  EyeSlashIcon,
+  ImageBrokenIcon,
+  InfoIcon,
+  LockSimpleIcon,
+  ProhibitIcon,
+  SealCheckIcon,
   WarningCircleIcon,
+  WarningIcon,
 } from "@phosphor-icons/react"
 import {
   Children,
   cloneElement,
   isValidElement,
   useEffect,
+  useId,
   useRef,
   useState,
   type ButtonHTMLAttributes,
+  type InputHTMLAttributes,
   type ReactNode,
 } from "react"
 import type { Listing, TaxonomyItem } from "@/lib/workspace/model"
 import type { OwnedReport, SafeListing } from "@/lib/reports/model"
+import type { OwnershipBand } from "@/lib/ownership/model"
 import { cn } from "@/lib/utils"
-import { localizePhotoOnly } from "@/lib/reports/photo-first"
+import { localizePhotoOnly, PHOTO_FIRST_TITLE } from "@/lib/reports/photo-first"
+import { reportPhotoSrc } from "./report-photo-src"
+import { itemPicture, photoOnlyPicture } from "./item-picture"
+import { EmptyArt, type EmptyArtKind } from "./public-art"
 
 export type PastelTone = "lavender" | "orange" | "pink" | "mint"
 
@@ -86,14 +101,6 @@ export function AvatarStack({ people, label, className }: {
       ))}
     </ul>
   )
-}
-
-const itemArt: Record<string, { asset: string; tone: string }> = {
-  bottles: { asset: "bottle", tone: "blue" },
-  electronics: { asset: "headphones", tone: "pink" },
-  umbrellas: { asset: "umbrella", tone: "yellow" },
-  bags: { asset: "backpack", tone: "pink" },
-  stationery: { asset: "pouch", tone: "green" },
 }
 
 export function Mascot({ eager = false }: { eager?: boolean }) {
@@ -439,42 +446,56 @@ function listingDate(listing: DisplayListing, withTime: boolean, locale: Locale)
   }
 }
 
-/** A report photo the viewer may see: their own, or one from a report they are matched with. */
-export type ReportPhoto = { reportId: string; revision: number }
+/** A report photo the viewer may see. "preview" is the blurred version for a matched person. */
+export type ReportPhoto = {
+  reportId: string
+  revision: number
+  variant?: "clear" | "preview" | null
+}
 
+function BottleGlyph() {
+  return (
+    <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" strokeWidth="14" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path data-fill fill="currentColor" d="M100 60v18c0 14-20 20-20 42v96a16 16 0 0 0 16 16h64a16 16 0 0 0 16-16v-96c0-22-20-28-20-42V60Z" />
+      <path d="M96 24h64v36H96ZM80 136h96M80 184h96" />
+    </svg>
+  )
+}
+
+function EarbudsGlyph() {
+  return (
+    <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" strokeWidth="14" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      {[undefined, "translate(256 0) scale(-1 1)"].map((transform) => (
+        <g key={transform ?? "left"} transform={transform}>
+          <path data-fill fill="currentColor" d="M70 44c26 0 44 18 44 44v110a14 14 0 0 1-14 14h-4a14 14 0 0 1-14-14v-66H70a44 44 0 0 1 0-88Z" />
+          <path d="M56 74a20 20 0 0 0 0 28M82 184h32" />
+        </g>
+      ))}
+    </svg>
+  )
+}
+
+/** The report's photo, or a line icon of what the title says the item is. */
 export function ItemArt({
   listing,
   large = false,
   photo,
+  comparing = false,
 }: {
   listing: DisplayListing
   large?: boolean
   photo?: ReportPhoto | null
+  /** People compare real photos here, so a missing one says "No photo" instead of showing an icon. */
+  comparing?: boolean
 }) {
   const { t } = useTranslator()
   const [failedPhoto, setFailedPhoto] = useState<string | null>(null)
-  const photoSrc = photo
-    ? "/api/reports/" +
-      encodeURIComponent(photo.reportId) +
-      "/photo?revision=" +
-      photo.revision
-    : null
+  const photoSrc = photo ? reportPhotoSrc(photo) : null
   const showPhoto = photoSrc && photoSrc !== failedPhoto
-  const key =
-    "categoryName" in listing
-      ? listing.categoryName.toLowerCase()
-      : listing.categoryId
-  const art = Object.hasOwn(itemArt, key) ? itemArt[key] : undefined
-  return (
-    <div
-      className={
-        "eq-item-art tone-" +
-        (art?.tone ?? "blue") +
-        (large ? " eq-item-art-large" : "") +
-        (showPhoto ? " eq-item-photo" : "")
-      }
-    >
-      {showPhoto ? (
+  large ||= comparing
+  if (showPhoto) {
+    return (
+      <div className={cn("eq-item-art eq-item-photo", large && "eq-item-art-large")}>
         <Image
           src={photoSrc}
           alt={large ? t("reports.privateReportPhoto") : ""}
@@ -484,23 +505,33 @@ export function ItemArt({
           onError={() => setFailedPhoto(photoSrc)}
           unoptimized
         />
-      ) : (
-        <>
-          <div className="eq-art-orbit" aria-hidden />
-          <div className="eq-art-orbit eq-art-orbit-small" aria-hidden />
-          {art ? (
-            <Image
-              src={"/art/" + art.asset + ".webp"}
-              alt=""
-              width={300}
-              height={300}
-              unoptimized
-            />
-          ) : (
-            <CompassIcon size={58} weight="duotone" aria-hidden />
-          )}
-        </>
-      )}
+        {photo?.variant === "preview" && (
+          <span className="eq-photo-lock" title={t("ui.photoBlurred")}>
+            <LockSimpleIcon size={14} weight="fill" aria-hidden />
+            <span className="eq-sr-only">{t("ui.photoBlurred")}</span>
+          </span>
+        )}
+      </div>
+    )
+  }
+  if (comparing) {
+    return (
+      <div className="eq-item-art eq-item-art-large eq-item-no-photo">
+        <ImageBrokenIcon size={34} aria-hidden /> {t("ui.noPhoto")}
+      </div>
+    )
+  }
+  const photoOnly = listing.title === PHOTO_FIRST_TITLE || listing.title === t("reports.photoOnlyTitle")
+  const picture = photoOnly
+    ? photoOnlyPicture
+    : itemPicture(listing.title, "categoryName" in listing ? listing.categoryName : listing.categoryId)
+  return (
+    <div className={cn("eq-item-art", `eq-pastel-${picture.tone}`, large && "eq-item-art-large")}>
+      <span className="eq-item-glyph" aria-hidden>
+        {picture.icon === "earbuds" ? <EarbudsGlyph />
+          : picture.icon === "bottle" ? <BottleGlyph />
+          : <picture.icon weight="duotone" />}
+      </span>
     </div>
   )
 }
@@ -522,7 +553,15 @@ export function ItemDetails({
   const date = listingDate(listing, true, locale)
   return (
     <Panel className="eq-item-details">
-      <ItemArt listing={listing} photo={photo} large />
+      {photo?.variant === "preview" ? (
+        <BlurredPhoto
+          src={reportPhotoSrc(photo)}
+          alt={t("matches.blurredPhotoAlt")}
+          caption={t("matches.blurredWhy")}
+        />
+      ) : (
+        <ItemArt listing={listing} photo={photo} large />
+      )}
       <div className="eq-detail-copy">
         <div className="eq-tags">
           <Status>{listing.kind}</Status>
@@ -561,5 +600,307 @@ export function RowLink({
       {children}
       <ArrowRightIcon className="eq-row-arrow" size={18} aria-hidden />
     </Link>
+  )
+}
+
+export function SectionHeader({ id, title, detail, action }: {
+  /** Put the same id in `aria-labelledby` of the section it names. */
+  id?: string
+  title: string
+  detail?: string
+  action?: ReactNode
+}) {
+  return (
+    <header className="eq-section-header">
+      <div>
+        <h2 id={id}>{title}</h2>
+        {detail && <p>{detail}</p>}
+      </div>
+      {action}
+    </header>
+  )
+}
+
+/** Views of one list: links when the choice is in the address, buttons with `onSelect` when it is not. */
+export function FilterTabs({ label, current, tabs, onSelect }: {
+  /** Names the group, for example "Filter results". */
+  label: string
+  /** The `value` of the open tab. */
+  current: string
+  tabs: readonly { value: string; label: string; count?: number; href?: string }[]
+  onSelect?: (value: string) => void
+}) {
+  const { number } = useTranslator()
+  const Group = onSelect ? "div" : "nav"
+  return (
+    <Group className="eq-tabs" role={onSelect && "group"} aria-label={label}>
+      {tabs.map((tab) => {
+        const active = tab.value === current
+        const content = <>{tab.label}{tab.count !== undefined && <span>{number(tab.count)}</span>}</>
+        return tab.href ? (
+          <Link key={tab.value} href={tab.href} aria-current={active ? "page" : undefined} scroll={false}>
+            {content}
+          </Link>
+        ) : (
+          <button key={tab.value} type="button" aria-pressed={active} onClick={() => onSelect?.(tab.value)}>
+            {content}
+          </button>
+        )
+      })}
+    </Group>
+  )
+}
+
+/** A quiet link with an arrow, for the action slot of SectionHeader and Callout. */
+export function MoreLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Link href={href} className="eq-more-link">
+      {children}
+      <ArrowRightIcon size={16} aria-hidden />
+    </Link>
+  )
+}
+
+/**
+ * Horizontal steps. `current` is the zero-based index of the step in progress;
+ * pass `steps.length` when every step is done. When there is no room for all labels,
+ * only the current one is shown and screen readers still get the full list.
+ */
+export function Stepper({ steps, current, label, size = "regular" }: {
+  steps: readonly string[]
+  current: number
+  /** Names the list, for example "Report steps". */
+  label: string
+  size?: "regular" | "small"
+}) {
+  const { t } = useTranslator()
+  const shown = Math.min(current, steps.length - 1)
+  return (
+    <ol className="eq-stepper" data-size={size} aria-label={label}>
+      {steps.map((step, index) => {
+        const state = index < current ? "done" : index === current ? "current" : "upcoming"
+        return (
+          <li
+            key={step}
+            data-state={state}
+            data-shown={index === shown || undefined}
+            aria-current={state === "current" ? "step" : undefined}
+          >
+            <span className="eq-stepper-dot" aria-hidden>
+              {state === "done" ? <CheckIcon size={size === "small" ? 11 : 15} weight="bold" /> : size === "small" ? null : index + 1}
+            </span>
+            <span className="eq-stepper-label">
+              {size === "regular" && (
+                <span className="eq-stepper-count" aria-hidden>
+                  {t("ui.stepOf", { current: index + 1, total: steps.length })}{": "}
+                </span>
+              )}
+              {step}
+              <span className="eq-sr-only">, {t(state === "done" ? "ui.done" : state === "current" ? "ui.current" : "ui.upcoming")}</span>
+            </span>
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
+
+const calloutIcons = { info: InfoIcon, success: CheckCircleIcon, warning: WarningIcon }
+
+/** Pass `live` when the callout appears after an action, so it is announced. */
+export function Callout({ tone = "info", title, children, action, icon, live = false }: {
+  tone?: "info" | "success" | "warning"
+  title: string
+  children?: ReactNode
+  action?: ReactNode
+  icon?: ReactNode
+  live?: boolean
+}) {
+  const Icon = calloutIcons[tone]
+  return (
+    <div className="eq-callout" data-tone={tone} role={live ? (tone === "warning" ? "alert" : "status") : undefined}>
+      <span className="eq-callout-icon" aria-hidden>{icon ?? <Icon size={22} weight="fill" />}</span>
+      <div className="eq-callout-copy">
+        <strong>{title}</strong>
+        {children && <div>{children}</div>}
+      </div>
+      {action && <div className="eq-callout-action">{action}</div>}
+    </div>
+  )
+}
+
+export function EmptyState({ title, detail, art = "search", action, compact = false }: {
+  title: string
+  detail?: string
+  art?: EmptyArtKind
+  /** The next thing to do, usually an ActionLink. */
+  action?: ReactNode
+  compact?: boolean
+}) {
+  return (
+    <div className="eq-empty" data-compact={compact || undefined}>
+      <EmptyArt kind={art} className="eq-empty-art" />
+      <div className="eq-empty-copy">
+        <h3>{title}</h3>
+        {detail && <p>{detail}</p>}
+      </div>
+      {action}
+    </div>
+  )
+}
+
+/** Fieldset for ChoiceCard radios that share one `name`. */
+export function ChoiceGroup({ legend, hint, error, columns = 2, children }: {
+  legend: string
+  hint?: string
+  error?: string
+  columns?: 1 | 2 | 3
+  children: ReactNode
+}) {
+  const id = useId()
+  return (
+    <fieldset
+      className="eq-choice-group"
+      aria-invalid={error ? true : undefined}
+      aria-describedby={[hint && id + "-hint", error && id + "-error"].filter(Boolean).join(" ") || undefined}
+    >
+      <legend>{legend}</legend>
+      {hint && <p id={id + "-hint"} className="eq-choice-hint">{hint}</p>}
+      <div className="eq-choice-grid" data-columns={columns}>{children}</div>
+      {error && (
+        <small className="eq-field-error" id={id + "-error"}>
+          <WarningCircleIcon size={16} aria-hidden />
+          {error}
+        </small>
+      )}
+    </fieldset>
+  )
+}
+
+/** A native radio shown as a large card. Extra props such as `defaultChecked` go to the input. */
+export function ChoiceCard({ title, detail, icon, tone = "lavender", className, ...input }: Omit<
+  InputHTMLAttributes<HTMLInputElement>,
+  "title" | "type" | "children"
+> & {
+  name: string
+  value: string
+  title: string
+  detail?: string
+  icon?: ReactNode
+  tone?: PastelTone
+}) {
+  return (
+    <label className={cn("eq-choice-card", `eq-pastel-${tone}`, className)}>
+      {icon && <span className="eq-choice-card-icon" aria-hidden>{icon}</span>}
+      <span className="eq-choice-card-copy">
+        <strong>{title}</strong>
+        {detail && <small>{detail}</small>}
+      </span>
+      <input {...input} type="radio" />
+    </label>
+  )
+}
+
+export type TimelineEntry = {
+  id: string
+  title: string
+  detail?: ReactNode
+  /** Already formatted for the reader's language. */
+  at?: string
+  state: "done" | "current" | "upcoming" | "stopped"
+}
+
+export function Timeline({ entries, label }: { entries: readonly TimelineEntry[]; label: string }) {
+  const { t } = useTranslator()
+  return (
+    <ol className="eq-timeline" aria-label={label}>
+      {entries.map(({ id, title, detail, at, state }) => (
+        <li key={id} data-state={state} aria-current={state === "current" ? "step" : undefined}>
+          <span className="eq-timeline-dot" aria-hidden>
+            {state === "done" && <CheckIcon size={13} weight="bold" />}
+            {state === "stopped" && <ProhibitIcon size={14} weight="bold" />}
+          </span>
+          <div className="eq-timeline-copy">
+            <strong>{title}<span className="eq-sr-only">, {t(`ui.${state}`)}</span></strong>
+            {at && <small>{at}</small>}
+            {detail && <div>{detail}</div>}
+          </div>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+const bands = {
+  strong: { segments: 3, label: "ui.evidenceStrong", icon: SealCheckIcon },
+  mixed: { segments: 2, label: "ui.evidenceMixed", icon: InfoIcon },
+  weak: { segments: 1, label: "ui.evidenceWeak", icon: WarningIcon },
+  none: { segments: 0, label: "ui.evidenceNone", icon: InfoIcon },
+} as const
+
+/** Strength of evidence as words and three segments. Never a number, because it is not a probability. */
+export function BandMeter({ band, label, detail }: {
+  band: OwnershipBand
+  /** Replaces the default words, for example "Strong match". */
+  label?: string
+  detail?: string
+}) {
+  const { t } = useTranslator()
+  const { segments, label: words, icon: Icon } = bands[band]
+  return (
+    <div className="eq-band" data-band={band}>
+      <div className="eq-band-head">
+        <Icon size={20} weight="fill" aria-hidden />
+        <strong>{label ?? t(words)}</strong>
+      </div>
+      <span className="eq-band-track" aria-hidden>
+        {[0, 1, 2].map((index) => <span key={index} data-on={index < segments || undefined} />)}
+      </span>
+      {detail && <p>{detail}</p>}
+    </div>
+  )
+}
+
+/**
+ * Frame for a photo that has been blurred before it left the server. It adds the lock
+ * badge and caption only; it does not hide anything itself, so never give it the original.
+ */
+export function BlurredPhoto({ src, alt, caption, badge, className, children }: {
+  src?: string
+  alt: string
+  caption?: ReactNode
+  badge?: string
+  className?: string
+  /** Use instead of `src` to fill the slot with your own image element. */
+  children?: ReactNode
+}) {
+  const { t } = useTranslator()
+  const [failed, setFailed] = useState<string | null>(null)
+  const image = src && failed !== src
+  return (
+    <figure className={cn("eq-blurred", className)}>
+      <div className="eq-blurred-slot">
+        {children ?? (image ? (
+          <Image
+            src={src}
+            alt={alt}
+            width={640}
+            height={480}
+            referrerPolicy="no-referrer"
+            onError={() => setFailed(src)}
+            unoptimized
+          />
+        ) : (
+          <span className="eq-blurred-fallback" role="img" aria-label={alt}>
+            <EyeSlashIcon size={38} weight="duotone" aria-hidden />
+          </span>
+        ))}
+        <span className="eq-blurred-badge">
+          <LockSimpleIcon size={14} weight="fill" aria-hidden />
+          {badge ?? t("ui.photoBlurred")}
+        </span>
+      </div>
+      {caption && <figcaption>{caption}</figcaption>}
+    </figure>
   )
 }

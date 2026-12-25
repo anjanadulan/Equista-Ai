@@ -3,12 +3,10 @@
 import { useEffect, useRef, useState } from "react"
 
 type ItemRect = { left: number; top: number; width: number; height: number }
-const selectedItem = '[aria-current="page"], [aria-pressed="true"], [aria-selected="true"]'
 
-export function useFluidHover(selector: string, trackSelection: boolean) {
+export function useFluidHover(selector: string) {
   const root = useRef<HTMLElement | null>(null)
   const [hover, setHover] = useState<ItemRect | null>(null)
-  const [selected, setSelected] = useState<ItemRect | null>(null)
 
   useEffect(() => {
     if (!root.current) return
@@ -36,12 +34,7 @@ export function useFluidHover(selector: string, trackSelection: boolean) {
           height,
         }
       }
-      const current = trackSelection
-        ? Array.from(group.querySelectorAll<HTMLElement>(selector)).find((item) => item.matches(selectedItem))
-        : null
-      const active = pointerItem ?? focusItem
-      setSelected(rect(current ?? null))
-      setHover(active !== current ? rect(active) : null)
+      setHover(rect(pointerItem ?? focusItem))
     }
 
     function onPointerOver(event: PointerEvent) {
@@ -79,7 +72,7 @@ export function useFluidHover(selector: string, trackSelection: boolean) {
       subtree: true,
       childList: true,
       attributes: true,
-      attributeFilter: ["aria-current", "aria-pressed", "aria-selected", "inert"],
+      attributeFilter: ["inert"],
     })
     group.addEventListener("pointerover", onPointerOver)
     group.addEventListener("pointerleave", onPointerLeave)
@@ -94,7 +87,7 @@ export function useFluidHover(selector: string, trackSelection: boolean) {
       group.removeEventListener("focusin", onFocus)
       group.removeEventListener("focusout", onFocus)
     }
-  }, [selector, trackSelection])
+  }, [selector])
 
-  return { root, hover, selected }
+  return { root, hover }
 }

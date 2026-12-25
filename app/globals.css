@@ -3,21 +3,22 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme static {
-  --radius-sm: 0.5rem;
-  --radius-md: 0.625rem;
-  --radius-lg: 0.75rem;
-  --radius-xl: 1rem;
-  --radius-2xl: 1.25rem;
-  --radius-3xl: 1.5rem;
-  --radius-4xl: 2rem;
+  --radius-sm: 0.1875rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.375rem;
+  --radius-xl: 0.375rem;
+  --radius-2xl: 0.375rem;
+  --radius-3xl: 0.5rem;
+  --radius-4xl: 0.5rem;
   --radius-full: 9999px;
+  --radius-round: 9999px;
 
-  --text-display: clamp(1.9rem, 3.4vw, 3rem);
+  --text-display: clamp(1.75rem, 3vw, 2.5rem);
   --text-title: 1.75rem;
   --text-subtitle: 1.25rem;
-  --text-body: 0.9375rem;
-  --text-caption: 0.875rem;
-  --text-micro: 0.75rem;
+  --text-body: 1rem;
+  --text-caption: 0.90625rem;
+  --text-micro: 0.8125rem;
 
   --shadow-1: 0 2px 5px rgb(22 20 43 / 7%);
   --shadow-2: 0 6px 18px rgb(22 20 43 / 12%);
@@ -41,20 +42,20 @@
   --control-focus: color-mix(in srgb, var(--pastel-lavender) 60%, transparent);
   --control-error-focus: color-mix(in srgb, var(--destructive) 25%, transparent);
   --navy: #16142b;
-  --canvas: #cbc5f4;
-  --background: #f4f4fa;
+  --canvas: #fff;
+  --background: #fff;
   --foreground: var(--navy);
   --card: #fff;
-  --popover: var(--card);
+  --popover: #fff;
   --card-foreground: var(--foreground);
   --popover-foreground: var(--foreground);
   --primary: var(--navy);
   --primary-foreground: #fff;
   --secondary: #eae6fa;
   --secondary-foreground: var(--foreground);
-  --muted: #eae9f0;
+  --muted: #f2f1f7;
   --muted-foreground: #59566b;
-  --accent: #eeebfc;
+  --accent: #f4f2fd;
   --accent-foreground: #403566;
   --destructive: #9d2850;
   --border: #dfddeb;
@@ -65,14 +66,14 @@
   --chart-3: #a43880;
   --chart-4: #287161;
   --chart-5: #4064a4;
-  --sidebar: var(--card);
-  --sidebar-foreground: var(--foreground);
-  --sidebar-primary: var(--primary);
-  --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: var(--accent);
-  --sidebar-accent-foreground: var(--muted-foreground);
-  --sidebar-border: var(--border);
-  --sidebar-ring: var(--ring);
+  --sidebar: #16142b;
+  --sidebar-foreground: #f3f0ff;
+  --sidebar-primary: #322d57;
+  --sidebar-primary-foreground: #fff;
+  --sidebar-accent: #24213f;
+  --sidebar-accent-foreground: #b3adcf;
+  --sidebar-border: #363255;
+  --sidebar-ring: #c3b4ff;
 
   --pastel-lavender: #bfb7f3;
   --pastel-lavender-ink: #221942;
@@ -107,10 +108,12 @@
 @media screen {
   .dark {
     --control-scheme: dark;
-    --canvas: #15132a;
-    --background: #1d1b33;
+    --canvas: #1b1930;
+    --background: #1b1930;
     --foreground: #f6f3ff;
-    --card: #26243f;
+    --card: #1b1930;
+    --popover: #29263f;
+    --sidebar: #100e20;
     --secondary: #3a3458;
     --muted: #34314c;
     --muted-foreground: #bfbad6;
@@ -229,11 +232,11 @@
   box-shadow: var(--shadow-4);
 }
 
-:where(button, [role="button"], input[type="submit"], input[type="button"], summary, .eq-action, .eq-icon-link, .eq-back, .eq-row-link, .eq-item-card, .eq-nav-link, .eq-segmented a) {
+:where(button, [role="button"], input[type="submit"], input[type="button"], summary, .eq-action, .eq-icon-link, .eq-back, .eq-row-link, .eq-item-card, .eq-nav-link, .eq-start-card, .eq-task, .eq-find, .eq-tabs a) {
   transition: scale var(--motion-fast) var(--motion-ease);
 }
 
-:where(button, [role="button"], input[type="submit"], input[type="button"], summary, .eq-action, .eq-icon-link, .eq-back, .eq-row-link, .eq-item-card, .eq-nav-link, .eq-segmented a):not(:disabled, [aria-disabled="true"]):active {
+:where(button, [role="button"], input[type="submit"], input[type="button"], summary, .eq-action, .eq-icon-link, .eq-back, .eq-row-link, .eq-item-card, .eq-nav-link, .eq-start-card, .eq-task, .eq-find, .eq-tabs a):not(:disabled, [aria-disabled="true"]):active {
   scale: 0.97;
   transition-duration: var(--motion-fast-exit);
 }
@@ -249,10 +252,6 @@
   pointer-events: none;
   border-radius: var(--radius-md);
   background: var(--accent);
-}
-
-.fluid-highlight[data-selected] {
-  background: var(--tone-pink);
 }
 
 .motion-list-item {

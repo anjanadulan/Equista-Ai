@@ -1,16 +1,18 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState, type ComponentProps } from "react"
-import { UploadSimpleIcon } from "@phosphor-icons/react"
+import { ImageIcon } from "@phosphor-icons/react"
 import { useTranslator } from "@/lib/i18n/client"
-import styles from "./workspace-controls.module.css"
+import styles from "./file-drop.module.css"
 
 type Props = Omit<ComponentProps<"input">, "type" | "onChange" | "ref"> & {
   onInputRef?: (node: HTMLInputElement | null) => void
   onFileChange?: (file: File | undefined) => void
+  /** Tall version for a step where the photo is the main thing. */
+  large?: boolean
 }
 
-export function FileDrop({ onInputRef, onFileChange, disabled, ...props }: Props) {
+export function FileDrop({ onInputRef, onFileChange, disabled, large, ...props }: Props) {
   const { t } = useTranslator()
   const input = useRef<HTMLInputElement>(null)
   const attachInput = useCallback((node: HTMLInputElement | null) => {
@@ -49,6 +51,7 @@ export function FileDrop({ onInputRef, onFileChange, disabled, ...props }: Props
         className={styles.drop}
         data-dragging={dragging || undefined}
         data-disabled={disabled || undefined}
+        data-large={large || undefined}
         data-invalid={props["aria-invalid"] || undefined}
         onDragOver={(event) => {
           if (!event.dataTransfer.types.includes("Files")) return
@@ -76,8 +79,11 @@ export function FileDrop({ onInputRef, onFileChange, disabled, ...props }: Props
           disabled={disabled}
           onChange={(event) => choose(event.currentTarget.files?.[0])}
         />
-        <span className={styles.dropIcon}><UploadSimpleIcon size={21} aria-hidden /></span>
-        <span>{t("forms.dropPhoto")}</span>
+        <span className={styles.icon} aria-hidden><ImageIcon size={large ? 48 : 32} weight="duotone" /></span>
+        <span className={styles.copy}>
+          <strong>{t("photoField.drop")}</strong>
+          <small>{t("photoField.dropHint")}</small>
+        </span>
       </div>
       {file && (
         <div className="eq-photo-preview">

@@ -1,301 +1,256 @@
 "use client"
 
-import { displayValue } from "@/lib/i18n/labels"
-import { useTranslator } from "@/lib/i18n/client"
-import { intlLocale } from "@/lib/i18n/locale"
-import { ConfirmAction } from "@/components/ui/confirm-action"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import {
   ArrowLeftIcon,
   CalendarBlankIcon,
-  CheckCircleIcon,
-  CircleDashedIcon,
-  CircleNotchIcon,
   EyeSlashIcon,
   LockKeyIcon,
   MapPinIcon,
-  PauseCircleIcon,
   PencilSimpleIcon,
-  ProhibitIcon,
+  SealCheckIcon,
   ShieldCheckIcon,
   TagIcon,
-  WarningCircleIcon,
-  XCircleIcon,
-  type Icon,
 } from "@phosphor-icons/react"
-import { startTransition, useActionState } from "react"
+import { startTransition, useActionState, type ReactNode } from "react"
 
 import { changeReportStatus } from "@/app/workspace/(workspace)/(reporter)/reports/actions"
+import { ConfirmAction } from "@/components/ui/confirm-action"
+import { useTranslator } from "@/lib/i18n/client"
+import { displayValue } from "@/lib/i18n/labels"
+import type { Translator } from "@/lib/i18n/messages"
 import type { OwnedReport, ReportError } from "@/lib/reports/model"
+import { localizePhotoOnly } from "@/lib/reports/photo-first"
+import { cn } from "@/lib/utils"
 import { PrivatePhoto } from "./private-photo"
 import styles from "./report-detail.module.css"
-import { ActionLink, FormFeedback, ItemArt, Status, Tag } from "./ui"
-import { localizePhotoOnly } from "@/lib/reports/photo-first"
+import {
+  ActionLink,
+  Callout,
+  FormFeedback,
+  ItemArt,
+  Status,
+  Tag,
+  Timeline,
+  type TimelineEntry,
+} from "./ui"
+import work from "./work.module.css"
 
-type StepState =
-  | "done"
-  | "active"
-  | "attention"
-  | "paused"
-  | "waiting"
-  | "inactive"
-  | "ended"
+/** What happened to the report so far, and what comes next. */
+function timeline(report: OwnedReport, matchCount: number, { t, date }: Translator): TimelineEntry[] {
+  const lost = report.kind === "Lost"
+  const reported: TimelineEntry = {
+    id: "reported",
+    state: "done",
+    title: t("reports.stepReported"),
+    detail: t(lost ? "reports.lostOn" : "reports.foundOn", { date: date(report.eventAt, { dateStyle: "medium" }) }),
+  }
+  if (report.status !== "Open") {
+    const closed = report.status === "Closed"
+    return [reported, {
+      id: "ended",
+      state: closed ? "done" : "stopped",
+      title: t(closed ? "reports.stepClosed" : "reports.stepCancelled"),
+      detail: t("reports.stepEndedDetail"),
+    }]
+  }
 
-const stepIcons: Record<StepState, Icon> = {
-  done: CheckCircleIcon,
-  active: CircleNotchIcon,
-  attention: WarningCircleIcon,
-  paused: PauseCircleIcon,
-  waiting: CircleDashedIcon,
-  inactive: ProhibitIcon,
-  ended: XCircleIcon,
+  const { matchingState } = report
+  const searching = matchingState === "queued" || matchingState === "processing"
+  const claimed = report.locked || report.claimPending
+  const looking: TimelineEntry = claimed
+    ? { id: "looking", state: "done", title: t("reports.stepLooking") }
+    : report.hidden
+      ? { id: "looking", state: "stopped", title: t("reports.stepLooking"), detail: t(report.held ? "reports.stepHeld" : "reports.stepHidden") }
+      : {
+          id: "looking",
+          state: "current",
+          title: t("reports.stepLooking"),
+          detail: matchCount
+            ? t("dash.matchCount", { count: matchCount })
+            : searching
+              ? t("reports.stepSearching")
+              : matchingState === "failed"
+                ? t("reports.stepFailed")
+                : matchingState === "paused"
+                  ? t("reports.stepPaused")
+                  : t("reports.stepNoMatch"),
+        }
+  return [
+    reported,
+    looking,
+    {
+      id: "claim",
+      state: report.locked ? "done" : claimed ? "current" : "upcoming",
+      title: t(lost ? "reports.stepClaimLost" : "reports.stepClaimFound"),
+      detail: report.locked ? t("reports.stepClaimApproved") : claimed ? t("reports.stepClaimPending") : undefined,
+    },
+    {
+      id: "returned",
+      state: report.locked ? "current" : "upcoming",
+      title: t(lost ? "reports.stepReturnLost" : "reports.stepReturnFound"),
+      detail: report.locked && !lost ? t("reports.stepCollect") : undefined,
+    },
+  ]
 }
 
 export function ReportScreen({
   report,
+  matchCount = 0,
   notice,
+  matches,
+  hiddenDetails,
 }: {
   report: OwnedReport
+  matchCount?: number
   notice?: "saved" | "existing"
+  /** Suggested matches, while the report is open. */
+  matches?: ReactNode
+  /** Questions for claimants, for a found report. */
+  hiddenDetails?: ReactNode
 }) {
   const translator = useTranslator()
-  const { t, locale } = translator
+  const { t, date } = translator
   const shown = localizePhotoOnly(report, t)
   const router = useRouter()
   const editable = report.status === "Open" && !report.locked
-  const isLost = report.kind === "Lost"
+  const lost = report.kind === "Lost"
 
-  const [statusResult, changeStatus, busy] = useActionState(async (
+  const [{ complete, error }, changeStatus, busy] = useActionState(async (
     _: { complete?: boolean; error?: ReportError },
     status: "Closed" | "Cancelled"
   ): Promise<{ complete?: boolean; error?: ReportError }> => {
     try {
-      const result = await changeReportStatus(
-        report.id,
-        String(report.revision),
-        status
-      )
-      if (result.ok) {
-        router.refresh()
-        return { complete: true }
-      }
-      return { error: result.error }
+      const result = await changeReportStatus(report.id, String(report.revision), status)
+      if (!result.ok) return { error: result.error }
+      router.refresh()
+      return { complete: true }
     } catch {
       return { error: { message: t("reports.unableToChangeTheReportStatusReload") } }
     }
   }, {})
-  const { complete, error } = statusResult
-
-  const when = new Intl.DateTimeFormat(intlLocale(locale), {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: "Asia/Colombo",
-  }).format(new Date(report.eventAt))
-
-  // Matching progress is derived from the owner's view of the report.
-  const [matchState, matchLabel]: [StepState, string] =
-    report.status !== "Open"
-      ? ["inactive", t("reports.stateNotRunning")]
-      : report.hidden
-        ? ["paused", t("reports.statePaused")]
-        : report.matchingState === "queued" || report.matchingState === "processing"
-          ? ["active", t("reports.stateInProgress")]
-          : report.matchingState === "complete"
-            ? ["done", t("reports.stateDone")]
-            : report.matchingState === "failed"
-              ? ["attention", t("reports.stateNeedsReview")]
-              : report.matchingState === "paused"
-                ? ["paused", t("reports.statePaused")]
-                : report.matchingState === "superseded"
-                  ? ["inactive", t("reports.stateNotRunning")]
-                  : ["waiting", t("reports.stateWaiting")]
-
-  const claimState: [StepState, string] = report.locked
-    ? ["done", t("reports.stateDone")]
-    : report.status !== "Open"
-      ? ["inactive", t("reports.stateNotRunning")]
-      : ["waiting", t("reports.stateWaiting")]
-
-  const resolvedState: [StepState, string] =
-    report.status === "Closed"
-      ? ["done", t("reports.stateDone")]
-      : report.status === "Cancelled"
-        ? ["ended", t("reports.stateCancelled")]
-        : ["waiting", t("reports.stateWaiting")]
-
-  const steps: { key: string; label: string; state: StepState; stateLabel: string }[] = [
-    { key: "reported", label: t("reports.progressReported"), state: "done", stateLabel: t("reports.stateDone") },
-    { key: "matching", label: t("reports.progressMatching"), state: matchState, stateLabel: matchLabel },
-    { key: "claim", label: t("reports.progressClaim"), state: claimState[0], stateLabel: claimState[1] },
-    { key: "resolved", label: t("reports.progressResolved"), state: resolvedState[0], stateLabel: resolvedState[1] },
-  ]
 
   return (
     <article className={styles.root}>
-      <Link className={"eq-back " + styles.back} href="/workspace/reports">
+      <Link className="eq-back" href="/workspace/reports">
         <ArrowLeftIcon size={16} aria-hidden /> {t("reports.myReports")}
       </Link>
 
       {notice && !complete && (
-        <p className="eq-form-success" role="status">
-          {notice === "existing"
-            ? t("reports.thisReportWasAlreadySavedReviewThe")
-            : t("reports.reportSaved")}
-        </p>
+        <Callout live tone="success" title={t(notice === "existing" ? "reports.alreadySaved" : "reports.reportSaved")}>
+          {report.status === "Open" && !report.hidden && t("reports.savedNext")}
+        </Callout>
+      )}
+      {complete && <Callout live tone="success" title={t("reports.reportStatusUpdated")} />}
+      {report.held && report.status === "Open" && (
+        <Callout live tone="warning" title={t("reports.heldTitle")}>{t("reports.heldText")}</Callout>
       )}
 
-      <section className={styles.hero} data-kind={isLost ? "lost" : "found"}>
-        <div className={styles.media}>
-          {report.hasPhoto ? (
-            <PrivatePhoto key={report.revision} report={report} />
-          ) : (
-            <ItemArt listing={report} large />
+      <header className={styles.top} data-photo={report.hasPhoto}>
+        <figure className={styles.media}>
+          {report.hasPhoto
+            ? <PrivatePhoto key={report.revision} report={report} />
+            : <ItemArt listing={report} large />}
+          {report.hasPhoto && report.status === "Open" && (
+            <figcaption>
+              {report.photoMatchingApproved
+                ? <><ShieldCheckIcon size={16} weight="fill" aria-hidden /> {t("reports.photoBlurredForOthers")}</>
+                : <><EyeSlashIcon size={16} weight="fill" aria-hidden /> {t("reports.photoOnlyYou")}</>}
+            </figcaption>
           )}
-        </div>
-
-        <div className={styles.heroBody}>
-          <p className={styles.eyebrow}>{t("reports.reportDetails")}</p>
-          <div className={styles.badges}>
-            <Tag tone={isLost ? "pink" : "mint"} className={styles.kindTag}>
-              {displayValue(translator, report.kind)}
-            </Tag>
-            <Status>{report.status}</Status>
+        </figure>
+        <div className={styles.copy}>
+          <div className={styles.tags}>
+            <Tag tone={lost ? "pink" : "mint"}>{displayValue(translator, report.kind)}</Tag>
+            {report.status !== "Open" && <Status>{report.status}</Status>}
             {report.hidden && <Status>{t("reports.hidden")}</Status>}
           </div>
-          <h1 className={styles.title}>{shown.title}</h1>
-          <p className={styles.summary}>{shown.summary}</p>
-
-          <dl className={styles.facts}>
-            <div>
-              <dt>
-                <TagIcon size={16} aria-hidden /> {t("reports.category")}
-              </dt>
-              <dd>{shown.categoryName}</dd>
-            </div>
-            <div>
-              <dt>
-                <MapPinIcon size={16} aria-hidden /> {t("common.campusZone")}
-              </dt>
-              <dd>{shown.zoneName}</dd>
-            </div>
-            <div>
-              <dt>
-                <CalendarBlankIcon size={16} aria-hidden /> {t("common.eventDate")}
-              </dt>
-              <dd>
-                <time dateTime={report.eventAt}>{when}</time>
-              </dd>
-            </div>
-          </dl>
-
+          <h1>{shown.title}</h1>
+          <p>{shown.summary}</p>
+          <ul className={styles.facts}>
+            <li><TagIcon size={18} aria-hidden /><span className="eq-sr-only">{t("reports.category")}: </span>{shown.categoryName}</li>
+            <li><MapPinIcon size={18} aria-hidden /><span className="eq-sr-only">{t("common.campusZone")}: </span>{shown.zoneName}</li>
+            <li>
+              <CalendarBlankIcon size={18} aria-hidden /><span className="eq-sr-only">{t("common.eventDate")}: </span>
+              <time dateTime={report.eventAt}>{date(report.eventAt, { dateStyle: "medium", timeStyle: "short" })}</time>
+            </li>
+          </ul>
           {editable && (
-            <div className={styles.actions}>
-              <ActionLink
-                href={"/workspace/reports/" + report.id + "/edit"}
-                variant="secondary"
-                className={styles.actionButton}
-              >
-                <PencilSimpleIcon size={16} aria-hidden /> {t("reports.editReport")}
-              </ActionLink>
-              {!complete &&
-                (["Closed", "Cancelled"] as const).map((status) => (
-                  <ConfirmAction
-                    key={status}
-                    className={
-                      styles.actionButton + " eq-action " +
-                      (status === "Closed" ? "eq-action-secondary" : "eq-action-danger")
-                    }
-                    disabled={busy}
-                    confirmation={{
-                      title: status === "Closed" ? t("reports.closeThisReport") : t("reports.cancelThisReport"),
-                      description: status === "Closed" ? t("reports.closeReportDetail") : t("reports.cancelReportDetail"),
-                      confirmLabel: status === "Closed" ? t("reports.closeReport") : t("reports.cancelReport"),
-                      destructive: status === "Cancelled",
-                    }}
-                    onConfirm={() => startTransition(() => changeStatus(status))}
-                  >
-                    {busy
-                      ? t("common.saving")
-                      : status === "Closed"
-                        ? t("reports.closeReport")
-                        : t("reports.cancelReport")}
-                  </ConfirmAction>
-                ))}
+            <ActionLink href={"/workspace/reports/" + report.id + "/edit"} variant="secondary">
+              <PencilSimpleIcon size={18} aria-hidden /> {t("reports.editReport")}
+            </ActionLink>
+          )}
+        </div>
+      </header>
+
+      {report.status === "Open" && report.locked && (
+        <section className={cn(work.next, "eq-pastel-mint")}>
+          <span className={work.icon} aria-hidden><SealCheckIcon size={44} weight="duotone" /></span>
+          <div>
+            <h2>{t(lost ? "reports.approvedLost" : "reports.approvedFound")}</h2>
+            <p>{t(lost ? "reports.approvedLostDetail" : "reports.stepCollect")}</p>
+          </div>
+          {lost && (
+            <div className={work.actions}>
+              <ActionLink href="/workspace/claims">{t("reports.openClaim")}</ActionLink>
             </div>
           )}
-          <FormFeedback
-            error={busy ? null : error ?? null}
-            complete={complete}
-            message={t("reports.reportStatusUpdated")}
-          />
-        </div>
-      </section>
+        </section>
+      )}
 
-      <section className={styles.card} aria-labelledby="report-progress-title">
-        <h2 id="report-progress-title" className={styles.cardTitle}>
-          {t("reports.progressTitle")}
-        </h2>
-        <ol className={styles.steps}>
-          {steps.map((step) => {
-            const Icon = stepIcons[step.state]
-            return (
-              <li key={step.key} className={styles.step} data-state={step.state}>
-                <span className={styles.stepIcon} aria-hidden>
-                  <Icon
-                    size={20}
-                    weight={step.state === "done" ? "fill" : "bold"}
-                    className={step.state === "active" ? styles.spin : undefined}
-                  />
-                </span>
-                <span className={styles.stepText}>
-                  <strong>{step.label}</strong>
-                  <small>{step.stateLabel}</small>
-                </span>
-              </li>
-            )
-          })}
-        </ol>
-        {report.locked && (
-          <p className={styles.note}>{t("reports.anApprovedClaimIsUnderReviewReport")}</p>
-        )}
-      </section>
-
-      <section className={styles.card + " " + styles.privateCard} aria-labelledby="report-private-title">
-        <div className={styles.privateHead}>
-          <span className={styles.lockChip} aria-hidden>
-            <LockKeyIcon size={20} weight="duotone" />
-          </span>
-          <div>
-            <h2 id="report-private-title" className={styles.cardTitle}>
-              {t("reports.privateReportDetails")}
-            </h2>
-            <p className={styles.note}>{t("reports.privateNote")}</p>
-          </div>
-        </div>
-
-        {report.details ? (
-          <p className={styles.privateText}>{report.details}</p>
-        ) : (
-          <p className={styles.note}>{t("reports.noPrivateDetails")}</p>
-        )}
-
-        <p className={styles.consent}>
-          {!report.hasPhoto ? (
-            <>
-              <EyeSlashIcon size={18} aria-hidden /> {t("reports.noPrivatePhoto")}
-            </>
-          ) : report.photoMatchingApproved ? (
-            <>
-              <ShieldCheckIcon size={18} aria-hidden /> {t("reports.photoMatchingAgreed")}
-            </>
-          ) : (
-            <>
-              <EyeSlashIcon size={18} aria-hidden /> {t("reports.photoMatchingNotAgreed")}
-            </>
+      <div className={styles.columns}>
+        <div className={styles.main}>
+          {matches}
+          {hiddenDetails}
+          {report.details && (
+            <section className={styles.section} aria-labelledby="report-private-title">
+              <h2 id="report-private-title"><LockKeyIcon size={22} weight="duotone" aria-hidden /> {t("reports.privateNotes")}</h2>
+              <p className={styles.private}>{report.details}</p>
+              <p className={styles.quiet}>{t("reports.privateNote")}</p>
+            </section>
           )}
-        </p>
-      </section>
+        </div>
+
+        <div className={styles.aside}>
+          <section className={styles.section} aria-labelledby="report-progress-title">
+            <h2 id="report-progress-title">{t("reports.whereItStands")}</h2>
+            <Timeline label={t("reports.whereItStands")} entries={timeline(report, matchCount, translator)} />
+            {report.locked && <p className={styles.quiet}>{t("reports.lockedNote")}</p>}
+          </section>
+
+          {editable && !complete && (
+            <section className={styles.section} aria-labelledby="report-finish-title">
+              <h2 id="report-finish-title">{t("reports.finishTitle")}</h2>
+              <div className={styles.finish}>
+                {(["Closed", "Cancelled"] as const).map((status) => {
+                  const closing = status === "Closed"
+                  const label = t(closing
+                    ? lost ? "reports.finishLost" : "reports.finishFound"
+                    : "reports.finishCancel")
+                  return (
+                    <ConfirmAction
+                      key={status}
+                      className={"eq-action " + (closing ? "eq-action-secondary" : "eq-action-plain")}
+                      disabled={busy}
+                      confirmation={{
+                        title: t(closing ? "reports.closeThisReport" : "reports.cancelThisReport"),
+                        description: t(closing ? "reports.closeReportDetail" : "reports.cancelReportDetail"),
+                        confirmLabel: t(closing ? "reports.closeReport" : "reports.cancelReport"),
+                        destructive: !closing,
+                      }}
+                      onConfirm={() => startTransition(() => changeStatus(status))}
+                    >
+                      {busy ? t("common.saving") : label}
+                    </ConfirmAction>
+                  )
+                })}
+              </div>
+              <FormFeedback error={busy ? null : error ?? null} />
+            </section>
+          )}
+        </div>
+      </div>
     </article>
   )
 }

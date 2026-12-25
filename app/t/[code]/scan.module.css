@@ -1,7 +1,105 @@
+/* Opened by scanning the sticker on an item, mostly on a phone. */
 .scan {
-  box-sizing: border-box;
+  --page-inline: max(20px, (100% - 45rem) / 2);
+  display: grid;
   min-height: 100dvh;
-  max-width: 42rem;
-  margin-inline: auto;
-  padding: clamp(1rem, 4vw, 3rem);
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+}
+.top,
+.body {
+  padding-inline: var(--page-inline);
+}
+.top {
+  display: flex;
+  min-width: 0;
+  min-height: 64px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 8px;
+}
+.scan > header { margin: 0; }
+.scan > header img { margin-block: -8px; }
+.body {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+  padding-block: 28px 56px;
+}
+.item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-block-end: 24px;
+  border-block-end: 1px solid var(--border);
+  padding-block-end: 20px;
+}
+.item > svg { flex: none; }
+.item > div { min-width: 0; }
+.item h2,
+.signIn h2,
+.sent h2 {
+  margin: 0;
+  font-size: clamp(1.35rem, 5vw, 1.7rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+.item p,
+.signIn p {
+  margin: 4px 0 0;
+  color: var(--muted-foreground);
+  font-size: var(--text-body);
+  line-height: 1.5;
+}
+.signIn {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+}
+.signIn > a { min-height: 52px; }
+/* Who keeps it: two rows to choose from. */
+.body :global(.eq-choice-grid) {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  border-block-end: 1px solid var(--border);
+}
+.body :global(.eq-choice-card) {
+  border: 0;
+  border-block-start: 1px solid var(--border);
+  border-radius: 0;
+  padding: 12px 0;
+  background: none;
+  box-shadow: none;
+}
+.body :global(.eq-choice-card):hover { background: var(--accent); }
+.body :global(.eq-choice-card-icon) {
+  width: 40px;
+  height: 40px;
+}
+.sent {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.sent svg {
+  flex: none;
+  color: var(--chart-4);
+}
+.privacy {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--muted-foreground);
+  font-size: var(--text-caption);
+  line-height: 1.5;
+}
+.privacy svg { flex: none; }
+@media (max-width: 480px) {
+  /* One long Tamil word has to fit beside the picture. */
+  .scan header h1:lang(ta) { font-size: 1.1rem; }
+  .signIn > a { width: 100%; }
 }

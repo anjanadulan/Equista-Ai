@@ -2,15 +2,13 @@
 
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { ArrowRightIcon, BellIcon, PackageIcon } from "@phosphor-icons/react"
+import { ArrowRightIcon, BellRingingIcon, CaretDownIcon, XIcon } from "@phosphor-icons/react"
 import {
   startTransition,
   useActionState,
   useOptimistic,
   type FormEvent,
-  type ReactNode,
 } from "react"
-import { useFormStatus } from "react-dom"
 import { ChoiceField } from "@/components/ui/choice-field"
 import { useToast } from "@/components/ui/toast"
 import { dismissWatch, saveWatch, stopWatch } from "@/lib/community/actions"
@@ -20,18 +18,9 @@ import type {
   WatchSuggestion,
 } from "@/lib/community/model"
 import { useTranslator } from "@/lib/i18n/client"
-import { Action, Field, FormActions, Panel } from "./ui"
-import styles from "./reporter-browsing.module.css"
-
-export function CommunitySubmit({ children }: { children: ReactNode }) {
-  const { pending } = useFormStatus()
-  const { t } = useTranslator()
-  return (
-    <Action type="submit" disabled={pending}>
-      {pending ? t("common.saving") : children}
-    </Action>
-  )
-}
+import { Action, Field } from "./ui"
+import styles from "./inbox.module.css"
+import work from "./work.module.css"
 
 type WatchChange =
   | { kind: "save"; form: FormData }
@@ -83,7 +72,7 @@ export function WatchlistPanel({
   categories,
   zones,
   notice,
-}: Omit<CommunityInbox, "thanks"> & { notice?: string | string[] }) {
+}: CommunityInbox & { notice?: string | string[] }) {
   const { t } = useTranslator()
   const router = useRouter()
   const toast = useToast()
@@ -156,140 +145,93 @@ export function WatchlistPanel({
   const from = watch?.quietFrom?.toString() ?? ""
   const to = watch?.quietTo?.toString() ?? ""
 
+  const topics = shown.watch && [
+    categories.find((item) => item.value === shown.watch?.categoryId)?.label,
+    zones.find((item) => item.value === shown.watch?.zoneId)?.label,
+  ].filter(Boolean).join(" · ")
+
   return (
-    <div id="campus-watch" aria-busy={pending}>
-      <Panel className={`eq-detail-panel ${styles.surface}`}>
-        <div className={styles.communityHeading}>
-          <span className={`${styles.inboxIcon} eq-pastel-mint`}><BellIcon size={22} aria-hidden /></span>
-          <h2>{t("inbox.campusWatchlist")}</h2>
+    <section id="campus-watch" className={work.card} aria-labelledby="campus-watch-title" aria-busy={pending}>
+      <header className={work.head}>
+        <span className={`${work.icon} eq-pastel-mint`} aria-hidden><BellRingingIcon size={24} weight="duotone" /></span>
+        <div>
+          <h2 id="campus-watch-title">{t("inbox.campusWatchlist")}</h2>
+          <p>{shown.watch ? topics : t("inbox.offChooseACategoryOrZoneTo")}</p>
         </div>
-        <p className="eq-helper">
-          {shown.watch
-            ? t("inbox.onNewPublicCampusListingsThatMatch")
-            : t("inbox.offChooseACategoryOrZoneTo")}
+      </header>
+      {shown.watch?.quietFrom != null && shown.watch.quietTo != null && (
+        <p className={work.note}>
+          {t("inbox.quietHoursRange", {
+            from: formatHour(shown.watch.quietFrom),
+            to: formatHour(shown.watch.quietTo),
+          })}
         </p>
-        {shown.watch?.quietFrom != null && shown.watch.quietTo != null && (
-          <p className="eq-helper">
-            {t("inbox.quietHoursRange", {
-              from: formatHour(shown.watch.quietFrom),
-              to: formatHour(shown.watch.quietTo),
-            })}
-          </p>
-        )}
-        {!pending && notice === "saved" && (
-          <p className="eq-form-success" role="status">
-            {t("inbox.yourWatchlistWasSaved")}
-          </p>
-        )}
-        {!pending && notice === "off" && (
-          <p className="eq-form-success" role="status">
-            {t("inbox.watchlistOffYourPreferencesAndDismissalHistory")}
-          </p>
-        )}
-        {!pending && notice === "invalid" && (
-          <p className="eq-form-error" role="alert">
-            {t("inbox.useAnAvailableTopicAndSetBoth")}
-          </p>
-        )}
-        {shown.watch &&
-          (shown.suggestions.length ? (
-            <ul className="eq-list">
-              {shown.suggestions.map((item) => (
-                <li className={styles.watchRow} key={item.id}>
-                  <Link
-                    className={styles.watchLink}
-                    href={"/workspace/search/" + item.id}
-                  >
-                    <PackageIcon size={20} aria-hidden />
-                    <span>{item.title}</span>
-                    <ArrowRightIcon size={16} aria-hidden />
-                  </Link>
-                  <form action={dismiss.bind(null, item.id)}>
-                    <Action
-                      type="submit"
-                      disabled={pending}
-                      variant="plain"
-                      aria-label={t("inbox.dismissItem", { title: item.title })}
-                    >
-                      {t("inbox.dismiss2")}
-                    </Action>
-                  </form>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p>{t("inbox.noNewWatchlistSuggestionsRightNow")}</p>
-          ))}
-        <details className={styles.watchSettings} open={notice === "invalid" || undefined}>
-          <summary>
-            {shown.watch
-              ? t("inbox.changeWatchlist")
-              : t("inbox.setUpAWatchlist")}
-          </summary>
-          <form
-            key={[category, zone, from, to].join(":")}
-            onSubmit={save}
-            className="eq-form eq-form-panel"
-          >
-            <p className="eq-helper">
-              {t("inbox.changingTopicsStartsAFreshWatchAdd")}
-            </p>
-            <div className="eq-form-grid">
-              <Field label={t("inbox.watchCategory")} id="watch-category">
-                <ChoiceField
-                  id="watch-category"
-                  name="category"
-                  defaultValue={category}
-                  options={[
-                    { value: "", label: t("inbox.noCategory") },
-                    ...categories,
-                  ]}
-                />
-              </Field>
-              <Field label={t("inbox.watchZone")} id="watch-zone">
-                <ChoiceField
-                  id="watch-zone"
-                  name="zone"
-                  defaultValue={zone}
-                  options={[{ value: "", label: t("inbox.noZone") }, ...zones]}
-                />
-              </Field>
-              <Field label={t("inbox.quietHoursStart")} id="watch-from">
-                <ChoiceField
-                  id="watch-from"
-                  name="quietFrom"
-                  defaultValue={from}
-                  options={hoursOptions}
-                />
-              </Field>
-              <Field label={t("inbox.quietHoursEnd")} id="watch-to">
-                <ChoiceField
-                  id="watch-to"
-                  name="quietTo"
-                  defaultValue={to}
-                  options={hoursOptions}
-                />
-              </Field>
-            </div>
-            <FormActions>
-              <Action type="submit" variant="secondary" disabled={pending}>
-                {pending && operation === "save"
-                  ? t("common.saving")
-                  : t("inbox.saveWatchlist")}
-              </Action>
-            </FormActions>
-          </form>
-        </details>
-        {watch && (
-          <form action={stop}>
-            <Action type="submit" variant="plain" disabled={pending}>
-              {pending && operation === "stop"
-                ? t("common.saving")
-                : t("inbox.turnOffWatchlist")}
+      )}
+      {!pending && notice === "saved" && (
+        <p className="eq-form-success" role="status">{t("inbox.yourWatchlistWasSaved")}</p>
+      )}
+      {!pending && notice === "off" && (
+        <p className="eq-form-success" role="status">{t("inbox.watchlistOffYourPreferencesAndDismissalHistory")}</p>
+      )}
+      {!pending && notice === "invalid" && (
+        <p className="eq-form-error" role="alert">{t("inbox.useAnAvailableTopicAndSetBoth")}</p>
+      )}
+      {shown.watch &&
+        (shown.suggestions.length ? (
+          <ul className={styles.found}>
+            {shown.suggestions.map((item) => (
+              <li key={item.id}>
+                <Link href={"/workspace/search/" + item.id}>
+                  <span>{item.title}</span>
+                  <ArrowRightIcon size={16} aria-hidden />
+                </Link>
+                <form action={dismiss.bind(null, item.id)}>
+                  <button type="submit" className={styles.tick} disabled={pending} title={t("inbox.dismiss2")}
+                    aria-label={t("inbox.dismissItem", { title: item.title })}>
+                    <XIcon size={18} weight="bold" aria-hidden />
+                  </button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className={work.note}>{t("inbox.noNewWatchlistSuggestionsRightNow")}</p>
+        ))}
+      <details className={work.more} open={notice === "invalid" || undefined}>
+        <summary>
+          {shown.watch ? t("inbox.changeWatchlist") : t("inbox.setUpAWatchlist")}
+          <CaretDownIcon className={work.caret} size={16} aria-hidden />
+        </summary>
+        <form key={[category, zone, from, to].join(":")} onSubmit={save} className="eq-form">
+          <Field label={t("inbox.watchCategory")} id="watch-category">
+            <ChoiceField id="watch-category" name="category" defaultValue={category}
+              options={[{ value: "", label: t("inbox.noCategory") }, ...categories]} />
+          </Field>
+          <Field label={t("inbox.watchZone")} id="watch-zone">
+            <ChoiceField id="watch-zone" name="zone" defaultValue={zone}
+              options={[{ value: "", label: t("inbox.noZone") }, ...zones]} />
+          </Field>
+          <p className={work.note}>{t("inbox.changingTopicsStartsAFreshWatchAdd")}</p>
+          <div className="eq-form-grid">
+            <Field label={t("inbox.quietHoursStart")} id="watch-from">
+              <ChoiceField id="watch-from" name="quietFrom" defaultValue={from} options={hoursOptions} />
+            </Field>
+            <Field label={t("inbox.quietHoursEnd")} id="watch-to">
+              <ChoiceField id="watch-to" name="quietTo" defaultValue={to} options={hoursOptions} />
+            </Field>
+          </div>
+          <div className={work.actions}>
+            <Action type="submit" disabled={pending}>
+              {pending && operation === "save" ? t("common.saving") : t("inbox.saveWatchlist")}
             </Action>
-          </form>
-        )}
-      </Panel>
-    </div>
+            {watch && (
+              <Action variant="plain" disabled={pending} onClick={() => startTransition(stop)}>
+                {pending && operation === "stop" ? t("common.saving") : t("inbox.turnOffWatchlist")}
+              </Action>
+            )}
+          </div>
+        </form>
+      </details>
+    </section>
   )
 }

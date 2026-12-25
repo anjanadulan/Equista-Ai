@@ -1,10 +1,13 @@
 import { getTranslator } from "@/lib/i18n/server"
 import type { Metadata } from "next"
 import {
-  LandingFeatures,
+  LandingCompare,
+  LandingDemo,
   LandingFooter,
   LandingHeader,
   LandingHero,
+  LandingStart,
+  LandingSteps,
 } from "@/components/workspace/landing"
 import "./workspace/workspace.css"
 import "./workspace/public-pages.css"
@@ -20,12 +23,15 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function Page() {
   return (
     <div className="eq-theme eq-public">
-      <main className="eq-public-page">
-        <LandingHeader />
+      <LandingHeader />
+      <main>
         <LandingHero />
-        <LandingFeatures />
-        <LandingFooter />
+        <LandingDemo />
+        <LandingSteps />
+        <LandingCompare />
+        <LandingStart />
       </main>
+      <LandingFooter />
     </div>
   )
 }

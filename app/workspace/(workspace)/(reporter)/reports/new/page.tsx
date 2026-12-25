@@ -1,33 +1,39 @@
-import { titled } from "@/lib/i18n/server"
 import { randomUUID } from "node:crypto"
 
-import { ReportFormScreen } from "@/components/workspace/reports"
 import { getCampusZones } from "@/components/workspace/campus-map-data"
+import { readKind, stepHref } from "@/components/workspace/report-form-model"
+import { NewReportScreen } from "@/components/workspace/reports"
 import { requireViewer } from "@/lib/auth/viewer"
+import { titled } from "@/lib/i18n/server"
+import { photoAssistConfig } from "@/lib/photo-assist/provider"
+import { PHOTO_FIRST_CATEGORY, PHOTO_FIRST_ZONE } from "@/lib/reports/photo-first"
 import { getReportTaxonomy } from "@/lib/reports/repository"
 import { toCampusInput } from "@/lib/reports/validation"
-import { PHOTO_FIRST_CATEGORY, PHOTO_FIRST_ZONE } from "@/lib/reports/photo-first"
 
 export const generateMetadata = titled("reports.reportAnItem")
 
-export default async function Page() {
-  await requireViewer("/workspace/reports/new", "Reporter")
-  // The form needs the photo-only rows: it detects photo-first support and keeps an edited report's values.
+export default async function Page({ searchParams }: {
+  searchParams: Promise<{ kind?: string | string[] }>
+}) {
+  const { kind: asked } = await searchParams
+  const kind = readKind(typeof asked === "string" ? asked : null)
+  // The choice made before signing in is still made after it.
+  await requireViewer(kind ? stepHref(kind, 0) : "/workspace/reports/new", "Reporter")
+  // The built-in rows are loaded only to see whether this database accepts photo-only reports.
   const [{ categories }, zones] = await Promise.all([
     getReportTaxonomy({ includeSystem: true }),
     getCampusZones({ includeSystem: true }),
   ])
-  const id = randomUUID()
+  const active = (items: { id: string; active: boolean }[], id: string) =>
+    items.some((item) => item.active && item.id === id)
   return (
-    <ReportFormScreen
-      key={id}
-      id={id}
+    <NewReportScreen
+      id={randomUUID()}
       categories={categories}
       zones={zones}
-      mapZones={zones}
-      photoFirstEnabled={categories.some(item => item.active && item.id === PHOTO_FIRST_CATEGORY) &&
-        zones.some(item => item.active && item.id === PHOTO_FIRST_ZONE)}
-      latestEventAt={toCampusInput(new Date())}
+      photoFirstEnabled={active(categories, PHOTO_FIRST_CATEGORY) && active(zones, PHOTO_FIRST_ZONE)}
+      photoAssist={photoAssistConfig() !== null}
+      now={toCampusInput(new Date())}
     />
   )
 }

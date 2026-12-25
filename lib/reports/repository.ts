@@ -11,6 +11,8 @@ import type {
   PhotoMode,
   SafeListing,
 } from "./model"
+import { checkListing, LISTING_RULES_VERSION, type ListingReason } from "@/lib/language/listing-rules"
+import { searchGroups } from "@/lib/language/search"
 import { MAX_SUGGESTIONS } from "@/lib/matching/model"
 import { SYSTEM_TAXONOMY_IDS } from "./photo-first"
 import { isReportId } from "./validation"
@@ -36,6 +38,7 @@ export async function listOwnedReports(
   const sql = getDatabase()
   const rows = await sql`
     SELECT report.id, report.revision, report.kind, report.status, report.hidden,
+      report.hidden AND report.moderation_reason = 'automatic-check' AS held,
       report.title, report.safe_summary AS summary,
       report.category_name AS "categoryName", report.zone_name AS "zoneName",
       report.category_id AS "categoryId",
@@ -45,6 +48,10 @@ export async function listOwnedReports(
         WHERE (photo.report_id, photo.revision) = (report.id, report.revision)
       ) AS "hasPhoto",
       job.state AS "matchingState",
+      -- A lost report shows its owner's claim, a found report any claim on the item.
+      (SELECT max(claim.status) FROM equista.claims AS claim
+        WHERE report.id IN (claim.found_report_id, claim.lost_report_id)
+          AND claim.status IN ('Pending', 'Approved')) AS "claimStatus",
       CASE
         WHEN report.status = 'Open' AND NOT report.hidden THEN (
           SELECT least(count(*), ${MAX_SUGGESTIONS})::integer
@@ -75,9 +82,14 @@ export async function getOwnedReport(
   const sql = getDatabase()
   const [row] = await sql`
     SELECT report.id, report.kind, report.status, report.hidden, report.title, report.safe_summary AS summary,
+      report.hidden AND report.moderation_reason = 'automatic-check' AS held,
       report.category_name AS "categoryName", report.zone_name AS "zoneName", report.event_at AS "eventAt",
       report.category_id AS "categoryId", report.zone_id AS "zoneId", report.revision,
       report.private_details AS details, equista.report_has_approved_claim(report.id) AS locked,
+      EXISTS (
+        SELECT 1 FROM equista.claims AS claim
+        WHERE report.id IN (claim.found_report_id, claim.lost_report_id) AND claim.status = 'Pending'
+      ) AS "claimPending",
       photo.report_id IS NOT NULL AS "hasPhoto",
       coalesce(photo.matching_approval_model = equista.matching_model_version(), false)
         AS "photoMatchingApproved",
@@ -93,19 +105,6 @@ export async function getOwnedReport(
   return row
     ? ({ ...row, eventAt: new Date(row.eventAt).toISOString() } as OwnedReport)
     : null
-}
-
-export async function getOwnedCurrentPhoto(
-  ownerId: string,
-  reportId: string,
-  revision: number
-) {
-  const sql = getDatabase()
-  const [row] = await sql`
-    SELECT object_key AS "objectKey", content_type AS "contentType"
-    FROM equista.owned_report_photo(${ownerId}, ${reportId}, ${revision})
-  `
-  return row as { objectKey: string; contentType: string } | undefined
 }
 
 export async function countOpenOwnedReports(ownerId: string) {
@@ -126,13 +125,16 @@ async function findListings(options: {
   limit: number
   offset?: number
 }): Promise<SafeListing[]> {
+  const groups = options.q ? searchGroups(options.q) : []
+  // Punctuation alone is not a search for everything.
+  if (options.q && groups.length === 0) return []
   const sql = getDatabase()
   const rows = await sql`
     SELECT id, kind, title, safe_summary AS summary, category_id AS "categoryId",
       category_name AS "categoryName", zone_id AS "zoneId", zone_name AS "zoneName",
       event_date::text AS "eventDate"
-    FROM equista.search_listings(
-      ${options.q || ""}, ${options.kind || null}, ${options.category || null},
+    FROM equista.search_reports(
+      ${JSON.stringify(groups)}::jsonb, ${options.kind || null}, ${options.category || null},
       ${options.zone || null}, ${options.id || null}, ${options.limit}, ${options.offset ?? 0}
     )
   `
@@ -171,7 +173,34 @@ export async function ownsReport(ownerId: string, id: string) {
   return row.owned === true
 }
 
-export type ReportSaveRow = { result: string; photo_used: boolean | null }
+export type ReportSaveRow = { result: string; photo_used: boolean | null; revision: number | null }
+
+/** Our rules' opinion of a listing, in the shape equista.record_listing_check expects. */
+export function listingCheck(text: { title: string; summary: string }) {
+  const { outcome, reasons } = checkListing(text)
+  return JSON.stringify({ version: LISTING_RULES_VERSION, outcome, reasons })
+}
+
+export async function flagListing(id: string, revision: number, version: string, reasons: ListingReason[]) {
+  await getDatabase()`
+    SELECT equista.flag_listing(${id}, ${revision}, ${JSON.stringify({ version, reasons })}::jsonb)
+  `
+}
+
+/** Checks open listings that no rule has read yet, such as those from before the rules. */
+export async function checkOldListings(limit: number) {
+  const sql = getDatabase()
+  const rows = (await sql`SELECT id, revision, title, summary FROM equista.unchecked_listings(${limit})`) as {
+    id: string
+    revision: number
+    title: string
+    summary: string
+  }[]
+  for (const { id, revision, ...text } of rows) {
+    await sql`SELECT equista.record_listing_check(${id}, ${revision}, ${listingCheck(text)}::jsonb)`
+  }
+  return rows.length
+}
 
 export async function saveDeskIntake(input: {
   actorId: string
@@ -208,12 +237,18 @@ export async function saveDeskIntake(input: {
     handedInBy,
   } = input
   const sql = getDatabase()
+  const check = listingCheck({ title, summary })
   const [row] = await sql`
-      SELECT result, photo_used FROM equista.save_desk_intake(
-        ${actorId}, ${id}, ${title}, ${summary}, ${details}, ${categoryId}, ${zoneId}, ${eventAt},
-        ${photoMode}, ${photoKey}, ${photoSize},
-        ${photoMatchingApproved}, ${embeddingVersion}, ${locationId}, ${handedInBy}
+      WITH saved AS MATERIALIZED (
+        SELECT result, revision, photo_used FROM equista.save_desk_intake(
+          ${actorId}, ${id}, ${title}, ${summary}, ${details}, ${categoryId}, ${zoneId}, ${eventAt},
+          ${photoMode}, ${photoKey}, ${photoSize},
+          ${photoMatchingApproved}, ${embeddingVersion}, ${locationId}, ${handedInBy}
+        )
       )
+      SELECT result, revision, photo_used,
+        CASE WHEN result = 'saved' THEN equista.record_listing_check(${id}, revision, ${check}::jsonb) END AS checked
+      FROM saved
     `
   return row as ReportSaveRow
 }
@@ -253,12 +288,19 @@ export async function saveReportWithMatchingConsent(input: {
     embeddingVersion,
   } = input
   const sql = getDatabase()
+  const check = listingCheck({ title, summary })
+  // One statement, so a listing that has to be hidden is never visible in between.
   const [row] = await sql`
-      SELECT result, photo_used FROM equista.save_report_with_matching_consent(
-        ${actorId}, ${id}, ${expectedRevision}, ${kind}, ${title}, ${summary}, ${details},
-        ${categoryId}, ${zoneId}, ${eventAt}, ${photoMode}, ${photoKey}, ${photoSize},
-        ${photoMatchingApproved}, ${embeddingVersion}
+      WITH saved AS MATERIALIZED (
+        SELECT result, saved_revision AS revision, photo_used FROM equista.save_report_with_matching_consent(
+          ${actorId}, ${id}, ${expectedRevision}, ${kind}, ${title}, ${summary}, ${details},
+          ${categoryId}, ${zoneId}, ${eventAt}, ${photoMode}, ${photoKey}, ${photoSize},
+          ${photoMatchingApproved}, ${embeddingVersion}
+        )
       )
+      SELECT result, revision, photo_used,
+        CASE WHEN result = 'saved' THEN equista.record_listing_check(${id}, revision, ${check}::jsonb) END AS checked
+      FROM saved
     `
   return row as ReportSaveRow
 }

@@ -10,11 +10,13 @@ export const RATE_LIMIT_POLICIES = {
   report_update: [{ limit: 30, seconds: 3600 }],
   photo_upload: [{ limit: 20, seconds: 3600 }],
   photo_search: [{ limit: 10, seconds: 3600 }],
+  photo_assist: [{ limit: 20, seconds: 3600 }],
   claim_submit: [
     { limit: 5, seconds: 3600 },
     { limit: 15, seconds: 86400 },
   ],
   claim_withdraw: [{ limit: 10, seconds: 3600 }],
+  ownership_details: [{ limit: 30, seconds: 3600 }],
   return_thanks: [{ limit: 10, seconds: 3600 }],
   watch_save: [{ limit: 20, seconds: 3600 }],
   // Generous on purpose: staff decisions must not be blocked during a busy review.

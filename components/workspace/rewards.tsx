@@ -1,7 +1,6 @@
 import { displayValue } from "@/lib/i18n/labels"
 import { createTranslator, type Translator } from "@/lib/i18n/messages"
 import {
-  FlagPennantIcon,
   HandHeartIcon,
   MapPinIcon,
   MedalIcon,
@@ -12,15 +11,7 @@ import {
   TrophyIcon,
 } from "@phosphor-icons/react/ssr"
 import type { RewardsDashboard } from "@/lib/rewards/model"
-import {
-  Feedback,
-  PageHeading,
-  Panel,
-  PastelCard,
-  StatCard,
-  Status,
-  type PastelTone,
-} from "./ui"
+import { Feedback, PageHeading, Status, type PastelTone } from "./ui"
 import {
   ParticipationForm,
   type ParticipationAction,
@@ -49,7 +40,7 @@ const thanksKeys = ["grateful", "made-day", "campus-kindness"] as const
 
 function OwlMark() {
   return (
-    <svg width="48" height="48" viewBox="0 0 48 48" fill="none" aria-hidden="true" focusable="false">
+    <svg width="56" height="56" viewBox="0 0 48 48" fill="none" aria-hidden="true" focusable="false">
       <path d="M7 8 16 12Q24 9 32 12L41 8V25C41 35 34 42 24 42S7 35 7 25Z" fill="currentColor" />
       <g fill="var(--pastel, white)"><circle cx="17" cy="23" r="7"/><circle cx="31" cy="23" r="7"/></g>
       <g fill="currentColor"><circle cx="18" cy="23" r="2.5"/><circle cx="30" cy="23" r="2.5"/></g>
@@ -58,7 +49,7 @@ function OwlMark() {
   )
 }
 
-function LevelCard({ level, points, returns, translator }: {
+function Level({ level, points, returns, translator }: {
   level: NonNullable<ActiveRewards["level"]>; points: number; returns: number; translator: Translator
 }) {
   const { t } = translator
@@ -67,25 +58,25 @@ function LevelCard({ level, points, returns, translator }: {
     ? t("rewards.quickWins.progressToNext", { count: remaining, level: t(`rewards.quickWins.levels.${level.nextKey}`) })
     : t("rewards.quickWins.highestLevel")
   return (
-    <PastelCard tone="lavender" className={styles.levelCard}>
-      <div className={styles.levelTop}>
-        <span className={styles.medal}><OwlMark /></span>
-        <div>
-          <span className={styles.eyebrow}>{t("rewards.quickWins.levelHeading")}</span>
-          <h2>{t(`rewards.quickWins.levels.${level.key}`)}</h2>
+    <>
+      <div className={styles.level}>
+        <div className={styles.levelTop}>
+          <OwlMark />
+          <div>
+            <span>{t("rewards.quickWins.levelHeading")}</span>
+            <h2>{t(`rewards.quickWins.levels.${level.key}`)}</h2>
+          </div>
         </div>
+        {level.nextKey && level.nextAt !== null && (
+          <progress className={styles.progress} value={level.progress} max={Math.max(1, remaining + level.progress)} aria-label={caption} />
+        )}
+        <p>{caption}</p>
       </div>
-      <p>{caption}</p>
-      {level.nextKey && level.nextAt !== null && (
-        <div className="eq-reward-progress">
-          <progress value={level.progress} max={Math.max(1, remaining + level.progress)} aria-label={caption} />
-        </div>
-      )}
-      <div className={styles.levelBalance}>
+      <div className={styles.balance}>
         <span>{t("rewards.quickWins.lifetimePoints")}</span>
         <strong>{t("rewards.pointsTotal", { count: points })}</strong>
       </div>
-    </PastelCard>
+    </>
   )
 }
 
@@ -96,25 +87,25 @@ function Badges({ badges, translator }: {
   const earned = new Map(badges.map(({ key, earnedAt }) => [key, earnedAt]))
   return (
     <section aria-labelledby="rewards-badges">
-      <div className="eq-section-title">
+      <div className={styles.head}>
         <h2 id="rewards-badges">{t("rewards.quickWins.badgesHeading")}</h2>
-        <Status tone="blue">{t("rewards.badgesEarned", { earned: earned.size, total: badgeTiles.length })}</Status>
+        <small>{t("rewards.badgesEarned", { earned: earned.size, total: badgeTiles.length })}</small>
       </div>
       <ul className={styles.badgeGrid}>
         {badgeTiles.map(([key, Icon], index) => {
           const at = earned.get(key)
           return (
-            <li key={key}>
-              <PastelCard tone={tones[index % tones.length]} className={at ? styles.badge : `${styles.badge} ${styles.lockedBadge}`}>
-                <span className={styles.medal}><Icon size={30} weight="duotone" aria-hidden /></span>
-                <Status tone={at ? "green" : "neutral"}>
-                  {at ? t("rewards.earned") : t("rewards.quickWins.locked")}
-                </Status>
+            <li key={key} className={at && `eq-pastel-${tones[index % tones.length]}`} data-earned={at ? "" : undefined}>
+              <span className={styles.medal} aria-hidden><Icon size={24} weight="duotone" /></span>
+              <div>
                 <h3>{t(`rewards.quickWins.badges.${key}.name`)}</h3>
                 {at ? (
                   <p><time dateTime={at}>{t("rewards.quickWins.earnedOn", { date: date(at, { dateStyle: "medium" }) })}</time></p>
                 ) : <p>{t(`rewards.quickWins.badges.${key}.hint`)}</p>}
-              </PastelCard>
+              </div>
+              <Status tone={at ? "green" : "neutral"}>
+                {at ? t("rewards.earned") : t("rewards.quickWins.locked")}
+              </Status>
             </li>
           )
         })}
@@ -123,23 +114,25 @@ function Badges({ badges, translator }: {
   )
 }
 
-function ThanksCard({ thanks, translator }: {
+function Thanks({ thanks, translator }: {
   thanks: NonNullable<ActiveRewards["thanksReceived"]>; translator: Translator
 }) {
   const { t } = translator
   return (
-    <Panel className={styles.heroNote}>
+    <section className={styles.thanks}>
       <HandHeartIcon aria-hidden size={28} weight="duotone" />
-      <h2>{t("rewards.quickWins.thanksHeading")}</h2>
-      <p>{thanks.count ? t("rewards.quickWins.thanksCount", { count: thanks.count }) : t("rewards.quickWins.thanksEmpty")}</p>
-      {thanks.count > 0 && <ul className={styles.chips}>
+      <div>
+        <h2>{t("rewards.quickWins.thanksHeading")}</h2>
+        <p>{thanks.count ? t("rewards.quickWins.thanksCount", { count: thanks.count }) : t("rewards.quickWins.thanksEmpty")}</p>
+      </div>
+      {thanks.count > 0 && <ul>
         {thanksKeys.filter((key) => thanks.presets[key] > 0).map((key) => (
           <li key={key}>{t("rewards.quickWins.thanksChip", {
             preset: t(`rewards.quickWins.thanksPresets.${key}`), count: thanks.presets[key],
           })}</li>
         ))}
       </ul>}
-    </Panel>
+    </section>
   )
 }
 
@@ -147,7 +140,7 @@ function History({ entries, translator }: { entries: ActiveRewards["history"]; t
   const { t, date, number } = translator
   return (
     <section aria-labelledby="rewards-history">
-      <div className="eq-section-title">
+      <div className={styles.head}>
         <h2 id="rewards-history">{t("rewards.recentPointsActivity")}</h2>
         <Status>{t("rewards.onlyYou")}</Status>
       </div>
@@ -155,14 +148,14 @@ function History({ entries, translator }: { entries: ActiveRewards["history"]; t
         <Feedback
           title={t("rewards.yourFirstReturnStartsHere")}
           detail={t("rewards.foundSomethingOnCampusReportItAnd")}
-          href="/workspace/reports/new"
+          href="/workspace/reports/new?kind=Found"
           linkLabel={t("rewards.reportAFoundItem")}
         />
       ) : (
-        <ul className="eq-list" aria-label={t("rewards.yourRecentPointsEntries")}>
+        <ul className={styles.entries} aria-label={t("rewards.yourRecentPointsEntries")}>
           {entries.map(({ kind, at, points, status }, index) => (
-            <li className="eq-panel eq-row" key={`${at}-${kind}-${index}`}>
-              <span className="eq-row-text">
+            <li key={`${at}-${kind}-${index}`}>
+              <span className={styles.copy}>
                 <strong>
                   {kind === "reversal"
                     ? t("rewards.creditReversed")
@@ -215,8 +208,8 @@ function Leaderboard({
       aria-label={t("rewards.leaderboardMonth", { month })}
     >
       {board.map((row, index) => (
-        <li className={styles.rankRow} key={row.alias}>
-          <span className={row.rank <= 3 ? styles.rankPillTop : styles.rankPill}>
+        <li key={row.alias}>
+          <span className={styles.rank}>
             <span className="eq-sr-only">{t("rewards.rank")} </span>
             {number(row.rank)}
           </span>
@@ -226,7 +219,7 @@ function Leaderboard({
           >
             {initialsOf(row.alias)}
           </span>
-          <span className={styles.rankName}>
+          <span className={styles.copy}>
             <strong>{row.alias}</strong>
             <small>{displayValue(translator, row.badge)}</small>
           </span>
@@ -257,7 +250,7 @@ export function RewardsScreen({
         <Feedback
           title={t("rewards.campusRewardsArenTEnabled")}
           detail={t("rewards.youCanStillReportAFoundItem")}
-          href="/workspace/reports/new"
+          href="/workspace/reports/new?kind=Found"
           linkLabel={t("rewards.reportAFoundItem")}
         />
         <ParticipationForm paused changeParticipation={changeParticipation} />
@@ -268,59 +261,47 @@ export function RewardsScreen({
   const { campus } = rewards
   const level = rewards.optedIn ? rewards.level : undefined
   return (
-    <>
+    <div className={styles.page}>
       <PageHeading
         title={t("rewards.returnRewards")}
         detail={t("rewards.aLittleRecognitionForHelpingCampusBelongings")}
       />
-      <section className={styles.hero} aria-label={t("rewards.myImpact")}>
+      <section className={`${styles.band} eq-pastel-lavender`} aria-label={t("rewards.myImpact")}>
         {level ? (
-          <LevelCard level={level} points={rewards.points} returns={rewards.returns} translator={translator} />
+          <Level level={level} points={rewards.points} returns={rewards.returns} translator={translator} />
         ) : (
-          <div className={styles.heroStat}>
-            <StatCard tone="lavender" label={t("rewards.myImpact")}
-              value={t("rewards.pointsTotal", { count: rewards.points })}
-              icon={<HandHeartIcon size={22} weight="duotone" aria-hidden />}
-              caption={t("rewards.verifiedReturns", { count: rewards.returns })}
-            />
+          <div className={styles.balance}>
+            <span>{t("rewards.myImpact")}</span>
+            <strong>{t("rewards.pointsTotal", { count: rewards.points })}</strong>
+            <span>{t("rewards.verifiedReturns", { count: rewards.returns })}</span>
           </div>
         )}
-        {level && rewards.thanksReceived ? (
-          <ThanksCard thanks={rewards.thanksReceived} translator={translator} />
-        ) : (
-          <Panel className={styles.heroNote}>
-            <h3>{t("rewards.verifiedReturns", { count: rewards.returns })}</h3>
-            <p>{t("rewards.youEarn10PointsWhenStaffConfirm")}</p>
-          </Panel>
+        {!(level && rewards.thanksReceived) && (
+          <p className={styles.how}>{t("rewards.youEarn10PointsWhenStaffConfirm")}</p>
         )}
       </section>
+      {level && rewards.thanksReceived && <Thanks thanks={rewards.thanksReceived} translator={translator} />}
       {level && rewards.badges && <Badges translator={translator} badges={rewards.badges} />}
 
       <section aria-labelledby="community-title">
-        <div className="eq-section-title">
+        <div className={styles.head}>
           <h2 id="community-title">{t("rewards.aroundCampus")}</h2>
-          <span className={styles.month}>{month}</span>
+          <small>{month}</small>
         </div>
-        <div className="eq-detail-columns">
-          <Panel className={`eq-detail-panel ${styles.goal}`}>
-            <span className="eq-tile-icon">
-              <FlagPennantIcon size={24} weight="duotone" aria-hidden />
-            </span>
+        <div className={styles.columns}>
+          <section>
             <h3>{t("rewards.monthlyReturnGoal")}</h3>
-            <p>
-              {t("rewards.everyPointsEligibleReturnCountsEvenIf")}
-            </p>
+            <p>{t("rewards.everyPointsEligibleReturnCountsEvenIf")}</p>
             <p className={styles.total}>
               {t("rewards.returnGoalProgress", { current: campus.returns, target: campus.target })}
             </p>
-            <div className="eq-reward-progress">
-              <progress
-                value={Math.min(campus.returns, campus.target)}
-                max={campus.target}
-                aria-label={t("rewards.monthlyCampusReturnGoal")}
-                aria-valuetext={t("rewards.returnsReturnsTowardAGoalOfTarget", { returns: campus.returns, target: campus.target })}
-              />
-            </div>
+            <progress
+              className={styles.progress}
+              value={Math.min(campus.returns, campus.target)}
+              max={campus.target}
+              aria-label={t("rewards.monthlyCampusReturnGoal")}
+              aria-valuetext={t("rewards.returnsReturnsTowardAGoalOfTarget", { returns: campus.returns, target: campus.target })}
+            />
             <p>
               {campus.returns >= campus.target
                 ? t("rewards.goalReachedEveryReturnFromHereIs")
@@ -328,11 +309,8 @@ export function RewardsScreen({
                   ? t("rewards.aNewMonthTheFirstReturnGets")
                   : t("rewards.value1MoreToReachThisMonthS", { value1: campus.target - campus.returns })}
             </p>
-          </Panel>
-          <Panel className={`eq-detail-panel ${styles.board}`}>
-            <span className="eq-tile-icon tone-blue">
-              <TrophyIcon size={24} weight="duotone" aria-hidden />
-            </span>
+          </section>
+          <section>
             <h3>{t("rewards.campusLeaderboard")}</h3>
             {level && rewards.owlOfMonth !== undefined && (
               <div className={styles.spotlight}>
@@ -351,22 +329,17 @@ export function RewardsScreen({
                 <Leaderboard board={rewards.board} month={month} translator={translator} />
               </>
             ) : (
-              <div className={styles.hiddenBoard}>
-                <ShieldCheckIcon size={21} weight="duotone" aria-hidden />
-                <p>
-                  {t("rewards.rankingsStayHiddenUntilAtLeastFive")}
-                </p>
-              </div>
+              <p>{t("rewards.rankingsStayHiddenUntilAtLeastFive")}</p>
             )}
             <ParticipationForm
               optedIn={rewards.optedIn}
               alias={rewards.optedIn ? rewards.alias : null}
               changeParticipation={changeParticipation}
             />
-          </Panel>
+          </section>
         </div>
       </section>
       <History translator={translator} entries={rewards.history} />
-    </>
+    </div>
   )
 }

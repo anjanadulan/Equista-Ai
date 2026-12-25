@@ -1,283 +1,299 @@
-/* Rewards screen: pastel hero, badge cards and leaderboard list.
-   Shared pastel tokens come from globals.css, so dark mode follows them. */
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(28px, 3vw, 44px);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 
-.hero {
+/* My points, and my level when I take part. */
+.band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px clamp(40px, 5vw, 72px);
+  margin-inline: calc(-1 * var(--page-inline, 0px));
+  padding: clamp(20px, 2.8vw, 36px) var(--page-inline, 20px);
+  background: var(--pastel);
+  color: var(--pastel-ink);
+}
+.level {
   display: grid;
-  gap: var(--space-5);
-  margin: var(--space-6) 0 var(--space-8);
+  flex: 1 1 20rem;
+  gap: 12px;
 }
-@media (min-width: 52rem) {
-  .hero {
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-    align-items: stretch;
-  }
+.levelTop {
+  display: flex;
+  align-items: center;
+  gap: 16px;
 }
-.heroStat :global(.eq-stat-card) {
-  min-height: 100%;
-  padding: clamp(20px, 3vw, 28px);
-  gap: var(--space-4);
+.levelTop svg {
+  flex: none;
 }
-.heroStat :global(.eq-stat-card-head strong) {
-  font-family: var(--font-heading), system-ui, sans-serif;
-  font-size: clamp(2rem, 4vw, 2.75rem);
+.levelTop h2,
+.balance strong {
+  font-size: clamp(2rem, 4.2vw, 3.25rem);
   font-weight: 700;
-  letter-spacing: -0.045em;
-  line-height: 1.05;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
 }
-.heroStat :global(.eq-stat-card-label) {
-  font-size: var(--text-body);
+.levelTop span,
+.balance span {
+  font-weight: 600;
 }
-.heroStat :global(.eq-stat-card-track) {
-  height: 8px;
-  background: color-mix(in srgb, var(--pastel-ink) 18%, transparent);
-}
-.heroStat :global(.eq-stat-card-track::-webkit-progress-value) {
-  border-radius: var(--radius-full);
-}
-.heroStat :global(.eq-stat-card-track::-moz-progress-bar) {
-  border-radius: var(--radius-full);
-}
-.heroStat :global(.eq-stat-card small) {
-  font-size: var(--text-caption);
-}
-.heroNote {
+.balance {
   display: grid;
-  align-content: center;
-  gap: var(--space-3);
-  padding: clamp(20px, 3vw, 28px);
-  border-radius: var(--radius-3xl);
-  box-shadow: var(--shadow-1);
+  flex: 1 1 20rem;
+  gap: 2px;
 }
-.heroNote h3 {
-  font-family: var(--font-heading), system-ui, sans-serif;
+.how {
+  flex: 1 1 20rem;
+  line-height: 1.55;
+}
+.progress {
+  --track: var(--muted);
+  display: block;
+  width: 100%;
+  height: 8px;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-round);
+  background: var(--track);
+  color: currentColor;
+}
+.band .progress {
+  --track: color-mix(in srgb, var(--pastel-ink) 22%, transparent);
+}
+.progress::-webkit-progress-bar {
+  background: var(--track);
+}
+.progress::-webkit-progress-value {
+  border-radius: var(--radius-round);
+  background: currentColor;
+}
+.progress::-moz-progress-bar {
+  border-radius: var(--radius-round);
+  background: currentColor;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 20px;
+  border-block-end: 1px solid var(--border);
+  padding-block-end: 12px;
+}
+.head h2,
+.thanks h2 {
   font-size: var(--text-subtitle);
   font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.025em;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
 }
-.heroNote p {
-  max-width: 40ch;
+.head small,
+.thanks p {
   color: var(--muted-foreground);
-  font-size: var(--text-body);
-  line-height: 1.55;
+  font-size: var(--text-caption);
+}
+
+.thanks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+}
+.thanks > svg {
+  flex: none;
+  color: var(--accent-foreground);
+}
+.thanks ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  margin: 0 0 0 auto;
+  padding: 0;
+  font-size: var(--text-caption);
+  font-weight: 600;
+  list-style: none;
 }
 
 .badgeGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
-  gap: var(--space-4);
-  margin: var(--space-4) 0 var(--space-8);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
+  column-gap: clamp(40px, 5vw, 72px);
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 .badgeGrid > li {
   display: grid;
-  min-width: 0;
+  grid-template-columns: 40px minmax(0, 1fr) fit-content(36%);
+  align-items: center;
+  gap: 14px;
+  border-block-end: 1px solid var(--border);
+  padding-block: 12px;
 }
-.badge {
-  display: grid;
-  align-content: start;
-  gap: var(--space-2);
-  height: 100%;
-  padding: var(--space-5);
-  border-radius: var(--radius-3xl);
-  box-shadow: var(--shadow-1);
+.badgeGrid h3 {
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: 1.35;
 }
-.badge h3 {
-  font-family: var(--font-heading), system-ui, sans-serif;
-  font-size: var(--text-subtitle);
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.025em;
-}
-.badge p {
-  color: color-mix(in srgb, var(--pastel-ink) 84%, transparent);
+.badgeGrid p {
+  color: var(--muted-foreground);
   font-size: var(--text-caption);
-}
-.badge :global(.eq-status) {
-  width: fit-content;
-  background: var(--art-paper);
+  line-height: 1.45;
 }
 .medal {
   display: grid;
-  width: 60px;
-  height: 60px;
-  margin-bottom: var(--space-2);
+  height: 40px;
   place-items: center;
-  border-radius: var(--radius-full);
-  background: var(--art-paper);
-  color: var(--navy);
-  box-shadow: var(--shadow-1);
-}
-
-/* Locked badges keep their shape but drop to a neutral, greyed-out surface. */
-.badge.lockedBadge {
-  --pastel: var(--muted);
-  --pastel-ink: var(--muted-foreground);
-  border: 1px dashed var(--border);
-  box-shadow: none;
-}
-.lockedBadge .medal {
-  background: var(--card);
-  color: var(--muted-foreground);
-  filter: grayscale(1);
-  opacity: 0.75;
-  box-shadow: none;
-}
-.lockedBadge h3 {
+  border-radius: var(--radius-md);
   color: var(--muted-foreground);
 }
+[data-earned] > .medal {
+  background: var(--pastel);
+  color: var(--pastel-ink);
+}
 
-.goal,
-.board {
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  align-items: start;
+  gap: 36px clamp(40px, 5vw, 72px);
+  padding-block-start: 20px;
+}
+.columns > section {
+  display: grid;
+  gap: 12px;
   min-width: 0;
-  align-self: start;
-}
-.goal {
-  background: var(--tone-green);
-}
-.goal h3,
-.board > h3 {
-  font-size: var(--text-subtitle);
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.025em;
-}
-.goal p,
-.board > p {
-  font-size: var(--text-body);
   line-height: 1.5;
 }
-.month {
-  color: var(--muted-foreground);
-  font-size: var(--text-caption);
+.columns h3 {
+  font-size: 1.125rem;
   font-weight: 600;
+  line-height: 1.35;
 }
 .total {
-  font-size: var(--text-body);
-}
-.total strong {
   font-size: var(--text-title);
-  letter-spacing: -0.055em;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
 }
-.hiddenBoard {
+:is(.balance strong, .total):is(:lang(si), :lang(ta)) {
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+.spotlight {
   display: flex;
-  align-items: flex-start;
-  gap: 0.5rem;
+  align-items: center;
+  gap: 14px;
+  border-block: 1px solid var(--border);
+  padding-block: 12px;
 }
-.hiddenBoard svg {
+.spotlight svg {
+  width: 36px;
+  height: 36px;
   flex: none;
+  color: var(--accent-foreground);
+}
+.spotlight h4 {
+  font-weight: 600;
+}
+.spotlight p {
+  color: var(--muted-foreground);
+  font-size: var(--text-caption);
 }
 
-.ranks {
+.ranks,
+.entries {
   display: grid;
-  gap: var(--space-2);
-  margin: var(--space-3) 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
-.rankRow {
-  display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-2xl);
-  background: color-mix(in srgb, var(--muted) 45%, transparent);
+.ranks {
+  border-block-start: 1px solid var(--border);
 }
-.rankPill,
-.rankPillTop {
-  display: inline-grid;
-  min-width: 44px;
-  padding: 4px 10px;
-  place-items: center;
-  border-radius: var(--radius-full);
-  font-size: var(--text-caption);
+.ranks > li,
+.entries > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  border-block-end: 1px solid var(--border);
+  padding-block: 12px;
+}
+.ranks > li {
+  grid-template-columns: 1.75rem 40px minmax(0, 1fr) fit-content(35%);
+}
+.rank {
+  font-size: var(--text-subtitle);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  text-align: center;
-}
-.rankPill {
-  background: var(--muted);
-  color: var(--foreground);
-}
-.rankPillTop {
-  background: var(--navy);
-  color: #fff;
 }
 .avatar {
   display: grid;
   width: 40px;
   height: 40px;
   place-items: center;
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-round);
   background: var(--pastel);
   color: var(--pastel-ink);
   font-size: var(--text-micro);
   font-weight: 700;
-  letter-spacing: 0.02em;
 }
-.rankName {
-  display: grid;
-  min-width: 0;
-  gap: 2px;
-}
-.rankName strong,
-.rankPoints strong {
-  overflow-wrap: anywhere;
-  font-size: var(--text-body);
-  font-weight: 600;
-}
-.rankName small,
-.rankPoints small {
-  color: var(--muted-foreground);
-  font-size: var(--text-micro);
-}
+.copy,
 .rankPoints {
   display: grid;
-  justify-items: end;
   gap: 2px;
+  min-width: 0;
+}
+.copy strong,
+.rankPoints strong {
+  font-weight: 600;
+  line-height: 1.35;
+}
+.copy small,
+.rankPoints small {
+  color: var(--muted-foreground);
+  font-size: var(--text-caption);
+}
+.rankPoints {
   font-variant-numeric: tabular-nums;
   text-align: end;
 }
 
 .participation {
-  margin-top: var(--space-4);
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--border);
+  display: grid;
+  max-width: 60ch;
+  gap: 8px;
+  line-height: 1.5;
+}
+.participation h3 {
+  font-size: var(--text-body);
+  font-weight: 600;
+}
+.participation > :global(.eq-action) {
+  margin-block-start: 6px;
+}
+.columns :not(ol) + .participation {
+  border-block-start: 1px solid var(--border);
+  padding-block-start: 16px;
 }
 
 @media (max-width: 520px) {
-  .rankRow {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-areas:
-      "rank avatar points"
-      "name name name";
+  .thanks > div {
+    flex: 1;
   }
-  .rankRow > :nth-child(1) { grid-area: rank; }
-  .rankRow > :nth-child(2) { grid-area: avatar; }
-  .rankRow > :nth-child(3) { grid-area: name; }
-  .rankRow > :nth-child(4) { grid-area: points; }
+  .thanks ul {
+    margin: 0;
+  }
+  .badgeGrid > li {
+    grid-template-columns: 40px minmax(0, 1fr);
+  }
+  .badgeGrid > li > :last-child {
+    grid-column: 2;
+  }
 }
-
-.levelCard {
-  display: grid;
-  align-content: center;
-  gap: var(--space-3);
-  min-width: 0;
-  padding: clamp(20px, 3vw, 28px);
-  border-radius: var(--radius-3xl);
-  overflow-wrap: anywhere;
-}
-.levelTop, .levelBalance, .spotlight, .chips { display: flex; align-items: center; gap: var(--space-3); }
-.levelTop .medal { flex: none; margin: 0; }
-.levelTop h2 { margin: 0; font-family: var(--font-heading), system-ui, sans-serif; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.1; }
-.eyebrow, .levelBalance { font-size: var(--text-caption); }
-.levelBalance { justify-content: space-between; flex-wrap: wrap; border-top: 1px solid currentColor; padding-top: var(--space-3); }
-.levelBalance strong { font-size: var(--text-body); }
-.heroNote h2, .spotlight h4 { margin: 0; font-size: var(--text-subtitle); line-height: 1.2; }
-.chips { list-style: none; margin: 0; padding: 0; flex-wrap: wrap; gap: var(--space-2); }
-.chips li { padding: 4px 10px; border-radius: var(--radius-full); background: var(--tone-green); color: var(--foreground); font-size: var(--text-caption); overflow-wrap: anywhere; }
-.spotlight { align-items: flex-start; padding: var(--space-4); border-radius: var(--radius-2xl); background: var(--tone-blue); color: var(--foreground); overflow-wrap: anywhere; }
-.spotlight svg { flex: none; width: 32px; height: 32px; }
-.spotlight p { margin: var(--space-1) 0 0; }

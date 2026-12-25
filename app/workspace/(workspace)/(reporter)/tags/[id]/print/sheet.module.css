@@ -1,15 +1,11 @@
 .sheet {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
+  align-items: flex-start;
   gap: 5mm;
-  margin-block: var(--space-5);
-  padding: clamp(16px, 4vw, 44px);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-2xl);
-  background: var(--card);
-  box-shadow: var(--shadow-1);
+  margin-block-start: 24px;
+  border-block-start: 1px solid var(--border);
+  padding-block-start: 28px;
 }
 
 .sticker {
@@ -65,12 +61,8 @@
   }
 
   .sheet {
-    justify-content: flex-start;
-    align-items: flex-start;
     margin: 0;
     padding: 0;
     border: 0;
-    box-shadow: none;
-    background: #fff;
   }
 }

@@ -1,7 +1,7 @@
-// Hand-written SVG charts for the analytics page. No chart library and no client JavaScript.
-// Every chart has a figcaption, an SVG title and description, a visible text value for each
+// Hand-written charts for the analytics page. No chart library and no client JavaScript.
+// Every chart has a figcaption, a name and description, a visible text value for each
 // mark, and a visually hidden data table. Colour is never the only signal: series also differ
-// by marker shape and dash pattern, and the heat grid also prints its values.
+// by marker shape and dash pattern, and the zone list also prints its values.
 
 import { getTranslator } from "@/lib/i18n/server"
 import type { ReactNode } from "react"
@@ -12,12 +12,8 @@ import {
 } from "@/lib/analytics/model"
 
 // Colours are CSS custom properties from app/globals.css, so light and dark mode both work.
-const ink = "var(--foreground)"
-const pastelInk = "var(--pastel-lavender-ink)"
 const muted = "var(--muted-foreground)"
-const track = "var(--analytics-track)"
 const grid = "var(--analytics-gridline)"
-const tileEdge = "color-mix(in srgb, var(--foreground) 20%, transparent)"
 const lineColour = { lost: "var(--analytics-lost)", found: "var(--analytics-found)", returned: "var(--analytics-returned)" }
 const barColour = "var(--pastel-lavender)"
 const funnelColours = ["var(--pastel-lavender)", "var(--pastel-orange)", "var(--pastel-mint)"]
@@ -30,7 +26,26 @@ function niceTop(value: number) {
 
 function ramp(fraction: number) {
   const t = Math.min(1, Math.max(0, fraction))
-  return `color-mix(in srgb, var(--pastel-lavender) ${Math.round(t * 100)}%, #f7f4ff)`
+  return `color-mix(in srgb, var(--ring) ${Math.round(12 + t * 88)}%, var(--background))`
+}
+
+/** Horizontal bars. They are plain elements, so the text keeps its size on every screen. */
+function Bars({ label, rows }: {
+  label: string
+  rows: { name: string; value: string; share: number; note?: string; colour?: string }[]
+}) {
+  return (
+    <div className="eq-analytics-bars" role="img" aria-label={label}>
+      {rows.map(({ name, value, share, note, colour = barColour }) => (
+        <div key={name}>
+          <span>{name}</span>
+          <strong>{value}</strong>
+          <span className="eq-analytics-bar"><span style={{ width: share * 100 + "%", background: colour }} /></span>
+          {note && <small>{note}</small>}
+        </div>
+      ))}
+    </div>
+  )
 }
 
 export function DataTable({
@@ -43,27 +58,30 @@ export function DataTable({
   rows: string[][]
 }) {
   return (
-    <table className="eq-sr-only">
-      <caption>{caption}</caption>
-      <thead>
-        <tr>
-          {head.map((heading) => (
-            <th key={heading} scope="col">
-              {heading}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((row) => (
-          <tr key={row.join("|")}>
-            {row.map((value, index) => (
-              <td key={index}>{value}</td>
+    // On the table itself the class has no effect on its width, so long headings widen the page.
+    <div className="eq-sr-only">
+      <table>
+        <caption>{caption}</caption>
+        <thead>
+          <tr>
+            {head.map((heading) => (
+              <th key={heading} scope="col">
+                {heading}
+              </th>
             ))}
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.join("|")}>
+              {row.map((value, index) => (
+                <td key={index}>{value}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   )
 }
 
@@ -236,9 +254,6 @@ export async function TrendChart({ rows }: { rows: AnalyticsSummary["trend"] }) 
 export async function CategoryBars({ rows }: { rows: AnalyticsSummary["categories"] }) {
   const { t, number } = await getTranslator()
   const formatCell = (cell: Cell) => cell === null ? SMALL_CELL_LABEL : number(cell)
-  const width = 360
-  const rowHeight = 58
-  const height = Math.max(1, rows.length) * rowHeight + 4
   const max = Math.max(1, ...rows.map((row) => row.total ?? 0))
 
   return (
@@ -254,44 +269,23 @@ export async function CategoryBars({ rows }: { rows: AnalyticsSummary["categorie
         />
       }
     >
-      <svg className="eq-analytics-svg" role="img" aria-labelledby="category-chart-name category-chart-desc" viewBox={`0 0 ${width} ${height}`}>
-        <title id="category-chart-name">{t("analytics.reportsByCategory")}</title>
-        <desc id="category-chart-desc">{t("analytics.totalReportsPerCategoryWithLostAnd")}</desc>
-        {rows.map((row, index) => {
-          const top = index * rowHeight
-          const barWidth = row.total === null ? 0 : (row.total / max) * width
-          return (
-            <g key={row.name}>
-              <text x="0" y={top + 14} fontSize="13" fontWeight="600" style={{ fill: ink }}>
-                {row.name}
-              </text>
-              <text x={width} y={top + 14} textAnchor="end" fontSize="13" style={{ fill: ink }}>
-                {formatCell(row.total)}
-              </text>
-              <rect x="0" y={top + 22} width={width} height="16" rx="8" style={{ fill: track }} />
-              {row.total !== null && <rect x="0" y={top + 22} width={barWidth} height="16" rx="8" style={{ fill: barColour }} />}
-              <text x="0" y={top + 52} fontSize="12" style={{ fill: muted }}>
-                {t("analytics.lostFoundValues", { lost: formatCell(row.lost), found: formatCell(row.found) })}
-              </text>
-            </g>
-          )
-        })}
-      </svg>
+      <Bars
+        label={t("analytics.totalReportsPerCategoryWithLostAnd")}
+        rows={rows.map((row) => ({
+          name: row.name,
+          value: formatCell(row.total),
+          share: (row.total ?? 0) / max,
+          note: t("analytics.lostFoundValues", { lost: formatCell(row.lost), found: formatCell(row.found) }),
+        }))}
+      />
     </ChartFigure>
   )
 }
 
-// Zone heat grid: each zone is a tile shaded by lost reports. Suppressed tiles are hatched.
+// Each zone has a swatch shaded by lost reports. Suppressed ones are hatched.
 export async function ZoneHeatGrid({ zones }: { zones: AnalyticsSummary["zones"] }) {
   const { t, number } = await getTranslator()
   const formatCell = (cell: Cell) => cell === null ? SMALL_CELL_LABEL : number(cell)
-  const width = 360
-  const columns = Math.min(3, Math.max(1, zones.length))
-  const gap = 8
-  const tileW = (width - gap * (columns - 1)) / columns
-  const tileH = 66
-  const rows = Math.ceil(zones.length / columns)
-  const height = Math.max(1, rows) * (tileH + gap)
   const max = Math.max(1, ...zones.map((zone) => zone.lost ?? 0))
 
   return (
@@ -307,38 +301,16 @@ export async function ZoneHeatGrid({ zones }: { zones: AnalyticsSummary["zones"]
         />
       }
     >
-      <svg className="eq-analytics-svg" role="img" aria-labelledby="zone-heat-name zone-heat-desc" viewBox={`0 0 ${width} ${height}`}>
-        <title id="zone-heat-name">{t("analytics.lostReportsByZone")}</title>
-        <desc id="zone-heat-desc">{t("analytics.heatGridOfLostReportsPerCampus")}</desc>
-        <defs>
-          <pattern id="zone-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <rect width="8" height="8" style={{ fill: track }} />
-            <line x1="0" y1="0" x2="0" y2="8" strokeWidth="3" style={{ stroke: muted }} />
-          </pattern>
-        </defs>
-        {zones.map((zone, index) => {
-          const col = index % columns
-          const row = Math.floor(index / columns)
-          const x0 = col * (tileW + gap)
-          const y0 = row * (tileH + gap)
-          const count = zone.lost
-          const fraction = count === null ? 0 : count / max
-          const fill = count === null ? "url(#zone-hatch)" : ramp(fraction)
-          const textFill = count === null ? ink : pastelInk
-          return (
-            <g key={zone.name}>
-              <rect x={x0} y={y0} width={tileW} height={tileH} rx="10" style={{ fill: fill, stroke: tileEdge }} />
-              <text x={x0 + 8} y={y0 + 20} fontSize="12" fontWeight="600" style={{ fill: textFill }}>
-                {zone.name}
-              </text>
-              <text x={x0 + 8} y={y0 + 50} fontSize="20" fontWeight="700" style={{ fill: textFill }}>
-                {formatCell(count)}
-              </text>
-            </g>
-          )
-        })}
-      </svg>
-      {zones.length > 0 && (
+      <div className="eq-analytics-zones" role="img" aria-label={t("analytics.heatGridOfLostReportsPerCampus")}>
+        {zones.map((zone) => (
+          <div key={zone.name}>
+            <span style={zone.lost === null ? undefined : { background: ramp(zone.lost / max) }} />
+            <span>{zone.name}</span>
+            <strong>{formatCell(zone.lost)}</strong>
+          </div>
+        ))}
+      </div>
+      {zones.some((zone) => zone.lost) && (
         <p className="eq-helper eq-analytics-scale">
           {t("analytics.zoneScale", { count: max })}
         </p>
@@ -356,9 +328,6 @@ export async function FunnelChart({ funnel }: { funnel: AnalyticsSummary["funnel
     { label: t("analytics.approvedAtLeastOnce"), value: funnel.approved },
     { label: t("analytics.handedOver"), value: funnel.handedOver },
   ]
-  const width = 360
-  const rowHeight = 56
-  const height = stages.length * rowHeight + 4
   const max = Math.max(1, funnel.submitted ?? 0)
 
   return (
@@ -378,26 +347,12 @@ export async function FunnelChart({ funnel }: { funnel: AnalyticsSummary["funnel
         />
       }
     >
-      <svg className="eq-analytics-svg" role="img" aria-labelledby="funnel-chart-name funnel-chart-desc" viewBox={`0 0 ${width} ${height}`}>
-        <title id="funnel-chart-name">{t("analytics.claimsFunnel")}</title>
-        <desc id="funnel-chart-desc">{t("analytics.submittedApprovedAndHandedOverClaimsIn")}</desc>
-        {stages.map((stage, index) => {
-          const top = index * rowHeight
-          const barWidth = stage.value === null ? 0 : (stage.value / max) * width
-          return (
-            <g key={stage.label}>
-              <text x="0" y={top + 14} fontSize="13" fontWeight="600" style={{ fill: ink }}>
-                {stage.label}
-              </text>
-              <text x={width} y={top + 14} textAnchor="end" fontSize="13" style={{ fill: ink }}>
-                {formatCell(stage.value)}
-              </text>
-              <rect x="0" y={top + 22} width={width} height="18" rx="9" style={{ fill: track }} />
-              {stage.value !== null && <rect x="0" y={top + 22} width={barWidth} height="18" rx="9" style={{ fill: funnelColours[index] }} />}
-            </g>
-          )
-        })}
-      </svg>
+      <Bars
+        label={t("analytics.submittedApprovedAndHandedOverClaimsIn")}
+        rows={stages.map(({ label, value }, index) => ({
+          name: label, value: formatCell(value), share: (value ?? 0) / max, colour: funnelColours[index],
+        }))}
+      />
     </ChartFigure>
   )
 }

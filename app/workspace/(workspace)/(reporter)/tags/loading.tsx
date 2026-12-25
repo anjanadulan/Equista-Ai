@@ -1,5 +1,5 @@
-import { OperationsLoading } from "@/components/workspace/operations-loading"
+import { PageLoading } from "@/components/workspace/page-loading"
 
 export default function Loading() {
-  return <OperationsLoading view="tags" />
+  return <PageLoading view="split" />
 }
