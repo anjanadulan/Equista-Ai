@@ -91,9 +91,9 @@ async function migrate(connection) {
 
 async function seedTaxonomy(connection) {
   await connection.query(`
-    INSERT INTO equista.categories (slug, name) VALUES
-      ('bottles', 'Bottles'), ('electronics', 'Electronics'), ('umbrellas', 'Umbrellas'),
-      ('bags', 'Bags'), ('stationery', 'Stationery')
+    INSERT INTO equista.categories (slug, name, instant_approval) VALUES
+      ('bottles', 'Bottles', true), ('electronics', 'Electronics', false), ('umbrellas', 'Umbrellas', true),
+      ('bags', 'Bags', false), ('stationery', 'Stationery', true)
     ON CONFLICT DO NOTHING
   `)
   await connection.query(`

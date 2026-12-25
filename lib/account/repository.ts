@@ -17,6 +17,8 @@ export type AccountExportClaim = {
   } | null
 }
 
+type SealedExport = { ciphertext: string; nonce: string; key_version: number }
+
 export type AccountExportData = {
   profile: { id: string; display_name: string; role: string; created_at: string }
   reports: unknown[]
@@ -25,6 +27,10 @@ export type AccountExportData = {
   match_alerts: unknown[]
   return_thanks: unknown[]
   reward_ledger: unknown[]
+  ownership: {
+    hidden_details: (SealedExport & { report_id: string })[]
+    claim_answers: (SealedExport & { claim_id: string })[]
+  }
 }
 
 export type ProfileRow = {
@@ -40,8 +46,13 @@ export type DeleteAccountResult = "deleted" | "active_claim" | "unavailable"
 export async function exportAccountData(
   actorId: string
 ): Promise<AccountExportData | null> {
-  const [row] = await getDatabase()`SELECT equista.account_export(${actorId}) AS data`
-  return (row.data as AccountExportData | null) ?? null
+  const [row] = await getDatabase()`
+    SELECT equista.account_export(${actorId}) AS data,
+      equista.account_ownership_export(${actorId}) AS ownership
+  `
+  return row.data
+    ? ({ ...row.data, ownership: row.ownership } as AccountExportData)
+    : null
 }
 
 export async function deleteAccountProfile(

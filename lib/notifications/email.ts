@@ -7,7 +7,8 @@ import {
   type PendingEmailDelivery as Delivery,
 } from "@/lib/notifications/repository"
 
-type DeliveryResult = "sent" | "retry" | "failed"
+/** `refused`: the provider said it did not send it. `retry`: it may have been sent. */
+type DeliveryResult = "sent" | "retry" | "refused" | "failed"
 
 async function sendNotificationEmail(
   delivery: Delivery,
@@ -37,12 +38,9 @@ async function sendNotificationEmail(
     })
 
     if (response.ok) return "sent"
-    if (
-      [408, 409, 425, 429].includes(response.status) ||
-      response.status >= 500
-    ) {
-      return "retry"
-    }
+    if ([408, 409, 502, 504].includes(response.status)) return "retry"
+    if ([425, 429].includes(response.status) || response.status >= 500)
+      return "refused"
     return "failed"
   } catch {
     return "retry"
@@ -95,7 +93,7 @@ export async function deliverNotificationEmails() {
   for (const delivery of settled) {
     if (delivery.status === "rejected")
       throw new Error("Unable to record notification email delivery.")
-    counts[delivery.value] += 1
+    counts[delivery.value === "refused" ? "retry" : delivery.value] += 1
   }
   return counts
 }

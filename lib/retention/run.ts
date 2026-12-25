@@ -8,6 +8,7 @@ import {
   sendRetentionReminders,
   takePhotoPurges,
 } from "@/lib/platform/repository"
+import { checkOldListings } from "@/lib/reports/repository"
 
 const batchSize = 25
 
@@ -16,6 +17,7 @@ export async function runRetention() {
   const reminded = await sendRetentionReminders(batchSize)
   const marked = await markPhotosForPurge(batchSize)
   const objects = await takePhotoPurges(batchSize)
+  const checked = await checkOldListings(batchSize)
 
   const results = await Promise.allSettled(
     objects.map(async ({ object_key: key }) => {
@@ -35,5 +37,6 @@ export async function runRetention() {
     photosMarked: marked,
     blobsDeleted: objects.length - failed,
     blobFailures: failed,
+    listingsChecked: checked,
   }
 }
